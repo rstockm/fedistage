@@ -28,6 +28,7 @@ Der Vortrag bringt diese freien Dienste zusammen. Jede Community soll FediStage 
 Voraussetzungen (Linux): `uv`, LibreOffice Impress, poppler-utils, bubblewrap mit User-Namespaces, `prlimit`, gettext. Details in [docs/entwicklung.md](docs/entwicklung.md).
 
 ```sh
+git clone https://github.com/rstockm/fedistage.git && cd fedistage
 make demo   # richtet alles ein und lädt den Demo-Vortrag
 make dev    # http://localhost:8000
 ```
