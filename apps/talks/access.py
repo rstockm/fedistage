@@ -1,0 +1,65 @@
+"""Visibility rules and the session-bound Fediverse identity."""
+
+from django.http import Http404
+from django.shortcuts import get_object_or_404, render
+
+from apps.fedi import tokens
+
+from .models import Slide, Talk, Version
+
+# Scopes requested per task; write access is only asked for the chosen action.
+NEEDS = {
+    "upload": ["profile"],
+    "offer": ["profile"],
+    "like": ["profile", "read:search", "write:favourites"],
+    "boost": ["profile", "read:search", "write:statuses"],
+    "reply": ["profile", "read:search", "write:statuses"],
+    "announce": ["profile", "write:statuses"],
+    "image": ["profile", "write:statuses", "write:media"],
+}
+
+
+class Gone(Exception):
+    pass
+
+
+def gone_response(request):
+    return render(request, "talks/gone.html", status=410)
+
+
+def public_version(talk_id, number=None) -> tuple[Talk, Version]:
+    talk = get_object_or_404(Talk.objects.select_related("owner", "current"), pk=talk_id)
+    if talk.current is None:
+        raise Http404
+    if talk.withdrawn_at:
+        raise Gone
+    if number is None:
+        return talk, talk.current
+    return talk, get_object_or_404(Version, talk=talk, number=number, state=Version.State.PUBLISHED)
+
+
+def public_slide(talk_id, number, position) -> tuple[Talk, Version, Slide]:
+    talk, version = public_version(talk_id, number)
+    return talk, version, get_object_or_404(Slide, version=version, position=position)
+
+
+def is_owner(request, talk) -> bool:
+    return request.user.is_authenticated and talk.owner_id == request.user.pk
+
+
+def action_token(request, need: str) -> str | None:
+    """Return a live token that covers the need and belongs to the current identity."""
+    identity = request.session.get("identity")
+    stored = tokens.load(request.session.get("token_key") or "")
+    if not identity or not stored or request.session.get("token_base") != identity["base"]:
+        return None
+    token, scopes = stored
+    if not all(covers(scopes, scope) for scope in NEEDS[need]):
+        return None
+    return token
+
+
+def covers(granted, wanted: str) -> bool:
+    if wanted == "profile":
+        return "profile" in granted or "read:accounts" in granted
+    return wanted in granted

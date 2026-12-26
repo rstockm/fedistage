@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" fill="#052f31">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0h28" fill="none" stroke="#368066" opacity=".44"/></pattern>
+    <path id="level" d="M-126-57C-92-118 6-84 34-128S110-130 110-46C113 7 162 44 131 91S39 107 0 78C-59 35-215 113-126-57Z"/>
+    <g id="range" fill="none" stroke="#13564c" stroke-width="2">
+      <use href="#level" transform="scale(2.4)"/><use href="#level" transform="scale(2.28)"/>
+      <use href="#level" transform="scale(2.16)"/><use href="#level" transform="scale(2.04)"/>
+      <use href="#level" transform="scale(1.92)"/><use href="#level" transform="scale(1.8)"/>
+      <use href="#level" transform="scale(1.68)"/><use href="#level" transform="scale(1.56)"/>
+      <use href="#level" transform="scale(1.44)"/><use href="#level" transform="scale(1.32)"/>
+      <use href="#level" transform="scale(1.2)"/><use href="#level" transform="scale(1.08)"/>
+      <use href="#level" transform="scale(.96)"/><use href="#level" transform="scale(.84)"/>
+      <use href="#level" transform="scale(.72)"/><use href="#level" transform="scale(.6)"/>
+      <use href="#level" transform="scale(.48)"/><use href="#level" transform="scale(.36)"/>
+    </g>
+  </defs>
+  <rect width="720" height="405" fill="#a2e8c1"/><rect width="720" height="405" fill="url(#grid)"/>
+  <use href="#range" transform="translate(658 176) rotate(-36)"/>
+  <use href="#range" transform="translate(202 547) scale(.8) rotate(34)"/>
+  <path d="M75 411 141 338 241 342 342 303 407 315 462 266 539 260 568 181" fill="none" stroke="#fd4c24" stroke-linejoin="round" stroke-width="8"/>
+  <path d="M568 190q-45-57-45-83a45 45 0 1 1 90 0q0 26-45 83" fill="#fd4c24"/>
+  <circle cx="568" cy="106" r="16" fill="#ffd7a3"/>
+  <text x="43" y="118" font-weight="bold" letter-spacing="-5" font-size="88" font-family="Georgia, serif">Offene<tspan x="43" dy="78" font-style="italic">Karten</tspan></text>
+  <text x="48" y="240" font-family="monospace" font-size="18" letter-spacing="3">53°33′ N · 9°59′ O</text>
+</svg>

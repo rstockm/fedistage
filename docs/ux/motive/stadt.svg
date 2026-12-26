@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0Q-105-87 0-262Q105-87 0 0" fill="#4aab63"/>
+      <path d="M0 0V-262Q105-87 0 0" fill="#217554"/>
+      <path d="M0 0v-238M-38-101 0-58l42-51m-81-36 39 45 38-42m-66-34 28 30 28-35" stroke="#c6ef6a" stroke-width="3" fill="none"/>
+    </g>
+    <pattern id="dots" width="27" height="27" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#a4cb6e"/></pattern>
+  </defs>
+  <rect width="720" height="405" fill="#082f2b"/>
+  <rect y="210" width="720" height="200" fill="url(#dots)"/>
+  <circle cx="586" cy="121" r="98" fill="#efa24b"/>
+  <path d="M0 405v-82h31v-29h63v88h19v-38h26v-91h30v-10h20v10h25v83h45v-46h17v-70h28v71h12v-21h52v135" fill="#14644a"/>
+  <g transform="translate(552 436)">
+    <use href="#leaf" transform="rotate(-72) scale(1.2)"/>
+    <use href="#leaf" transform="rotate(47) scale(1.26)"/>
+    <use href="#leaf" transform="rotate(-31) scale(1.2)"/>
+    <use href="#leaf" transform="rotate(9) scale(1.33)"/>
+  </g>
+  <circle cx="405" cy="88" r="14" fill="#daff7d"/>
+  <g fill="none" stroke="#adf583" stroke-width="2"><circle cx="405" cy="88" r="28"/><circle cx="405" cy="88" r="45"/></g>
+  <text x="36" y="105" fill="#d4fe95" font-family="Arial,sans-serif" font-size="79" font-weight="bold" letter-spacing="-5">Die Stadt<tspan x="36" dy="74">atmet.</tspan></text>
+</svg>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Nicht gefunden" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p class="kicker">404</p>
+  <h1>{% trans "Diese Seite gibt es nicht." %}</h1>
+  <p>{% trans "Vielleicht ist die Adresse unvollständig oder der Inhalt ist privat." %}</p>
+  <p><a class="btn" href="{% url 'home' %}">{% trans "Vorträge entdecken" %}</a></p>
+</section>
+{% endblock %}

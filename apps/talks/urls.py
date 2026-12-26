@@ -1,0 +1,35 @@
+from django.urls import path
+
+from . import views_actions as actions
+from . import views_auth as auth
+from . import views_public as public
+from . import views_studio as studio
+
+slide = "p/<uuid:talk_id>/v/<int:number>/s/<int:position>/"
+
+urlpatterns = [
+    path("", public.home, name="home"),
+    path("health/", public.health, name="health"),
+    path("u/<str:acct>/", public.profile, name="profile"),
+    path("p/<uuid:talk_id>/", public.player, name="talk"),
+    path("p/<uuid:talk_id>/v/<int:number>/", public.player, name="version"),
+    path(slide, public.player, name="slide"),
+    path(slide + "image.png", public.slide_image, {"kind": "image"}, name="slide-image"),
+    path(slide + "card.png", public.slide_image, {"kind": "card"}, name="slide-card"),
+    path(slide + "gespraech/", public.conversation, name="conversation"),
+    path("login/", auth.login_view, name="login"),
+    path("oauth/callback", auth.callback, name="oauth-callback"),
+    path("logout/", auth.logout_view, name="logout"),
+    path("meine/", studio.mine, name="mine"),
+    path("hochladen/", studio.upload, name="upload"),
+    path("entwurf/<uuid:version_id>/", studio.draft, name="draft"),
+    path("entwurf/<uuid:version_id>/status/", studio.draft_status, name="draft-status"),
+    path("entwurf/<uuid:version_id>/bild/<int:position>.png", studio.draft_image, name="draft-image"),
+    path("p/<uuid:talk_id>/verwalten/", studio.manage, name="manage"),
+    path("p/<uuid:talk_id>/ankuendigen/", actions.announce, name="announce"),
+    path("p/<uuid:talk_id>/reaktion/", actions.react, name="react"),
+    path(slide + "als-bild/", actions.post_image, name="post-image"),
+    path(slide + "antworten/", actions.reply, name="reply"),
+    path(slide + "vorschlagen/", actions.offer, name="offer"),
+    path("vorschlag/<int:offer_id>/", actions.decide_offer, name="decide-offer"),
+]

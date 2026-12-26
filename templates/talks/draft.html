@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Private Vorschau" %} · {{ version.title }} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <p><a class="back" href="{% url 'mine' %}">{% trans "← Meine Vorträge" %}</a></p>
+  <p class="kicker">{% trans "Schritt 2 von 2" %}</p>
+  <h1>{{ version.title }}</h1>
+  <p><span class="badge">{% trans "Nur für dich" %}</span></p>
+
+  {% if version.state == "queued" or version.state == "processing" %}
+    <div class="card" role="status" data-poll="{% url 'draft-status' version.pk %}">
+      <progress aria-label="{% trans 'Verarbeitung' %}"></progress>
+      <h2>{% trans "Datei gesichert. Die Folien werden verarbeitet." %}</h2>
+      <p>{% trans "Du kannst später unter „Meine Vorträge“ weitermachen." %}</p>
+      <p><a class="btn light" href="{% url 'draft' version.pk %}">{% trans "Aktualisieren" %}</a></p>
+    </div>
+  {% elif version.state == "failed" %}
+    <div class="card">
+      <h2>{% trans "Die Datei ließ sich nicht verarbeiten." %}</h2>
+      <p class="notice" role="alert">{{ version.error }}</p>
+      <p><a class="btn" href="{% url 'upload' %}">{% trans "Andere Datei hochladen" %}</a></p>
+      {% if version.talk.current %}<p><a href="{% url 'manage' version.talk_id %}">{% trans "Oder eine neue Fassung unter „Verwalten“ hochladen" %}</a></p>{% endif %}
+    </div>
+  {% else %}
+    <form method="post" action="{% url 'draft' version.pk %}">
+      {% csrf_token %}
+      <div class="card">
+        <label for="title">{% trans "Titel" %}</label>
+        <input id="title" type="text" name="title" value="{{ version.title }}" maxlength="200" required>
+      </div>
+      <ol class="proof">
+        {% for slide in slides %}
+          <li class="card">
+            <h2>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h2>
+            <img src="{% url 'draft-image' version.pk slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
+            <details>
+              <summary>{% trans "Lesetext prüfen" %}</summary>
+              {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|linebreaks }}</div>{% else %}<p>{% trans "Diese Folie enthält keinen Lesetext." %}</p>{% endif %}
+            </details>
+            <label for="alt-{{ slide.position }}">{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}</label>
+            <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000">{{ slide.alt_text }}</textarea>
+          </li>
+        {% endfor %}
+      </ol>
+      <div class="card">
+        <h2>{% trans "Was wird öffentlich?" %}</h2>
+        <p>{% trans "Die Folienbilder, Bildbeschreibungen und Lesetexte erscheinen unter deinem Namen. Die Originaldatei bleibt privat." %}</p>
+        <label class="check"><input type="checkbox" name="rights" value="1"> {% trans "Ich darf diese Inhalte veröffentlichen." %}</label>
+        <div class="actions">
+          <button class="btn light" type="submit">{% trans "Speichern" %}</button>
+          <button class="btn" type="submit" name="publish" value="1">{% trans "Veröffentlichen" %}</button>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load i18n %}
+<ul class="grid">
+  {% for talk in talks %}
+    <li>
+      <a class="deck" href="{% url 'talk' talk.pk %}">
+        <img src="{% url 'slide-card' talk.pk talk.current.number 1 %}" alt="" width="1200" height="630" loading="lazy">
+        <strong>{{ talk.current.title }}</strong>
+      </a>
+      <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
+    </li>
+  {% endfor %}
+</ul>

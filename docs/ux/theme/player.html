@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de" data-texture="korn" data-accent="bernstein">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Player</title><link rel="stylesheet" href="theme.css"><script src="mock.js" defer></script>
+<style>
+.mockbar { position: sticky; bottom: 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 8px; background: #000000e6; border-top: 1px dashed #ffffff40; font-size: .8rem; color: #a3a5ad }
+.mockbar button, .mockbar a { min-height: 34px; padding: 4px 10px; font-size: .8rem }
+</style></head>
+<body>
+<header class="site"><nav class="bar wrap">
+  <a class="brand" data-page="galerie.html" href="galerie.html"><img src="favicon.svg" alt="" width="30" height="30">FediStage</a>
+  <form class="search" role="search" onsubmit="return false"><label class="sr" for="q">Folien durchsuchen</label><input id="q" type="search" placeholder="Folien durchsuchen"><button class="btn light">Suchen</button></form>
+  <div class="account"><span class="acct">@lea@example.social</span><a class="btn">Meine Vorträge</a></div>
+</nav></header>
+<main class="wrap">
+
+<div class="heading"><div><h1>Licht über dem Hackspace</h1><a class="owner-link" href="#">@lea@example.social</a></div><a class="btn light">Verwalten</a></div>
+<div class="theater">
+  <figure class="stage"><img src="img/s-17.png" alt="Folie 17: Polarlicht"></figure>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <nav class="pager"><a class="btn light">← Zurück</a><strong>17 / 20 · Fassung 1</strong><a class="btn light">Weiter →</a></nav>
+</div>
+<div class="reactbar"><span>Zum Vortrag</span><button class="btn light" aria-pressed="true">♥ Gefällt mir</button><button class="btn light">⟳ Boosten</button><a href="#">Beitrag öffnen</a></div>
+<div class="columns">
+  <div class="side">
+    <section class="card"><p class="kicker">Lesetext</p><p>Polarlicht<br>Ein grüner Bogen über den Dächern</p></section>
+    <section class="card"><h2>Diese Folie teilen</h2><label for="p">Fester Link zu Folie und Fassung</label><input id="p" readonly value="https://fedistage.example/p/4f2a/v/1/s/17/"><div class="actions"><button class="btn light">Link kopieren</button><a class="btn light">Bildbeitrag öffnen</a></div></section>
+    <section class="card"><h2>Material</h2><ul class="links"><li><a href="#">video.example · ab 12:43</a><small>von @jo@example.social</small></li></ul><details><summary>Material vorschlagen</summary></details></section>
+  </div>
+  <section class="discussion card"><h2>Gespräch</h2>
+    <p class="counts"><span><b>12</b> Likes</span><span><b>4</b> Boosts</span><span><b>3</b> Kommentare</span></p>
+    <div class="toggle"><button class="btn light" aria-pressed="true">Zu dieser Folie (3)</button><button class="btn light">Ganzer Vortrag</button></div>
+    <ol class="thread">
+      <li class="post  image-post"><span class="avatar" aria-hidden="true">L</span><div>
+  <p class="byline"><a href="#">Lea</a><span>@lea@example.social</span></p><p class="tag">Bildbeitrag zur Folie</p>
+  <p>Licht über dem Hackspace · 17/20</p>
+  <div class="meta"><span>♥ 0</span><span>⟳ 0</span><a href="#">Folie 17</a><a href="#">Original</a><a class="answer" href="#">Antworten</a></div>
+</div></li>
+      <li class="post indent-1 "><span class="avatar" aria-hidden="true">S</span><div>
+  <p class="byline"><a href="#">Sam</a><span>@sam@books.example</span></p>
+  <p>War das wirklich mit bloßem Auge sichtbar?</p>
+  <div class="meta"><span>♥ 1</span><span>⟳ 0</span><a href="#">Folie 17</a><a href="#">Original</a><a class="answer" href="#">Antworten</a></div>
+</div></li>
+      <li class="post indent-2 "><span class="avatar" aria-hidden="true">L</span><div>
+  <p class="byline"><a href="#">Lea</a><span>@lea@example.social</span></p>
+  <p>Ja, aber viel blasser. Schau mal ab 12:43.</p>
+  <div class="meta"><span>♥ 2</span><span>⟳ 0</span><a href="#">Folie 17</a><a href="#">Original</a><a class="answer" href="#">Antworten</a></div>
+</div></li>
+      <li class="post indent-3 "><span class="avatar" aria-hidden="true">S</span><div>
+  <p class="byline"><a href="#">Sam</a><span>@sam@books.example</span></p>
+  <p>Jetzt sehe ich den Unterschied.</p>
+  <div class="meta"><span>♥ 0</span><span>⟳ 0</span><a href="#">Folie 17</a><a href="#">Original</a><a class="answer" href="#">Antworten</a></div>
+</div></li>
+    </ol>
+    <div class="replyform"><label for="r">Frage oder Kommentar zu dieser Folie</label><textarea id="r" rows="3"></textarea><p class="hint">Wird öffentlich mit deinem Konto gesendet.</p><button class="btn">Öffentlich senden</button></div>
+  </section>
+</div>
+</main>
+<footer class="site wrap"><p>Ein Vortrag, viele Dienste, ein Gespräch.</p><p>Entwurf mit erfundenen Beispieldaten</p></footer>
+<div class="mockbar">
+  <span>Struktur</span>
+  <button class="btn light" data-set="texture" value="korn">Korn</button>
+  <button class="btn light" data-set="texture" value="punkte">Punkte</button>
+  <button class="btn light" data-set="texture" value="linien">Linien</button>
+  <button class="btn light" data-set="texture" value="ohne">ohne</button>
+  <span>Akzent</span>
+  <button class="btn light" data-set="accent" value="violett">Violett</button>
+  <button class="btn light" data-set="accent" value="bernstein">Bernstein</button>
+  <button class="btn light" data-set="accent" value="eis">Eisblau</button>
+  <a class="btn light" data-page="galerie.html" href="galerie.html">→ Galerie</a>
+</div>
+</body></html>

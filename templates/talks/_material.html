@@ -1,0 +1,16 @@
+{% load i18n %}
+<ul class="links">
+  {% for item in offers %}
+    <li>
+      <a href="{{ item.link }}" rel="noopener noreferrer">{{ item.link }}</a>
+      <small>{% blocktrans with acct=item.sender_acct %}von @{{ acct }}{% endblocktrans %}</small>
+      {% if owner or identity and identity.acct == item.sender_acct %}
+        <form method="post" action="{% url 'decide-offer' item.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn light" type="submit" name="action" value="remove">{% trans "Entfernen" %}</button>
+        </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

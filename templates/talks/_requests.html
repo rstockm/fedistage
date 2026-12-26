@@ -1,0 +1,24 @@
+{% load i18n %}
+<ul class="links">
+  {% for item in offers %}
+    <li>
+      <p class="kicker">
+        {% if item.state == "pending" %}{% trans "Offen" %}{% else %}{% trans "Verlinkt" %}{% endif %} ·
+        {% if item.slide %}{% blocktrans with position=item.slide.position number=item.slide.version.number %}Folie {{ position }} · Fassung {{ number }}{% endblocktrans %}{% else %}{% trans "Zum ganzen Vortrag" %}{% endif %}
+      </p>
+      {% if item.talk.current %}<p><a href="{% if item.slide %}{% url 'slide' item.talk_id item.slide.version.number item.slide.position %}{% else %}{% url 'talk' item.talk_id %}{% endif %}">{{ item.talk.current.title }}</a></p>{% endif %}
+      <a href="{{ item.link }}" rel="noopener noreferrer">{{ item.link }}</a>
+      <small>{% blocktrans with acct=item.sender_acct %}von @{{ acct }}{% endblocktrans %}</small>
+      <form class="actions" method="post" action="{% url 'decide-offer' item.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if own and item.state == "pending" %}
+          <button class="btn" type="submit" name="action" value="accept">{% trans "Verlinken" %}</button>
+          <button class="btn light" type="submit" name="action" value="remove">{% trans "Ablehnen" %}</button>
+        {% else %}
+          <button class="btn light" type="submit" name="action" value="remove">{% if own %}{% trans "Entfernen" %}{% else %}{% trans "Zurücknehmen" %}{% endif %}</button>
+        {% endif %}
+      </form>
+    </li>
+  {% endfor %}
+</ul>

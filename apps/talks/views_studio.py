@@ -1,0 +1,147 @@
+"""Upload, private preview and management for the owner."""
+
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+
+from . import publishing, storage
+from .models import MaterialOffer, Talk, Version
+
+SUFFIXES = (".pdf", ".pptx", ".odp")
+
+
+def _own_version(request, version_id) -> Version:
+    return get_object_or_404(Version.objects.select_related("talk"), pk=version_id, talk__owner=request.user)
+
+
+def _accept_upload(request, talk=None) -> Version | None:
+    upload = request.FILES.get("file")
+    if not upload or Path(upload.name).suffix.lower() not in SUFFIXES:
+        messages.error(request, _("Bitte eine PDF-, PPTX- oder ODP-Datei wählen."))
+        return None
+    if upload.size > settings.MAX_UPLOAD_BYTES:
+        messages.error(request, _("Die Datei ist größer als 100 MiB."))
+        return None
+    title = request.POST.get("title", "").strip() or Path(upload.name).stem.replace("-", " ").strip()
+    language = request.POST.get("language", "de")
+    version = Version(
+        talk=talk or Talk.objects.create(owner=request.user),
+        title=title[:200],
+        language=language if language in ("de", "en") else "de",
+        source_name=upload.name[-255:],
+        state=Version.State.PROCESSING,  # hidden from the worker until the file is stored
+    )
+    version.save()
+    storage.version_dir(version).mkdir(parents=True, mode=0o700)
+    with storage.source_path(version).open("xb") as target:
+        for chunk in upload.chunks():
+            target.write(chunk)
+    version.state = Version.State.QUEUED
+    version.save(update_fields=["state"])
+    return version
+
+
+@login_required
+def upload(request):
+    if request.method == "POST":
+        version = _accept_upload(request)
+        if version:
+            return redirect("draft", version.pk)
+    context = {"title": request.POST.get("title", ""), "language": request.POST.get("language", "de")}
+    return render(request, "talks/upload.html", context)
+
+
+@login_required
+def draft(request, version_id):
+    version = _own_version(request, version_id)
+    if version.state == Version.State.PUBLISHED:
+        return redirect("manage", version.talk_id)
+    if request.method == "POST" and version.state == Version.State.READY:
+        version.title = request.POST.get("title", "").strip()[:200] or version.title
+        version.save(update_fields=["title"])
+        for slide in version.slides.all():
+            alt = request.POST.get(f"alt-{slide.position}", "").strip()[:1000]
+            if alt != slide.alt_text:
+                slide.alt_text = alt
+                slide.save(update_fields=["alt_text"])
+        if "publish" in request.POST:
+            if not request.POST.get("rights"):
+                messages.error(request, _("Bitte bestätige, dass du die Inhalte veröffentlichen darfst."))
+            else:
+                publishing.publish(version)
+                messages.success(request, _("Dein Vortrag ist online."))
+                return redirect("talk", version.talk_id)
+        else:
+            messages.success(request, _("Entwurf gespeichert."))
+        return redirect("draft", version.pk)
+    return render(request, "talks/draft.html", {"version": version, "slides": version.slides.all()})
+
+
+@login_required
+def draft_status(request, version_id):
+    version = _own_version(request, version_id)
+    return JsonResponse({"state": version.state})
+
+
+@login_required
+def draft_image(request, version_id, position):
+    version = _own_version(request, version_id)
+    path = storage.image_path(version, position)
+    if not path.is_file():
+        raise Http404
+    response = FileResponse(path.open("rb"), content_type="image/png")
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@login_required
+def mine(request):
+    talks = (
+        Talk.objects.filter(owner=request.user, withdrawn_at__isnull=True)
+        .select_related("current")
+        .prefetch_related("versions")
+        .order_by("-created_at")
+    )
+    entries = [
+        {
+            "talk": talk,
+            "drafts": [v for v in talk.versions.all() if v.state != Version.State.PUBLISHED],
+        }
+        for talk in talks
+    ]
+    pending = MaterialOffer.objects.filter(
+        talk__owner=request.user, talk__withdrawn_at__isnull=True, state=MaterialOffer.State.PENDING
+    ).select_related("talk__current", "slide__version")
+    acct = (request.session.get("identity") or {}).get("acct", "")
+    sent = MaterialOffer.objects.filter(sender_acct=acct).select_related("talk__current", "slide__version")
+    return render(request, "talks/mine.html", {"entries": entries, "requests": pending, "sent": sent})
+
+
+@login_required
+def manage(request, talk_id):
+    talk = get_object_or_404(Talk.objects.select_related("current"), pk=talk_id, owner=request.user)
+    if talk.withdrawn_at:
+        return render(request, "talks/gone.html", status=410)
+    if request.method == "POST":
+        if "withdraw" in request.POST:
+            if not request.POST.get("confirm"):
+                messages.error(request, _("Bitte bestätige den Rückzug."))
+                return redirect("manage", talk.pk)
+            publishing.withdraw(talk)
+            messages.success(request, _("Der Vortrag ist zurückgezogen."))
+            return redirect("mine")
+        version = _accept_upload(request, talk)
+        return redirect("draft", version.pk) if version else redirect("manage", talk.pk)
+    context = {
+        "talk": talk,
+        "versions": talk.versions.order_by("-number", "-created_at"),
+        "offers": talk.offers.select_related("slide__version").order_by("state", "-created_at"),
+        "announcement": request.session.get("drafts", {}).get(f"announce:{talk.pk}")
+        or (f"{talk.current.title}\n{settings.PUBLIC_ORIGIN}/p/{talk.pk}/" if talk.current else ""),
+    }
+    return render(request, "talks/manage.html", context)

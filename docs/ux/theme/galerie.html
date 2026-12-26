@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de" data-texture="korn" data-accent="bernstein">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Galerie</title><link rel="stylesheet" href="theme.css"><script src="mock.js" defer></script>
+<style>
+.mockbar { position: sticky; bottom: 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 8px; background: #000000e6; border-top: 1px dashed #ffffff40; font-size: .8rem; color: #a3a5ad }
+.mockbar button, .mockbar a { min-height: 34px; padding: 4px 10px; font-size: .8rem }
+</style></head>
+<body>
+<header class="site"><nav class="bar wrap">
+  <a class="brand" data-page="galerie.html" href="galerie.html"><img src="favicon.svg" alt="" width="30" height="30">FediStage</a>
+  <form class="search" role="search" onsubmit="return false"><label class="sr" for="q">Folien durchsuchen</label><input id="q" type="search" placeholder="Folien durchsuchen"><button class="btn light">Suchen</button></form>
+  <div class="account"><span class="acct">@lea@example.social</span><a class="btn">Meine Vorträge</a></div>
+</nav></header>
+<main class="wrap">
+<div class="heading"><div><p class="kicker">Neu auf der Bühne</p><h1>Vorträge aus dem Fediverse</h1></div><button class="btn">Hochladen</button></div>
+<ul class="grid"><li><a class="deck" data-page="player.html" href="player.html"><img src="img/s-17.png" alt=""><strong>Licht über dem Hackspace</strong><small>@lea@example.social · 20 Folien</small></a></li><li><a class="deck" data-page="player.html" href="player.html"><img src="img/s-01.png" alt=""><strong>Offene Netze selbst betreiben</strong><small>@lea@example.social · 20 Folien</small></a></li><li><a class="deck" data-page="player.html" href="player.html"><img src="img/s-05.png" alt=""><strong>Was Bibliotheken vom Fediverse lernen</strong><small>@lea@example.social · 20 Folien</small></a></li><li><a class="deck" data-page="player.html" href="player.html"><img src="img/s-09.png" alt=""><strong>Löten für Ungeduldige</strong><small>@lea@example.social · 20 Folien</small></a></li><li><a class="deck" data-page="player.html" href="player.html"><img src="img/s-13.png" alt=""><strong>Karten ohne Konzerne</strong><small>@lea@example.social · 20 Folien</small></a></li><li><a class="deck" data-page="player.html" href="player.html"><img src="img/s-03.png" alt=""><strong>Ein Jahr Reparaturcafé</strong><small>@lea@example.social · 20 Folien</small></a></li></ul></main>
+<footer class="site wrap"><p>Ein Vortrag, viele Dienste, ein Gespräch.</p><p>Entwurf mit erfundenen Beispieldaten</p></footer>
+<div class="mockbar">
+  <span>Struktur</span>
+  <button class="btn light" data-set="texture" value="korn">Korn</button>
+  <button class="btn light" data-set="texture" value="punkte">Punkte</button>
+  <button class="btn light" data-set="texture" value="linien">Linien</button>
+  <button class="btn light" data-set="texture" value="ohne">ohne</button>
+  <span>Akzent</span>
+  <button class="btn light" data-set="accent" value="violett">Violett</button>
+  <button class="btn light" data-set="accent" value="bernstein">Bernstein</button>
+  <button class="btn light" data-set="accent" value="eis">Eisblau</button>
+  <a class="btn light" data-page="player.html" href="player.html">→ Player</a>
+</div>
+</body></html>

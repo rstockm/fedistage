@@ -1,0 +1,15 @@
+{% load i18n %}
+<form method="post" action="{{ action }}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <label for="file">{% trans "Datei (PDF, PPTX oder ODP, bis 100 MiB)" %}</label>
+  <input id="file" type="file" name="file" accept=".pdf,.pptx,.odp" required>
+  <label for="title">{% trans "Titel (optional)" %}</label>
+  <input id="title" type="text" name="title" value="{{ title }}" maxlength="200">
+  <label for="language">{% trans "Sprache der Folien" %}</label>
+  <select id="language" name="language">
+    <option value="de"{% if language != "en" %} selected{% endif %}>Deutsch</option>
+    <option value="en"{% if language == "en" %} selected{% endif %}>English</option>
+  </select>
+  <p class="hint">{% trans "Lass diesen Tab während der Übertragung offen. Die Vorschau sieht nur, wer den Vortrag verwaltet." %}</p>
+  <button class="btn" type="submit">{% trans "Private Vorschau erstellen" %}</button>
+</form>

@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Verwalten" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p><a class="back" href="{% url 'mine' %}">{% trans "← Meine Vorträge" %}</a></p>
+  <p class="kicker">{% trans "Verwalten" %}</p>
+  <h1>{% if talk.current %}{{ talk.current.title }}{% else %}{% trans "Entwurf" %}{% endif %}</h1>
+  {% if talk.current %}<p><a href="{% url 'talk' talk.pk %}">{% trans "Vortrag öffnen" %}</a></p>{% endif %}
+
+  {% if talk.current %}
+    <section class="card" id="ankuendigen">
+      <h2>{% trans "Im Fediverse ankündigen" %}</h2>
+      {% if talk.status_id %}
+        <p>{% trans "Der Vortrag ist angekündigt. Gespräch und Reaktionen sind verbunden." %}</p>
+        <p><a class="btn light" href="{{ talk.status_url }}" rel="noopener noreferrer">{% trans "Beitrag öffnen" %}</a></p>
+      {% else %}
+        <form method="post" action="{% url 'announce' talk.pk %}">
+          {% csrf_token %}
+          <label for="text">{% trans "Dein Beitrag" %}</label>
+          <textarea id="text" name="text" rows="4" maxlength="450">{{ announcement }}</textarea>
+          <p class="hint">
+            {% if identity %}{% blocktrans with acct=identity.acct %}Wird öffentlich mit deinem Konto @{{ acct }} gesendet.{% endblocktrans %}
+            {% else %}{% trans "Zum Senden verbindest du dein Fediverse-Konto." %}{% endif %}
+            {% trans "Der Link zum Vortrag ist immer enthalten." %}
+          </p>
+          <button class="btn" type="submit">{% trans "Öffentlich ankündigen" %}</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>{% trans "Fassungen" %}</h2>
+    <ul class="links">
+      {% for v in versions %}
+        <li>
+          {% if v.state == "published" %}
+            <a href="{% url 'version' talk.pk v.number %}">{% blocktrans with number=v.number %}Fassung {{ number }}{% endblocktrans %} · {{ v.title }}</a>
+            <small>{{ v.published_at|date:"SHORT_DATETIME_FORMAT" }}{% if v.pk == talk.current_id %} · {% trans "aktuell" %}{% endif %}</small>
+          {% else %}
+            <a href="{% url 'draft' v.pk %}">{% blocktrans with title=v.title %}Entwurf fortsetzen: {{ title }}{% endblocktrans %}</a>
+            {% if v.state == "failed" %}<small>{{ v.error }}</small>{% endif %}
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <details>
+      <summary>{% trans "Neue Fassung hochladen" %}</summary>
+      <p>{% trans "Frühere Folienlinks bleiben bei ihrer Fassung." %}</p>
+      {% url 'manage' talk.pk as action %}{% include "talks/_uploadform.html" with title=talk.current.title language=talk.current.language %}
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>{% trans "Material und Anfragen" %}</h2>
+    {% if offers %}{% include "talks/_requests.html" with own=True %}{% else %}<p>{% trans "Keine Anfragen." %}</p>{% endif %}
+    {% if talk.current %}<p class="hint">{% trans "Eigene Links ergänzt du direkt an der Folie unter „Material“." %}</p>{% endif %}
+  </section>
+
+  <details class="danger-zone">
+    <summary>{% trans "Vortrag zurückziehen …" %}</summary>
+    <form method="post" action="{% url 'manage' talk.pk %}">
+      {% csrf_token %}
+      <p>{% trans "Alle Fassungen und Folienlinks werden dauerhaft unzugänglich. Beiträge im Fediverse verwaltest du separat bei deinem Dienst." %}</p>
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> {% trans "Ja, diesen Vortrag zurückziehen." %}</label>
+      <button class="btn warn" type="submit" name="withdraw" value="1">{% trans "Zurückziehen" %}</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

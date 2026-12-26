@@ -1,0 +1,65 @@
+{% load i18n %}
+{% if standalone %}{% url 'conversation' talk.pk version.number slide.position as base_url %}{% else %}{% url 'slide' talk.pk version.number slide.position as base_url %}{% endif %}
+{% if not talk.status_id %}
+  <p>{% trans "Dieser Vortrag ist noch nicht im Fediverse angekündigt. Gespräch und Reaktionen beginnen mit der Ankündigung." %}</p>
+{% else %}
+  {% if failed %}
+    <p class="notice" role="alert">{% trans "Das Gespräch ist gerade nicht erreichbar." %} <a href="{{ talk.status_url }}" rel="noopener noreferrer">{% trans "Originalbeitrag öffnen" %}</a></p>
+  {% else %}
+    <p class="counts">
+      {% if thread.root.favourites is not None %}<span><b>{{ thread.root.favourites }}</b> {% trans "Likes" %}</span>{% endif %}
+      {% if thread.root.boosts is not None %}<span><b>{{ thread.root.boosts }}</b> {% trans "Boosts" %}</span>{% endif %}
+      <span><b>{{ comments }}</b> {% trans "Kommentare" %}</span>
+    </p>
+    <nav class="toggle" aria-label="{% trans 'Gesprächsausschnitt' %}">
+      <a class="btn light" href="{{ base_url }}#gespraech"{% if not show_all %} aria-current="true"{% endif %}>{% trans "Zu dieser Folie" %} ({{ slide_comments }})</a>
+      <a class="btn light" href="{{ base_url }}?alle=1#gespraech"{% if show_all %} aria-current="true"{% endif %}>{% trans "Ganzer Vortrag" %}</a>
+    </nav>
+    <ol class="thread">
+      {% for item in items %}
+        {% with post=item.post %}
+          <li class="post indent-{{ item.indent }}{% if item.is_image %} image-post{% endif %}">
+            <span class="avatar" aria-hidden="true">{{ post.name|default:post.acct|slice:":1"|upper }}</span>
+            <div>
+            <p class="byline">
+              <a href="{{ post.author_url }}" rel="noopener noreferrer"><strong>{{ post.name|default:post.acct }}</strong> @{{ post.acct }}</a>
+              {% if post.parent_acct %}<span>{% blocktrans with acct=post.parent_acct %}Antwort an @{{ acct }}{% endblocktrans %}</span>{% endif %}
+            </p>
+            {% if item.is_image %}<p class="tag">{% trans "Bildbeitrag zur Folie" %}</p>{% endif %}
+            {% if post.spoiler %}
+              <details><summary>{{ post.spoiler }}</summary>{{ post.text|linebreaks }}</details>
+            {% else %}
+              <div class="body">{{ post.text|linebreaks }}</div>
+            {% endif %}
+            <p class="meta">
+              {% if item.slide %}<a href="{% url 'slide' talk.pk item.slide.version.number item.slide.position %}">{% blocktrans with position=item.slide.position number=item.slide.version.number %}Folie {{ position }} · Fassung {{ number }}{% endblocktrans %}</a>
+              {% else %}<span>{% trans "Zum ganzen Vortrag" %}</span>{% endif %}
+              <a href="{{ post.url }}" rel="noopener noreferrer"><time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"SHORT_DATETIME_FORMAT" }}</time> · {% trans "Original" %}</a>
+              {% if post.favourites is not None %}<span>♥ {{ post.favourites }} {% trans "Likes" %}</span>{% endif %}
+              {% if post.boosts is not None %}<span>⟳ {{ post.boosts }} {% trans "Boosts" %}</span>{% endif %}
+            </p>
+            <a class="answer" href="{{ base_url }}?{% if show_all %}alle=1&amp;{% endif %}an={{ post.uri|urlencode:'' }}#gespraech">{% trans "Antworten" %}</a>
+            </div>
+          </li>
+        {% endwith %}
+      {% empty %}
+        <li class="empty">{% if show_all %}{% trans "Noch keine Beiträge." %}{% else %}{% trans "Noch keine Beiträge zu dieser Folie." %}{% endif %}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  <form class="replyform" method="post" action="{% url 'reply' talk.pk version.number slide.position %}">
+    {% csrf_token %}
+    <input type="hidden" name="parent" value="{% if target %}{{ target.uri }}{% elif failed %}{{ request.GET.an }}{% endif %}">
+    <input type="hidden" name="key" value="">
+    <label for="reply-text">{% if target %}{% blocktrans with acct=target.acct %}Antwort an @{{ acct }}{% endblocktrans %}{% else %}{% trans "Frage oder Kommentar zu dieser Folie" %}{% endif %}</label>
+    {% if target %}<p class="hint"><a href="{{ base_url }}{% if show_all %}?alle=1{% endif %}#gespraech">{% trans "Stattdessen neuen Beitrag schreiben" %}</a></p>{% endif %}
+    <textarea id="reply-text" name="text" rows="4" maxlength="2000" required>{{ prefill }}</textarea>
+    <p class="hint">
+      {% if identity %}{% blocktrans with acct=identity.acct %}Wird öffentlich mit deinem Konto @{{ acct }} gesendet.{% endblocktrans %}
+      {% else %}{% trans "Wird öffentlich mit deinem eigenen Fediverse-Konto gesendet. Du verbindest es im nächsten Schritt; dein Text bleibt erhalten." %}{% endif %}
+      {% if not has_image_post and not target %}{% trans "Der Link zu dieser Folie wird angehängt." %}{% endif %}
+    </p>
+    <button class="btn" type="submit">{% trans "Öffentlich senden" %}</button>
+  </form>
+{% endif %}

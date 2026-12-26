@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Meine Vorträge" %} · FediStage{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>{% trans "Meine Vorträge" %}</h1>
+  {% if entries %}<a class="btn" href="{% url 'upload' %}">{% trans "Neuen Vortrag hochladen" %}</a>{% endif %}
+</div>
+
+{% if entries %}
+  <ul class="hits">
+    {% for entry in entries %}
+      <li class="card hit">
+        {% if entry.talk.current %}
+          <a class="deck" href="{% url 'talk' entry.talk.pk %}"><img src="{% url 'slide-card' entry.talk.pk entry.talk.current.number 1 %}" alt="" width="1200" height="630" loading="lazy"></a>
+        {% else %}
+          <span class="badge">{% trans "Nur für dich" %}</span>
+        {% endif %}
+        <div>
+          {% if entry.talk.current %}
+            <h2><a href="{% url 'talk' entry.talk.pk %}">{{ entry.talk.current.title }}</a></h2>
+            <p class="kicker">{% blocktrans with number=entry.talk.current.number %}Fassung {{ number }} · öffentlich{% endblocktrans %}</p>
+          {% else %}
+            <h2>{{ entry.drafts.0.title|default:_("Entwurf") }}</h2>
+          {% endif %}
+          {% for draft in entry.drafts %}
+            <p><a href="{% url 'draft' draft.pk %}">{% blocktrans with title=draft.title %}Entwurf fortsetzen: {{ title }}{% endblocktrans %}</a>
+              {% if draft.state == "failed" %}<small>{{ draft.error }}</small>{% endif %}</p>
+          {% endfor %}
+          <p><a class="btn light" href="{% url 'manage' entry.talk.pk %}">{% trans "Verwalten" %}</a></p>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="card">
+    <h2>{% trans "Noch kein Vortrag." %}</h2>
+    <p>{% trans "PDF, PPTX oder ODP wählen, private Vorschau ansehen, veröffentlichen." %}</p>
+    <p><a class="btn" href="{% url 'upload' %}">{% trans "Ersten Vortrag hochladen" %}</a></p>
+  </div>
+{% endif %}
+
+{% if requests %}
+  <section class="card" id="anfragen">
+    <h2>{% trans "Anfragen" %}</h2>
+    {% include "talks/_requests.html" with offers=requests own=True %}
+  </section>
+{% endif %}
+{% if sent %}
+  <section class="card" id="vorschlaege">
+    <h2>{% trans "Meine Vorschläge" %}</h2>
+    {% include "talks/_requests.html" with offers=sent own=False %}
+  </section>
+{% endif %}
+{% endblock %}

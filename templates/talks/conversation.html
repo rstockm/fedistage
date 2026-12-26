@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Gespräch" %} · {{ version.title }} · FediStage{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p><a class="back" href="{% url 'slide' talk.pk version.number slide.position %}">{% trans "← Zurück zur Folie" %}</a></p>
+  <h1>{% trans "Gespräch" %}</h1>
+  <p>{{ version.title }} · {% blocktrans with position=slide.position number=version.number %}Folie {{ position }} · Fassung {{ number }}{% endblocktrans %}</p>
+  <div id="gespraech" class="card">{% include "talks/_conversation.html" with standalone=True %}</div>
+</section>
+{% endblock %}

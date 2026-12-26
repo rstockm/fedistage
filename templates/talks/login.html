@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Konto verbinden" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p class="kicker">{% trans "Fediverse-Anmeldung" %}</p>
+  <h1>{% trans "Dein Konto genügt." %}</h1>
+  <div class="card">
+    <p>
+      {% if need == "offer" %}{% trans "Dein Dienst bestätigt nur dein Profil, damit die Vortragenden sehen, von wem der Vorschlag kommt. Keine Schreibrechte." %}
+      {% elif need == "like" %}{% trans "Für „Gefällt mir“ fragt FediStage dein Profil, die Suche nach dem Beitrag und das Recht zu favorisieren an." %}
+      {% elif need == "boost" %}{% trans "Zum Boosten fragt FediStage dein Profil, die Suche nach dem Beitrag und das Recht, in deinem Namen zu posten, an." %}
+      {% elif need == "reply" %}{% trans "Zum Antworten fragt FediStage dein Profil, die Suche nach dem Beitrag und das Recht, in deinem Namen zu posten, an." %}
+      {% elif need == "announce" %}{% trans "Zum Ankündigen fragt FediStage dein Profil und das Recht, in deinem Namen zu posten, an." %}
+      {% elif need == "image" %}{% trans "Für den Bildbeitrag fragt FediStage dein Profil und das Recht, in deinem Namen zu posten und Bilder hochzuladen, an." %}
+      {% else %}{% trans "Zum Verwalten deiner Vorträge bestätigt dein Dienst nur dein Profil. Keine Schreibrechte." %}{% endif %}
+    </p>
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <input type="hidden" name="need" value="{{ need }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label for="account">{% trans "Dein Fediverse-Konto" %}</label>
+      <input id="account" type="text" name="account" value="{{ account }}" required autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="account-help" data-account>
+      <p class="hint" id="account-help">{% trans "Deine Adresse (@name@server) oder der Link zu deinem Profil" %}</p>
+      <button class="btn" type="submit" data-continue="{% trans 'Weiter bei %s' %}">{% trans "Weiter zu deinem Dienst" %}</button>
+    </form>
+    <p class="hint">{% trans "Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen Server." %}</p>
+  </div>
+  <p><a href="{% url 'home' %}">{% trans "Abbrechen und weiter lesen" %}</a></p>
+</section>
+{% endblock %}

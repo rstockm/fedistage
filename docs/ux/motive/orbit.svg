@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" fill="#fff4dd">
+  <defs>
+    <linearGradient id="sky" x2=".3" y2="1">
+      <stop stop-color="#071424"/><stop offset=".67" stop-color="#17375f"/><stop offset="1" stop-color="#5595b3"/>
+    </linearGradient>
+    <radialGradient id="earth" cx=".49" cy=".52" r=".53">
+      <stop stop-color="#020615"/><stop offset=".88" stop-color="#061632"/>
+      <stop offset=".95" stop-color="#1d4b77"/><stop offset=".99" stop-color="#6ed4eb"/><stop offset="1" stop-color="#ffda98"/>
+    </radialGradient>
+    <pattern id="skyline" width="119" height="68" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="30" r=".8"/><circle cx="97" cy="33" r=".8"/><circle cx="85" cy="29" r=".7"/>
+      <circle cx="51" cy="65" r="1"/><circle cx="82" cy="12" r="1.6"/>
+    </pattern>
+    <pattern id="cells" width="12" height="18" patternUnits="userSpaceOnUse">
+      <rect width="12" height="18" fill="#182246"/><path d="M12 0H0V18" fill="none" stroke="#87cce3" stroke-width="1.6"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="405" fill="url(#sky)"/>
+  <rect width="720" height="405" fill="url(#skyline)"/>
+  <circle cx="525" cy="963" r="755" fill="url(#earth)" stroke="#ffbb74" stroke-width="3"/>
+  <path d="M-56 327Q637-73 770 144" fill="none" stroke="#fed0a3" stroke-width="2" stroke-dasharray="6 10"/>
+  <g transform="translate(530 130) rotate(-27)">
+    <path d="M-50 0H50" stroke="#ec8652" stroke-width="8"/>
+    <path d="M-157-36h116v72h-116zm201 0h114v72H44z" stroke="#a4ccdf" stroke-width="4" fill="url(#cells)"/>
+    <path d="M-26-32h55v65h-55" fill="#fd9c42"/>
+    <path d="M1-32h27v65H1zm-27 65h54L18 47h-34" fill="#cf5835"/>
+    <path d="M-36 47q36 39 72 0"/>
+    <path d="M0 52v32m-10-118v-34" stroke="#fff1d2" stroke-width="4"/>
+  </g>
+  <g font-family="Arial,sans-serif">
+    <text x="42" y="79" font-size="29" letter-spacing="9">NACHTSCHICHT</text>
+    <text x="37" y="151" font-size="70" font-weight="bold" letter-spacing="-3">IM ORBIT</text>
+  </g>
+</svg>

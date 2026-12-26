@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405">
+  <defs>
+    <g id="pen">
+      <ellipse rx="228" ry="78"/><ellipse rx="228" ry="78" transform="rotate(4)"/>
+      <ellipse rx="228" ry="78" transform="rotate(8)"/><ellipse rx="228" ry="78" transform="rotate(12)"/>
+      <ellipse rx="228" ry="78" transform="rotate(16)"/>
+    </g>
+  </defs>
+  <rect width="720" height="405" fill="#16151f"/>
+  <g transform="translate(567 231)" fill="none" stroke-width="2">
+    <use href="#pen" stroke="#81f6ed"/><use href="#pen" transform="rotate(20)" stroke="#6bafff"/>
+    <use href="#pen" transform="rotate(40)" stroke="#9772fa"/><use href="#pen" transform="rotate(60)" stroke="#d872fa"/>
+    <use href="#pen" transform="rotate(80)" stroke="#ff81ab"/><use href="#pen" transform="rotate(100)" stroke="#fb8182"/>
+    <use href="#pen" transform="rotate(120)" stroke="#fdd283"/><use href="#pen" transform="rotate(140)" stroke="#f0eb98"/>
+    <use href="#pen" transform="rotate(160)" stroke="#adffcb"/>
+  </g>
+  <g font-family="monospace" fill="#e1fff9">
+    <text x="39" y="70" fill="#85efcd" font-size="22">01 / PLOTTER</text>
+    <text x="36" y="146" font-size="54" letter-spacing="-3">Maschinen,<tspan x="36" dy="60">die</tspan><tspan x="36" dy="60">zeichnen</tspan></text>
+    <text x="39" y="352" font-size="38" fill="#85efcd">&gt;_</text>
+  </g>
+</svg>

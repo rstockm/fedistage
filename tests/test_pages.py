@@ -1,0 +1,166 @@
+"""The pages render from ORM data and keep the public promises."""
+
+from datetime import UTC, datetime
+from types import SimpleNamespace
+
+import pytest
+from django.contrib.auth import get_user_model
+from PIL import Image
+
+from apps.talks import conversations, publishing, storage
+from apps.talks.models import MaterialOffer, Slide, Talk, Version
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def files(settings, tmp_path):
+    settings.FILES_DIR = tmp_path / "files"
+
+
+@pytest.fixture
+def owner():
+    return get_user_model().objects.create(username="lea@social.example")
+
+
+def make_version(talk, title="Licht über dem Hackspace", texts=("Titel", "Polarlicht am Dach"), publish=True):
+    version = Version.objects.create(talk=talk, title=title, source_name="a.pdf", state=Version.State.READY)
+    storage.version_dir(version).mkdir(parents=True)
+    for position, text in enumerate(texts, start=1):
+        Slide.objects.create(version=version, position=position, text=text)
+        Image.new("RGB", (16, 9)).save(storage.image_path(version, position))
+        Image.new("RGB", (1200, 630)).save(storage.card_path(version, position))
+    return publishing.publish(version) if publish else version
+
+
+@pytest.fixture
+def talk(owner):
+    talk = Talk.objects.create(owner=owner)
+    make_version(talk)
+    talk.refresh_from_db()
+    return talk
+
+
+def announce(talk):
+    talk.status_base, talk.status_id = "https://social.example", "1"
+    talk.status_uri = talk.status_url = "https://social.example/@lea/1"
+    talk.save()
+
+
+def html(response, status=200):
+    assert response.status_code == status
+    return response.content.decode()
+
+
+def test_player_has_open_graph_data(client, talk, settings):
+    page = html(client.get(f"/p/{talk.pk}/v/1/s/2/"))
+    url = f"{settings.PUBLIC_ORIGIN}/p/{talk.pk}/v/1/s/2/"
+    assert f'<meta property="og:url" content="{url}">' in page
+    assert f'<meta property="og:image" content="{url}card.png">' in page
+    assert f'<link rel="canonical" href="{url}">' in page
+    assert 'content="summary_large_image"' in page
+    assert "Folie 2 von 2 · Fassung 1" in page
+    assert "Polarlicht am Dach" in page
+    assert f'href="/p/{talk.pk}/v/1/s/1/"' in page
+    assert "noch nicht im Fediverse angekündigt" in page
+    assert " style=" not in page
+
+
+def test_old_version_link_survives_a_new_version(client, talk):
+    make_version(talk, texts=("Titel", "Neu", "Polarlicht"))
+    old = html(client.get(f"/p/{talk.pk}/v/1/s/2/"))
+    assert "Polarlicht am Dach" in old
+    assert "Du siehst eine ältere Fassung." in old
+    assert "Folie 1 von 3 · Fassung 2" in html(client.get(f"/p/{talk.pk}/"))
+
+
+def test_search_and_listings(client, talk):
+    assert f"/p/{talk.pk}/v/1/s/2/card.png" in html(client.get("/", {"q": "Polarlicht"}))
+    assert "Nichts gefunden" in html(client.get("/", {"q": "Unsinn"}))
+    assert "Licht über dem Hackspace" in html(client.get("/"))
+    assert "Licht über dem Hackspace" in html(client.get("/u/lea@social.example/"))
+    html(client.get("/u/niemand/"), 404)
+
+
+def test_withdrawn_talk_is_gone(client, talk):
+    publishing.withdraw(talk)
+    for path in (f"/p/{talk.pk}/", f"/p/{talk.pk}/v/1/s/2/"):
+        assert "Vortrag zurückgezogen" in html(client.get(path), 410)
+    assert client.get(f"/p/{talk.pk}/v/1/s/2/card.png").status_code == 410
+
+
+def test_draft_is_private(client, owner):
+    version = make_version(Talk.objects.create(owner=owner), publish=False)
+    path = f"/entwurf/{version.pk}/"
+    assert client.get(path).status_code == 302
+    client.force_login(get_user_model().objects.create(username="sam@other.example"))
+    assert client.get(path).status_code == 404
+    assert client.get(f"{path}bild/1.png").status_code == 404
+    client.force_login(owner)
+    page = html(client.get(path))
+    assert 'name="alt-2"' in page and 'name="rights"' in page and 'name="publish"' in page
+    Version.objects.filter(pk=version.pk).update(state=Version.State.PROCESSING)
+    assert f'data-poll="{path}status/"' in html(client.get(path))
+    Version.objects.filter(pk=version.pk).update(state=Version.State.FAILED, error="Kaputt.")
+    assert "Kaputt." in html(client.get(path))
+
+
+def test_owner_pages(client, owner, talk):
+    MaterialOffer.objects.create(
+        talk=talk, sender_acct="robin@video.example", sender_url="https://video.example/@robin",
+        link="https://video.example/w/1",
+    )  # fmt: skip
+    client.force_login(owner)
+    assert "robin@video.example" in html(client.get("/meine/"))
+    page = html(client.get(f"/p/{talk.pk}/verwalten/"))
+    assert 'value="accept"' in page and 'name="withdraw"' in page and 'name="confirm"' in page
+    assert 'name="text"' in page
+    assert 'name="file"' in html(client.get("/hochladen/"))
+    client.force_login(get_user_model().objects.create(username="neu@other.example"))
+    assert "Ersten Vortrag hochladen" in html(client.get("/meine/"))
+
+
+def test_login_explains_the_requested_right(client):
+    page = html(client.get("/login/", {"need": "image", "next": "/meine/"}))
+    assert 'name="account"' in page and 'value="image"' in page
+    assert "Bilder hochzuladen" in page
+    assert "Kein Passwort bei FediStage" in page
+
+
+def test_conversation(client, talk, monkeypatch):
+    announce(talk)
+    reply = SimpleNamespace(
+        uri="https://other.example/s/2", url="https://other.example/@sam/2", acct="sam@other.example",
+        name="Sam", author_url="https://other.example/@sam", text="Sichtbar?\n<b>x</b>", spoiler="",
+        created_at=datetime(2026, 1, 1, tzinfo=UTC), favourites=3, boosts=None, depth=1,
+        parent_uri=talk.status_uri, parent_acct="lea@social.example", image_alt="",
+    )  # fmt: skip
+    root = SimpleNamespace(acct="lea@social.example", uri=talk.status_uri, favourites=7, boosts=2)
+    thread = SimpleNamespace(root=root, replies=[reply])
+    monkeypatch.setattr(conversations, "load", lambda talk: (thread, False))
+
+    player = html(client.get(f"/p/{talk.pk}/v/1/s/1/?alle=1&an={reply.uri}"))
+    assert "gespraech/?alle=1&amp;an=https%3A%2F%2Fother.example%2Fs%2F2" in player
+    assert 'value="like"' in player and 'value="boost"' in player
+
+    path = f"/p/{talk.pk}/v/1/s/1/gespraech/"
+    fragment = html(client.get(path, {"alle": "1", "an": reply.uri}, headers={"X-Fragment": "1"}))
+    assert "<html" not in fragment
+    assert "Antwort an @lea@social.example" in fragment
+    assert "&lt;b&gt;x&lt;/b&gt;" in fragment
+    assert f'name="parent" value="{reply.uri}"' in fragment
+    assert "@sam@other.example" in fragment
+    assert "Noch keine Beiträge zu dieser Folie." in html(client.get(path))
+
+    monkeypatch.setattr(conversations, "load", lambda talk: (None, True))
+    failed = html(client.get(path, headers={"X-Fragment": "1"}))
+    assert talk.status_url in failed and 'name="text"' in failed
+
+
+def test_english_interface(client, talk):
+    english = {"Accept-Language": "en"}
+    page = html(client.get(f"/p/{talk.pk}/v/1/s/2/", headers=english))
+    assert '<html lang="en">' in page
+    assert "Slide 2 of 2 · Version 1" in page
+    assert "Suggest material" in page
+    assert "Upload" in html(client.get("/", headers=english))

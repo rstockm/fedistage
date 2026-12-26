@@ -1,0 +1,10 @@
+.venv/
+var/
+__pycache__/
+*.mo
+*.env
+.pytest_cache/
+.ruff_cache/
+staticfiles/
+# Pitchmaterial: erst nach Prüfung veröffentlichen
+40C3/

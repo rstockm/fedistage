@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  FediStage macht erlebbar, wie freie Dienste mit vorhandenen Konten zusammenarbeiten.
+  Ein Gespräch je Vortrag, feste Folienzitate mit Vorschau und zugehörigen Antwortzweigen.
+  Likes und Boosts gelten der Präsentation. PeerTube und Pixelfed bleiben Quelle ihrer Medien.
+  Schreibe auf Deutsch; OpenSpec-Überschriften, MUST/SHALL, WHEN/THEN und Bezeichner bleiben englisch.
+  Projektplan: docs/projektplan.md. Entscheidungen: docs/adr/. Nur Accepted ist verbindlich.
+  KISS: Eine Vorführung mit zwei Heimservern entscheidet über den MVP. Sonderfälle erst bei belegtem Bedarf.
+  Zuerst eine kompatible OAuth-Anmeldung und die öffentliche Unterhaltung am Vortragsbeitrag der Person nutzen.
+  Der Heimdienst übernimmt ActivityPub. Keine eigene Zustellung, keine zweite lokale Diskussion.
+  Nutzerwege zuerst als Text prüfen. Die responsive Oberfläche später auf echten Geräten erproben.
+  Durchgehend dunkle Oberfläche, unabhängig vom Systemdesign. Farben der Folien unverändert lassen.
+  Plattformneutrale Service App mit gemeinsamen Paketen, Einstellungen und Startkommandos.
+  Dokumentierte Betriebswege für erfahrene Admins, zunächst Linux und Cloudron. Eigene Instanz per Cloudron CLI.
+  GitHub ist das vollständige Entwicklungsrepo und die gemeinsame Quelle für Erstinstallation und Updates.
+  Jede Instanz arbeitet unabhängig. Lokale Beiträge ohne Docker, Cloudron-Zugang oder Secrets.
+  Publikum liest anonym und reagiert mit bestehender Identität ohne eigene Registrierung bei FediStage.
+  Keine lokalen Passwörter. Anmeldung und freiwillige Schreibfreigabe getrennt behandeln.
+  MVP-Plan: lokale App-Dateien und SQLite. Nur synthetische Testdaten bis zur Betriebsfreigabe.
+  Öffentlicher Pilot und Betriebsabnahme sind separate Schritte.
+rules:
+  proposal:
+    - Beschreibe den Nutzen an einem konkreten Vortrag und grenze Nicht-Ziele ab.
+  specs:
+    - Beschreibe beobachtbares Verhalten mit Erfolgsfall und relevanten Fehler- oder Missbrauchsfällen.
+  design:
+    - Verlinke betroffene ADRs. Benenne Rechte, Datenfluss, Ausfallverhalten und Verifikation.
+  tasks:
+    - Schneide Beiträge so klein, dass sie einzeln überprüfbar sind. Nenne je Aufgabe einen Nachweis.
+    - Trenne lokale Arbeit von ausdrücklich freizugebenden Betriebsaktionen.

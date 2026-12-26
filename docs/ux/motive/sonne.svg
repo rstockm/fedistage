@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" fill="#ffe5ae">
+  <defs>
+    <radialGradient id="fire">
+      <stop offset=".48" stop-color="#fff5a2"/><stop offset=".52" stop-color="#ffac46"/>
+      <stop offset=".68" stop-color="#ff5220"/><stop offset="1" stop-color="#cb2616" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="wind" x="-.35" y="-.35" width="1.7" height="1.7">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .024" numOctaves="5" result="cloud"/>
+      <feDisplacementMap in="SourceGraphic" in2="cloud" scale="99" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="720" height="405" fill="#d7351b"/>
+  <circle cx="566" cy="214" r="340" fill="url(#fire)" filter="url(#wind)"/>
+  <g stroke="#ffe398" fill="none" filter="url(#wind)">
+    <circle cx="566" cy="214" r="170" stroke-width="16"/>
+    <circle cx="566" cy="214" r="194" stroke-width="4"/>
+    <path d="M408 174C325 83 399 5 475 98M457 333C341 309 344 161 427 256M534 77Q583-47 677 105" stroke-width="4"/>
+  </g>
+  <circle cx="566" cy="214" r="153" fill="#290f17"/>
+  <circle cx="566" cy="214" r="152" fill="#100f17" stroke="#fff49d" stroke-width="3"/>
+  <path d="M452 117 466 97 453 88 471 95 491 78 477 98 488 107 472 102" fill="#fff5aa"/>
+  <g font-family="Arial, sans-serif" font-weight="900">
+    <text x="40" y="63" font-size="16" letter-spacing="4">WELTRAUMWETTER</text>
+    <text x="38" y="155" font-size="75" letter-spacing="-5">Wenn die<tspan x="38" dy="71">Sonne</tspan><tspan x="38" dy="71">stürmt.</tspan></text>
+    <path d="M42 345h65v6H42z"/>
+  </g>
+</svg>

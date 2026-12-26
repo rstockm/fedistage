@@ -1,0 +1,134 @@
+from django.conf import settings
+from django.db import connection
+from django.http import FileResponse, HttpResponse, HttpResponseNotModified
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+
+from . import access, conversations, search, storage
+from .models import MaterialOffer, Slide, SlidePost, Talk
+
+
+def _published():
+    return (
+        Talk.objects.filter(withdrawn_at__isnull=True, current__isnull=False)
+        .select_related("current", "owner")
+        .order_by("-current__published_at")
+    )
+
+
+def home(request):
+    query = request.GET.get("q", "").strip()[:200]
+    hits = None
+    if query:
+        ids = search.search(query)
+        found = Slide.objects.select_related("version__talk").in_bulk(ids)
+        hits = [found[pk] for pk in ids if pk in found and not found[pk].version.talk.withdrawn_at]
+    return render(request, "talks/home.html", {"query": query, "hits": hits, "talks": _published()})
+
+
+def profile(request, acct):
+    talks = _published().filter(owner__username=acct)
+    if not talks:
+        return render(request, "talks/profile.html", {"acct": acct, "talks": []}, status=404)
+    return render(request, "talks/profile.html", {"acct": acct, "talks": talks})
+
+
+def player(request, talk_id, number=None, position=1):
+    try:
+        talk, version, slide = access.public_slide(talk_id, number, position) if number else _current(talk_id)
+    except access.Gone:
+        return access.gone_response(request)
+    total = version.slides.count()
+    args = [talk.pk, version.number]
+    drafts = request.session.get("drafts", {})
+    offers = MaterialOffer.objects.filter(talk=talk, state=MaterialOffer.State.ACCEPTED)
+    context = {
+        "talk": talk,
+        "version": version,
+        "slide": slide,
+        "total": total,
+        "previous": reverse("slide", args=[*args, position - 1]) if position > 1 else None,
+        "next": reverse("slide", args=[*args, position + 1]) if position < total else None,
+        "permalink": settings.PUBLIC_ORIGIN + reverse("slide", args=[*args, slide.position]),
+        "card_url": settings.PUBLIC_ORIGIN + reverse("slide-card", args=[*args, slide.position]),
+        "talk_offers": [o for o in offers if o.slide_id is None],
+        "slide_offers": [o for o in offers if o.slide_id == slide.pk],
+        "image_post": slide.posts.filter(kind=SlidePost.Kind.IMAGE).first(),
+        "owner": access.is_owner(request, talk),
+        "outdated": talk.current_id != version.pk,
+        "reacted": request.session.get("reacted", {}).get(str(talk.pk), {}),
+        "offer_draft": drafts.get(f"offer:{slide.pk}", ""),
+        "offer_scope": drafts.get(f"offer-scope:{slide.pk}", "slide"),
+    }
+    return render(request, "talks/player.html", context)
+
+
+def _current(talk_id):
+    talk, version = access.public_version(talk_id)
+    return talk, version, get_object_or_404(Slide, version=version, position=1)
+
+
+def conversation(request, talk_id, number, position):
+    """HTML fragment (or standalone page without script) with counts and the thread."""
+    try:
+        talk, version, slide = access.public_slide(talk_id, number, position)
+    except access.Gone:
+        return access.gone_response(request)
+    thread, failed = conversations.load(talk)
+    items = conversations.annotate(talk, thread) if thread else []
+    show_all = request.GET.get("alle") == "1"
+    visible = items if show_all else [i for i in items if i["slide"] and i["slide"].pk == slide.pk]
+    drafts = request.session.get("drafts", {})
+    reply_to = request.GET.get("an", "")
+    target = next((i["post"] for i in items if i["post"].uri == reply_to), None)
+    presenter = thread.root if thread else None
+    mentions = []
+    if target:
+        mentions.append(target.acct)
+    if presenter and presenter.acct not in mentions:
+        mentions.append(presenter.acct)
+    me = (request.session.get("identity") or {}).get("acct")
+    prefill = drafts.get(f"reply:{slide.pk}:{reply_to}") or "".join(f"@{m} " for m in mentions if m != me)
+    template = "talks/_conversation.html" if request.headers.get("X-Fragment") else "talks/conversation.html"
+    context = {
+        "talk": talk,
+        "version": version,
+        "slide": slide,
+        "thread": thread,
+        "failed": failed,
+        "items": visible,
+        "show_all": show_all,
+        "comments": conversations.comment_count(items),
+        "slide_comments": conversations.comment_count(visible),
+        "target": target,
+        "prefill": prefill,
+        "reacted": request.session.get("reacted", {}).get(str(talk.pk), {}),
+        "has_image_post": slide.posts.filter(kind=SlidePost.Kind.IMAGE).exists(),
+    }
+    return render(request, template, context)
+
+
+def slide_image(request, talk_id, number, position, kind):
+    try:
+        _, version, slide = access.public_slide(talk_id, number, position)
+    except access.Gone:
+        return HttpResponse(status=410)
+    etag = f'"{version.pk.hex}-{slide.position}-{kind}"'
+    if request.headers.get("If-None-Match") == etag:
+        response = HttpResponseNotModified()
+    else:
+        path = (storage.card_path if kind == "card" else storage.image_path)(version, slide.position)
+        response = FileResponse(path.open("rb"), content_type="image/png")
+    response["ETag"] = etag
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+def health(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM talks_talk")
+        ok = settings.FILES_DIR.is_dir()
+    except Exception:  # health endpoint must not leak details
+        ok = False
+    return HttpResponse("ok" if ok else "unavailable", status=200 if ok else 503, content_type="text/plain")

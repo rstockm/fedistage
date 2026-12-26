@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" fill="#fcd9ad">
+  <rect width="720" height="405" fill="#3c2141"/>
+  <circle cx="527" cy="199" r="159" fill="#f7a359"/>
+  <circle cx="527" cy="199" r="181" fill="none" stroke="#efa262" stroke-width="2" stroke-dasharray="2 7"/>
+  <path d="m0 342 123-42 63 17 113-31 67 21 222-87 132 48v137H0" fill="#c45146"/>
+  <path d="m0 371 145-42 58 11 67-19 150 22 119-44 97 4 84-36v138H0" fill="#842f48"/>
+  <path d="M0 375q270 32 518-64l202 37v57H0" fill="#211935"/>
+  <g fill="#211935" stroke="#211935">
+    <path d="m472 340 74-167 58 166m-58-166v162" stroke-width="12" fill="none"/>
+    <g transform="translate(536 153) rotate(-32)">
+      <path d="M-84-30H96v60H-84zm-25 16h31v27h-31zm-30-10h31V4h-31z"/>
+      <path d="M62-30v60M76-30v60M-58-30v60" fill="none" stroke="#db7248" stroke-width="6"/>
+      <rect x="94" y="-35" width="13" height="70"/>
+    </g>
+    <circle cx="544" cy="187" r="12" fill="#e67141"/>
+  </g>
+  <path d="m357 23 5 23 23 6-23 4-5 23-5-23-23-4 23-6Zm314 133 4 19 17 3-17 4-4 18-3-18-19-4 19-3Z"/>
+  <text x="39" y="117" font-family="Georgia,serif" font-size="83" font-weight="bold" letter-spacing="-4">Kleine<tspan x="39" dy="66" font-size="63">Sternwarte</tspan></text>
+  <text x="44" y="229" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">ZUM SELBERBAUEN</text>
+</svg>

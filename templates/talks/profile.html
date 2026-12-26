@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}@{{ acct }} · FediStage{% endblock %}
+{% block content %}
+<p class="kicker">{% trans "Profil" %}</p>
+<h1>@{{ acct }}</h1>
+{% if talks %}
+  {% include "talks/_grid.html" %}
+{% else %}
+  <p>{% trans "Hier gibt es keine veröffentlichten Vorträge." %}</p>
+  <p><a href="{% url 'home' %}">{% trans "Vorträge entdecken" %}</a></p>
+{% endif %}
+{% endblock %}

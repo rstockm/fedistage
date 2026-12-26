@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if query %}{% blocktrans %}Suche: {{ query }}{% endblocktrans %} · {% endif %}FediStage{% endblock %}
+{% block content %}
+{% if query %}
+  <p><a class="back" href="{% url 'home' %}">{% trans "← Alle Vorträge" %}</a></p>
+  <h1>{% blocktrans %}„{{ query }}“{% endblocktrans %}</h1>
+  <p>{% blocktrans count n=hits|length %}{{ n }} Folie gefunden{% plural %}{{ n }} Folien gefunden{% endblocktrans %}</p>
+  <ul class="hits">
+    {% for hit in hits %}
+      <li class="card hit">
+        <a class="deck" href="{% url 'slide' hit.version.talk_id hit.version.number hit.position %}">
+          <img src="{% url 'slide-card' hit.version.talk_id hit.version.number hit.position %}" alt="{{ hit.alt_text }}" width="1200" height="630" loading="lazy">
+        </a>
+        <div>
+          <p class="kicker">{% blocktrans with position=hit.position number=hit.version.number %}Folie {{ position }} · Fassung {{ number }}{% endblocktrans %}</p>
+          <h2><a href="{% url 'slide' hit.version.talk_id hit.version.number hit.position %}">{{ hit.version.title }}</a></h2>
+          <p>{{ hit.text|truncatewords:30 }}</p>
+        </div>
+      </li>
+    {% empty %}
+      <li class="card">{% trans "Nichts gefunden. Versuche ein kürzeres Wort." %}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <h1>{% trans "Vorträge" %}</h1>
+  {% if talks %}
+    {% include "talks/_grid.html" %}
+  {% else %}
+    <div class="card">
+      <p>{% trans "Noch ist kein Vortrag veröffentlicht." %}</p>
+      <p><a class="btn" href="{% url 'upload' %}">{% trans "Ersten Vortrag hochladen" %}</a></p>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

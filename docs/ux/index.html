@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="robots" content="noindex">
+  <title>FediStage · Klickmodell mit Beispieldaten</title>
+  <link rel="icon" href="motive/lea.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="ansichten.css">
+</head>
+<body>
+  <svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081236"/><stop offset=".65" stop-color="#153562"/><stop offset="1" stop-color="#cb71b1"/></linearGradient>
+      <linearGradient id="veil" x2=".8" y2="1"><stop stop-color="#52dbcd" stop-opacity="0"/><stop offset=".58" stop-color="#11ebd8" stop-opacity=".4"/><stop offset="1" stop-color="#bcff90"/></linearGradient>
+      <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#6555f5" stop-opacity="0"/><stop offset="1" stop-color="#44ffc0" stop-opacity=".91"/></linearGradient>
+      <pattern id="stars" width="147" height="123" patternUnits="userSpaceOnUse" fill="white">
+        <circle cx="18" cy="21" r="1.2"/><circle cx="39" cy="79" r=".7"/><circle cx="97" cy="33" r=".8"/><circle cx="87" cy="100" r="1.3"/><circle cx="134" cy="89" r=".6"/>
+      </pattern>
+      <symbol id="aurora" viewBox="0 0 720 405">
+        <rect width="720" height="405" fill="url(#sky)"/>
+        <path d="M56 326Q370 238 373 101T533 -20H752V39C497 26 695 228 56 326" fill="url(#veil)"/>
+        <path d="M110 358C600 292 413 136 750 129V-20H566C480 204 474 243 110 358" fill="url(#glow)"/>
+        <path d="M195 310C646 188 384 36 752 -5V-42H504C493 124 444 229 195 310" fill="url(#glow)"/>
+        <path d="M0 130Q89 304 368 310Q141 290 0 211" fill="url(#glow)" opacity=".6"/>
+        <rect width="720" height="300" fill="url(#stars)" opacity=".8"/>
+        <path d="M0 307L73 272 146 293 176 284 300 337 484 274 537 292 645 239 720 281V405H0" fill="#263859"/>
+        <path d="M0 294L117 325 145 315 328 360 420 317 510 323 720 267V405H0" fill="#101c3e"/>
+        <path d="M0 323 Q340 390 720 307V405H0" fill="#080f2b"/>
+        <path d="M473 361V310L510 284 550 310V361" fill="#080f2b"/>
+        <path d="M459 316L510 280 558 315M517 316L553 290V270" stroke="#080f2b" stroke-width="8" fill="none"/>
+        <path d="M483 314h12v15h-12zM501 314h12v15h-12zM520 314h12v15h-12z" fill="#ffda76"/>
+        <path d="M558 254L551 211 547 254 512 260 547 264 552 298 557 264 591 260" fill="#fffad4"/>
+      </symbol>
+      <symbol id="radio" viewBox="0 0 720 405">
+        <rect width="720" height="405" fill="#ffd367"/>
+        <circle cx="584" cy="285" r="209" fill="#fd6139"/>
+        <g transform="translate(60 0)" fill="none" stroke="#211535" stroke-width="3">
+          <circle cx="512" cy="261" r="47"/><circle cx="512" cy="261" r="73"/><circle cx="512" cy="261" r="99"/><circle cx="512" cy="261" r="125"/>
+          <circle cx="512" cy="261" r="151"/><circle cx="512" cy="261" r="177"/><circle cx="512" cy="261" r="203"/><circle cx="512" cy="261" r="229"/>
+        </g>
+        <path d="M0 331H117L135 310 150 351 176 273 204 376 243 243 265 315 296 289H369L393 263H572" stroke="#211535" stroke-width="9" fill="none"/>
+        <circle cx="572" cy="261" r="20" fill="#211535"/>
+      </symbol>
+      <symbol id="fediverse" viewBox="0 0 44 44">
+        <g fill="none" stroke-width="3.1" stroke-linejoin="round">
+          <path d="M6 17 22 5l6 17" stroke="#ffd076"/><path d="m22 5 17 12-16 12" stroke="#77e5f2"/>
+          <path d="m39 17-7 20-16-12" stroke="#67e4b7"/><path d="M32 37H11l6-18" stroke="#c198ff"/>
+          <path d="M11 37 5 17h19" stroke="#ff799d"/>
+        </g>
+        <circle cx="22" cy="5" r="5" fill="#ffd076"/><circle cx="39" cy="17" r="5" fill="#77e5f2"/>
+        <circle cx="32" cy="37" r="5" fill="#67e4b7"/><circle cx="11" cy="37" r="5" fill="#c198ff"/>
+        <circle cx="5" cy="17" r="5" fill="#ff799d"/>
+      </symbol>
+      <symbol id="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2 4 4-4 4m4-4H6a3 3 0 0 0-3 3v5m8 8-4-4 4-4m-4 4h11a3 3 0 0 0 3-3v-5"/></symbol>
+      <symbol id="like" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22C9 19 1 14 1 8A6 6 0 0 1 12 5A6 6 0 0 1 23 8C23 14 15 19 12 22Z"/></symbol>
+      <symbol id="kommentar" viewBox="0 0 24 24" fill="currentColor"><path d="M5 18C-3 11 2 2 12 2c6 0 11 4 11 9 0 6-6 10-13 9l-7 3Z"/></symbol>
+      <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 17 3-7 7-3-3 7Z"/></symbol>
+      <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.4"/></symbol>
+    </defs>
+  </svg>
+
+  <aside class="guide" aria-label="Klickmodell: Beispielsituation wählen">
+    <strong>Klickmodell <span>· Beispieldaten</span></strong>
+    <nav><a href="#profil">Profil</a><a href="#entdecken">Entdecken</a><a href="#meine">Meine Vorträge</a><a href="#moderation">Moderation</a></nav>
+    <label><input id="motion" type="checkbox" checked> Animation</label>
+  </aside>
+  <header>
+    <nav class="bar" aria-label="Hauptnavigation">
+      <a class="brand" href="#entdecken"><svg aria-hidden="true"><use href="#fediverse"/></svg>FediStage</a>
+      <a href="#entdecken" class="explore" aria-label="Entdecken"><svg class="icon" aria-hidden="true"><use href="#compass"/></svg><span>Entdecken</span></a>
+      <span class="space"></span>
+      <a href="#meine" class="owner">Meine Vorträge</a>
+      <a href="#moderation" class="mod">Meldungen</a>
+      <a href="#login" class="guest"><span class="long">Mit Fediverse anmelden</span><span class="short">Anmelden</span></a>
+      <a href="#hochladen" class="btn owner"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg><span class="label">Hochladen</span></a>
+      <a href="#start" class="btn guest"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg><span class="label">Hochladen</span></a>
+      <a href="#konto" class="avatar owner" aria-label="Kontomenü von Lea März"><img src="motive/lea.svg" alt=""></a>
+      <span class="avatar mod">KM</span>
+    </nav>
+  </header>
+
+  <aside id="zaehlung" popover aria-label="Wie werden Reaktionen gezählt?">
+    <button class="close" popovertarget="zaehlung" aria-label="Schließen">×</button>
+    <small>Fediverse · Beispieldaten</small>
+    <h2>Wer hat reagiert?</h2>
+    <p>Hier zählen Reaktionen von Menschen, die ihr Fediverse-Konto auf dieser Instanz bestätigt haben. Andere Server können weitere Reaktionen kennen.</p>
+    <p>Ein Share zählt erst, wenn jemand das Teilen ausdrücklich bestätigt. Das Kopieren eines Links genügt nicht.</p>
+    <p>Die Zahlen unter einer Folie gehören genau zu dieser Fassung und Foliennummer. Profil und Galerie zählen alle Reaktionen auf den Vortrag und seine Folien zusammen.</p>
+    <p>Reaktionen folgen dem Vortrag über neue Fassungen hinweg. Ein Rückzug entfernt sie aus allen öffentlichen Ansichten.</p>
+  </aside>
+
+  <main>
+    <section class="collection">
+      <div id="profil" class="visitor">
+        <div class="bio wrap">
+          <img class="portrait" src="motive/lea.svg" alt="">
+          <div class="identity">
+            <h1>Lea März</h1>
+            <p class="handle"><svg aria-hidden="true"><use href="#fediverse"/></svg>@lea@social.example</p>
+          </div>
+          <p class="claim">Ich baue Antennen und lausche dem Universum.</p>
+          <div class="totals">
+            <span class="fed"><svg aria-hidden="true"><use href="#fediverse"/></svg></span>
+            <div class="reactions big">
+              <span><b>495</b> <em>Shares</em></span>
+              <span><b>1.723</b> <em>Likes</em></span>
+              <span><b>127</b> <em>Kommentare</em></span>
+            </div>
+            <button class="info" popovertarget="zaehlung">Reaktionen aus dem Fediverse <svg class="icon" aria-hidden="true"><use href="#info"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="meine" class="owner wrap">
+        <div class="heading">
+          <div><small>@lea@social.example</small><h1>Meine Vorträge</h1></div>
+          <a href="#profil">Öffentliches Profil ansehen ↗</a>
+        </div>
+        <article class="draft">
+          <a class="poster warm" href="#vorschau" aria-label="Vorschau Signale aus dem All öffnen">
+            <svg aria-hidden="true"><use href="#radio"/></svg><b>Signale<br>aus dem All</b>
+          </a>
+          <div><small>Privater Entwurf</small><h2>Signale aus dem All</h2><p>12 Folien · Vorschau bereit</p></div>
+          <a class="btn light" href="#vorschau">Entwurf fortsetzen →</a>
+        </article>
+      </div>
+
+      <div class="catalog wrap">
+        <fieldset class="years">
+          <legend class="sr">Vorträge nach Jahr filtern</legend>
+          <label><input class="sr" type="radio" name="jahr" value="alle" checked>Alle Jahre <em>10</em></label>
+          <label><input class="sr" type="radio" name="jahr" value="2026">2026 <em>4</em></label>
+          <label><input class="sr" type="radio" name="jahr" value="2025">2025 <em>4</em></label>
+          <label><input class="sr" type="radio" name="jahr" value="2024">2024 <em>2</em></label>
+        </fieldset>
+        <p class="hint">Zehn Beispiel-Vorträge mit Reaktionen aus dem Fediverse. Vollständig durchklickbar ist „Licht über dem Hackspace“.</p>
+
+        <div class="season" data-year="2026">
+          <h2>2026</h2>
+          <ul class="grid">
+            <li>
+              <a class="deck" href="#publikum">
+                <span class="poster" aria-hidden="true"><svg><use href="#aurora"/></svg><b>Licht über dem<br>Hackspace</b></span>
+                <strong>Licht über dem Hackspace</strong><span>40C3 · 20 Folien</span>
+              </a>
+              <div class="reactions"><span><b>42</b> <em>Shares</em></span><span><b>167</b> <em>Likes</em></span><span><b>8</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">247 Aufrufe <a href="#verwalten">Verwalten →</a></div>
+            </li>
+            <li>
+              <button class="deck" popovertarget="sonne">
+                <img src="motive/sonne.svg" alt=""><strong>Wenn die Sonne stürmt</strong><span>re:publica · 32 Folien</span>
+              </button>
+              <div class="reactions"><span><b>63</b> <em>Shares</em></span><span><b>212</b> <em>Likes</em></span><span><b>16</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">561 Aufrufe <span>Beispiel</span></div>
+              <div popover id="sonne">
+                <button class="close" popovertarget="sonne" aria-label="Schließen">×</button>
+                <img src="motive/sonne.svg" alt="">
+                <small>re:publica · 2026 · 32 Folien</small><h2>Wenn die Sonne stürmt</h2>
+                <p>Was ein stiller Kurzwellenempfänger über das Wetter auf der Sonne verrät.</p>
+                <div class="reactions"><span><b>63</b> <em>Shares</em></span><span><b>212</b> <em>Likes</em></span><span><b>16</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+            <li>
+              <button class="deck" popovertarget="karten">
+                <img src="motive/karten.svg" alt=""><strong>Offene Karten</strong><span>FOSSGIS · 26 Folien</span>
+              </button>
+              <div class="reactions"><span><b>24</b> <em>Shares</em></span><span><b>108</b> <em>Likes</em></span><span><b>5</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">304 Aufrufe <span>Beispiel</span></div>
+              <div popover id="karten">
+                <button class="close" popovertarget="karten" aria-label="Schließen">×</button>
+                <img src="motive/karten.svg" alt="">
+                <small>FOSSGIS · 2026 · 26 Folien</small><h2>Offene Karten</h2>
+                <p>Mit freien Geodaten einen dunklen Ort für die nächste Sternennacht finden.</p>
+                <div class="reactions"><span><b>24</b> <em>Shares</em></span><span><b>108</b> <em>Likes</em></span><span><b>5</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+            <li>
+              <button class="deck" popovertarget="klang">
+                <img src="motive/klang.svg" alt=""><strong>Wie Sterne klingen</strong><span>FOSDEM · 18 Folien</span>
+              </button>
+              <div class="reactions"><span><b>85</b> <em>Shares</em></span><span><b>306</b> <em>Likes</em></span><span><b>27</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">824 Aufrufe <span>Beispiel</span></div>
+              <div popover id="klang">
+                <button class="close" popovertarget="klang" aria-label="Schließen">×</button>
+                <img src="motive/klang.svg" alt="">
+                <small>FOSDEM · 2026 · 18 Folien</small><h2>Wie Sterne klingen</h2>
+                <p>Ein Pulsar gibt den Takt vor. Aus den Messreihen unseres Teleskops entsteht ein Musikstück.</p>
+                <div class="reactions"><span><b>85</b> <em>Shares</em></span><span><b>306</b> <em>Likes</em></span><span><b>27</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="season" data-year="2025">
+          <h2>2025</h2>
+          <ul class="grid">
+            <li>
+              <button class="deck" popovertarget="mond">
+                <img src="motive/mond.svg" alt=""><strong>Der Mond aus Papier</strong><span>39C3 · 24 Folien</span>
+              </button>
+              <div class="reactions"><span><b>29</b> <em>Shares</em></span><span><b>92</b> <em>Likes</em></span><span><b>7</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">215 Aufrufe <span>Beispiel</span></div>
+              <div popover id="mond">
+                <button class="close" popovertarget="mond" aria-label="Schließen">×</button>
+                <img src="motive/mond.svg" alt="">
+                <small>39C3 · 2025 · 24 Folien</small><h2>Der Mond aus Papier</h2>
+                <p>Höhenlinien ausschneiden, Schichten stapeln und die Krater mit den Fingern erkunden.</p>
+                <div class="reactions"><span><b>29</b> <em>Shares</em></span><span><b>92</b> <em>Likes</em></span><span><b>7</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+            <li>
+              <button class="deck" popovertarget="stadt">
+                <img src="motive/stadt.svg" alt=""><strong>Die Stadt atmet</strong><span>Datenspuren · 36 Folien</span>
+              </button>
+              <div class="reactions"><span><b>48</b> <em>Shares</em></span><span><b>154</b> <em>Likes</em></span><span><b>12</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">439 Aufrufe <span>Beispiel</span></div>
+              <div popover id="stadt">
+                <button class="close" popovertarget="stadt" aria-label="Schließen">×</button>
+                <img src="motive/stadt.svg" alt="">
+                <small>Datenspuren · 2025 · 36 Folien</small><h2>Die Stadt atmet</h2>
+                <p>Ein Sommer zwischen Park und Hauptstraße. Was unsere selbst gebauten Luftsensoren gemessen haben.</p>
+                <div class="reactions"><span><b>48</b> <em>Shares</em></span><span><b>154</b> <em>Likes</em></span><span><b>12</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+            <li>
+              <button class="deck" popovertarget="funk">
+                <img src="motive/funk.svg" alt=""><strong>Funk für alle!</strong><span>FrOSCon · 28 Folien</span>
+              </button>
+              <div class="reactions"><span><b>104</b> <em>Shares</em></span><span><b>328</b> <em>Likes</em></span><span><b>31</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">912 Aufrufe <span>Beispiel</span></div>
+              <div popover id="funk">
+                <button class="close" popovertarget="funk" aria-label="Schließen">×</button>
+                <img src="motive/funk.svg" alt="">
+                <small>FrOSCon · 2025 · 28 Folien</small><h2>Funk für alle!</h2>
+                <p>Mit einem USB-Empfänger und einem Stück Draht Wetterbilder aus dem All empfangen.</p>
+                <div class="reactions"><span><b>104</b> <em>Shares</em></span><span><b>328</b> <em>Likes</em></span><span><b>31</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+            <li>
+              <button class="deck" popovertarget="orbit">
+                <img src="motive/orbit.svg" alt=""><strong>Nachtschicht im Orbit</strong><span>GPN · 21 Folien</span>
+              </button>
+              <div class="reactions"><span><b>31</b> <em>Shares</em></span><span><b>119</b> <em>Likes</em></span><span><b>6</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">302 Aufrufe <span>Beispiel</span></div>
+              <div popover id="orbit">
+                <button class="close" popovertarget="orbit" aria-label="Schließen">×</button>
+                <img src="motive/orbit.svg" alt="">
+                <small>GPN · 2025 · 21 Folien</small><h2>Nachtschicht im Orbit</h2>
+                <p>Wie wir Satelliten von unserem Dach aus verfolgen und ihre Bahnen vorausberechnen.</p>
+                <div class="reactions"><span><b>31</b> <em>Shares</em></span><span><b>119</b> <em>Likes</em></span><span><b>6</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="season" data-year="2024">
+          <h2>2024</h2>
+          <ul class="grid">
+            <li>
+              <button class="deck" popovertarget="plotter">
+                <img src="motive/plotter.svg" alt=""><strong>Maschinen, die zeichnen</strong><span>38C3 · 31 Folien</span>
+              </button>
+              <div class="reactions"><span><b>52</b> <em>Shares</em></span><span><b>174</b> <em>Likes</em></span><span><b>11</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">504 Aufrufe <span>Beispiel</span></div>
+              <div popover id="plotter">
+                <button class="close" popovertarget="plotter" aria-label="Schließen">×</button>
+                <img src="motive/plotter.svg" alt="">
+                <small>38C3 · 2024 · 31 Folien</small><h2>Maschinen, die zeichnen</h2>
+                <p>Ein alter Stiftplotter, drei Tintenfarben und eine kurze Schleife in Python.</p>
+                <div class="reactions"><span><b>52</b> <em>Shares</em></span><span><b>174</b> <em>Likes</em></span><span><b>11</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+            <li>
+              <button class="deck" popovertarget="teleskop">
+                <img src="motive/sternwarte-klein.svg" alt=""><strong>Kleine Sternwarte</strong><span>Maker Faire · 15 Folien</span>
+              </button>
+              <div class="reactions"><span><b>17</b> <em>Shares</em></span><span><b>63</b> <em>Likes</em></span><span><b>4</b> <em>Kommentare</em></span></div>
+              <div class="manage owner">183 Aufrufe <span>Beispiel</span></div>
+              <div popover id="teleskop">
+                <button class="close" popovertarget="teleskop" aria-label="Schließen">×</button>
+                <img src="motive/sternwarte-klein.svg" alt="">
+                <small>Maker Faire · 2024 · 15 Folien</small><h2>Kleine Sternwarte</h2>
+                <p>Aus einer alten Kameralinse und etwas Sperrholz wird ein Teleskop für den Balkon.</p>
+                <div class="reactions"><span><b>17</b> <em>Shares</em></span><span><b>63</b> <em>Likes</em></span><span><b>4</b> <em>Kommentare</em></span></div>
+                <p class="note">Vorschau mit Beispieldaten.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <details class="owner"><summary>Wie werden Aufrufe gezählt?</summary><p>Eine Seite muss zwei Sekunden sichtbar sein. Ein Neuladen kann erneut zählen. Eigene Aufrufe und Einbettungen sind ausgenommen. Nur du siehst die Aufrufe.</p></details>
+      </div>
+    </section>
+
+    <section id="verwalten">
+      <a href="#meine">← Meine Vorträge</a>
+      <div class="heading"><div><small>Verwalten · Fassung 1</small><h1>Licht über dem Hackspace</h1></div><a class="btn light" href="#vortrag">Öffentlich ansehen ↗</a></div>
+      <div class="reactions big">
+        <span><b>42</b> <em>Shares</em></span><span><b>167</b> <em>Likes</em></span><span><b>8</b> <em>Kommentare</em></span>
+        <button class="info" popovertarget="zaehlung">Warum diese Zahlen? <svg class="icon" aria-hidden="true"><use href="#info"/></svg></button>
+      </div>
+      <div class="tiles">
+        <a href="#fassung"><h2>Fassungen</h2><p>20 Folien veröffentlicht. Eine neue Fassung vorbereiten.</p></a>
+        <a href="#material"><h2>Materialien</h2><p>Aufzeichnung, Transkript und weitere Links hinzufügen.</p></a>
+        <a href="#diskussion"><h2>Diskussion</h2><p>8 Kommentare. Beiträge prüfen oder das Gespräch schließen.</p></a>
+        <a href="#downloads"><h2>Downloads und Export</h2><p>Freigaben prüfen und eigene Dateien mitnehmen.</p></a>
+      </div>
+      <p class="end"><a class="danger" href="#rueckzug">Vortrag zurückziehen …</a></p>
+    </section>
+
+    <section id="konto" class="narrow">
+      <small>Mein Konto</small><h1>Lea März</h1>
+      <article><h2>@lea@social.example</h2><p>Über das Fediverse bestätigt · Sprache: Deutsch</p>
+        <div class="actions"><a href="#profil">Öffentliches Profil ↗</a><a href="#meine">Meine Vorträge</a><a href="#entdecken">Abmelden</a></div>
+      </article>
+      <details><summary class="danger">Konto löschen …</summary><p>Alle eigenen Vorträge werden zurückgezogen. Sichere zuerst deine Dateien. Die Löschung erfordert eine neue Bestätigung über deine Heiminstanz.</p></details>
+    </section>
+
+    <section id="entdecken" class="visitor">
+      <small>Entdecken</small><h1>Welche Folie suchst du?</h1>
+      <div class="search"><span>Polarlicht</span><a class="btn" href="#treffer">Suchen →</a></div>
+      <p>Beispielsuche in Titeln und Folientexten</p>
+      <h2 class="spaced">Neu veröffentlicht</h2>
+      <article class="row">
+        <a class="poster" href="#publikum"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Licht über dem<br>Hackspace</b></a>
+        <div class="meta"><h2><a href="#publikum">Licht über dem Hackspace</a></h2><p>40C3 · 20 Folien · Deutsch</p><a href="#profil">Lea März · @lea@social.example ↗</a>
+          <div class="reactions"><span><b>42</b> <em>Shares</em></span><span><b>167</b> <em>Likes</em></span><span><b>8</b> <em>Kommentare</em></span></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="treffer" class="visitor">
+      <a href="#entdecken">← Zur Suche</a>
+      <div class="heading"><div><small>1 Folie gefunden</small><h1>„Polarlicht“</h1></div></div>
+      <article class="row">
+        <a class="poster" href="#folie17"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Polarlicht</b></a>
+        <div class="meta"><small>Folie 17 / 20 · Fassung 1</small><h2><a href="#folie17">Licht über dem Hackspace</a></h2><p>Warum leuchtet das <mark>Polarlicht</mark> grün?</p><a href="#profil">Lea März · @lea@social.example ↗</a>
+          <div class="reactions"><span><b>24</b> <em>Shares</em></span><span><b>96</b> <em>Likes</em></span><span><b>3</b> <em>Kommentare</em></span></div>
+        </div>
+        <a class="btn" href="#folie17">Folie öffnen →</a>
+      </article>
+    </section>
+
+    <section id="vortrag">
+      <span id="publikum" class="visitor"></span>
+      <div class="heading"><div><small>40C3 · 20 Folien · Fassung 1</small><h1>Licht über dem Hackspace</h1></div><a class="btn owner" href="#verwalten">Verwalten →</a></div>
+      <div class="columns">
+        <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Licht über dem<br>Hackspace</b></figure>
+        <article><a href="#profil">Lea März · @lea@social.example ↗</a><p>Wie der Sonnenwind Licht in unseren Nachthimmel bringt.</p>
+          <div class="reactions big"><span><b>42</b> <em>Shares</em></span><span><b>167</b> <em>Likes</em></span><span><b>8</b> <em>Kommentare</em></span></div>
+          <a class="btn" href="#folie17">Beispiel: Folie 17 öffnen →</a>
+          <details><summary>Vortrag teilen</summary><code>https://slides.example/p/licht/</code></details>
+          <details><summary>Aufzeichnung</summary><p>Vortrag auf video.example · 42 Minuten</p></details>
+        </article>
+      </div>
+    </section>
+
+    <section class="viewer visitor">
+      <a href="#treffer">← Zurück zum Suchtreffer</a>
+      <div class="heading"><div><small>40C3 · Fassung 1</small><h1>Licht über dem Hackspace</h1></div><a href="#profil">Lea März ↗</a></div>
+      <div class="talktotals">
+        <div class="reactions big"><span><b>42</b> <em>Shares</em></span><span><b>167</b> <em>Likes</em></span><span><b>8</b> <em>Kommentare</em></span></div>
+        <button class="info" popovertarget="zaehlung">Wie gezählt wird <svg class="icon" aria-hidden="true"><use href="#info"/></svg></button>
+      </div>
+      <div class="columns">
+        <div class="slides">
+          <div id="folie16">
+            <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Der Sonnenwind</b></figure>
+            <div class="pager"><span>16 / 20</span><a href="#folie17">Weiter →</a></div>
+            <div class="slidebar" aria-label="Reaktionen auf diese Folie">
+              <span><svg aria-hidden="true"><use href="#share"/></svg><b>8</b> <em>Shares</em></span>
+              <span><svg aria-hidden="true"><use href="#like"/></svg><b>21</b> <em>Likes</em></span>
+              <span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>0</b> <em>Kommentare</em></span>
+            </div>
+            <p>Beginn des Ausschnitts · Folien 16–18</p>
+          </div>
+          <div id="folie17">
+            <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Polarlicht</b><em>Warum leuchtet es grün?</em></figure>
+            <div class="pager"><a href="#folie16">← Zurück</a><strong>17 / 20</strong><a href="#folie18">Weiter →</a></div>
+            <div class="slidebar" aria-label="Reaktionen auf diese Folie">
+              <span><svg aria-hidden="true"><use href="#share"/></svg><b>24</b> <em>Shares</em></span>
+              <span><svg aria-hidden="true"><use href="#like"/></svg><b>96</b> <em>Likes</em></span>
+              <span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>3</b> <em>Kommentare</em></span>
+            </div>
+            <details><summary>Diese Folie teilen</summary><code>https://slides.example/p/licht/v/1/s/17/</code><p>Dieser Link bleibt bei Fassung 1, Folie 17.</p></details>
+            <details><summary>Einbetten</summary><p>Start bei Folie 17</p><code>&lt;iframe title="Licht über dem Hackspace" src="https://slides.example/embed/licht/v/1/s/17/"&gt;&lt;/iframe&gt;</code><a href="#einbettung">Einbettung ansehen →</a></details>
+          </div>
+          <div id="folie18">
+            <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Messstation 01</b></figure>
+            <div class="pager"><a href="#folie17">← Zurück</a><span>18 / 20</span></div>
+            <div class="slidebar" aria-label="Reaktionen auf diese Folie">
+              <span><svg aria-hidden="true"><use href="#share"/></svg><b>3</b> <em>Shares</em></span>
+              <span><svg aria-hidden="true"><use href="#like"/></svg><b>12</b> <em>Likes</em></span>
+              <span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>1</b> <em>Kommentar</em></span>
+            </div>
+            <p>Ende des Ausschnitts · Folien 16–18</p>
+          </div>
+        </div>
+        <article class="context">
+          <small>Lesetext</small>
+          <p class="on16">Die Sonne schickt geladene Teilchen ins All.</p>
+          <p class="on17">Warum leuchtet das Polarlicht grün? Angeregte Sauerstoffatome geben grünes Licht ab.</p>
+          <p class="on18">Eine Kamera auf dem Dach macht alle zehn Sekunden ein Bild.</p>
+          <hr>
+          <div class="on16"><h2>Diskussion</h2><p>Noch keine Kommentare zu Folie 16.</p></div>
+          <div class="on17"><h2>Diskussion · 3</h2>
+            <p><strong>Jo</strong> · <a href="#folie17">Folie 17</a></p><p>Kann man das auch mitten in der Stadt sehen?</p>
+            <p><strong>Mira</strong> · Folie 17</p><p>Bei uns ging es im Park erstaunlich gut.</p>
+            <p><strong>Tarek</strong> · Folie 17</p><p>Danke, jetzt verstehe ich endlich das Grün.</p>
+            <div class="actions"><a class="btn light" href="#login-antwort">Liken</a><a class="btn light" href="#login-antwort">Kommentieren</a></div>
+          </div>
+          <div class="on18"><h2>Diskussion · 1</h2><p><strong>Kim</strong> · <a href="#folie18">Folie 18</a></p><p>Welche Kamera ist das?</p><a class="btn light" href="#login-antwort">Kommentieren</a></div>
+          <p><a href="#publikum">Zum ganzen Vortrag ↗</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="einbettung" class="visitor narrow">
+      <span id="rahmen16"></span><span id="rahmen18"></span>
+      <small>Einbettung · Beispiel im Programm</small>
+      <div class="embed16">
+        <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Der Sonnenwind</b></figure>
+        <div class="pager"><strong>16 / 20</strong><a href="#einbettung">Weiter →</a></div>
+        <div class="slidebar" aria-label="Reaktionen auf diese Folie"><span><svg aria-hidden="true"><use href="#share"/></svg><b>8</b> <em>Shares</em></span><span><svg aria-hidden="true"><use href="#like"/></svg><b>21</b> <em>Likes</em></span><span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>0</b> <em>Kommentare</em></span></div>
+        <a href="#folie16">Licht über dem Hackspace · Original öffnen ↗</a>
+      </div>
+      <div class="embed17">
+        <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Polarlicht</b><em>Warum leuchtet es grün?</em></figure>
+        <div class="pager"><a href="#rahmen16">← Zurück</a><strong>17 / 20</strong><a href="#rahmen18">Weiter →</a></div>
+        <div class="slidebar" aria-label="Reaktionen auf diese Folie"><span><svg aria-hidden="true"><use href="#share"/></svg><b>24</b> <em>Shares</em></span><span><svg aria-hidden="true"><use href="#like"/></svg><b>96</b> <em>Likes</em></span><span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>3</b> <em>Kommentare</em></span></div>
+        <a href="#folie17">Licht über dem Hackspace · Original öffnen ↗</a>
+      </div>
+      <div class="embed18">
+        <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Messstation 01</b></figure>
+        <div class="pager"><a href="#einbettung">← Zurück</a><strong>18 / 20</strong></div>
+        <div class="slidebar" aria-label="Reaktionen auf diese Folie"><span><svg aria-hidden="true"><use href="#share"/></svg><b>3</b> <em>Shares</em></span><span><svg aria-hidden="true"><use href="#like"/></svg><b>12</b> <em>Likes</em></span><span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>1</b> <em>Kommentar</em></span></div>
+        <a href="#folie18">Licht über dem Hackspace · Original öffnen ↗</a>
+      </div>
+    </section>
+
+    <section id="start" class="visitor">
+      <div class="start">
+        <div class="start-hero">
+          <div class="start-copy">
+            <small>Erster Besuch · Ohne Konto</small>
+            <h1>Deine Folien verdienen ein Publikum.</h1>
+            <p class="lead">Lesen, suchen und teilen funktioniert ohne Anmeldung. Zum Hochladen verbindest du einmalig dein Fediverse-Konto – ohne neues Passwort.</p>
+            <div class="actions"><a class="btn" href="#anmelden">Mit Fediverse anmelden</a><a href="#entdecken">Erst einmal stöbern</a></div>
+            <p class="note">Kein Passwort, keine E-Mail-Adresse. Entwürfe bleiben privat, bis du veröffentlichst.</p>
+          </div>
+          <div class="start-visual" aria-hidden="true">
+            <span class="sheet back"></span>
+            <span class="sheet mid"></span>
+            <span class="sheet front"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+        <ol class="start-steps">
+          <li><b>1</b><div><h2>Konto verbinden</h2><p>Deine Instanz bestätigt, dass das Konto dir gehört. Wir speichern kein Passwort.</p></div></li>
+          <li><b>2</b><div><h2>Datei und Angaben</h2><p>PDF, PPTX oder ODP wählen, Titel und Sprache prüfen. Alles Weitere ist optional.</p></div></li>
+          <li><b>3</b><div><h2>Prüfen und veröffentlichen</h2><p>Private Vorschau ansehen, Rechte bestätigen, öffentlichen Link erhalten.</p></div></li>
+        </ol>
+        <ul class="systems" aria-label="Unterstützte Fediverse-Systeme"><li>Mastodon</li><li>Friendica</li><li>Pixelfed</li><li>PeerTube</li></ul>
+      </div>
+    </section>
+
+    <section id="anmelden" class="visitor narrow">
+      <span id="login-antwort"></span><span id="login"></span>
+      <small>Fediverse-Anmeldung · Beispiel</small><h1>Dein Konto genügt.</h1>
+      <article>
+        <h2 class="upload-login">Konto verbinden</h2><h2 class="reply-login">Zurück zu Folie 17</h2><h2 class="account-login">Zu deinen Vorträgen</h2>
+        <p>Du bestätigst dein Konto auf deiner eigenen Instanz. Wir brauchen weder dein Passwort noch das Recht, für dich zu posten.</p>
+        <ul class="systems" aria-label="Unterstützte Fediverse-Systeme"><li>Mastodon</li><li>Friendica</li><li>Pixelfed</li><li>PeerTube</li></ul>
+        <div class="upload-login">
+          <label class="field">Deine Fediverse-Adresse<input type="text" value="@lea@social.example" autocomplete="username" spellcheck="false"></label>
+          <p class="hint">Wir öffnen <strong>social.example</strong>. Dort bestätigst du den Zugriff; dein Passwort bleibt auf deiner Instanz. Danach geht es direkt zum Hochladen.</p>
+          <div class="actions"><a class="btn" href="#leer">Als Lea fortfahren →</a><a href="#start">Abbrechen</a></div>
+          <p class="note">Übermittelt werden nur Profilname, Adresse und Profilbild. Keine Beiträge, keine Follower, kein Passwort.</p>
+        </div>
+        <div class="account-login"><code>@lea@social.example</code><a class="btn" href="#meine">Als Lea fortfahren →</a> <a href="#entdecken">Abbrechen</a></div>
+        <div class="reply-login"><code>@sam@social.example</code><a class="btn" href="#antwort">Als Sam fortfahren →</a> <a href="#folie17">Abbrechen</a></div>
+      </article>
+    </section>
+
+    <section id="antwort" class="narrow visitor">
+      <small>Sam · Fassung 1 · Folie 17</small><h1>Dein Kommentar</h1>
+      <article><blockquote>Im Park konnten wir das Grün sogar mit bloßem Auge erkennen.</blockquote>
+        <p>Der Kommentar ist öffentlich auf dieser Instanz sichtbar.</p>
+        <div class="actions"><a class="btn" href="#gesendet">Öffentlich kommentieren</a><a href="#folie17">Abbrechen</a></div>
+      </article>
+    </section>
+    <section id="gesendet" class="narrow visitor">
+      <small>Kommentar veröffentlicht</small><h1>Diskussion zu Folie 17</h1>
+      <article><strong>Sam</strong> · gerade eben<p>Im Park konnten wir das Grün sogar mit bloßem Auge erkennen.</p><a href="#folie17">Zur Fundstelle →</a></article>
+    </section>
+
+    <section id="hochladen" class="narrow">
+      <small>Neuer Vortrag · Schritt 1 von 2</small><h1>Datei und Angaben</h1>
+      <ol class="stepper" aria-label="Fortschritt"><li aria-current="step"><b>1</b> Datei und Angaben</li><li><b>2</b> Prüfen und veröffentlichen</li></ol>
+      <article>
+        <div class="file"><b>Signale aus dem All.pptx</b><p>Beispieldatei · 8,4 MiB · 12 Folien erkannt</p></div>
+        <p>PDF, PPTX oder ODP · bis 100 MiB und 300 Folien.</p>
+        <label class="field">Titel<input type="text" value="Signale aus dem All" autocomplete="off"></label>
+        <label class="field">Sprache<select><option>Deutsch</option><option>English</option></select></label>
+        <details><summary>Anlass, Datum und Lizenz (optional)</summary>
+          <label class="field">Anlass<input type="text" value="FOSSGIS"></label>
+          <label class="field">Datum<input type="date" value="2026-03-04"></label>
+          <label class="field">Lizenz<select><option>Keine Angabe</option><option>CC BY 4.0</option><option>CC BY-SA 4.0</option></select></label>
+        </details>
+        <p class="hint">Du kannst den Tab schließen. Der Entwurf bleibt in „Meine Vorträge“.</p>
+        <div class="actions"><a class="btn" href="#vorschau">Private Vorschau erstellen →</a><a href="#meine">Später fortsetzen</a></div>
+      </article>
+      <details><summary>Beispiel: Import fehlgeschlagen</summary><p>Diese Datei ist passwortgeschützt. Exportiere eine ungeschützte PDF-Datei und versuche es erneut. Dein Entwurf ist privat.</p></details>
+    </section>
+    <section id="vorschau">
+      <a href="#meine">← Meine Vorträge</a>
+      <div class="heading"><div><small>Neuer Vortrag · Schritt 2 von 2</small><h1>Signale aus dem All</h1></div><span class="badge private">Nur für dich</span></div>
+      <ol class="stepper" aria-label="Fortschritt"><li><b>1</b> Datei und Angaben</li><li aria-current="step"><b>2</b> Prüfen und veröffentlichen</li></ol>
+      <div class="columns">
+        <div>
+          <figure class="poster warm"><svg aria-hidden="true"><use href="#radio"/></svg><b>Signale<br>aus dem All</b></figure>
+          <p>Titelfolie · 12 Folien verarbeitet · Deutsch</p>
+          <p class="note">Anlass: FOSSGIS · Lizenz: keine Angabe</p>
+          <details><summary>Lesetext prüfen</summary><p>Signale aus dem All. Radiowellen sichtbar machen.</p></details>
+          <details><summary>Hinweise zur Verarbeitung</summary><p>Alle Schriften sind eingebettet. Folie 7 enthält Text als Bild und keinen Lesetext.</p></details>
+        </div>
+        <article>
+          <h2>Was wird öffentlich?</h2><p>Die Folienbilder und ihr Lesetext erscheinen unter deinem Namen.</p>
+          <div class="slidebar" aria-label="Reaktionen auf diese Folie"><span><svg aria-hidden="true"><use href="#share"/></svg><b>0</b> <em>Shares</em></span><span><svg aria-hidden="true"><use href="#like"/></svg><b>0</b> <em>Likes</em></span><span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>0</b> <em>Kommentare</em></span></div>
+          <p class="hint">Die Reaktionen beginnen bei null und sind für alle sichtbar.</p>
+          <label><input type="checkbox"> PDF zum Download anbieten</label>
+          <label><input type="checkbox"> Originaldatei freigeben</label>
+          <p>Das Original kann Notizen und Metadaten enthalten.</p>
+          <p class="hint">Die öffentliche Adresse entsteht beim Veröffentlichen.</p><hr>
+          <label><input id="rights" type="checkbox"> Ich darf diese Inhalte veröffentlichen.</label>
+          <div class="actions"><button disabled>Veröffentlichen</button><a class="btn" href="#fertig">Veröffentlichen →</a><a href="#meine">Später</a></div>
+        </article>
+      </div>
+    </section>
+    <section id="fertig" class="narrow">
+      <small>Veröffentlicht · Fassung 1</small><h1>Dein Vortrag ist online.</h1>
+      <p>Die Hauptadresse bleibt, auch wenn du später eine neue Fassung veröffentlichst.</p>
+      <figure class="poster warm"><svg aria-hidden="true"><use href="#radio"/></svg><b>Signale<br>aus dem All</b></figure>
+      <code>https://slides.example/p/signale/</code>
+      <p class="hint">Profil, Suche und Reaktionen beginnen bei null. Der Link lässt sich sofort teilen.</p>
+      <div class="actions"><a class="btn" href="#meine">Zu meinen Vorträgen</a><a href="#profil">Profil ansehen</a></div>
+      <details><summary>Was jetzt? Teilen, einbetten, Aufzeichnung ergänzen</summary><p>Der Vortrag lässt sich wie jeder andere teilen oder einbetten. Aufzeichnung und Materialien ergänzt du später unter „Verwalten“.</p></details>
+    </section>
+    <section id="leer" class="narrow">
+      <div class="heading"><div><small>Konto verbunden · Beispiel</small><h1>Noch kein Vortrag.</h1></div><span class="badge">@lea@social.example</span></div>
+      <article class="empty">
+        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg></span>
+        <h2>Der erste Schritt ist eine Datei.</h2>
+        <p>PDF, PPTX oder ODP – bis 100 MiB und 300 Folien. Titel und Sprache prüfen, Vorschau ansehen, veröffentlichen.</p>
+        <p>Du kannst jederzeit pausieren. Der Entwurf bleibt privat.</p>
+        <div class="actions"><a class="btn" href="#hochladen">Ersten Vortrag hochladen</a><a href="#profil">Beispielprofil ansehen</a></div>
+        <p class="note">Dein Profil bleibt leer, bis du den ersten Vortrag veröffentlichst. Entwürfe sieht nur du.</p>
+      </article>
+    </section>
+
+    <section id="fassung" class="narrow">
+      <a href="#verwalten">← Verwalten</a><small>Licht über dem Hackspace</small><h1>Neue Fassung</h1>
+      <article><h2>Eine Folie mehr</h2><p>Fassung 1 · 20 Folien · öffentlich</p><p>Fassung 2 · 21 Folien · private Vorschau</p>
+        <p>Nach der Freigabe zeigt die Hauptadresse die neue Fassung. Frühere Zitate und Einbettungen behalten ihre bisherige Folie. Likes, Kommentare und Shares bleiben beim Vortrag.</p>
+        <a class="btn" href="#archiv">Freigabe simulieren und altes Zitat prüfen →</a>
+      </article>
+    </section>
+    <section id="archiv" class="narrow visitor">
+      <small>Ältere Fassung · v1 / 17</small><h1>Licht über dem Hackspace</h1>
+      <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Polarlicht</b><em>Warum leuchtet es grün?</em></figure>
+      <div class="slidebar" aria-label="Reaktionen auf diese Folie"><span><svg aria-hidden="true"><use href="#share"/></svg><b>24</b> <em>Shares</em></span><span><svg aria-hidden="true"><use href="#like"/></svg><b>96</b> <em>Likes</em></span><span><svg aria-hidden="true"><use href="#kommentar"/></svg><b>3</b> <em>Kommentare</em></span></div>
+      <p>Du siehst die zitierte Folie aus Fassung 1. Es gibt eine neuere Fassung.</p>
+      <a href="#aktuell">Aktuelle Fassung öffnen →</a>
+    </section>
+    <section id="aktuell" class="narrow visitor">
+      <small>Aktuelle Fassung · v2 / 21 Folien</small><h1>Licht über dem Hackspace</h1>
+      <figure class="poster"><svg aria-hidden="true"><use href="#aurora"/></svg><b>Licht über dem<br>Hackspace</b></figure>
+      <p>In diesem Beispiel steht „Polarlicht“ jetzt auf Folie 18.</p><a href="#archiv">← Zum alten Zitat</a>
+    </section>
+    <section id="material" class="narrow">
+      <a href="#verwalten">← Verwalten</a><small>Licht über dem Hackspace</small><h1>Materialien</h1>
+      <article><h2>Aufzeichnung hinzufügen</h2><code>https://video.example/w/licht</code>
+        <p>Der Link erscheint bei allen Fassungen. Das Video wird erst nach dem Öffnen vom fremden Server geladen.</p><a class="btn" href="#vortrag">Speichern und ansehen →</a>
+      </article>
+    </section>
+    <section id="diskussion" class="narrow">
+      <a href="#verwalten">← Verwalten</a><small>Licht über dem Hackspace</small><h1>Diskussion</h1>
+      <article><label><input type="checkbox" checked> Neue Kommentare zulassen</label><hr>
+        <strong>Jo · Fassung 1 / 17</strong><p>Kann man das auch mitten in der Stadt sehen?</p>
+        <label><input type="checkbox"> Diesen Kommentar ausblenden</label>
+      </article>
+      <p>Hier verwaltest du nur die Diskussion dieses Vortrags.</p>
+    </section>
+    <section id="downloads" class="narrow">
+      <a href="#verwalten">← Verwalten</a><small>Licht über dem Hackspace</small><h1>Downloads und Export</h1>
+      <article><h2>Öffentliche Downloads · v1</h2>
+        <label><input type="checkbox"> Präsentations-PDF</label><label><input type="checkbox"> Originaldatei (PPTX)</label>
+        <p>Die Originaldatei kann Notizen und Metadaten enthalten.</p>
+        <hr><h2>Privater Export</h2>
+        <details><summary>Inhalt des ZIP-Pakets ansehen</summary><p>Alle eigenen Fassungen mit Originalen, PDFs, Lesetexten, Metadaten, Links und Prüfsummen. Kein echter Download im Modell.</p></details>
+      </article>
+    </section>
+    <section id="rueckzug" class="narrow">
+      <small>Licht über dem Hackspace</small><h1>Vortrag zurückziehen?</h1>
+      <article><p>Alle Fassungen, Folienlinks, Einbettungen und Reaktionen werden dauerhaft unzugänglich. Bereits heruntergeladene Kopien bleiben bei ihren Empfängern.</p>
+        <div class="actions"><a class="btn light" href="#verwalten">Abbrechen</a><a class="danger" href="#weg">Rückzug simulieren →</a></div></article>
+    </section>
+    <section id="weg" class="narrow visitor">
+      <small>410 · Nicht mehr verfügbar</small><h1>Vortrag zurückgezogen</h1><p>Diese Adresse bleibt für die frühere Veröffentlichung reserviert.</p><a href="#entdecken">Andere Vorträge entdecken →</a>
+    </section>
+
+    <section id="moderation" class="staff narrow">
+      <small>Instanzmoderation · intern</small><h1>Offene Meldungen</h1>
+      <article><span class="badge private">1 offen</span><h2>Kommentar zu Folie 17</h2><p>Licht über dem Hackspace · Grund: Verdacht auf Werbung</p><a href="#meldung">Meldung prüfen →</a></article>
+    </section>
+    <section id="meldung" class="staff narrow">
+      <a href="#moderation">← Meldungen</a><small>Interne Prüfung · Fall 01</small><h1>Kommentar zu Folie 17</h1>
+      <article><blockquote>Kann man das auch mitten in der Stadt sehen?</blockquote>
+        <h2>Entscheidung im Beispiel</h2><p>Der Beitrag ist eine thematisch passende Frage. Kein Werbelink enthalten. Der Kommentar bleibt sichtbar.</p>
+        <a class="btn" href="#erledigt">Meldung begründet verwerfen →</a>
+      </article>
+    </section>
+    <section id="erledigt" class="staff narrow">
+      <small>Instanzmoderation · Fall 01 erledigt</small><h1>Keine offenen Meldungen.</h1><a href="#moderation">Zurück zum Ausgangsbeispiel →</a>
+    </section>
+  </main>
+  <footer>UX-Entwurf · Fiktive Momentaufnahmen · Kein Upload, keine Speicherung</footer>
+</body>
+</html>

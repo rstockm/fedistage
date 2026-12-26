@@ -1,0 +1,977 @@
+# English translation of FediStage.
+msgid ""
+msgstr ""
+"Project-Id-Version: fedistage\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 14:58+0100\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/fedi/api.py:24
+msgid "Unbekannte Beitragskennung."
+msgstr "Unknown post identifier."
+
+#: apps/fedi/api.py:38
+msgid "Dein Server konnte diesen Beitrag nicht finden."
+msgstr "Your server could not find this post."
+
+#: apps/fedi/api.py:73
+msgid "Der Server hat den Beitrag nicht bestätigt."
+msgstr "The server did not confirm the post."
+
+#: apps/fedi/api.py:84
+msgid "Das Bild konnte nicht gelesen werden."
+msgstr "The image could not be read."
+
+#: apps/fedi/api.py:97
+msgid "Der Server hat das Bild nicht angenommen."
+msgstr "The server did not accept the image."
+
+#: apps/fedi/api.py:103
+msgid "Der Server verarbeitet das Bild noch. Bitte später erneut versuchen."
+msgstr "The server is still processing the image. Please try again later."
+
+#: apps/fedi/conversation.py:251
+msgid "Das Gespräch ist derzeit nicht verfügbar."
+msgstr "The conversation is currently unavailable."
+
+#: apps/fedi/http.py:38
+msgid "Der Server hat keine gültige Antwort geliefert."
+msgstr "The server did not return a valid response."
+
+#: apps/fedi/http.py:57 apps/fedi/http.py:99
+msgid "Diese Adresse ist nicht zulässig."
+msgstr "This address is not allowed."
+
+#: apps/fedi/http.py:97
+#, python-format
+msgid "Der Server %(host)s wurde nicht gefunden."
+msgstr "The server %(host)s was not found."
+
+#: apps/fedi/http.py:171
+msgid "Die Antwort des Servers ist zu groß."
+msgstr "The server response is too large."
+
+#: apps/fedi/http.py:173 apps/fedi/http.py:177
+#, python-format
+msgid "Der Server %(host)s ist nicht erreichbar."
+msgstr "The server %(host)s cannot be reached."
+
+#: apps/fedi/http.py:245
+#, python-format
+msgid ""
+"Der Server %(host)s bittet um eine Pause. Bitte später erneut versuchen."
+msgstr "The server %(host)s asks for a pause. Please try again later."
+
+#: apps/fedi/http.py:247
+#, python-format
+msgid "Der Server %(host)s hat den Zugriff abgelehnt."
+msgstr "The server %(host)s denied access."
+
+#: apps/fedi/http.py:249
+#, python-format
+msgid "Der Server %(host)s meldet einen Fehler."
+msgstr "The server %(host)s reports an error."
+
+#: apps/fedi/oauth.py:46
+msgid "Bitte gib ein Konto wie @name@server.example oder einen Profillink an."
+msgstr "Please enter an account like @name@server.example or a profile link."
+
+#: apps/fedi/oauth.py:94
+msgid "Dieses Konto wurde nicht gefunden."
+msgstr "This account was not found."
+
+#: apps/fedi/oauth.py:127
+msgid "Die Angaben der Server zu diesem Konto passen nicht zusammen."
+msgstr "The servers disagree about this account."
+
+#: apps/fedi/oauth.py:172
+msgid "Dein Server unterstützt diese Anmeldung nicht."
+msgstr "Your server does not support this sign-in."
+
+#: apps/fedi/oauth.py:188
+msgid "Diese Berechtigung wird nicht unterstützt."
+msgstr "This permission is not supported."
+
+#: apps/fedi/oauth.py:222
+#, python-format
+msgid ""
+"Angemeldet ist ein anderes Konto als %(acct)s. Bitte melde dich beim Server "
+"um."
+msgstr ""
+"You are signed in with an account other than %(acct)s. Please switch "
+"accounts on your server."
+
+#: apps/fedi/oauth.py:241
+msgid "Die Anmeldung ist abgelaufen oder ungültig. Bitte beginne erneut."
+msgstr "The sign-in has expired or is invalid. Please start again."
+
+#: apps/talks/importer.py:51
+msgid ""
+"Die Datei konnte nicht gelesen werden. Ist sie beschädigt oder mit einem "
+"Passwort geschützt?"
+msgstr "The file could not be read. Is it damaged or password protected?"
+
+#: apps/talks/importer.py:60
+msgid "Die hochgeladene Datei wurde nicht gefunden."
+msgstr "The uploaded file was not found."
+
+#: apps/talks/importer.py:63
+#, python-format
+msgid "Die Datei ist größer als %(limit)d MB."
+msgstr "The file is larger than %(limit)d MB."
+
+#: apps/talks/importer.py:71
+msgid "Nur PDF-, PPTX- und ODP-Dateien können importiert werden."
+msgstr "Only PDF, PPTX and ODP files can be imported."
+
+#: apps/talks/importer.py:73
+msgid "Der Inhalt der Datei passt nicht zur Dateiendung oder ist beschädigt."
+msgstr "The file content does not match its extension or is damaged."
+
+#: apps/talks/importer.py:135
+#, python-format
+msgid "Der Vortrag hat mehr als %(limit)d Folien."
+msgstr "The talk has more than %(limit)d slides."
+
+#: apps/talks/importer.py:221
+msgid ""
+"Der Import ist zurzeit nicht möglich: Die geschützte Verarbeitung fehlt."
+msgstr "Import is currently not possible: protected processing is missing."
+
+#: apps/talks/importer.py:224
+msgid "Die Verarbeitung hat zu lange gedauert und wurde abgebrochen."
+msgstr "Processing took too long and was stopped."
+
+#: apps/talks/importer.py:230
+msgid "Beim Import ist ein unerwarteter Fehler aufgetreten."
+msgstr "An unexpected error occurred during import."
+
+#: apps/talks/management/commands/demo.py:24
+msgid "Die Demo kann im Produktivbetrieb nicht angelegt werden."
+msgstr "The demo cannot be created in production."
+
+#: apps/talks/views_actions.py:105
+msgid "Angekündigt. Gespräch und Reaktionen sind jetzt verbunden."
+msgstr "Announced. Conversation and reactions are now connected."
+
+#: apps/talks/views_actions.py:125
+msgid "Bitte das Konto verwenden, das den Vortrag angekündigt hat."
+msgstr "Please use the account that announced the talk."
+
+#: apps/talks/views_actions.py:146
+msgid "Die Folie ist als Bild gepostet."
+msgstr "The slide has been posted as an image."
+
+#: apps/talks/views_actions.py:172
+msgid "Das Gespräch ist gerade nicht erreichbar. Dein Text bleibt erhalten."
+msgstr "The conversation cannot be reached right now. Your text is kept."
+
+#: apps/talks/views_actions.py:179
+msgid "Der beantwortete Beitrag ist nicht mehr öffentlich."
+msgstr "The post you replied to is no longer public."
+
+#: apps/talks/views_actions.py:209
+msgid "Deine Antwort ist gesendet."
+msgstr "Your reply has been sent."
+
+#: apps/talks/views_actions.py:223
+msgid "Bitte einen öffentlichen https-Link angeben."
+msgstr "Please enter a public https link."
+
+#: apps/talks/views_actions.py:239
+msgid "Der Link ist verknüpft."
+msgstr "The link has been added."
+
+#: apps/talks/views_actions.py:241
+msgid "Dein Vorschlag ist nur für die Vortragenden sichtbar."
+msgstr "Only the presenter can see your suggestion."
+
+#: apps/talks/views_auth.py:54
+msgid "Die Anmeldung wurde abgebrochen. Es wurde nichts gesendet."
+msgstr "Sign-in was cancelled. Nothing was sent."
+
+#: apps/talks/views_auth.py:83
+msgid "Der Dienst hat die nötige Berechtigung nicht erteilt."
+msgstr "The service did not grant the required permission."
+
+#: apps/talks/views_auth.py:85
+#, python-format
+msgid "Verbunden als @%(acct)s. Noch wurde nichts gesendet."
+msgstr "Connected as @%(acct)s. Nothing has been sent yet."
+
+#: apps/talks/views_studio.py:27
+msgid "Bitte eine PDF-, PPTX- oder ODP-Datei wählen."
+msgstr "Please choose a PDF, PPTX or ODP file."
+
+#: apps/talks/views_studio.py:30
+msgid "Die Datei ist größer als 100 MiB."
+msgstr "The file is larger than 100 MiB."
+
+#: apps/talks/views_studio.py:75
+msgid "Bitte bestätige, dass du die Inhalte veröffentlichen darfst."
+msgstr "Please confirm that you are allowed to publish this content."
+
+#: apps/talks/views_studio.py:78
+msgid "Dein Vortrag ist online."
+msgstr "Your talk is online."
+
+#: apps/talks/views_studio.py:81
+msgid "Entwurf gespeichert."
+msgstr "Draft saved."
+
+#: apps/talks/views_studio.py:134
+msgid "Bitte bestätige den Rückzug."
+msgstr "Please confirm the withdrawal."
+
+#: apps/talks/views_studio.py:137
+msgid "Der Vortrag ist zurückgezogen."
+msgstr "The talk has been withdrawn."
+
+#: templates/404.html:2
+msgid "Nicht gefunden"
+msgstr "Not found"
+
+#: templates/404.html:6
+msgid "Diese Seite gibt es nicht."
+msgstr "This page does not exist."
+
+#: templates/404.html:7
+msgid "Vielleicht ist die Adresse unvollständig oder der Inhalt ist privat."
+msgstr "The address may be incomplete, or the content is private."
+
+#: templates/404.html:8 templates/talks/profile.html:10
+msgid "Vorträge entdecken"
+msgstr "Discover talks"
+
+#: templates/base.html:14
+msgid "Zum Inhalt springen"
+msgstr "Skip to content"
+
+#: templates/base.html:16
+msgid "Hauptnavigation"
+msgstr "Main navigation"
+
+#: templates/base.html:19 templates/base.html:20
+msgid "Folien durchsuchen"
+msgstr "Search slides"
+
+#: templates/base.html:21
+msgid "Suchen"
+msgstr "Search"
+
+#: templates/base.html:25 templates/talks/mine.html:2
+#: templates/talks/mine.html:5
+msgid "Meine Vorträge"
+msgstr "My talks"
+
+#: templates/base.html:27 templates/talks/upload.html:2
+msgid "Hochladen"
+msgstr "Upload"
+
+#: templates/base.html:33
+msgid "Trennen"
+msgstr "Disconnect"
+
+#: templates/base.html:50
+msgid "Ein Vortrag, viele Dienste, ein Gespräch."
+msgstr "One talk, many services, one conversation."
+
+#: templates/base.html:54
+msgid "Sprache"
+msgstr "Language"
+
+#: templates/talks/_conversation.html:4 templates/talks/player.html:125
+msgid ""
+"Dieser Vortrag ist noch nicht im Fediverse angekündigt. Gespräch und "
+"Reaktionen beginnen mit der Ankündigung."
+msgstr ""
+"This talk has not been announced in the Fediverse yet. Conversation and "
+"reactions start with the announcement."
+
+#: templates/talks/_conversation.html:7
+msgid "Das Gespräch ist gerade nicht erreichbar."
+msgstr "The conversation cannot be reached right now."
+
+#: templates/talks/_conversation.html:7
+msgid "Originalbeitrag öffnen"
+msgstr "Open original post"
+
+#: templates/talks/_conversation.html:10 templates/talks/_conversation.html:36
+msgid "Likes"
+msgstr "Likes"
+
+#: templates/talks/_conversation.html:11 templates/talks/_conversation.html:37
+msgid "Boosts"
+msgstr "Boosts"
+
+#: templates/talks/_conversation.html:12
+msgid "Kommentare"
+msgstr "Comments"
+
+#: templates/talks/_conversation.html:14
+msgid "Gesprächsausschnitt"
+msgstr "Conversation scope"
+
+#: templates/talks/_conversation.html:15 templates/talks/player.html:89
+msgid "Zu dieser Folie"
+msgstr "On this slide"
+
+#: templates/talks/_conversation.html:16
+msgid "Ganzer Vortrag"
+msgstr "Whole talk"
+
+#: templates/talks/_conversation.html:24 templates/talks/_conversation.html:52
+#, python-format
+msgid "Antwort an @%(acct)s"
+msgstr "Reply to @%(acct)s"
+
+#: templates/talks/_conversation.html:26
+msgid "Bildbeitrag zur Folie"
+msgstr "Slide image post"
+
+#: templates/talks/_conversation.html:33 templates/talks/_requests.html:7
+#: templates/talks/conversation.html:8 templates/talks/home.html:15
+#, python-format
+msgid "Folie %(position)s · Fassung %(number)s"
+msgstr "Slide %(position)s · Version %(number)s"
+
+#: templates/talks/_conversation.html:34 templates/talks/_requests.html:7
+#: templates/talks/player.html:93
+msgid "Zum ganzen Vortrag"
+msgstr "On the whole talk"
+
+#: templates/talks/_conversation.html:35
+msgid "Original"
+msgstr "Original"
+
+#: templates/talks/_conversation.html:39
+msgid "Antworten"
+msgstr "Reply"
+
+#: templates/talks/_conversation.html:43
+msgid "Noch keine Beiträge."
+msgstr "No posts yet."
+
+#: templates/talks/_conversation.html:43
+msgid "Noch keine Beiträge zu dieser Folie."
+msgstr "No posts on this slide yet."
+
+#: templates/talks/_conversation.html:52
+msgid "Frage oder Kommentar zu dieser Folie"
+msgstr "Question or comment on this slide"
+
+#: templates/talks/_conversation.html:53
+msgid "Stattdessen neuen Beitrag schreiben"
+msgstr "Write a new post instead"
+
+#: templates/talks/_conversation.html:56 templates/talks/manage.html:22
+#, python-format
+msgid "Wird öffentlich mit deinem Konto @%(acct)s gesendet."
+msgstr "Will be sent publicly from your account @%(acct)s."
+
+#: templates/talks/_conversation.html:57
+msgid ""
+"Wird öffentlich mit deinem eigenen Fediverse-Konto gesendet. Du verbindest "
+"es im nächsten Schritt; dein Text bleibt erhalten."
+msgstr ""
+"Will be sent publicly from your own Fediverse account. You connect it in the "
+"next step; your text is kept."
+
+#: templates/talks/_conversation.html:58
+msgid "Der Link zu dieser Folie wird angehängt."
+msgstr "The link to this slide will be appended."
+
+#: templates/talks/_conversation.html:60
+msgid "Öffentlich senden"
+msgstr "Send publicly"
+
+#: templates/talks/_material.html:6 templates/talks/_requests.html:11
+#, python-format
+msgid "von @%(acct)s"
+msgstr "from @%(acct)s"
+
+#: templates/talks/_material.html:11 templates/talks/_requests.html:19
+msgid "Entfernen"
+msgstr "Remove"
+
+#: templates/talks/_requests.html:6
+msgid "Offen"
+msgstr "Pending"
+
+#: templates/talks/_requests.html:6
+msgid "Verlinkt"
+msgstr "Linked"
+
+#: templates/talks/_requests.html:16 templates/talks/player.html:109
+msgid "Verlinken"
+msgstr "Add link"
+
+#: templates/talks/_requests.html:17
+msgid "Ablehnen"
+msgstr "Decline"
+
+#: templates/talks/_requests.html:19
+msgid "Zurücknehmen"
+msgstr "Take back"
+
+#: templates/talks/_uploadform.html:4
+msgid "Datei (PDF, PPTX oder ODP, bis 100 MiB)"
+msgstr "File (PDF, PPTX or ODP, up to 100 MiB)"
+
+#: templates/talks/_uploadform.html:6
+msgid "Titel (optional)"
+msgstr "Title (optional)"
+
+#: templates/talks/_uploadform.html:8
+msgid "Sprache der Folien"
+msgstr "Language of the slides"
+
+#: templates/talks/_uploadform.html:13
+msgid ""
+"Lass diesen Tab während der Übertragung offen. Die Vorschau sieht nur, wer "
+"den Vortrag verwaltet."
+msgstr ""
+"Keep this tab open while uploading. Only the person managing the talk can "
+"see the preview."
+
+#: templates/talks/_uploadform.html:14
+msgid "Private Vorschau erstellen"
+msgstr "Create private preview"
+
+#: templates/talks/conversation.html:2 templates/talks/conversation.html:7
+#: templates/talks/player.html:116
+msgid "Gespräch"
+msgstr "Conversation"
+
+#: templates/talks/conversation.html:6
+msgid "← Zurück zur Folie"
+msgstr "← Back to slide"
+
+#: templates/talks/draft.html:2
+msgid "Private Vorschau"
+msgstr "Private preview"
+
+#: templates/talks/draft.html:5 templates/talks/manage.html:5
+msgid "← Meine Vorträge"
+msgstr "← My talks"
+
+#: templates/talks/draft.html:6
+msgid "Schritt 2 von 2"
+msgstr "Step 2 of 2"
+
+#: templates/talks/draft.html:8 templates/talks/mine.html:16
+msgid "Nur für dich"
+msgstr "Only for you"
+
+#: templates/talks/draft.html:12
+msgid "Verarbeitung"
+msgstr "Processing"
+
+#: templates/talks/draft.html:13
+msgid "Datei gesichert. Die Folien werden verarbeitet."
+msgstr "File saved. The slides are being processed."
+
+#: templates/talks/draft.html:14
+msgid "Du kannst später unter „Meine Vorträge“ weitermachen."
+msgstr "You can continue later under “My talks”."
+
+#: templates/talks/draft.html:15
+msgid "Aktualisieren"
+msgstr "Refresh"
+
+#: templates/talks/draft.html:19
+msgid "Die Datei ließ sich nicht verarbeiten."
+msgstr "The file could not be processed."
+
+#: templates/talks/draft.html:21
+msgid "Andere Datei hochladen"
+msgstr "Upload a different file"
+
+#: templates/talks/draft.html:22
+msgid "Oder eine neue Fassung unter „Verwalten“ hochladen"
+msgstr "Or upload a new version under “Manage”"
+
+#: templates/talks/draft.html:28
+msgid "Titel"
+msgstr "Title"
+
+#: templates/talks/draft.html:34 templates/talks/draft.html:35
+#: templates/talks/player.html:2 templates/talks/player.html:6
+#: templates/talks/player.html:12 templates/talks/player.html:30
+#, python-format
+msgid "Folie %(position)s"
+msgstr "Slide %(position)s"
+
+#: templates/talks/draft.html:37
+msgid "Lesetext prüfen"
+msgstr "Check reading text"
+
+#: templates/talks/draft.html:38 templates/talks/player.html:60
+msgid "Diese Folie enthält keinen Lesetext."
+msgstr "This slide has no reading text."
+
+#: templates/talks/draft.html:40
+#, python-format
+msgid "Bildbeschreibung für Folie %(position)s"
+msgstr "Image description for slide %(position)s"
+
+#: templates/talks/draft.html:46
+msgid "Was wird öffentlich?"
+msgstr "What becomes public?"
+
+#: templates/talks/draft.html:47
+msgid ""
+"Die Folienbilder, Bildbeschreibungen und Lesetexte erscheinen unter deinem "
+"Namen. Die Originaldatei bleibt privat."
+msgstr ""
+"Slide images, image descriptions and reading texts appear under your name. "
+"The original file stays private."
+
+#: templates/talks/draft.html:48
+msgid "Ich darf diese Inhalte veröffentlichen."
+msgstr "I am allowed to publish this content."
+
+#: templates/talks/draft.html:50
+msgid "Speichern"
+msgstr "Save"
+
+#: templates/talks/draft.html:51
+msgid "Veröffentlichen"
+msgstr "Publish"
+
+#: templates/talks/gone.html:2 templates/talks/gone.html:6
+msgid "Vortrag zurückgezogen"
+msgstr "Talk withdrawn"
+
+#: templates/talks/gone.html:5
+msgid "410 · Nicht mehr verfügbar"
+msgstr "410 · No longer available"
+
+#: templates/talks/gone.html:7
+msgid "Die Folien sind hier nicht mehr abrufbar."
+msgstr "The slides are no longer available here."
+
+#: templates/talks/gone.html:8
+msgid ""
+"Beiträge im Fediverse liegen separat bei den jeweiligen Diensten und werden "
+"dort verwaltet."
+msgstr ""
+"Fediverse posts are held separately by the respective services and are "
+"managed there."
+
+#: templates/talks/gone.html:9
+msgid "Andere Vorträge entdecken"
+msgstr "Discover other talks"
+
+#: templates/talks/home.html:2
+#, python-format
+msgid "Suche: %(query)s"
+msgstr "Search: %(query)s"
+
+#: templates/talks/home.html:5
+msgid "← Alle Vorträge"
+msgstr "← All talks"
+
+#: templates/talks/home.html:6
+#, python-format
+msgid "„%(query)s“"
+msgstr "“%(query)s”"
+
+#: templates/talks/home.html:7
+#, python-format
+msgid "%(n)s Folie gefunden"
+msgid_plural "%(n)s Folien gefunden"
+msgstr[0] "%(n)s slide found"
+msgstr[1] "%(n)s slides found"
+
+#: templates/talks/home.html:21
+msgid "Nichts gefunden. Versuche ein kürzeres Wort."
+msgstr "Nothing found. Try a shorter word."
+
+#: templates/talks/home.html:25
+msgid "Vorträge"
+msgstr "Talks"
+
+#: templates/talks/home.html:30
+msgid "Noch ist kein Vortrag veröffentlicht."
+msgstr "No talk has been published yet."
+
+#: templates/talks/home.html:31 templates/talks/mine.html:38
+msgid "Ersten Vortrag hochladen"
+msgstr "Upload your first talk"
+
+#: templates/talks/login.html:2
+msgid "Konto verbinden"
+msgstr "Connect account"
+
+#: templates/talks/login.html:5
+msgid "Fediverse-Anmeldung"
+msgstr "Fediverse sign-in"
+
+#: templates/talks/login.html:6
+msgid "Dein Konto genügt."
+msgstr "Your account is enough."
+
+#: templates/talks/login.html:9
+msgid ""
+"Dein Dienst bestätigt nur dein Profil, damit die Vortragenden sehen, von wem "
+"der Vorschlag kommt. Keine Schreibrechte."
+msgstr ""
+"Your service only confirms your profile, so the presenter can see who the "
+"suggestion is from. No write access."
+
+#: templates/talks/login.html:10
+msgid ""
+"Für „Gefällt mir“ fragt FediStage dein Profil, die Suche nach dem Beitrag "
+"und das Recht zu favorisieren an."
+msgstr ""
+"To like, FediStage asks for your profile, looking up the post and permission "
+"to favourite."
+
+#: templates/talks/login.html:11
+msgid ""
+"Zum Boosten fragt FediStage dein Profil, die Suche nach dem Beitrag und das "
+"Recht, in deinem Namen zu posten, an."
+msgstr ""
+"To boost, FediStage asks for your profile, looking up the post and "
+"permission to post in your name."
+
+#: templates/talks/login.html:12
+msgid ""
+"Zum Antworten fragt FediStage dein Profil, die Suche nach dem Beitrag und "
+"das Recht, in deinem Namen zu posten, an."
+msgstr ""
+"To reply, FediStage asks for your profile, looking up the post and "
+"permission to post in your name."
+
+#: templates/talks/login.html:13
+msgid ""
+"Zum Ankündigen fragt FediStage dein Profil und das Recht, in deinem Namen zu "
+"posten, an."
+msgstr ""
+"To announce, FediStage asks for your profile and permission to post in your "
+"name."
+
+#: templates/talks/login.html:14
+msgid ""
+"Für den Bildbeitrag fragt FediStage dein Profil und das Recht, in deinem "
+"Namen zu posten und Bilder hochzuladen, an."
+msgstr ""
+"For the image post, FediStage asks for your profile and permission to post "
+"in your name and upload images."
+
+#: templates/talks/login.html:15
+msgid ""
+"Zum Verwalten deiner Vorträge bestätigt dein Dienst nur dein Profil. Keine "
+"Schreibrechte."
+msgstr ""
+"To manage your talks, your service only confirms your profile. No write "
+"access."
+
+#: templates/talks/login.html:21
+msgid "Dein Fediverse-Konto"
+msgstr "Your Fediverse account"
+
+#: templates/talks/login.html:23
+msgid "Deine Adresse (@name@server) oder der Link zu deinem Profil"
+msgstr "Your address (@name@server) or the link to your profile"
+
+#: templates/talks/login.html:24
+#, python-format
+msgid "Weiter bei %%s"
+msgstr "Continue at %%s"
+
+#: templates/talks/login.html:24
+msgid "Weiter zu deinem Dienst"
+msgstr "Continue to your service"
+
+#: templates/talks/login.html:26
+msgid ""
+"Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen "
+"Server."
+msgstr "No password at FediStage. You approve access on your own server."
+
+#: templates/talks/login.html:28
+msgid "Abbrechen und weiter lesen"
+msgstr "Cancel and keep reading"
+
+#: templates/talks/manage.html:2 templates/talks/manage.html:6
+#: templates/talks/mine.html:29 templates/talks/player.html:22
+msgid "Verwalten"
+msgstr "Manage"
+
+#: templates/talks/manage.html:7 templates/talks/mine.html:23
+msgid "Entwurf"
+msgstr "Draft"
+
+#: templates/talks/manage.html:8
+msgid "Vortrag öffnen"
+msgstr "Open talk"
+
+#: templates/talks/manage.html:12
+msgid "Im Fediverse ankündigen"
+msgstr "Announce in the Fediverse"
+
+#: templates/talks/manage.html:14
+msgid "Der Vortrag ist angekündigt. Gespräch und Reaktionen sind verbunden."
+msgstr "The talk has been announced. Conversation and reactions are connected."
+
+#: templates/talks/manage.html:15 templates/talks/player.html:51
+msgid "Beitrag öffnen"
+msgstr "Open post"
+
+#: templates/talks/manage.html:19
+msgid "Dein Beitrag"
+msgstr "Your post"
+
+#: templates/talks/manage.html:23
+msgid "Zum Senden verbindest du dein Fediverse-Konto."
+msgstr "To send, you connect your Fediverse account."
+
+#: templates/talks/manage.html:24
+msgid "Der Link zum Vortrag ist immer enthalten."
+msgstr "The link to the talk is always included."
+
+#: templates/talks/manage.html:26
+msgid "Öffentlich ankündigen"
+msgstr "Announce publicly"
+
+#: templates/talks/manage.html:33
+msgid "Fassungen"
+msgstr "Versions"
+
+#: templates/talks/manage.html:38
+#, python-format
+msgid "Fassung %(number)s"
+msgstr "Version %(number)s"
+
+#: templates/talks/manage.html:39
+msgid "aktuell"
+msgstr "current"
+
+#: templates/talks/manage.html:41 templates/talks/mine.html:26
+#, python-format
+msgid "Entwurf fortsetzen: %(title)s"
+msgstr "Continue draft: %(title)s"
+
+#: templates/talks/manage.html:48
+msgid "Neue Fassung hochladen"
+msgstr "Upload new version"
+
+#: templates/talks/manage.html:49
+msgid "Frühere Folienlinks bleiben bei ihrer Fassung."
+msgstr "Earlier slide links stay with their version."
+
+#: templates/talks/manage.html:55
+msgid "Material und Anfragen"
+msgstr "Material and requests"
+
+#: templates/talks/manage.html:56
+msgid "Keine Anfragen."
+msgstr "No requests."
+
+#: templates/talks/manage.html:57
+msgid "Eigene Links ergänzt du direkt an der Folie unter „Material“."
+msgstr "Add your own links directly on the slide under “Material”."
+
+#: templates/talks/manage.html:61
+msgid "Vortrag zurückziehen …"
+msgstr "Withdraw talk …"
+
+#: templates/talks/manage.html:64
+msgid ""
+"Alle Fassungen und Folienlinks werden dauerhaft unzugänglich. Beiträge im "
+"Fediverse verwaltest du separat bei deinem Dienst."
+msgstr ""
+"All versions and slide links become permanently unavailable. You manage "
+"Fediverse posts separately at your service."
+
+#: templates/talks/manage.html:65
+msgid "Ja, diesen Vortrag zurückziehen."
+msgstr "Yes, withdraw this talk."
+
+#: templates/talks/manage.html:66
+msgid "Zurückziehen"
+msgstr "Withdraw"
+
+#: templates/talks/mine.html:6
+msgid "Neuen Vortrag hochladen"
+msgstr "Upload new talk"
+
+#: templates/talks/mine.html:21
+#, python-format
+msgid "Fassung %(number)s · öffentlich"
+msgstr "Version %(number)s · public"
+
+#: templates/talks/mine.html:36
+msgid "Noch kein Vortrag."
+msgstr "No talk yet."
+
+#: templates/talks/mine.html:37
+msgid "PDF, PPTX oder ODP wählen, private Vorschau ansehen, veröffentlichen."
+msgstr "Choose PDF, PPTX or ODP, check the private preview, publish."
+
+#: templates/talks/mine.html:44
+msgid "Anfragen"
+msgstr "Requests"
+
+#: templates/talks/mine.html:50
+msgid "Meine Vorschläge"
+msgstr "My suggestions"
+
+#: templates/talks/player.html:7
+#, python-format
+msgid "Folie %(position)s von %(total)s · @%(owner)s"
+msgstr "Slide %(position)s of %(total)s · @%(owner)s"
+
+#: templates/talks/player.html:26
+msgid "Du siehst eine ältere Fassung."
+msgstr "You are viewing an older version."
+
+#: templates/talks/player.html:26
+msgid "Aktuelle Fassung öffnen"
+msgstr "Open current version"
+
+#: templates/talks/player.html:32
+msgid "Folien"
+msgstr "Slides"
+
+#: templates/talks/player.html:33
+msgid "← Zurück"
+msgstr "← Back"
+
+#: templates/talks/player.html:34
+#, python-format
+msgid "Folie %(position)s von %(total)s · Fassung %(number)s"
+msgstr "Slide %(position)s of %(total)s · Version %(number)s"
+
+#: templates/talks/player.html:35
+msgid "Weiter →"
+msgstr "Next →"
+
+#: templates/talks/player.html:40
+msgid "Zum Vortrag:"
+msgstr "For the talk:"
+
+#: templates/talks/player.html:44
+msgid "Gefällt mir"
+msgstr "Like"
+
+#: templates/talks/player.html:49
+msgid "Boosten"
+msgstr "Boost"
+
+#: templates/talks/player.html:58
+msgid "Lesetext"
+msgstr "Reading text"
+
+#: templates/talks/player.html:64
+msgid "Diese Folie teilen"
+msgstr "Share this slide"
+
+#: templates/talks/player.html:65
+msgid "Fester Link zu dieser Folie und Fassung"
+msgstr "Permanent link to this slide and version"
+
+#: templates/talks/player.html:68
+msgid "Link kopiert."
+msgstr "Link copied."
+
+#: templates/talks/player.html:68
+msgid "Link markiert. Bitte selbst kopieren."
+msgstr "Link selected. Please copy it yourself."
+
+#: templates/talks/player.html:68
+msgid "Link kopieren"
+msgstr "Copy link"
+
+#: templates/talks/player.html:71
+msgid "Bildbeitrag öffnen"
+msgstr "Open image post"
+
+#: templates/talks/player.html:75
+msgid "Als Bild posten"
+msgstr "Post as image"
+
+#: templates/talks/player.html:81
+msgid ""
+"Postet diese Folie mit Beschreibung und Link öffentlich unter deiner "
+"Ankündigung."
+msgstr ""
+"Publicly posts this slide with description and link below your announcement."
+
+#: templates/talks/player.html:87
+msgid "Material"
+msgstr "Material"
+
+#: templates/talks/player.html:96
+msgid "Noch kein Material verlinkt."
+msgstr "No material linked yet."
+
+#: templates/talks/player.html:98
+msgid "Material vorschlagen"
+msgstr "Suggest material"
+
+#: templates/talks/player.html:101
+msgid "Öffentlicher Link (https)"
+msgstr "Public link (https)"
+
+#: templates/talks/player.html:103
+msgid "Gehört zu"
+msgstr "Belongs to"
+
+#: templates/talks/player.html:105
+msgid "Dieser Folie"
+msgstr "This slide"
+
+#: templates/talks/player.html:106
+msgid "Dem ganzen Vortrag"
+msgstr "The whole talk"
+
+#: templates/talks/player.html:108
+msgid "Der Link erscheint sofort öffentlich."
+msgstr "The link is public immediately."
+
+#: templates/talks/player.html:108
+msgid ""
+"Nur die Vortragenden sehen den Vorschlag. Öffentlich wird er erst, wenn sie "
+"ihn annehmen."
+msgstr ""
+"Only the presenter sees the suggestion. It becomes public only if they "
+"accept it."
+
+#: templates/talks/player.html:109
+msgid "Vorschlag senden"
+msgstr "Send suggestion"
+
+#: templates/talks/player.html:119
+msgid "Das Gespräch ließ sich nicht laden."
+msgstr "The conversation could not be loaded."
+
+#: templates/talks/player.html:121
+msgid "Gespräch öffnen"
+msgstr "Open conversation"
+
+#: templates/talks/player.html:126
+msgid "Unter „Verwalten“ ankündigen"
+msgstr "Announce under “Manage”"
+
+#: templates/talks/profile.html:4
+msgid "Profil"
+msgstr "Profile"
+
+#: templates/talks/profile.html:9
+msgid "Hier gibt es keine veröffentlichten Vorträge."
+msgstr "There are no published talks here."
+
+#: templates/talks/upload.html:5
+msgid "Schritt 1 von 2"
+msgstr "Step 1 of 2"
+
+#: templates/talks/upload.html:6
+msgid "Datei und Angaben"
+msgstr "File and details"

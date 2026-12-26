@@ -1,0 +1,135 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ version.title }} · {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %} · FediStage{% endblock %}
+{% block head %}
+  <link rel="canonical" href="{{ permalink }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ version.title }} · {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}">
+  <meta property="og:description" content="{% if slide.text %}{{ slide.text|truncatechars:200 }}{% else %}{% blocktrans with position=slide.position total=total owner=talk.owner.username %}Folie {{ position }} von {{ total }} · @{{ owner }}{% endblocktrans %}{% endif %}">
+  <meta property="og:url" content="{{ permalink }}">
+  <meta property="og:image" content="{{ card_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{{ version.title }}, {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}">
+  <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block content %}
+<article class="viewer">
+  <div class="heading">
+    <div>
+      <h1 lang="{{ version.language }}">{{ version.title }}</h1>
+      <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
+    </div>
+    {% if owner %}<a class="btn light" href="{% url 'manage' talk.pk %}">{% trans "Verwalten" %}</a>{% endif %}
+  </div>
+
+  {% if outdated %}
+    <p class="notice">{% trans "Du siehst eine ältere Fassung." %} <a href="{% url 'talk' talk.pk %}">{% trans "Aktuelle Fassung öffnen" %}</a></p>
+  {% endif %}
+
+  <div class="theater">
+  <figure class="stage" data-stage>
+    <img src="{% url 'slide-image' talk.pk version.number slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{{ version.title }}, {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}">
+  </figure>
+  <progress class="slide-progress" max="{{ total }}" value="{{ slide.position }}" aria-hidden="true"></progress>
+  <nav class="pager" aria-label="{% trans 'Folien' %}">
+    {% if previous %}<a class="btn light" href="{{ previous }}" rel="prev" data-prev>{% trans "← Zurück" %}</a>{% else %}<span></span>{% endif %}
+    <strong>{% blocktrans with position=slide.position total=total number=version.number %}Folie {{ position }} von {{ total }} · Fassung {{ number }}{% endblocktrans %}</strong>
+    {% if next %}<a class="btn light" href="{{ next }}" rel="next" data-next>{% trans "Weiter →" %}</a>{% else %}<span></span>{% endif %}
+  </nav>
+  </div>
+
+  {% if talk.status_uri %}
+    <div class="reactbar">
+      <span>{% trans "Zum Vortrag:" %}</span>
+      <form method="post" action="{% url 'react' talk.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn light" type="submit" name="action" value="{% if reacted.like %}unlike{% else %}like{% endif %}" aria-pressed="{% if reacted.like %}true{% else %}false{% endif %}">♥ {% trans "Gefällt mir" %}</button>
+      </form>
+      <form method="post" action="{% url 'react' talk.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn light" type="submit" name="action" value="{% if reacted.boost %}unboost{% else %}boost{% endif %}" aria-pressed="{% if reacted.boost %}true{% else %}false{% endif %}">⟳ {% trans "Boosten" %}</button>
+      </form>
+      <a class="plain" href="{{ talk.status_url }}" rel="noopener noreferrer">{% trans "Beitrag öffnen" %}</a>
+    </div>
+  {% endif %}
+
+  <div class="columns">
+    <div class="side">
+      <section class="card">
+        <h2>{% trans "Lesetext" %}</h2>
+        {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|linebreaks }}</div>
+        {% else %}<p>{% trans "Diese Folie enthält keinen Lesetext." %}</p>{% endif %}
+      </section>
+
+      <section class="card">
+        <h2>{% trans "Diese Folie teilen" %}</h2>
+        <label for="permalink">{% trans "Fester Link zu dieser Folie und Fassung" %}</label>
+        <input id="permalink" type="url" value="{{ permalink }}" readonly>
+        <div class="actions">
+          <button class="btn light" type="button" data-copy="permalink" data-done="{% trans 'Link kopiert.' %}" data-manual="{% trans 'Link markiert. Bitte selbst kopieren.' %}" hidden>{% trans "Link kopieren" %}</button>
+          {% if owner and talk.status_id %}
+            {% if image_post %}
+              <a class="btn light" href="{{ image_post.url|default:image_post.uri }}" rel="noopener noreferrer">{% trans "Bildbeitrag öffnen" %}</a>
+            {% else %}
+              <form method="post" action="{% url 'post-image' talk.pk version.number slide.position %}">
+                {% csrf_token %}
+                <button class="btn" type="submit">{% trans "Als Bild posten" %}</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+        {% if owner and talk.status_id and not image_post %}
+          <p class="hint">{% trans "Postet diese Folie mit Beschreibung und Link öffentlich unter deiner Ankündigung." %}</p>
+        {% endif %}
+        <p class="hint" data-copy-status role="status"></p>
+      </section>
+
+      <section class="card" id="material">
+        <h2>{% trans "Material" %}</h2>
+        {% if slide_offers %}
+          <h3>{% trans "Zu dieser Folie" %}</h3>
+          {% include "talks/_material.html" with offers=slide_offers %}
+        {% endif %}
+        {% if talk_offers %}
+          <h3>{% trans "Zum ganzen Vortrag" %}</h3>
+          {% include "talks/_material.html" with offers=talk_offers %}
+        {% endif %}
+        {% if not slide_offers and not talk_offers %}<p>{% trans "Noch kein Material verlinkt." %}</p>{% endif %}
+        <details{% if offer_draft %} open{% endif %}>
+          <summary>{% trans "Material vorschlagen" %}</summary>
+          <form method="post" action="{% url 'offer' talk.pk version.number slide.position %}">
+            {% csrf_token %}
+            <label for="link">{% trans "Öffentlicher Link (https)" %}</label>
+            <input id="link" type="url" name="link" value="{{ offer_draft }}" maxlength="1000" pattern="https://.*" required>
+            <label for="scope">{% trans "Gehört zu" %}</label>
+            <select id="scope" name="scope">
+              <option value="slide">{% trans "Dieser Folie" %}</option>
+              <option value="talk"{% if offer_scope == "talk" %} selected{% endif %}>{% trans "Dem ganzen Vortrag" %}</option>
+            </select>
+            <p class="hint">{% if owner %}{% trans "Der Link erscheint sofort öffentlich." %}{% else %}{% trans "Nur die Vortragenden sehen den Vorschlag. Öffentlich wird er erst, wenn sie ihn annehmen." %}{% endif %}</p>
+            <button class="btn" type="submit">{% if owner %}{% trans "Verlinken" %}{% else %}{% trans "Vorschlag senden" %}{% endif %}</button>
+          </form>
+        </details>
+      </section>
+    </div>
+
+    <section class="discussion card" aria-labelledby="gespraech-titel">
+      <h2 id="gespraech-titel">{% trans "Gespräch" %}</h2>
+      {% if talk.status_id %}
+        {% url 'conversation' talk.pk version.number slide.position as conversation_url %}
+        <div id="gespraech" aria-live="polite" data-error="{% trans 'Das Gespräch ließ sich nicht laden.' %}"
+             data-src="{{ conversation_url }}{% if request.GET.alle or request.GET.an %}?{% if request.GET.alle %}alle=1{% if request.GET.an %}&amp;{% endif %}{% endif %}{% if request.GET.an %}an={{ request.GET.an|urlencode:'' }}{% endif %}{% endif %}">
+          <p><a class="btn light" href="{{ conversation_url }}{% if request.GET.alle or request.GET.an %}?{% if request.GET.alle %}alle=1{% if request.GET.an %}&amp;{% endif %}{% endif %}{% if request.GET.an %}an={{ request.GET.an|urlencode:'' }}{% endif %}{% endif %}">{% trans "Gespräch öffnen" %}</a></p>
+        </div>
+      {% else %}
+        <div id="gespraech">
+          <p>{% trans "Dieser Vortrag ist noch nicht im Fediverse angekündigt. Gespräch und Reaktionen beginnen mit der Ankündigung." %}</p>
+          {% if owner %}<p><a class="btn" href="{% url 'manage' talk.pk %}#ankuendigen">{% trans "Unter „Verwalten“ ankündigen" %}</a></p>{% endif %}
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</article>
+{% endblock %}

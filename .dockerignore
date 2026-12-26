@@ -1,0 +1,17 @@
+.git
+.venv
+var
+staticfiles
+40C3
+docs
+tests
+scripts
+openspec
+specs
+demo
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
+**/*.mo
+*.env

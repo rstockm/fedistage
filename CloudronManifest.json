@@ -1,0 +1,16 @@
+{
+  "id": "de.wolkenbar.fedistage",
+  "manifestVersion": 2,
+  "version": "0.2.1",
+  "title": "FediStage",
+  "tagline": "Ein Vortrag, viele Dienste, ein Gespräch",
+  "author": "FediStage",
+  "httpPort": 8000,
+  "healthCheckPath": "/health/",
+  "memoryLimit": 2147483648,
+  "addons": {
+    "localstorage": {
+      "sqlite": { "paths": ["/app/data/db.sqlite3"] }
+    }
+  }
+}

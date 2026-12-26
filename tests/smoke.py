@@ -1,0 +1,255 @@
+"""Browser run through the whole story: real app, real import, simulated Fediverse.
+
+Usage: uv run python tests/smoke.py [--screenshots docs/screenshots]
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tests.fakemasto import FakeFediverse  # noqa: E402
+
+ORIGIN = "http://localhost:8765"
+DECK = ROOT / "demo" / "licht-ueber-dem-hackspace.pdf"
+DECK_V2 = ROOT / "demo" / "licht-ueber-dem-hackspace-v2.pdf"
+CHROMIUM = shutil.which("chromium-browser") or shutil.which("chromium")
+DESKTOP = {"width": 1440, "height": 900}
+MOBILE = {"width": 390, "height": 844}
+
+
+class Run:
+    def __init__(self, shots: Path | None):
+        self.shots = shots
+        self.errors: list[str] = []
+
+    def shot(self, page, name: str, full=False):
+        if not self.shots:
+            return
+        page.wait_for_load_state("networkidle")
+        for label, size in (("desktop", DESKTOP), ("mobil", MOBILE)):
+            page.set_viewport_size(size)
+            page.screenshot(path=self.shots / f"{name}-{label}.png", full_page=full)
+        page.set_viewport_size(DESKTOP)
+
+    def narrow_ok(self, page, where: str):
+        page.set_viewport_size({"width": 320, "height": 700})
+        width = page.evaluate("document.documentElement.scrollWidth")
+        assert width <= 320, f"{where}: {width}px wide at 320px"
+        page.set_viewport_size(DESKTOP)
+
+    def new_page(self, browser):
+        context = browser.new_context(viewport=DESKTOP, locale="de-DE")
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        return page
+
+
+def connect(page, handle: str):
+    """Fill the single account field; the fake home server approves at once."""
+    page.get_by_label("Dein Fediverse-Konto").fill(handle)
+    page.locator("form:has([data-account]) button[type=submit]").click()
+
+
+def open_conversation(page, url: str):
+    page.goto(url)
+    expect(page.locator("#gespraech .counts")).to_be_visible(timeout=15000)
+
+
+def send_reply(page, text: str):
+    box = page.locator("#reply-text")
+    box.fill(box.input_value() + text)
+    page.get_by_role("button", name="Öffentlich senden").click()
+
+
+def story(run: Run, browser, fedi: FakeFediverse, servers: dict):
+    lea, sam, jo = (servers[name] for name in ("lea", "sam", "jo"))
+    lea_page, sam_page, jo_page = (run.new_page(browser) for _ in range(3))
+
+    # Lea uploads the demo deck through the web form.
+    page = lea_page
+    page.goto(ORIGIN)
+    page.get_by_role("link", name="Hochladen").first.click()
+    run.shot(page, "anmelden")
+    connect(page, lea.handle("lea"))
+    page.wait_for_url("**/hochladen/")
+    page.locator("#file").set_input_files(DECK)
+    page.locator("#title").fill("Licht über dem Hackspace")
+    run.shot(page, "hochladen")
+    page.get_by_role("button", name="Private Vorschau erstellen").click()
+    page.wait_for_url("**/entwurf/**")
+    expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
+    page.locator("#alt-17").fill("Ein grüner Polarlichtbogen über den Dächern")
+    run.shot(page, "vorschau")
+    run.narrow_ok(page, "draft")
+    draft_url = page.url
+    stranger = sam_page.request.get(draft_url)
+    assert "Nur für dich" not in stranger.text(), "draft visible to strangers"
+    page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
+    page.get_by_role("button", name="Veröffentlichen").click()
+    page.wait_for_url("**/p/**")
+    talk_url = page.url
+    slide17 = f"{talk_url}v/1/s/17/"
+
+    # Announce and post slide 17 as a picture; each asks for its own right first.
+    page.goto(f"{talk_url}verwalten/")
+    page.get_by_role("button", name="Öffentlich ankündigen").click()
+    page.wait_for_url("**/verwalten/")
+    page.get_by_role("button", name="Öffentlich ankündigen").click()
+    page.wait_for_url(talk_url)
+    page.goto(slide17)
+    page.get_by_role("button", name="Als Bild posten").click()
+    page.wait_for_url(slide17)
+    page.get_by_role("button", name="Als Bild posten").click()
+    expect(page.get_by_role("link", name="Bildbeitrag öffnen")).to_be_visible()
+
+    # Sam asks under the picture, without an account at FediStage.
+    open_conversation(sam_page, slide17)
+    send_reply(sam_page, "War das wirklich mit bloßem Auge sichtbar?")
+    connect(sam_page, sam.handle("sam"))
+    sam_page.wait_for_url("**/s/17/**")
+    expect(sam_page.locator("#reply-text")).to_contain_text("bloßem Auge")
+    sam_page.get_by_role("button", name="Öffentlich senden").click()
+    question = sam_page.locator("#gespraech li.post", has_text="bloßem Auge")
+    expect(question).to_be_visible(timeout=15000)
+
+    # Lea answers in the player, Sam follows up.
+    open_conversation(page, slide17)
+    page.locator("#gespraech li.post", has_text="bloßem Auge").locator("a.answer").click()
+    expect(page.locator("#reply-text")).to_contain_text("@sam@")
+    send_reply(page, "Ja, aber viel blasser. Schau mal ab 12:43.")
+    # Lea so far only proved her identity: she grants the right, then sends herself.
+    expect(page.get_by_text("Noch wurde nichts gesendet.")).to_be_visible()
+    expect(page.locator("#reply-text")).to_contain_text("viel blasser")
+    page.get_by_role("button", name="Öffentlich senden").click()
+    expect(page.locator("#gespraech li.post", has_text="viel blasser")).to_be_visible(timeout=15000)
+    open_conversation(sam_page, slide17)
+    sam_page.locator("#gespraech li.post", has_text="viel blasser").locator("a.answer").click()
+    send_reply(sam_page, "Jetzt sehe ich den Unterschied.")
+    expect(sam_page.locator("#gespraech li.post", has_text="Unterschied")).to_be_visible(timeout=15000)
+
+    # Jo likes the talk in the player and likes Sam's question on Jo's own server.
+    jo_page.goto(slide17)
+    jo_page.get_by_role("button", name="Gefällt mir").click()
+    connect(jo_page, jo.handle("jo"))
+    jo_page.wait_for_url("**/s/17/**")
+    jo_page.get_by_role("button", name="Gefällt mir").click()
+    jo_page.wait_for_url("**/s/17/**")
+    question_uri = next(u for u, post in fedi.posts.items() if "bloßem Auge" in post.content)
+    jo.like("jo", question_uri)
+
+    # Jo offers a link; Lea accepts it.
+    jo_page.get_by_text("Material vorschlagen").click()
+    jo_page.locator("#link").fill("https://video.example/w/abc?start=12m43s")
+    jo_page.get_by_role("button", name="Vorschlag senden").click()
+    expect(jo_page.get_by_text("nur für die Vortragenden sichtbar")).to_be_visible()
+    page.goto(f"{ORIGIN}/meine/")
+    run.shot(page, "meine")
+    page.get_by_role("button", name="Verlinken").click()
+
+    time.sleep(1)
+    open_conversation(page, slide17)
+    liked = page.locator("#gespraech li.post", has_text="bloßem Auge")
+    expect(liked).to_contain_text("♥ 1", timeout=15000)  # counted at the comment's own server
+    expect(page.locator("#gespraech .counts")).to_contain_text("1 Likes")
+    expect(page.locator("#gespraech .counts")).to_contain_text("3 Kommentare")
+    run.shot(page, "player", full=True)
+    run.narrow_ok(page, "player")
+
+    # A correction: the search moves to slide 18, the old quote stays.
+    page.goto(f"{talk_url}verwalten/")
+    run.shot(page, "verwalten", full=True)
+    page.get_by_text("Neue Fassung hochladen").click()
+    page.locator("#file").set_input_files(DECK_V2)
+    page.get_by_role("button", name="Private Vorschau erstellen").click()
+    expect(page.locator("#alt-21")).to_be_attached(timeout=180000)
+    page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
+    page.get_by_role("button", name="Veröffentlichen").click()
+    page.wait_for_url("**/p/**")
+    page.goto(f"{ORIGIN}/?q=Polarlicht")
+    expect(page.locator("a[href*='/v/2/s/18/']").first).to_be_visible()
+    assert page.locator("a[href*='/v/1/']").count() == 0
+    run.shot(page, "suche")
+    page.goto(ORIGIN)
+    run.shot(page, "start")
+    page.goto(f"{ORIGIN}/u/{lea.handle('lea')}/")
+    run.shot(page, "profil")
+    page.goto(slide17)
+    expect(page.get_by_text("Du siehst eine ältere Fassung.")).to_be_visible()
+    card = page.locator("meta[property='og:image']").get_attribute("content")
+    assert card.endswith("/v/1/s/17/card.png") and page.request.get(card).ok
+
+    # Withdrawal closes every public address.
+    page.goto(f"{talk_url}verwalten/")
+    page.get_by_text("Vortrag zurückziehen …").click()
+    page.get_by_label("Ja, diesen Vortrag zurückziehen.").check()
+    page.get_by_role("button", name="Zurückziehen", exact=True).click()
+    for url in (talk_url, slide17, card):
+        assert sam_page.request.get(url).status == 410, url
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--screenshots", type=Path)
+    args = parser.parse_args()
+    if args.screenshots:
+        args.screenshots.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory() as temp, FakeFediverse() as fedi:
+        servers = {name: fedi.add_server([name]) for name in ("lea", "sam", "jo")}
+        env = os.environ | {
+            "APP_ENV": "test",
+            "DEBUG": "0",
+            "STATE_DIR": f"{temp}/state",
+            "ACTION_TOKEN_DIR": f"{temp}/tokens",
+            "PUBLIC_ORIGIN": ORIGIN,
+            "FEDI_ALLOW_LOOPBACK": "1",
+            "COMMENT_COUNT_CACHE_SECONDS": "0",
+        }
+        manage = [sys.executable, str(ROOT / "manage.py")]
+        for command in (["migrate", "-v0"], ["collectstatic", "--noinput", "-v0"]):
+            subprocess.run([*manage, *command], env=env, cwd=ROOT, check=True)
+        log = open(f"{temp}/server.log", "w+")
+        gunicorn = [sys.executable, "-m", "gunicorn", "config.wsgi", "-b", "localhost:8765", "-w", "2"]
+        processes = [
+            subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log)
+            for cmd in (gunicorn, [*manage, "run_imports"])
+        ]
+        try:
+            for _ in range(100):
+                try:
+                    urllib.request.urlopen(f"{ORIGIN}/health/", timeout=1)
+                    break
+                except OSError:
+                    time.sleep(0.2)
+            run = Run(args.screenshots)
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(executable_path=CHROMIUM)
+                try:
+                    story(run, browser, fedi, servers)
+                finally:
+                    browser.close()
+            assert not run.errors, run.errors
+        except BaseException:
+            log.seek(0)
+            print(log.read()[-6000:], file=sys.stderr)
+            raise
+        finally:
+            for process in processes:
+                process.terminate()
+                process.wait(timeout=10)
+    print("Smoke run passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
