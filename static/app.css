@@ -282,7 +282,7 @@ body:has(.grid) { --width: var(--width-gallery) }
 .carpet img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: var(--r-s); background: var(--raised); box-shadow: 0 0 0 1px var(--line) }
 .carpet a:hover img { box-shadow: 0 0 0 2px var(--accent) }
 .hit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start }
-.proof > li img { display: block; width: 100%; height: auto; margin-bottom: 8px; border-radius: var(--r-s); background: var(--well) }
+.proof > li img { display: block; width: 100%; height: auto; aspect-ratio: auto 16 / 9; margin-bottom: 8px; border-radius: var(--r-s); background: var(--well) }
 
 @media (max-width: 860px) {
   .columns { display: block }
