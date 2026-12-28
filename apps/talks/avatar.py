@@ -1,11 +1,12 @@
-"""The signed-in account's picture and initials for the header.
+"""Profile pictures (signed-in account and commenters) and initials for the header.
 
-The picture is passed through, so that the pages load nothing from foreign servers.
+Every picture is passed through, so that the pages load nothing from foreign servers.
 """
 
 import hashlib
 import re
 
+from django.core import signing
 from django.http import Http404, HttpResponse
 from django.views.decorators.http import require_GET
 
@@ -14,6 +15,8 @@ from apps.fedi.errors import FediError
 
 MAX_AVATAR_BYTES = 2 * 1024 * 1024
 SIGNATURES = ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"), (b"GIF8", "image/gif"))
+# Signs picture addresses of commenters, so that nobody can make us fetch an address of their choice.
+_signer = signing.Signer(salt="comment-avatar")
 
 
 def initials(identity: dict) -> str:
@@ -35,12 +38,31 @@ def _content_type(data: bytes) -> str | None:
     return next((kind for signature, kind in SIGNATURES if data.startswith(signature)), None)
 
 
+def comment_ref(url: str) -> str:
+    """Stable for one address, so the browser can cache the picture."""
+    return _signer.sign_object(url, compress=True)
+
+
 @require_GET
 def avatar(request):
     """Only ever the own picture: the address comes from the session, never from the request."""
     url = (request.session.get("identity") or {}).get("avatar")
     if not url:
         raise Http404
+    return _deliver(url)
+
+
+@require_GET
+def comment_avatar(request):
+    """A commenter's picture: the address must carry our signature."""
+    try:
+        url = _signer.unsign_object(request.GET.get("ref", ""))
+    except signing.BadSignature:
+        raise Http404 from None
+    return _deliver(url)
+
+
+def _deliver(url: str) -> HttpResponse:
     try:
         data = http.request(
             "GET", url, headers={"Accept": "image/*"}, timeout=5, max_bytes=MAX_AVATAR_BYTES, max_redirects=2
