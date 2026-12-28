@@ -126,6 +126,7 @@ Ein `button` ohne Klasse sieht wie die Hauptaktion aus, deshalb immer bewusst w�
 | Galerie | `ul.grid` > `li` > `a.deck` | der Listeneintrag ist die Karte; Bild im Format 16 : 9 |
 | Trefferliste | `ul.hits` > `li.card.hit` | Bild links, Text rechts, darunter am Telefon |
 | Gespräch | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | Einrückung bis 5, am Telefon ohne Avatar; `.image-post` versenkt |
+| Konto in der Kopfleiste | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `div.menu` | rundes Bild 44 px, sonst Initialen; Hover/Fokus zeigt das Konto, Klick öffnet Name, Konto und „Trennen“. Ohne Anmeldung `a.btn.light` „Anmelden“ |
 | Liste in Karte | `ul.links` | Trennlinien, keine Unterkarten |
 | Hinweis | `p.notice`, `li.message.success/.error` | versenkt mit Markierung links |
 | Etikett | `p.kicker`, `span.badge` | Monospace |

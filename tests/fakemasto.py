@@ -109,6 +109,7 @@ class FakeServer:
         self.delegate_to = None  # account domain that redirects WebFinger to another server
         self.account_domain = self.domain
         self.redirects = {}  # path -> Location
+        self.avatar = None  # None: Mastodon's placeholder
 
     def delegate(self, api_server):
         """Accounts of `api_server` get this server's domain (like LOCAL_DOMAIN/WEB_DOMAIN)."""
@@ -195,6 +196,7 @@ class FakeServer:
             "display_name": name.title(),
             "url": f"{server.base}/@{name}",
             "uri": f"{server.base}/users/{name}",
+            "avatar_static": server.avatar or f"{server.base}/avatars/original/missing.png",
         }
 
     def status_json(self, post, viewer=None):

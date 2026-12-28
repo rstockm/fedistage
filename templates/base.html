@@ -28,11 +28,25 @@
           <a class="btn" href="{% url 'upload' %}">{% trans "Hochladen" %}</a>
         {% endif %}
         {% if identity %}
-          <form class="session" method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <span class="acct" title="@{{ identity.acct }}">@{{ identity.acct }}</span>
-            <button class="btn light" type="submit">{% trans "Trennen" %}</button>
-          </form>
+          <details class="usermenu" data-menu>
+            <summary aria-label="{% blocktrans with acct=identity.acct %}Konto @{{ acct }}{% endblocktrans %}">
+              <span class="userpic">
+                <span aria-hidden="true">{{ initials }}</span>
+                {% if avatar_version %}<img src="{% url 'avatar' %}?v={{ avatar_version }}" alt="" width="44" height="44">{% endif %}
+              </span>
+              <span class="tip" aria-hidden="true">@{{ identity.acct }}</span>
+            </summary>
+            <div class="menu">
+              <strong>{{ identity.name }}</strong>
+              <span class="acct">@{{ identity.acct }}</span>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="btn light" type="submit">{% trans "Trennen" %}</button>
+              </form>
+            </div>
+          </details>
+        {% else %}
+          <a class="btn light" href="{% url 'login' %}{% if request.method == 'GET' and request.resolver_match.url_name != 'login' %}?next={{ request.get_full_path|urlencode }}{% endif %}">{% trans "Anmelden" %}</a>
         {% endif %}
       </div>
     </nav>

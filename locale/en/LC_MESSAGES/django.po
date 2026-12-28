@@ -273,8 +273,17 @@ msgid "Hochladen"
 msgstr "Upload"
 
 #: templates/base.html:33
+#, python-format
+msgid "Konto @%(acct)s"
+msgstr "Account @%(acct)s"
+
+#: templates/base.html:44
 msgid "Trennen"
 msgstr "Disconnect"
+
+#: templates/base.html:49
+msgid "Anmelden"
+msgstr "Sign in"
 
 #: templates/base.html:50
 msgid "Ein Vortrag, viele Dienste, ein Gespräch."
