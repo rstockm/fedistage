@@ -239,18 +239,32 @@ details { border-top: 1px solid var(--line) }
 .talk.open .pile { color: var(--accent) }
 .talk.open .pile svg { transform: rotate(180deg) }
 
-/* Carpet: one recessed surface around the open card and the tray with every slide below its row.
-   --halo is the rim around the card; the two curves bridge the rest of the row gap. */
+/* Carpet: one recessed surface around the open card and the tray with every slide below its row,
+   with the light hairline of the stage around the whole outline.
+   --halo is the rim around the card; the neck (height --curve) bridges the rest of the row gap. */
 .grid { --halo: 10px; --curve: 14px; position: relative; z-index: 0 }
-.talk::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--halo)) calc(-1 * var(--halo)) calc(-1 * (var(--halo) + var(--curve))); border-radius: var(--r-stage) var(--r-stage) 0 0; background: var(--well); opacity: 0; pointer-events: none }
+.talk::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--halo)); border-radius: var(--r-stage) var(--r-stage) 0 0; background: var(--well); box-shadow: 0 0 0 1px var(--line); opacity: 0; pointer-events: none }
 .talk.open::before { opacity: 1 }
 .grid > .drawer { grid-column: 1 / -1; position: relative; margin-inline: calc(-1 * var(--halo)) }
-.drawer::before, .drawer::after { content: ""; position: absolute; top: calc(-1 * var(--curve)); width: var(--curve); height: var(--curve); pointer-events: none }
-.drawer::before { left: calc(var(--tab-left) - var(--curve)); background: radial-gradient(circle at 0 0, transparent var(--curve), var(--well) calc(var(--curve) + .5px)) }
-.drawer::after { left: var(--tab-right); background: radial-gradient(circle at 100% 0, transparent var(--curve), var(--well) calc(var(--curve) + .5px)) }
+.drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
+/* Neck: concave corner, surface, concave corner. It also covers the hairlines where tab and tray meet. */
+.drawer::before {
+  --concave: transparent calc(var(--curve) - 1px), var(--line) calc(var(--curve) - 1px) var(--curve), var(--well) var(--curve);
+  --left: var(--curve); --right: var(--curve);
+  --left-edge: radial-gradient(circle at 0 0, var(--concave)); --right-edge: radial-gradient(circle at 100% 0, var(--concave));
+  content: ""; position: absolute; top: calc(-1 * var(--curve)); height: var(--curve); pointer-events: none;
+  left: calc(var(--tab-left) - var(--left)); width: calc(var(--tab-right) - var(--tab-left) + var(--left) + var(--right));
+  background:
+    var(--left-edge) 0 0 / var(--left) 100% no-repeat,
+    var(--right-edge) 100% 0 / var(--right) 100% no-repeat,
+    linear-gradient(var(--well), var(--well)) left var(--left) top 0 / calc(100% - var(--left) - var(--right)) 100% no-repeat;
+}
 /* A card in the first or last column runs straight into the tray. */
-.drawer.flush-left::before, .drawer.flush-right::after { display: none }
+.drawer.flush-left::before { --left: 1px; --left-edge: linear-gradient(var(--line), var(--line)) }
+.drawer.flush-right::before { --right: 1px; --right-edge: linear-gradient(var(--line), var(--line)) }
 .drawer.flush-left > div, .drawer.flush-left .tray { border-top-left-radius: 0 }
+.drawer.flush-right > div, .drawer.flush-right .tray { border-top-right-radius: 0 }
+.tray { border-top-left-radius: 0 }
 .drawer.flush-right > div, .drawer.flush-right .tray { border-top-right-radius: 0 }
 .drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage) }
 .tray { background: var(--well); border-radius: var(--r-stage); padding: clamp(8px, 1.6vw, 16px) }
