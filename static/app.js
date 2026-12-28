@@ -151,8 +151,8 @@ if (grid) {
     const halo = parseFloat(getComputedStyle(grid).getPropertyValue("--halo"));
     const tray = drawer.getBoundingClientRect();
     const box = card.getBoundingClientRect();
-    const left = box.left - halo - tray.left;
-    const right = box.right + halo - tray.left;
+    const left = Math.round(box.left - halo) - tray.left; // whole pixels keep the hairline joined
+    const right = Math.round(box.right + halo) - tray.left;
     drawer.style.setProperty("--tab-left", `${left}px`);
     drawer.style.setProperty("--tab-right", `${right}px`);
     drawer.classList.toggle("flush-left", left < 1);

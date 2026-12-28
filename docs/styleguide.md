@@ -33,7 +33,7 @@ A dark hall in which the slide glows.
 | `--r-m` | 10 px | buttons, input fields |
 | `--r-l` | 12 px | notices, messages, image post (recessed blocks in cards) |
 | `--r-xl` | 16 px | cards |
-| `--r-stage` | 18 px | the stage only |
+| `--r-stage` | 18 px | the stage and the slide carpet |
 | `--r-full` | round | avatars, badges |
 
 **Nesting:** The radius is smaller inside than outside, roughly *outer minus padding* (gallery card 16 px, spacing 8 px, image 8 px). No square elements, no pill buttons.
@@ -47,7 +47,7 @@ The light comes from above.
 | `--edge` | light 1 px line inside at the top | secondary buttons |
 | `--lift` | `--edge` + dark hairline outside + soft shadow lying far below | cards |
 | `--sink` | inner shadow from above | input fields |
-| `--stage-shadow` | hairline + large deep shadow | the stage only |
+| `--stage-shadow` | hairline + large deep shadow | the stage and the slide carpet |
 
 | Edge | Variable | Used for |
 |---|---|---|
@@ -124,7 +124,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Card | `section.card` with `h2` | level 1, `--r-xl`, `--lift` |
 | Stage | `div.theater` > `figure.stage`, `progress.slide-progress`, `nav.pager` | one recessed block; paging buttons without a surface |
 | Gallery | `ul.grid` > `li.talk` > `a.deck`, `a.pile` | the list entry is the card; image in 16 : 9 format. Two hit areas, no button on the slide: the cover opens the talk, the pile (card foot with slide count and arrow) unrolls all slides |
-| Slide carpet | `li.drawer` > `div.tray` > `ol.carpet` | one recessed surface: a rim around the open card flows into the tray below its row (concave corners, straight edge in outer columns), amber pile label; Escape or the pile closes |
+| Slide carpet | `li.drawer` > `div.tray` > `ol.carpet` | one recessed surface: a rim around the open card flows into the tray below its row (concave corners, straight edge in outer columns), outlined by the hairline and shadow of the stage, amber pile label; Escape or the pile closes |
 | Result list | `ul.hits` > `li.card.hit` | image left, text right, below it on phones |
 | Conversation | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | indentation up to 5, avatar shows the picture with the initial as fallback, no avatar on phones; `.image-post` recessed |
 | Search in the header bar | `form.search` | at most 24 rem, centred on the page between brand (left) and account (right); magnifier (inline SVG) and “Search”, magnifier only up to 900 px. The header is always one row; up to 800 px the account buttons show icons, up to 640 px the brand shows its mark only and the search fills the space in between (`svg.compact`, text in `span.label` stays for screen readers) |
