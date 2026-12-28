@@ -31,5 +31,5 @@ Die Programme werden als eigene Prozesse aufgerufen und nicht mit ausgeliefert.
 ## Offen
 
 - Eigener Code: AGPL-3.0-or-later ([LICENSE](../LICENSE)). Die Laufzeitpakete (BSD, MIT, MIT-CMU) und die OFL-Schriften sind damit vereinbar.
-- Die App zeigt noch keinen Link auf ihren Quelltext. Wer eine veränderte Fassung betreibt, muss ihn nach AGPL §13 anbieten.
+- Der Seitenfuß verlinkt den Quelltext. Wer eine veränderte Fassung betreibt, muss dort nach AGPL §13 den eigenen anbieten (`SOURCE_URL`).
 - Wird ein Container-Image gebaut und weitergegeben, sind Quell- und Hinweispflichten der GPL-/LGPL-Komponenten zu erfüllen.

@@ -26,7 +26,7 @@
 
 | Wann | Umfang |
 |---|---|
-| Vor dem öffentlichen Pilot | Lizenz, Datenschutz, Moderation, Löschung, sichere Importumgebung, Sicherung und Wiederherstellung sowie Installation und Update auf Linux und Cloudron prüfen. Eigene Instanz per Cloudron CLI auf `https://fedistage.wolkenbar.de`, nur mit Auftrag. |
+| Vor dem öffentlichen Pilot | Lizenzpflichten, Datenschutz, Moderation, Löschung, sichere Importumgebung, Sicherung und Wiederherstellung sowie Installation und Update auf Linux und Cloudron prüfen. Eigene Instanz per Cloudron CLI auf `https://fedistage.wolkenbar.de`, nur mit Auftrag. |
 | Bei echtem Bedarf | Weitere Anmeldeverfahren, eigene ActivityPub-Zustellung, detaillierte Statistik, ZIP-Export, automatische Medienprüfung, Mehrfachangebote, Speicherkontingente und besondere Bediengesten. |
 
 Der MVP ist eine kontrollierte Vorführung. Private Entwürfe, sichere Anmeldung, isolierter Import, bewusste Freigabe und Schutz privater Nachrichten gelten von Anfang an. Für den 40C3 verwenden wir erfundene Inhalte. Externe Proben brauchen freigegebene Testkonten und Ziele. Eine Simulation wird als solche gekennzeichnet.

@@ -43,7 +43,7 @@ make screenshots  # erneuert die Bilder dieser README
 
 ## Die Ansichten
 
-Gestaltung nach dem [Styleguide „Graphit“](docs/styleguide.md). Alle Bilder stammen aus `make screenshots` (Stand 26. Dezember 2026): echte App, Demo-Vortrag, **erfundene Konten auf simulierten Servern**.
+Gestaltung nach dem [Styleguide „Graphit“](docs/styleguide.md). Alle Bilder stammen aus `make screenshots` (Stand 28. Dezember 2026): echte App, Demo-Vortrag, **erfundene Konten auf simulierten Servern**.
 
 | Start | Suche | Profil |
 |---|---|---|
@@ -97,12 +97,8 @@ Gestaltung nach dem [Styleguide „Graphit“](docs/styleguide.md). Alle Bilder 
 
 Das Bild zeigt die beiden Markenideen.
 
-## Lizenz
-
-Ziel ist ein Open-Source-Projekt. Die Projektleitung legt die Lizenz vor der Öffnung für externe Codebeiträge fest. Die [Stückliste der Präsentationen](40C3/Material/Folien.cdx.xml) und die [Lizenz der verwendeten Schrift](40C3/Material/Liberation-OFL.txt) beziehen sich auf das Pitchmaterial.
-
 ## Mitmachen und Lizenz
 
 Wie mehrere Menschen und ihre Agenten parallel arbeiten, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Sicherheitslücken bitte nach [SECURITY.md](SECURITY.md) melden.
 
-Copyright © 2026 Ralf Stockmann und Mitwirkende. FediStage steht unter der [GNU Affero General Public License 3.0 oder neuer](LICENSE). Fremdkomponenten behalten ihre eigenen Lizenzen, siehe [Inventar](docs/sbom-system.md).
+Copyright © 2026 Ralf Stockmann und Mitwirkende. FediStage steht unter der [GNU Affero General Public License 3.0 oder neuer](LICENSE). Fremdkomponenten behalten ihre eigenen Lizenzen, siehe [Inventar](docs/sbom-system.md). Zum Pitchmaterial gibt es eine eigene [Stückliste](40C3/Material/Folien.cdx.xml) und die [Lizenz der dort verwendeten Schrift](40C3/Material/Liberation-OFL.txt).

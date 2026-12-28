@@ -164,3 +164,13 @@ def test_english_interface(client, talk):
     assert "Slide 2 of 2 · Version 1" in page
     assert "Suggest material" in page
     assert "Upload" in html(client.get("/", headers=english))
+
+
+def test_footer_links(client, settings):
+    settings.SOURCE_URL = "https://code.example/fork"
+    settings.IMPRINT_URL = settings.PRIVACY_URL = settings.ACCESSIBILITY_URL = ""
+    page = html(client.get("/"))
+    assert '<a href="https://code.example/fork">Quelltext</a>' in page
+    assert "Impressum" not in page
+    settings.IMPRINT_URL = "https://legal.example/impressum"
+    assert '<a href="https://legal.example/impressum">Impressum</a>' in html(client.get("/"))

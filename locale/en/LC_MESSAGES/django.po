@@ -975,3 +975,23 @@ msgstr "Step 1 of 2"
 #: templates/talks/upload.html:6
 msgid "Datei und Angaben"
 msgstr "File and details"
+
+#: templates/base.html
+msgid "Rechtliches und Quelltext"
+msgstr "Legal information and source code"
+
+#: templates/base.html
+msgid "Quelltext"
+msgstr "Source code"
+
+#: templates/base.html
+msgid "Impressum"
+msgstr "Legal notice"
+
+#: templates/base.html
+msgid "Datenschutz"
+msgstr "Privacy"
+
+#: templates/base.html
+msgid "Barrierefreiheit"
+msgstr "Accessibility"

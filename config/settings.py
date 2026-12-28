@@ -34,6 +34,13 @@ DEBUG = not PRODUCTION and os.environ.get("DEBUG", "1") == "1"
 ALLOWED_HOSTS = [_origin.hostname, "localhost", "127.0.0.1", "testserver"]
 CSRF_TRUSTED_ORIGINS = [PUBLIC_ORIGIN]
 
+# Footer links. The source link is the AGPL §13 offer: a modified instance points to its own code.
+# The legal pages belong to the operator, so they have no default and stay hidden until set.
+SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/rstockm/fedistage")
+IMPRINT_URL = os.environ.get("IMPRINT_URL", "")
+PRIVACY_URL = os.environ.get("PRIVACY_URL", "")
+ACCESSIBILITY_URL = os.environ.get("ACCESSIBILITY_URL", "")
+
 # Test servers on loopback. Never possible in production.
 FEDI_ALLOW_LOOPBACK = not PRODUCTION and os.environ.get("FEDI_ALLOW_LOOPBACK") == "1"
 ACTION_TOKEN_SECONDS = 3600

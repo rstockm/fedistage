@@ -1,4 +1,4 @@
-# Debian-Pakete und Python-Laufzeit im Image von fedistage.wolkenbar.de (Version 0.1.1, 2026-12-24)
+# Debian-Pakete und Python-Laufzeit im Image von fedistage.wolkenbar.de (Version 0.2.2, 2026-12-28)
 # Debian GNU/Linux 13 (trixie), x86_64, Python 3.13.15
 adduser	3.152
 apt	3.0.3

@@ -38,6 +38,8 @@ Die App ist danach unter <http://localhost:8000> erreichbar.
 | `DEBUG` | `1` | Nur außerhalb von Produktion wirksam; `1` aktiviert Debug. |
 | `SANDBOX` | `bwrap` | Isolation des Imports; `landlock` für Hosts ohne User-Namespaces (braucht libseccomp). |
 | `COMMENT_COUNT_CACHE_SECONDS` | `60` | Wie lange Likes und Boosts je Kommentar zwischengespeichert werden. |
+| `SOURCE_URL` | GitHub-Repo | Link „Quelltext“ im Seitenfuß. Wer eine veränderte Fassung betreibt, trägt hier deren Quelltext ein (AGPL §13). |
+| `IMPRINT_URL`, `PRIVACY_URL`, `ACCESSIBILITY_URL` | leer | Seiten des Betreibers für Impressum, Datenschutz und Barrierefreiheit. Ohne Wert erscheint kein Link. |
 | `FEDI_ALLOW_LOOPBACK` | nicht gesetzt | `1` erlaubt Loopback-Testserver, nie in Produktion. |
 
 ## Hinweise

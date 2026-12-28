@@ -97,6 +97,8 @@ header.site { background: var(--well); border-bottom: 1px solid var(--line) }
 main { padding-block: clamp(24px, 4vw, 44px) }
 main > * + * { margin-top: 24px }
 footer.site { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-block: 18px; color: var(--muted); font-size: .84rem }
+.legal { display: flex; flex-wrap: wrap; column-gap: 18px }
+.legal a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px }
 .language { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 
 /* Knöpfe: hell = Hauptaktion, .light = alles andere, .warn = unwiderruflich */
