@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
 from apps.talks import conversations, publishing, storage
@@ -196,3 +197,28 @@ def test_overview_offers_all_slides(client, talk):
     talk.save()
     assert client.get(f"/p/{talk.pk}/v/1/folien/").status_code == 410
     assert client.get(f"/p/{talk.pk}/v/1/s/2/thumb.webp").status_code == 410
+
+
+def test_draft_status_reports_import_progress(client, talk, owner):
+    version = make_version(talk, texts=("Eins", "Zwei"), publish=False)
+    url = f"/entwurf/{version.pk}/status/"
+    client.force_login(owner)
+    assert client.get(url).json() == {"state": "ready"}
+    Version.objects.filter(pk=version.pk).update(state=Version.State.PROCESSING)
+    assert client.get(url).json() == {"state": "processing"}
+    storage.total_path(version).write_text("8")
+    assert client.get(url).json() == {"state": "processing", "done": 2, "total": 8}
+
+
+def test_scripted_upload_answers_with_json(client, talk, owner):
+    client.force_login(owner)
+    for url in ("/hochladen/", f"/p/{talk.pk}/verwalten/"):
+        script = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+        response = client.post(url, {"file": SimpleUploadedFile("a.pdf", b"%PDF-")}, **script)
+        version = Version.objects.get(state=Version.State.QUEUED)
+        assert response.json() == {"next": f"/entwurf/{version.pk}/"}
+        version.delete()
+        response = client.post(url, {"file": SimpleUploadedFile("a.exe", b"MZ")}, **script)
+        assert response.status_code == 400
+        assert "PPTX" in response.json()["error"]
+        assert response.json()["error"] not in html(client.get("/hochladen/"))

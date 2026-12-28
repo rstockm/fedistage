@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from . import publishing, storage
@@ -46,10 +47,24 @@ def _accept_upload(request, talk=None) -> Version | None:
     return version
 
 
+def _is_script(request) -> bool:
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def _upload_result(request, version) -> JsonResponse:
+    """Answer for the upload with a progress bar, which stays on the form if it fails."""
+    if version:
+        return JsonResponse({"next": reverse("draft", args=[version.pk])})
+    errors = [str(message) for message in messages.get_messages(request)]
+    return JsonResponse({"error": " ".join(errors)}, status=400)
+
+
 @login_required
 def upload(request):
     if request.method == "POST":
         version = _accept_upload(request)
+        if _is_script(request):
+            return _upload_result(request, version)
         if version:
             return redirect("draft", version.pk)
     context = {"title": request.POST.get("title", ""), "language": request.POST.get("language", "de")}
@@ -85,7 +100,10 @@ def draft(request, version_id):
 @login_required
 def draft_status(request, version_id):
     version = _own_version(request, version_id)
-    return JsonResponse({"state": version.state})
+    data = {"state": version.state}
+    if version.state == Version.State.PROCESSING and (progress := storage.import_progress(version)):
+        data["done"], data["total"] = progress
+    return JsonResponse(data)
 
 
 @login_required
@@ -136,6 +154,8 @@ def manage(request, talk_id):
             messages.success(request, _("Der Vortrag ist zurückgezogen."))
             return redirect("mine")
         version = _accept_upload(request, talk)
+        if _is_script(request):
+            return _upload_result(request, version)
         return redirect("draft", version.pk) if version else redirect("manage", talk.pk)
     context = {
         "talk": talk,

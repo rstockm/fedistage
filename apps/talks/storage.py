@@ -39,3 +39,19 @@ def thumbnail(version, position: int) -> Path:
                 image.save(output, "WEBP", quality=80)
         os.replace(temporary, path)
     return path
+
+
+def total_path(version) -> Path:
+    """Number of slides, written by the importer once it is known."""
+    return version_dir(version) / "total"
+
+
+def import_progress(version) -> tuple[int, int] | None:
+    """Finished and expected slides, or None while the number of slides is unknown."""
+    try:
+        total = int(total_path(version).read_text())
+    except (OSError, ValueError):
+        return None
+    # The card is the last file of each slide.
+    done = sum(1 for _ in version_dir(version).glob("card-*.png"))
+    return min(done, total), total

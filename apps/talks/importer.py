@@ -181,7 +181,9 @@ def _extract(version: Version) -> list[str]:
             if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
                 raise _damaged()
         texts = []
-        for page in range(1, _page_count(work) + 1):
+        total = _page_count(work)
+        storage.total_path(version).write_text(str(total))
+        for page in range(1, total + 1):
             if time.monotonic() > deadline:
                 raise sandbox.SandboxTimeout("total")
             image, text = _render_page(work, page)
@@ -192,6 +194,7 @@ def _extract(version: Version) -> list[str]:
 
 
 def _remove_outputs(version: Version) -> None:
+    storage.total_path(version).unlink(missing_ok=True)
     for pattern in ("slide-*.png", "card-*.png"):
         for path in storage.version_dir(version).glob(pattern):
             path.unlink(missing_ok=True)

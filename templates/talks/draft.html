@@ -10,6 +10,7 @@
   {% if version.state == "queued" or version.state == "processing" %}
     <div class="card" role="status" data-poll="{% url 'draft-status' version.pk %}">
       <progress aria-label="{% trans 'Verarbeitung' %}"></progress>
+      <p class="hint" aria-hidden="true" data-poll-text="{% trans '{done} von {total} Folien' %}"></p>
       <h2>{% trans "Datei gesichert. Die Folien werden verarbeitet." %}</h2>
       <p>{% trans "Du kannst später unter „Meine Vorträge“ weitermachen." %}</p>
       <p><a class="btn light" href="{% url 'draft' version.pk %}">{% trans "Aktualisieren" %}</a></p>
