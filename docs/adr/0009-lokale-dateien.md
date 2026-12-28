@@ -1,34 +1,34 @@
-# ADR-0009: Präsentationsdateien im lokalen App-Speicher
+# ADR-0009: Presentation files in local app storage
 
 - Status: Proposed
-- Datum: 2026-12-20
-- Verantwortlich: Datenhaltung und Betrieb
-- Betroffene Guideline: GUIDELINES.md §§2, 5, 8; DATA-GUIDELINES.md §§5, 6, 10; OPERATIONS-GUIDELINES.md §§6–8
-- Ersetzt: keines
-- Ersetzt durch: keines
+- Date: 2026-12-20
+- Responsible: data storage and operations
+- Affected guideline: GUIDELINES.md §§2, 5, 8; DATA-GUIDELINES.md §§5, 6, 10; OPERATIONS-GUIDELINES.md §§6–8
+- Supersedes: none
+- Superseded by: none
 
-## Kontext
+## Context
 
-Eine Installation muss ihre eigenen Folien, Vorschauen und alten Zitate zuverlässig bereitstellen können.
+An installation must be able to reliably provide its own slides, previews and old quotes.
 
-## Entscheidung
+## Decision
 
-`STATE_DIR` enthält `db.sqlite3` und `files/` mit Originalen, Präsentations-PDFs, Folienbildern und Karten. Auf Cloudron liegt dieser Bestand unter `/app/data`, auf Linux beispielsweise unter `/var/lib/fedistage`.
+`STATE_DIR` contains `db.sqlite3` and `files/` with originals, presentation PDFs, slide images and cards. On Cloudron this store is under `/app/data`, on Linux for example under `/var/lib/fedistage`.
 
-Die App vergibt interne Dateinamen. Erst nach vollständiger Ablage und privater Zuordnung zum Entwurf bestätigt sie den Eingang. Der [Import](0004-dokumentimport.md) verarbeitet eine isolierte Arbeitskopie. Nur vollständige Fassungen werden freigegeben. Jeder Abruf läuft durch die Sichtbarkeitsprüfung, auch bei Karten und Downloads.
+The app assigns internal file names. It confirms receipt only after complete storage and private assignment to the draft. The [import](0004-dokumentimport.md) processes an isolated working copy. Only complete versions are released. Every retrieval passes through the visibility check, also for cards and downloads.
 
-## Alternativen
+## Alternatives
 
-Nextcloud oder ein Objektspeicher erfordern im ersten Aufbau zusätzliche Zugänge und eine abgestimmte Sicherung. Dafür gibt es bisher keinen Bedarf.
+Nextcloud or an object store require additional credentials and a coordinated backup in the first setup. There is no need for that so far.
 
-## Konsequenzen
+## Consequences
 
-Platzbedarf und gemeinsame Wiederherstellung von SQLite und Dateien vor dem öffentlichen Pilot messen. Das RAM-Budget sagt nichts über den nötigen Plattenplatz aus.
+Measure space requirements and joint restoration of SQLite and files before the public pilot. The RAM budget says nothing about the disk space needed.
 
-## Verifikation
+## Verification
 
-Gesicherten Entwurf erneut öffnen, private Vorschau vor fremdem Zugriff schützen, zwei Fassungen und den Rückzug prüfen. Die [Betriebsprobe](../betrieb.md) umfasst die Wiederherstellung.
+Reopen a saved draft, protect the private preview against foreign access, check two versions and withdrawal. The [operational probe](../betrieb.md) covers restoration.
 
-## Ablösung
+## Supersession
 
-Neu entscheiden, wenn Speicherbedarf oder Wiederherstellungsdauer auf dem Zielhost zu groß werden.
+Decide anew if storage requirements or restore duration on the target host become too large.

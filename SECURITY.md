@@ -1,6 +1,4 @@
-# Sicherheitslücken melden
+# Reporting security vulnerabilities
 
-Bitte **kein öffentliches Issue**. Nutze auf GitHub unter „Security“ die Funktion „Report a vulnerability“.
-Keine echten Tokens oder privaten Daten mitschicken.
-
-Please report vulnerabilities privately via “Report a vulnerability” in the GitHub Security tab.
+Please **do not open a public issue**. On GitHub, use “Report a vulnerability” under “Security”.
+Do not send real tokens or private data.

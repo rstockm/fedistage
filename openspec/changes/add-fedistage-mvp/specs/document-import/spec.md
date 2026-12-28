@@ -1,21 +1,21 @@
-# Lokaler Import und private Vorschau
+# Local import and private preview
 
 ## Purpose
 
-Lea kann vor der Veröffentlichung sehen, welche Inhalte andere lesen werden.
+Before publishing, Lea can see which content others will read.
 
 ## ADDED Requirements
 
-### Requirement: Ein privater Weg für drei Formate
+### Requirement: One private path for three formats
 
-**MUST** – Die App speichert die Datei geschützt im eigenen lokalen Speicher. Sie verarbeitet PDF, PPTX und ODP isoliert, ohne Netzwerkzugriff und mit Größen- und Zeitgrenzen. Nur der Eigentümer darf die Vorschau mit Folien und korrigierbarem Lesetext öffnen.
+**MUST** – The app stores the file protected in its own local storage. It processes PDF, PPTX and ODP in isolation, without network access and with size and time limits. Only the owner may open the preview with slides and correctable reading text.
 
-#### Scenario: Vom Original zur Vorschau
+#### Scenario: From original to preview
 
-- **WHEN** Lea den Beispielvortrag in einem der drei Formate überträgt und nach der Speicherbestätigung wieder öffnet
-- **THEN** kann sie unter „Meine Vorträge“ alle 20 Folien in Reihenfolge prüfen und die Bildbeschreibung ergänzen. Office-Notizen und ausgeblendete Office-Folien bleiben privat.
+- **WHEN** Lea transfers the example talk in one of the three formats and opens it again after the save confirmation
+- **THEN** Lea can check all 20 slides in order under “My talks” and add the image description. Office notes and hidden Office slides stay private.
 
-#### Scenario: Verarbeitung nicht möglich
+#### Scenario: Processing not possible
 
-- **WHEN** die Datei unlesbar ist oder die notwendige Prozessisolation fehlt
-- **THEN** wird der Import sicher abgelehnt oder beendet. Lea erhält einen Hinweis und es entsteht keine öffentliche Seite oder Bildkarte.
+- **WHEN** the file is unreadable or the required process isolation is missing
+- **THEN** the import is safely rejected or terminated. Lea receives a notice and no public page or image card is created.

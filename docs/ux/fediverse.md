@@ -1,62 +1,62 @@
-# Ein Vortrag, viele Dienste, ein Gespräch
+# One talk, many services, one conversation
 
-**Textprobe für den MVP.** Die Personen und der Vortrag sind erfunden. Wir spielen einen Abend im Hackspace durch. Alle haben bereits ein Konto bei einem Fediverse-Dienst. Sam und Lea nutzen unterschiedliche Server. Was die Dienste tatsächlich unterstützen, halten wir in der [Praxisprüfung](../fediverse-praxis.md) fest.
+**Text trial for the MVP.** The people and the talk are invented. We play through an evening at the hackspace. Everyone already has an account with a Fediverse service. Sam and Lea use different servers. What the services actually support is recorded in the [practical check](../fediverse-praxis.md).
 
-## 1. Lea: „Ich bin doch schon angemeldet.“
+## 1. Lea: “But I'm already signed in.”
 
-Lea wählt **Hochladen**. Unter „Mit deinem Fediverse-Konto kannst du hier Vorträge verwalten“ steht ein einziges Feld. Lea fügt den Link zu ihrem Profil ein. `@lea@social.example` geht ebenso. Die Schaltfläche heißt jetzt **Weiter bei social.example**.
+Lea chooses **Upload**. Below “With your Fediverse account you can manage talks here” there is a single field. Lea pastes the link to her profile. `@lea@social.example` works too. The button now reads **Continue at social.example**.
 
-Lea ist im Browser schon dort angemeldet. Sie bestätigt den Zugriff und sieht gleich **„Verbunden als @lea@social.example“** und **„Ersten Vortrag hochladen“**. Sie hat kein weiteres Profil ausgefüllt. Wer nur lesen möchte, kommt direkt zu den Folien.
+Lea is already signed in there in her browser. She confirms access and immediately sees **“Connected as @lea@social.example”** and **“Upload your first talk”**. She has not filled in another profile. Anyone who only wants to read goes straight to the slides.
 
-Lea lädt „Licht über dem Hackspace“ hoch. Sie prüft die [private Vorschau](erstes-hochladen.md) und veröffentlicht. Jetzt kann sie die Adresse kopieren oder **Im Fediverse ankündigen** wählen. Nur für Letzteres braucht FediStage ihre Zustimmung zum Posten. Lea sieht den Text und sendet den Beitrag mit ihrem eigenen Konto. Sobald dieser Hauptbeitrag verbunden ist, erscheinen die Gesprächs- und Reaktionsfunktionen im Player. Lesen und Teilen gehen schon vorher.
+Lea uploads “Licht über dem Hackspace”. She checks the [private preview](erstes-hochladen.md) and publishes. Now she can copy the address or choose **Announce in the Fediverse**. Only for the latter does FediStage need her consent to post. Lea sees the text and sends the post from her own account. As soon as this main post is connected, the conversation and reaction features appear in the player. Reading and sharing work before that.
 
-## 2. Lea: „Schau dir genau diese Folie an.“
+## 2. Lea: “Have a look at exactly this slide.”
 
-Auf Folie 17 ist ein grüner Bogen über den Dächern zu sehen. Lea will das Bild zeigen. Unter **Diese Folie teilen** hat sie zwei Möglichkeiten:
+Slide 17 shows a green arc above the rooftops. Lea wants to show the image. Under **Share this slide** she has two options:
 
-- **Link kopieren** steht allen offen. Die Adresse führt immer zu „Folie 17 von 20 · Fassung 1“. Die Seite liefert die ganze Folie als Linkvorschau. Der empfangende Client entscheidet, ob er sie zeigt.
-- **Als Bild posten** erlaubt Lea, genau diese Folie unter ihrer Ankündigung zu veröffentlichen. Sie sieht das Bild, die Beschreibung und den Link, bevor sie sendet. Danach führt **Bildbeitrag öffnen** zu genau diesem Beitrag. Die übrigen 19 Folien bleiben über ihre eigenen Adressen erreichbar.
+- **Copy link** is open to everyone. The address always leads to “Slide 17 of 20 · Version 1”. The page delivers the whole slide as a link preview. The receiving client decides whether to show it.
+- **Post as image** lets Lea publish exactly this slide below her announcement. She sees the image, the description and the link before sending. Afterwards, **Open image post** leads to exactly this post. The other 19 slides remain reachable via their own addresses.
 
-Sam folgt Lea und öffnet die Unterhaltung in der eigenen App. Das Folienbild ist direkt am Beitrag zu sehen. Sam kann darunter antworten, ohne FediStage je besucht zu haben.
+Sam follows Lea and opens the conversation in their own app. The slide image is visible directly on the post. Sam can reply below it without ever having visited FediStage.
 
-## 3. Sam und Lea: „Wer hat hier wem geantwortet?“
+## 3. Sam and Lea: “Who replied to whom here?”
 
-Sam fragt unter dem Bild nach dem Polarlicht. Beim Öffnen der Folie sieht Lea die Frage neben dem Bild. Sie wählt **Antworten**, fügt die passende Stelle der Aufzeichnung ein und sendet. Sam bekommt eine Antwort von Lea in der eigenen App. Kurz darauf sieht das Gespräch im Player so aus:
+Sam asks about the aurora below the image. When opening the slide, Lea sees the question next to the image. She chooses **Reply**, inserts the matching spot of the recording and sends. Sam gets a reply from Lea in their own app. Shortly afterwards, the conversation in the player looks like this:
 
-> **Sam · v1, Folie 17** · War das wirklich mit bloßem Auge sichtbar?
+> **Sam · v1, slide 17** · Was that really visible to the naked eye?
 >
-> > **Lea · Antwort an Sam** · Ja, aber viel blasser. Schau mal ab 12:43.
+> > **Lea · Reply to Sam** · Yes, but much fainter. Have a look from 12:43.
 > >
-> > > **Sam · Antwort an Lea** · Jetzt sehe ich den Unterschied.
+> > > **Sam · Reply to Lea** · Now I see the difference.
 >
-> > **Jo · Antwort an Sam** · Vom Hof aus ging es auch!
+> > **Jo · Reply to Sam** · It worked from the yard too!
 
-Jede Antwort führt zum Original. Die Einrückung und **„Antwort an …“** zeigen den Zusammenhang auch auf dem Telefon. Die vom Dienst gelieferten Reaktionen stehen beim jeweiligen Kommentar. Eine öffentliche Frage aus dem Player geht an denselben Bildbeitrag. Hat Lea die betreffende Folie noch nie als Bild gepostet, antwortet der Player auf die Ankündigung und fügt den festen Folienlink ein.
+Every reply leads to the original. The indentation and **“Reply to …”** show the connection on the phone too. The reactions provided by the service are shown with each comment. A public question from the player goes to the same image post. If Lea has never posted the slide in question as an image, the player replies to the announcement and inserts the permanent slide link.
 
-**Zu dieser Folie** zeigt die zugehörigen Zweige. **Ganzer Vortrag** zeigt auch allgemeine Fragen. Beim Öffnen und nach dem Senden wird der öffentliche Verlauf neu geladen. Private Nachrichten bleiben privat. Bei einem Ausfall bleiben die Folien lesbar und der Link zum Original erreichbar. Ein beliebiger Post, der nur dieselbe Webadresse enthält, gehört zu einer eigenen Unterhaltung.
+**On this slide** shows the associated branches. **Whole talk** also shows general questions. On opening and after sending, the public thread is reloaded. Private messages stay private. In case of an outage, the slides remain readable and the link to the original reachable. An arbitrary post that merely contains the same web address belongs to its own conversation.
 
-## 4. Sam: „Ich wollte doch nur ein Herz geben.“
+## 4. Sam: “I only wanted to give a heart.”
 
-Sam öffnet den Folienlink. Unter dem Titel steht **„Zum Vortrag · Gefällt mir · Boosten“**. Sam tippt aufs Herz. Beim ersten Mal erscheint direkt dort das Kontofeld. Sam bestätigt beim eigenen Dienst die Berechtigung für Likes und kehrt zu Folie 17 zurück. Erst die Bestätigung am Vortrag setzt das Like. Ein Verwaltungskonto entsteht dabei nicht.
+Sam opens the slide link. Below the title it says **“For the talk · Like · Boost”**. Sam taps the heart. The first time, the account field appears right there. Sam confirms the permission for likes with their own service and returns to slide 17. Only the confirmation on the talk sets the like. No management account is created in the process.
 
-Mit aktiver Freigabe genügt ein Tippen zum Setzen oder Zurücknehmen, ohne die Seite zu verlassen. Beim Schreiben genügt nach dem Text ein Absenden. Die Verbindung lässt sich trennen. Bietet der Heimdienst keine passende Aktion an, führt ein Link zum Beitrag. Das Öffnen zählt nie als Reaktion.
+With an active permission, one tap is enough to set or take back, without leaving the page. When writing, one send after the text is enough. The connection can be disconnected. If the home service offers no matching action, a link leads to the post. Opening it never counts as a reaction.
 
-Das Herz bleibt beim Weiterblättern gleich. Es gibt keine Folienzähler. Sam kann genauso gut direkt in der eigenen App den Hauptbeitrag favorisieren.
+The heart stays the same while paging. There are no per-slide counters. Sam can just as well favourite the main post directly in their own app.
 
-## 5. Robin: „Genau hier erklärt sie es im Video.“
+## 5. Robin: “This is exactly where she explains it in the video.”
 
-Robin wählt auf PeerTube **Ab aktueller Position teilen**. Bei Folie 17 tippt Robin auf **Material vorschlagen**, fügt den Link ein und sieht „An Lea · Folie 17 · PeerTube ab 12:43“. Falls nötig bestätigt Robin das eigene Konto. Die Eingabe steht nach der Rückkehr noch da. **Nur an Lea senden** schließt den Vorgang ab.
+On PeerTube, Robin chooses **Share from current position**. On slide 17, Robin taps **Suggest material**, pastes the link and sees “To Lea · Slide 17 · PeerTube from 12:43”. If needed, Robin confirms their own account. The input is still there after returning. **Send to Lea only** completes the process.
 
-Unter **Meine Vorträge → Anfragen** prüft Lea das Ziel und wählt **Verlinken**. Die Folie zeigt **Ab 12:43 ansehen**. Das Video öffnet sich erst beim Tippen auf PeerTube. Für eine eigene Aufzeichnung fügt Lea den Link selbst ein.
+Under **My talks → Requests**, Lea checks the target and chooses **Add link**. The slide shows **Watch from 12:43**. The video only opens on tapping, on PeerTube. For a recording of her own, Lea adds the link herself.
 
-## 6. Jo: „Möchtest du meine Fotos zeigen?“
+## 6. Jo: “Would you like to show my photos?”
 
-Jo hat Fotos auf Pixelfed veröffentlicht. Derselbe Weg genügt: **Material vorschlagen → Beitragslink einfügen → Nur an Lea senden**. Wer einen Beitrag mit mehreren Fotos anbietet, verlinkt den ganzen Beitrag. Jo braucht keine Erlaubnis, über FediStage zu posten.
+Jo has published photos on Pixelfed. The same path is enough: **Suggest material → paste post link → Send to Lea only**. Anyone offering a post with several photos links the whole post. Jo needs no permission to post via FediStage.
 
-Lea sieht Absender und Ziel, öffnet das Original und wählt **Verlinken** oder **Ablehnen**. Nur der angenommene Link erscheint am Vortrag. Jo kann ihn unter **Meine Vorschläge** zurücknehmen, Lea unter **Verwalten** entfernen. Die Fotos bleiben bei Pixelfed.
+Lea sees sender and target, opens the original and chooses **Add link** or **Decline**. Only the accepted link appears on the talk. Jo can take it back under **My suggestions**, Lea can remove it under **Manage**. The photos stay on Pixelfed.
 
-## Eine Woche später
+## A week later
 
-Lea hat eine Folie eingefügt. Die Suche findet „Polarlicht“ auf v2/18. Sams alter Link öffnet v1/17 mit dem passenden Bild, der Unterhaltung und der Stelle im Video. Likes und Boosts gehören weiterhin zum selben Vortrag.
+Lea has inserted a slide. Search finds “Polarlicht” on v2/18. Sam's old link opens v1/17 with the matching image, the conversation and the spot in the video. Likes and boosts still belong to the same talk.
 
-**Für die erste Textprobe:** Zwei Personen spielen Sam und Lea. Wo müssen sie einen Server suchen, ein zweites Konto anlegen, einen Text erneut tippen oder eine Frage nach der Rückkehr wiederfinden? Genau dort vereinfachen wir. Die [Abnahme](../../specs/fedistage-mvp/SPEC.md) verlangt anschließend einen echten Austausch.
+**For the first text trial:** Two people play Sam and Lea. Where do they have to look for a server, create a second account, retype a text or find a question again after returning? That is exactly where we simplify. The [acceptance](../../specs/fedistage-mvp/SPEC.md) then requires a real exchange.

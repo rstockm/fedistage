@@ -1,38 +1,38 @@
-# ADR-0005: Ein Vortrag, feste Fassungen, eine Webseite pro Folie
+# ADR-0005: One talk, fixed versions, one web page per slide
 
 - Status: Proposed
-- Datum: 2026-12-20
-- Verantwortlich: Publikation und Player
-- Betroffene Guideline: GUIDELINES.md §§4–6, 8; DATA-GUIDELINES.md §§2, 5
-- Ersetzt: keines
-- Ersetzt durch: keines
+- Date: 2026-12-20
+- Responsible: publication and player
+- Affected guideline: GUIDELINES.md §§4–6, 8; DATA-GUIDELINES.md §§2, 5
+- Supersedes: none
+- Superseded by: none
 
-## Kontext
+## Context
 
-Der Vortragende korrigiert einen Fehler. Die Konferenz will stets die aktuelle Fassung zeigen, eine Leserin die damals gezeigte Folie zitieren. Suchmaschinen und Fediverse-Clients rufen häufig nur das HTML ab.
+The speaker corrects a mistake. The conference wants to always show the current version, a reader wants to quote the slide as it was shown back then. Search engines and Fediverse clients often fetch only the HTML.
 
-## Entscheidung
+## Decision
 
-Die Hauptadresse `/p/{id}/` zeigt die aktuelle veröffentlichte Fassung. `/p/{id}/v/{n}/` und `/p/{id}/v/{n}/s/{k}/` adressieren eine konkrete Veröffentlichung und deren Folie ab 1. IDs sind zufällige UUIDs; vergebene Nummern werden nie neu belegt. Titel, Dateiname und Marke sind kein Teil des Schlüssels.
+The main address `/p/{id}/` shows the current published version. `/p/{id}/v/{n}/` and `/p/{id}/v/{n}/s/{k}/` address a specific publication and its slide, counting from 1. IDs are random UUIDs; assigned numbers are never reused. Title, file name and brand are not part of the key.
 
-Bei Freigabe werden Reihenfolge, Dateien, Text einschließlich manueller Korrekturen und bibliografische Angaben festgeschrieben. Eine Korrektur erzeugt eine neue Fassung. Nachträglich hinzugefügte Aufzeichnung, Materiallinks und die Diskussion gehören zum Vortrag. Folienkommentare behalten zusätzlich ihre genaue Fundstelle.
+On release, order, files, text including manual corrections and bibliographic data are frozen. A correction creates a new version. A recording added later, material links and the discussion belong to the talk. Slide comments additionally keep their exact location.
 
-Jede Folie liefert serverseitig ein responsives Bild, Text, Navigation und eigene Metadaten. Eine Linkkarte zeigt die konkrete Folie. Archivfassungen bleiben bis zum Rückzug erreichbar, die Suche verwendet den aktuellen Stand. Zurückgezogene Adressen antworten ohne Nutzinhalt mit `410`.
+Every slide delivers, server-side, a responsive image, text, navigation and its own metadata. A link card shows the specific slide. Archive versions stay reachable until withdrawal, search uses the current state. Withdrawn addresses respond with `410` without payload content.
 
-[Prüfung von Cards und Mastodon](../fediverse-praxis.md): Das serverseitige Muster mit eigener PNG (1.200 × 630), `canonical`, `og:url`, `og:image` und Bildbeschreibung lässt sich direkt in die Folienseite integrieren. Vor Wiederverwendung revalidieren. Wer als Vortragende eine Folie gezielt [als Bild postet](0010-gespraech.md), fügt dem Beitrag das Bild mit Alternativtext und fester Webadresse bei.
+[Examination of cards and Mastodon](../fediverse-praxis.md): the server-side pattern with its own PNG (1,200 × 630), `canonical`, `og:url`, `og:image` and image description can be integrated directly into the slide page. Revalidate before reuse. A speaker who deliberately [posts a slide as an image](0010-gespraech.md) attaches the image with alt text and fixed web address to the post.
 
-## Alternativen
+## Alternatives
 
-Ein PDF mit `#page=17` bietet keinen eigenen HTTP-Abruf für die Vorschau. Ein Browser-PDF-Player als einziger Weg erschwert Mobilansicht, Suche und semantischen Text. Eine Adressierung nur nach Foliennummer verschiebt Zitate bei jeder Einfügung.
+A PDF with `#page=17` offers no separate HTTP request for the preview. A browser PDF player as the only way makes mobile view, search and semantic text harder. Addressing by slide number only shifts quotes with every insertion.
 
-## Konsequenzen
+## Consequences
 
-Vorschauen und Fassungen erhöhen das Datenvolumen. Rückzug betrifft auch Bild, Linkkarte und Suchindex. Über den eigenen Heimdienst gepostete Bilder und fremde Kopien können weiterhin erreichbar sein.
+Previews and versions increase the data volume. Withdrawal also affects image, link card and search index. Images posted via one's own home service and copies made by others may still be reachable.
 
-## Verifikation
+## Verification
 
-Der [Kongresstest](../projektplan.md) prüft den Wechsel von Folie 17 auf 18, Direktaufruf ohne JavaScript, Vorschautext, HTTP-Status nach Rückzug und Links auf zwei getrennten Domains.
+The [congress test](../projektplan.md) checks the move from slide 17 to 18, direct access without JavaScript, preview text, HTTP status after withdrawal and links on two separate domains.
 
-## Ablösung
+## Supersession
 
-Eine Änderung am öffentlichen URL-Vertrag benötigt vorab einen Kompatibilitäts- und Migrationsnachweis für bestehende Zitate.
+A change to the public URL contract needs proof of compatibility and migration for existing quotes beforehand.

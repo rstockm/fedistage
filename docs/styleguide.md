@@ -1,144 +1,144 @@
-# Styleguide „Graphit“
+# Style guide “Graphite”
 
-Verbindlich für alle Ansichten. Quelle der Werte ist `:root` in [`static/app.css`](../static/app.css); Komponenten verwenden nur diese Variablen. Ändert sich eine Regel, ändern sich CSS und dieses Dokument gemeinsam.
+Binding for all views. The source of the values is `:root` in [`static/app.css`](../static/app.css); components use only these variables. If a rule changes, the CSS and this document change together.
 
-## 1. Leitidee
+## 1. Guiding idea
 
-Ein dunkler Saal, in dem die Folie leuchtet.
+A dark hall in which the slide glows.
 
-1. **Graphit statt Schwarz.** Der Grund ist sehr dunkles Grau mit feinem Korn.
-2. **Tiefe durch Flächen.** Was man ansieht oder ausfüllt, liegt versenkt (schwarz). Was Inhalte bündelt oder bedient wird, liegt angehoben (heller).
-3. **Ein Akzent.** Bernstein markiert Links, Auswahl und Fortschritt, nicht Dekoration.
-4. **Die Folie ist das Bunteste auf der Seite.** Die Oberfläche bleibt neutral.
+1. **Graphite instead of black.** The base is a very dark grey with fine grain.
+2. **Depth through surfaces.** What you look at or fill in lies recessed (black). What groups content or is operated lies raised (lighter).
+3. **One accent.** Amber marks links, selection and progress, not decoration.
+4. **The slide is the most colourful thing on the page.** The interface stays neutral.
 
-## 2. Flächen
+## 2. Surfaces
 
-| Ebene | Variable | Wert | Wofür |
+| Level | Variable | Value | Used for |
 |---|---|---|---|
-| −1 versenkt | `--well` | `#08080a` | Kopfleiste, Bühne, Eingabefelder, Hinweise, Bildbeitrag, Avatare |
-| 0 Grund | `--base` | `#17181b` + Korn | Seite |
-| 1 angehoben | `--raised` | `#202125` | Karten, Galerieeinträge |
-| 2 Bedienung | `--control` | `#2a2b30` | Sekundärknöpfe, Hover auf Karten |
-| 2 Hover | `--control-hover` | `#34353b` | Hover auf Sekundärknöpfen |
+| −1 recessed | `--well` | `#08080a` | header bar, stage, input fields, notices, image post, avatars |
+| 0 base | `--base` | `#17181b` + grain | page |
+| 1 raised | `--raised` | `#202125` | cards, gallery entries |
+| 2 controls | `--control` | `#2a2b30` | secondary buttons, hover on cards |
+| 2 hover | `--control-hover` | `#34353b` | hover on secondary buttons |
 
-- Höchstens eine Karte tief: **keine Karte in einer Karte.** Innerhalb einer Karte gliedern Linien (`--line`) oder eine versenkte Fläche.
-- Die Flächen unterscheiden sich nur wenig in der Helligkeit (rund 1,1 : 1). Erkennbar werden sie durch Lichtkante und Schatten (Abschnitt 4); diese gehören immer dazu.
-- **Korn** (`static/grain.svg`) liegt nur auf `body`. Nie auf Karten, Folien oder Feldern, nie animiert. Es ist eine Datei, weil die CSP `data:`-Bilder sperrt.
+- At most one card deep: **no card inside a card.** Within a card, lines (`--line`) or a recessed surface provide structure.
+- The surfaces differ only slightly in brightness (about 1.1 : 1). They become recognisable through the light edge and shadow (section 4); these always belong to them.
+- **Grain** (`static/grain.svg`) lies only on `body`. Never on cards, slides or fields, never animated. It is a file because the CSP blocks `data:` images.
 
-## 3. Ecken
+## 3. Corners
 
-| Variable | Wert | Wofür |
+| Variable | Value | Used for |
 |---|---|---|
-| `--r-s` | 8 px | Bilder in Karten und Bühne, kleine Knöpfe in Feldern |
-| `--r-m` | 10 px | Knöpfe, Eingabefelder |
-| `--r-l` | 12 px | Hinweise, Meldungen, Bildbeitrag (versenkte Blöcke in Karten) |
-| `--r-xl` | 16 px | Karten |
-| `--r-stage` | 18 px | nur die Bühne |
-| `--r-full` | rund | Avatare, Badges |
+| `--r-s` | 8 px | images in cards and stage, small buttons in fields |
+| `--r-m` | 10 px | buttons, input fields |
+| `--r-l` | 12 px | notices, messages, image post (recessed blocks in cards) |
+| `--r-xl` | 16 px | cards |
+| `--r-stage` | 18 px | the stage only |
+| `--r-full` | round | avatars, badges |
 
-**Verschachtelung:** Innen ist der Radius kleiner als außen, ungefähr *außen minus Innenabstand* (Galeriekarte 16 px, Abstand 8 px, Bild 8 px). Keine eckigen Elemente, keine Pillen-Knöpfe.
+**Nesting:** The radius is smaller inside than outside, roughly *outer minus padding* (gallery card 16 px, spacing 8 px, image 8 px). No square elements, no pill buttons.
 
-## 4. Kanten, Licht und Schatten
+## 4. Edges, light and shadow
 
-Das Licht kommt von oben.
+The light comes from above.
 
-| Variable | Aufbau | Wofür |
+| Variable | Construction | Used for |
 |---|---|---|
-| `--edge` | helle Linie 1 px innen oben | Sekundärknöpfe |
-| `--lift` | `--edge` + dunkle Haarlinie außen + weicher, weit unten liegender Schatten | Karten |
-| `--sink` | innerer Schatten von oben | Eingabefelder |
-| `--stage-shadow` | Haarlinie + großer tiefer Schatten | nur die Bühne |
+| `--edge` | light 1 px line inside at the top | secondary buttons |
+| `--lift` | `--edge` + dark hairline outside + soft shadow lying far below | cards |
+| `--sink` | inner shadow from above | input fields |
+| `--stage-shadow` | hairline + large deep shadow | the stage only |
 
-| Kante | Variable | Wofür |
+| Edge | Variable | Used for |
 |---|---|---|
-| Trennlinie | `--line` (Weiß 8 %) | zwischen Listeneinträgen, Kopf und Fuß |
-| Bedienkante | `--line-strong` (Weiß 14 %) | Sekundärknöpfe, Avatare |
-| Feldkante | `--line-field` `#6b6d76` | Eingabefelder: mindestens 3 : 1, damit man sie findet |
-| Markierung | 2–3 px innen links, Akzent/Grün/Rot | Hinweis, Meldung, Bildbeitrag |
+| Divider | `--line` (white 8 %) | between list entries, header and footer |
+| Control edge | `--line-strong` (white 14 %) | secondary buttons, avatars |
+| Field edge | `--line-field` `#6b6d76` | input fields: at least 3 : 1 so that they can be found |
+| Marker | 2–3 px inside left, accent/green/red | notice, message, image post |
 
-Keine Schatten auf Text, keine farbigen Leuchteffekte, keine zusätzlichen Schattenstufen.
+No shadows on text, no coloured glow effects, no additional shadow levels.
 
-## 5. Farben und Kontrast
+## 5. Colours and contrast
 
-| Farbe | Variable | auf `--well` | auf `--base` | auf `--raised` | auf `--control` |
+| Colour | Variable | on `--well` | on `--base` | on `--raised` | on `--control` |
 |---|---|---|---|---|---|
-| Text `#ececee` | `--ink` | 17,0 | 15,1 | 13,6 | 12,0 |
-| Nebentext `#a3a5ad` | `--muted` | 8,1 | 7,2 | 6,5 | 5,8 |
-| Akzent `#e3b261` | `--accent` | 10,3 | 9,1 | 8,3 | 7,3 |
-| Fehler `#ff9aa6` | `--danger` | 9,9 | 8,8 | 8,0 | 7,0 |
-| Erfolg `#7fd0a8` | `--success` | 11,0 | 9,7 | 8,8 | 7,7 |
-| Fokus `#8ecbe8` | `--focus` | 11,3 | 10,0 | 9,1 | 8,0 |
-| Feldkante `#6b6d76` | `--line-field` | 3,9 | 3,4 | 3,1 | 2,7 (nicht verwenden) |
+| Text `#ececee` | `--ink` | 17.0 | 15.1 | 13.6 | 12.0 |
+| Secondary text `#a3a5ad` | `--muted` | 8.1 | 7.2 | 6.5 | 5.8 |
+| Accent `#e3b261` | `--accent` | 10.3 | 9.1 | 8.3 | 7.3 |
+| Error `#ff9aa6` | `--danger` | 9.9 | 8.8 | 8.0 | 7.0 |
+| Success `#7fd0a8` | `--success` | 11.0 | 9.7 | 8.8 | 7.7 |
+| Focus `#8ecbe8` | `--focus` | 11.3 | 10.0 | 9.1 | 8.0 |
+| Field edge `#6b6d76` | `--line-field` | 3.9 | 3.4 | 3.1 | 2.7 (do not use) |
 
-Dunkel auf Hell: Hauptknopf 15,7 : 1. Weiß auf Gefahrenknopf 9,8 : 1.
+Dark on light: primary button 15.7 : 1. White on danger button 9.8 : 1.
 
-- Text mindestens 4,5 : 1, Bedienelemente und Fokus mindestens 3 : 1.
-- Kein reines Weiß für Fließtext (nur Hover des Hauptknopfs und Gefahrenknopf).
-- Farbe nie als einziges Signal: Auswahl hat zusätzlich `aria-pressed`/`aria-current` und Rand.
+- Text at least 4.5 : 1, controls and focus at least 3 : 1.
+- No pure white for body text (only hover of the primary button and the danger button).
+- Colour never as the only signal: selection additionally has `aria-pressed`/`aria-current` and a border.
 
-## 6. Schrift
+## 6. Type
 
-Wie bei Fediwings.
+As in Fediwings.
 
-| Rolle | Variable | Schrift | Verwendung |
+| Role | Variable | Font | Use |
 |---|---|---|---|
-| Überschriften | `--font-display` | Inter Tight (selbst ausgeliefert, OFL) | h1–h3, Marke, Titel in der Galerie, Avatare |
-| Text | `--font-body` | Inter, Avenir, Segoe UI, Helvetica, Arial (vom Gerät) | alles übrige |
-| Etikett | `--font-mono` | SF Mono, Consolas, Liberation Mono | `.kicker`, `.badge`: Versalien, gesperrt |
+| Headings | `--font-display` | Inter Tight (self-hosted, OFL) | h1–h3, brand, titles in the gallery, avatars |
+| Text | `--font-body` | Inter, Avenir, Segoe UI, Helvetica, Arial (from the device) | everything else |
+| Label | `--font-mono` | SF Mono, Consolas, Liberation Mono | `.kicker`, `.badge`: uppercase, letter-spaced |
 
-| Stil | Größe | Stärke |
+| Style | Size | Weight |
 |---|---|---|
-| h1 | 1,8–2,6 rem | 700, −0,02 em |
-| h2 | 1,15 rem | 650 |
-| Text | 1 rem, Zeilenhöhe 1,6 | 400 |
-| Knopf | 0,9 rem | 600 |
-| Label, Hinweis, Meta | 0,8–0,86 rem | 400–600, `--muted` |
-| Kicker | 0,7 rem | 600, Versalien, +0,1 em |
+| h1 | 1.8–2.6 rem | 700, −0.02 em |
+| h2 | 1.15 rem | 650 |
+| Text | 1 rem, line height 1.6 | 400 |
+| Button | 0.9 rem | 600 |
+| Label, hint, meta | 0.8–0.86 rem | 400–600, `--muted` |
+| Kicker | 0.7 rem | 600, uppercase, +0.1 em |
 
-Keine Versalien außer bei Etiketten, keine künstliche Fett- oder Kursivschrift.
+No uppercase except in labels, no synthetic bold or italic.
 
-## 7. Bedienelemente
+## 7. Controls
 
-**Rangfolge der Knöpfe**
+**Button hierarchy**
 
-| Klasse | Aussehen | Regel |
+| Class | Appearance | Rule |
 |---|---|---|
-| `.btn` | hell, dunkle Schrift | die eine Hauptaktion eines Bereichs |
-| `.btn.light` | angehoben, helle Schrift | alles andere |
-| `.btn.warn` | dunkelrot | unwiderruflich, immer mit Bestätigung davor |
-| `[aria-pressed]`, `[aria-current]` | Akzentfläche und -rand | gewählter Zustand |
-| `a` | Akzent | Navigation und Verweise |
-| Titel als Link (`h2 > a`, `.deck`) | Textfarbe | Überschriften bleiben ruhig |
+| `.btn` | light, dark text | the one primary action of an area |
+| `.btn.light` | raised, light text | everything else |
+| `.btn.warn` | dark red | irreversible, always with confirmation beforehand |
+| `[aria-pressed]`, `[aria-current]` | accent fill and border | selected state |
+| `a` | accent | navigation and references |
+| Title as link (`h2 > a`, `.deck`) | text colour | headings stay calm |
 
-Ein `button` ohne Klasse sieht wie die Hauptaktion aus, deshalb immer bewusst wählen. In Metazeilen sind Links grau und unterstrichen; nur „Antworten“ trägt den Akzent.
+A `button` without a class looks like the primary action, so always choose deliberately. In meta lines, links are grey and underlined; only “Reply” carries the accent.
 
-- Trefferfläche mindestens 44 × 44 px.
-- Zustände: Hover hellt eine Stufe auf, Fokus ist ein 2 px breiter Ring in `--focus` mit 3 px Abstand. Fokus nie entfernen.
-- Felder: Label darüber, Hinweis darunter, Fläche `--well`.
-- Übergänge nur für Farben, 0,18 s, und nur ohne `prefers-reduced-motion`.
+- Target area at least 44 × 44 px.
+- States: hover lightens by one step, focus is a 2 px ring in `--focus` with 3 px offset. Never remove focus.
+- Fields: label above, hint below, surface `--well`.
+- Transitions only for colours, 0.18 s, and only without `prefers-reduced-motion`.
 
-## 8. Bausteine
+## 8. Building blocks
 
-| Baustein | Markup | Merkmale |
+| Building block | Markup | Features |
 |---|---|---|
-| Karte | `section.card` mit `h2` | Ebene 1, `--r-xl`, `--lift` |
-| Bühne | `div.theater` > `figure.stage`, `progress.slide-progress`, `nav.pager` | ein versenkter Block; Blätterknöpfe ohne Fläche |
-| Galerie | `ul.grid` > `li` > `a.deck` | der Listeneintrag ist die Karte; Bild im Format 16 : 9 |
-| Trefferliste | `ul.hits` > `li.card.hit` | Bild links, Text rechts, darunter am Telefon |
-| Gespräch | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | Einrückung bis 5, am Telefon ohne Avatar; `.image-post` versenkt |
-| Konto in der Kopfleiste | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `div.menu` | rundes Bild 44 px, sonst Initialen; Hover/Fokus zeigt das Konto, Klick öffnet Name, Konto und „Trennen“. Ohne Anmeldung `a.btn.light` „Anmelden“ |
-| Liste in Karte | `ul.links` | Trennlinien, keine Unterkarten |
-| Hinweis | `p.notice`, `li.message.success/.error` | versenkt mit Markierung links |
-| Etikett | `p.kicker`, `span.badge` | Monospace |
+| Card | `section.card` with `h2` | level 1, `--r-xl`, `--lift` |
+| Stage | `div.theater` > `figure.stage`, `progress.slide-progress`, `nav.pager` | one recessed block; paging buttons without a surface |
+| Gallery | `ul.grid` > `li` > `a.deck` | the list entry is the card; image in 16 : 9 format |
+| Result list | `ul.hits` > `li.card.hit` | image left, text right, below it on phones |
+| Conversation | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | indentation up to 5, no avatar on phones; `.image-post` recessed |
+| Account in the header bar | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `div.menu` | round picture 44 px, otherwise initials; hover/focus shows the account, click opens name, account and “Disconnect”. Without sign-in `a.btn.light` “Sign in” |
+| List in card | `ul.links` | dividers, no sub-cards |
+| Notice | `p.notice`, `li.message.success/.error` | recessed with marker on the left |
+| Label | `p.kicker`, `span.badge` | monospace |
 
-## 9. Aufbau und Abstände
+## 9. Layout and spacing
 
-- Breite: `--width` 1120 px; Formulare `section.narrow` 720 px (`.wide` 860 px).
-- Abstandsschritte: 4, 8, 12, 14, 18, 24 px. Zwischen Abschnitten 24 px, in Karten 16–26 px.
-- Zwei Spalten nur im Player (Gespräch 2 : Angaben 1); unter 860 px einspaltig.
-- Ab 320 px Breite kein horizontales Scrollen.
+- Width: `--width` 1120 px; forms `section.narrow` 720 px (`.wide` 860 px).
+- Spacing steps: 4, 8, 12, 14, 18, 24 px. 24 px between sections, 16–26 px within cards.
+- Two columns only in the player (conversation 2 : details 1); single column below 860 px.
+- No horizontal scrolling from 320 px width upwards.
 
-## 10. Eine neue Ansicht bauen
+## 10. Building a new view
 
 ```django
 {% extends "base.html" %}{% load i18n %}
@@ -156,14 +156,14 @@ Ein `button` ohne Klasse sieht wie die Hauptaktion aus, deshalb immer bewusst w�
 {% endblock %}
 ```
 
-Prüfliste:
+Checklist:
 
-- [ ] Nur vorhandene Klassen und Variablen; neue Werte zuerst hier begründen.
-- [ ] Genau eine Hauptaktion je Bereich.
-- [ ] Keine Karte in einer Karte.
-- [ ] Keine `style`-Attribute (die CSP sperrt sie) und keine fremden Server für Schriften oder Bilder.
-- [ ] Tastatur, Fokus, 320 px und 1440 px geprüft; `make check`, `make smoke`, `make screenshots`.
+- [ ] Only existing classes and variables; justify new values here first.
+- [ ] Exactly one primary action per area.
+- [ ] No card inside a card.
+- [ ] No `style` attributes (the CSP blocks them) and no third-party servers for fonts or images.
+- [ ] Keyboard, focus, 320 px and 1440 px checked; `make check`, `make smoke`, `make screenshots`.
 
-## Offen
+## Open
 
-Das Logo wird neu gestaltet. Bis dahin steht das bisherige violette Zeichen neben dem Akzent Bernstein.
+The logo is being redesigned. Until then, the previous violet mark stands next to the amber accent.

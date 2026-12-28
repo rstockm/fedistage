@@ -1,159 +1,159 @@
-# FediStage aus Sicht der Nutzenden
+# FediStage from the users' point of view
 
-**[Ein Vortrag, viele Dienste, ein Gespräch](fediverse.md)** und der [erste Upload](erstes-hochladen.md) sind die Textprobe für den MVP. Diese Übersicht zeigt auch spätere Ideen: Einbettung, Export, Downloads, Moderationsoberfläche und private Aufrufzahlen. Klickmodell und Screenshots zeigen den früheren Stand mit Folienzählern und simulierter lokaler Diskussion.
+**[One talk, many services, one conversation](fediverse.md)** and the [first upload](erstes-hochladen.md) are the text trial for the MVP. This overview also shows later ideas: embedding, export, downloads, moderation interface and private view counts. Click model and screenshots show the earlier state with per-slide counters and a simulated local discussion.
 
-**Wo verwalte ich meine Folien?** Nach der Anmeldung oben **Meine Vorträge** wählen. Am eigenen Vortrag führt **Verwalten** zu Fassungen, Material und Rückzug. Unter **Anfragen** stehen die Vorschläge aus dem Publikum. Für unveröffentlichte Vorträge gibt es **Entwurf fortsetzen**.
+**Where do I manage my slides?** After signing in, choose **My talks** at the top. On your own talk, **Manage** leads to versions, material and withdrawal. Under **Requests** you find the suggestions from the audience. For unpublished talks there is **Continue draft**.
 
-[Klickmodell öffnen](index.html) · [User Journeys](#user-journeys) · [Erster Upload im Detail](erstes-hochladen.md) · [Alle Ansichten](#alle-ansichten) · [Rechte](#wer-darf-was)
+[Open click model](index.html) · [User journeys](#user-journeys) · [First upload in detail](erstes-hochladen.md) · [All views](#all-views) · [Permissions](#who-may-do-what)
 
-**Entwurf mit Beispieldaten, keine laufende Web-App.** In der lokalen Kopie `docs/ux/index.html` direkt im Browser öffnen. Auf GitHub wird die HTML-Datei als Quelltext angezeigt. Die obere Leiste wechselt zwischen **Profil**, **Entdecken**, **Meine Vorträge** und **Moderation**. Sie gehört nur zum Modell. Beim Wechsel zur öffentlichen Sicht zeigt das Modell die Gastansicht. Formulare, Anmeldung und Veröffentlichungen sind simuliert; es werden keine Daten übertragen oder gespeichert.
+**Draft with example data, not a running web app.** In the local copy, open `docs/ux/index.html` directly in the browser. On GitHub the HTML file is shown as source code. The top bar switches between **Profile**, **Discover**, **My talks** and **Moderation**. It belongs only to the model. When switching to the public view, the model shows the guest view. Forms, sign-in and publications are simulated; no data are transmitted or stored.
 
-Das öffentliche Profil zeigt alle freigegebenen Vorträge als Cover-Raster. Im Modell sind sie nach Jahr gruppiert und über die Jahresfilter einschränkbar. Dieselbe Galerie dient Vortragenden als **Meine Vorträge**; dort kommen private Entwürfe, Anfragen und der Weg zu **Verwalten** hinzu.
+The public profile shows all released talks as a cover grid. In the model they are grouped by year and can be narrowed with the year filters. The same gallery serves speakers as **My talks**; there, private drafts, requests and the way to **Manage** are added.
 
-## Wie die Oberfläche aufgebaut ist
+## How the interface is structured
 
-| Publikum: Profil | Publikum: Folie | Vortragende: Meine Vorträge |
+| Audience: profile | Audience: slide | Speaker: My talks |
 |---|---|---|
-| [![Klickmodell am Desktop: öffentliches Profil mit zehn Vorträgen im Jahresraster und Reaktionen aus dem Fediverse](profil.png)](index.html#profil) | [![Klickmodell am Desktop: Folie 17, Navigation, Reaktionen je Folie, Lesetext und Diskussion](player.png)](index.html#folie17) | [![Klickmodell am Desktop: private Vortragsliste mit veröffentlichtem Vortrag, Kennzahlen und Entwurf](meine.png)](index.html#meine) |
-| **Zehn Beispiel-Vorträge im Jahresraster.** Die jüngsten zuerst; die Jahresfilter funktionieren im Modell ohne JavaScript. | **Entdecken → Treffer → Folie.** Der geteilte Link springt zur Fundstelle. Die im Bild sichtbare frühere Zählweise ist überholt. | **Meine Vorträge → Verwalten.** Dasselbe Raster mit Aufrufen, Entwurf und Verwalten-Link; das öffentliche Profil zeigt nur freigegebene Inhalte. |
+| [![Click model on desktop: public profile with ten talks in a year grid and reactions from the Fediverse](profil.png)](index.html#profil) | [![Click model on desktop: slide 17, navigation, reactions per slide, reading text and discussion](player.png)](index.html#folie17) | [![Click model on desktop: private talk list with published talk, figures and draft](meine.png)](index.html#meine) |
+| **Ten example talks in a year grid.** Newest first; the year filters work in the model without JavaScript. | **Discover → result → slide.** The shared link jumps to the spot. The earlier way of counting visible in the image is outdated. | **My talks → Manage.** The same grid with views, draft and Manage link; the public profile shows only released content. |
 
-Die Oberfläche ist immer dunkel, unabhängig von der Systemeinstellung. Präsentationen verbinden wir mit abgedunkelten Räumen; die Farben der Folien selbst bleiben unverändert. Akzentfarben markieren nur Aktionen und Reaktionen.
+The interface is always dark, independent of the system setting. We associate presentations with darkened rooms; the colours of the slides themselves remain unchanged. Accent colours mark only actions and reactions.
 
-### Navigation im erweiterten Entwurf
+### Navigation in the extended draft
 
 ```text
 FediStage
-├─ Entdecken → Suche → Vortrag oder konkrete Folie
-│                        ├─ Lesetext, Aufnahme und Material
-│                        ├─ Folie teilen, besprechen, einbetten, Material vorschlagen
-│                        ├─ Zum Vortrag: Gefällt mir, Boosten, Gespräch
-│                        └─ Name der Person → öffentliches Profil mit Jahresraster
-├─ Hochladen (ohne Konto: Erklärung und Anmeldung)
-│  └─ leere Übersicht → Datei und Angaben → Verarbeitung → private Vorschau → Freigabe
-├─ Meine Vorträge (Jahresraster mit Filter)             [angemeldet]
-│  ├─ Entwurf fortsetzen → Vorschau oder Fehler beheben
-│  ├─ Anfragen → Link prüfen, annehmen oder ablehnen
-│  └─ Verwalten → Fassungen, Material, Diskussion, Downloads und Rückzug
-├─ Meine Vorschläge → Stand prüfen, zurücknehmen        [Identität bestätigt]
-└─ Kontomenü
-   ├─ Öffentliches Profil ansehen
-   ├─ Konto und Sprache, abmelden, Konto löschen
-   └─ Moderation → Meldungen → Einzelfall              [nur mit Rolle]
+├─ Discover → search → talk or specific slide
+│                        ├─ Reading text, recording and material
+│                        ├─ Share, discuss, embed slide, suggest material
+│                        ├─ For the talk: like, boost, conversation
+│                        └─ Person's name → public profile with year grid
+├─ Upload (without account: explanation and sign-in)
+│  └─ empty overview → file and details → processing → private preview → release
+├─ My talks (year grid with filter)                      [signed in]
+│  ├─ Continue draft → preview or fix errors
+│  ├─ Requests → check link, accept or decline
+│  └─ Manage → versions, material, discussion, downloads and withdrawal
+├─ My suggestions → check status, take back              [identity confirmed]
+└─ Account menu
+   ├─ View public profile
+   ├─ Account and language, sign out, delete account
+   └─ Moderation → reports → individual case             [with role only]
 ```
 
-Auf dem Telefon bleibt die Folie oben. Darunter folgen Navigation und „Diese Folie teilen“, dann Text und Diskussion. Auf breiten Bildschirmen kann das Gespräch neben der Folie stehen. **Meine Vorträge** bleibt mobil direkt erreichbar. Die Verwaltung wird einspaltig; Verwalten erfordert weder eine Wischgeste noch ein verstecktes Kontextmenü. Die Galerie zeigt mobil zwei Spalten, unter 380 Pixeln eine.
+On the phone the slide stays at the top. Below it follow navigation and “Share this slide”, then text and discussion. On wide screens the conversation can stand next to the slide. **My talks** remains directly reachable on mobile. Management becomes single-column; managing requires neither a swipe gesture nor a hidden context menu. The gallery shows two columns on mobile, one below 380 pixels.
 
-| [Meine Vorträge](index.html#meine) | [Verwalten](index.html#verwalten) | [Private Vorschau](index.html#vorschau) |
+| [My talks](index.html#meine) | [Manage](index.html#verwalten) | [Private preview](index.html#vorschau) |
 |---|---|---|
-| ![Mobiler Entwurf: Vortragsliste und Einstieg zum Hochladen](meine-mobil.png) | ![Mobiler Entwurf: Aktionen für einen einzelnen Vortrag](verwalten-mobil.png) | ![Mobiler Entwurf: private Kontrolle vor der Freigabe](vorschau-mobil.png) |
+| ![Mobile draft: talk list and entry point for uploading](meine-mobil.png) | ![Mobile draft: actions for a single talk](verwalten-mobil.png) | ![Mobile draft: private check before release](vorschau-mobil.png) |
 
-## User Journeys
+## User journeys
 
-Die Links führen zu ausgewählten Momenten im früheren Klickmodell. Jede Geschichte hat einen eigenen Ausgangszustand. Für die erste Vorführung zählt die [kurze Abnahmeliste](../../specs/fedistage-mvp/SPEC.md).
+The links lead to selected moments in the earlier click model. Each story has its own starting state. For the first demonstration, the [short acceptance list](../../specs/fedistage-mvp/SPEC.md) counts.
 
-### 1. „Ich erinnere mich nur an das Wort Polarlicht.“
+### 1. “I only remember the word Polarlicht.”
 
-**Sam, ohne Konto.** [Entdecken](index.html#entdecken) → [Suchtreffer](index.html#treffer) → [Folie 17](index.html#folie17) → **Diese Folie teilen**.
+**Sam, without an account.** [Discover](index.html#entdecken) → [search result](index.html#treffer) → [slide 17](index.html#folie17) → **Share this slide**.
 
-Sam sieht den Treffer mit Vorschaubild, Textausschnitt, Vortrag und Foliennummer. Auch beim Blättern gehören die angezeigten Likes, Boosts und Kommentare zum gesamten Vortrag. Sam schickt Jo die feste Adresse. Eine passende Karte zeigt die Folie schon im unterstützten Client. Jo sieht beim Öffnen ohne Anmeldung dasselbe Bild und denselben Text. „Vortrag teilen“ verschickt die Hauptadresse. Bei fehlendem Treffer bleiben Suchbegriff und Filter erhalten. Bei einem zurückgezogenen Vortrag erklärt die Seite den Rückzug.
+Sam sees the result with thumbnail, text excerpt, talk and slide number. While paging, too, the displayed likes, boosts and comments belong to the whole talk. Sam sends Jo the permanent address. A matching card already shows the slide in a supporting client. On opening it without signing in, Jo sees the same image and the same text. “Share talk” sends the main address. If there is no result, search term and filters are kept. For a withdrawn talk, the page explains the withdrawal.
 
-**UX-Versuch:** Im Modell den Übergang ein- und ausschalten. Findet Sam nach dem Wechsel von der Fundstelle zu Folie 16 und zurück zur Trefferliste die vorige Stelle wieder? Auch bei reduzierter Bewegung muss das gelingen.
+**UX experiment:** Switch the transition on and off in the model. After moving from the spot to slide 16 and back to the result list, does Sam find the previous position again? This must also work with reduced motion.
 
-### 2. „Mein Vortrag ist vorbei. Wo lade ich die Folien hoch?“
+### 2. “My talk is over. Where do I upload the slides?”
 
-**Lea, zum ersten Mal hier.** **Hochladen** → [Einstieg](index.html#start) mit Kontofeld → Bestätigung beim Heimdienst → [leere Übersicht](index.html#leer) → [Datei und Angaben](index.html#hochladen) → [private Vorschau](index.html#vorschau) → [Freigabe](index.html#fertig).
+**Lea, here for the first time.** **Upload** → [entry](index.html#start) with account field → confirmation with the home service → [empty overview](index.html#leer) → [file and details](index.html#hochladen) → [private preview](index.html#vorschau) → [release](index.html#fertig).
 
-**Im Detail:** [Vom leeren Besuch zur ersten Veröffentlichung](erstes-hochladen.md) beschreibt Zero State, Konto verbinden, leere Übersicht, Assistent, Fehlerfälle und Abnahmekriterien.
+**In detail:** [From the empty visit to the first publication](erstes-hochladen.md) describes zero state, connecting the account, empty overview, wizard, error cases and acceptance criteria.
 
-„Hochladen“ bietet ein Feld für das bestehende Konto. Nach der Bestätigung bei der eigenen Instanz sieht Lea die Übersicht mit genau einer Upload-Aktion. Titel und Sprache sind vorbelegt. Ab **„Datei gesichert“** kann Lea den Tab schließen. Lea prüft Folien, Lesetext und Nutzungsrechte. **Veröffentlichen** erzeugt Fassung 1, Adresse, Profil- und Sucheintrag. Mit **Im Fediverse ankündigen** kann Lea anschließend selbst den Vortragsbeitrag senden.
+“Upload” offers a field for the existing account. After confirming with her own instance, Lea sees the overview with exactly one upload action. Title and language are pre-filled. From **“File saved”** onwards, Lea can close the tab. Lea checks slides, reading text and usage rights. **Publish** creates version 1, address, profile and search entry. With **Announce in the Fediverse**, Lea can then send the talk post herself.
 
-**Wenn etwas schiefgeht:** Ein Abbruch der Anmeldung führt zum Einstieg zurück. Bei fehlgeschlagenem Import bleibt der Entwurf privat; Lea sieht den Grund und kann eine andere Datei wählen.
+**If something goes wrong:** Cancelling the sign-in leads back to the entry. If the import fails, the draft stays private; Lea sees the reason and can choose another file.
 
-### 3. „Ich muss die Folien korrigieren. Bleibt Sams Link gültig?“
+### 3. “I have to correct the slides. Does Sam's link stay valid?”
 
-**Lea, bereits angemeldet.** [Meine Vorträge](index.html#meine) → [Verwalten](index.html#verwalten) → [Neue Fassung](index.html#fassung) → prüfen → freigeben → [altes Zitat](index.html#archiv).
+**Lea, already signed in.** [My talks](index.html#meine) → [Manage](index.html#verwalten) → [New version](index.html#fassung) → check → release → [old citation](index.html#archiv).
 
-Lea wählt den bestehenden Vortrag und fügt eine Folie vor der Fundstelle ein. Während der Prüfung bleibt v1 sichtbar. Nach Freigabe öffnet die Hauptadresse v2. Die Suche findet „Polarlicht“ auf v2/18. Sams altes Zitat öffnet weiterhin v1/17 mit Hinweis auf die aktuelle Fassung. Der Dienst vermutet keine automatische Zuordnung zwischen verschobenen Folien.
+Lea chooses the existing talk and inserts a slide before the spot. During the check, v1 stays visible. After release, the main address opens v2. Search finds “Polarlicht” on v2/18. Sam's old citation still opens v1/17 with a note about the current version. The service does not guess an automatic mapping between moved slides.
 
-**Wichtige Unterscheidung:** „Hochladen“ legt einen anderen Vortrag an. „Neue Fassung“ behält Vortrag, Hauptadresse, Materialien, Likes und Gespräch. Ändert sich der Stand in einem zweiten Tab, muss Lea den aktuellen Stand prüfen, bevor sie erneut freigibt.
+**Important distinction:** “Upload” creates a different talk. “New version” keeps talk, main address, material, likes and conversation. If the state changes in a second tab, Lea has to check the current state before releasing again.
 
-### 4. „Die Aufzeichnung ist online. Wie ergänze ich sie?“
+### 4. “The recording is online. How do I add it?”
 
-**Lea.** [Eigener Vortrag](index.html#vortrag) → **Verwalten** → [Materialien](index.html#material) → Link prüfen und speichern → **Öffentlich ansehen**.
+**Lea.** [Own talk](index.html#vortrag) → **Manage** → [Material](index.html#material) → check and save link → **View publicly**.
 
-Aufzeichnung, Transkript, Quellcode oder weitere Links gehören zum Vortrag. Lea prüft die Zieldomain. Die Aufnahme erscheint auch neben älteren Fassungen. „Ab 12:43 ansehen“ gehört zur ausdrücklich verknüpften Folie. Eine ungültige URL bleibt mit einer Fehlermeldung im Formular. [So bieten Robin und Jo eine Aufzeichnung und Fotos an.](fediverse.md)
+Recording, transcript, source code or further links belong to the talk. Lea checks the target domain. The recording also appears alongside older versions. “Watch from 12:43” belongs to the explicitly linked slide. An invalid URL stays in the form with an error message. [This is how Robin and Jo offer a recording and photos.](fediverse.md)
 
-### 5. „Ich habe eine Frage zu genau dieser Folie.“
+### 5. “I have a question about exactly this slide.”
 
-**Jo, über Sams Link.** [Folie 17](index.html#folie17) → **Frage zu Folie 17** → falls nötig Heimkonto verbinden → **Öffentlich antworten**.
+**Jo, via Sam's link.** [Slide 17](index.html#folie17) → **Question on slide 17** → connect home account if needed → **Reply publicly**.
 
-Jo kann auch direkt im eigenen Dienst auf den Bildbeitrag antworten. Beim Schreiben im Player bleiben Fundstelle, beantworteter Beitrag und Text erhalten. Erst der bewusste Klick auf „Öffentlich antworten“ sendet die Antwort über den Heimdienst. Die zulässigen Antworten erscheinen mit Einrückung und Link zum jeweiligen Original. Jo braucht keine eigene Vortragsverwaltung. Der Bezug zu v1/17 bleibt auch nach einer Korrektur erhalten. Bei geschlossener Diskussion erklärt die Seite den Grund und lässt den Text zum Kopieren stehen.
+Jo can also reply to the image post directly in their own service. While writing in the player, the spot, the post being replied to and the text are kept. Only the deliberate click on “Reply publicly” sends the reply via the home service. The permitted replies appear indented and with a link to the respective original. Jo needs no talk management of their own. The reference to v1/17 is kept even after a correction. If the discussion is closed, the page explains the reason and leaves the text for copying.
 
-### 6. Später: „Ich betreue das Konferenzprogramm.“
+### 6. Later: “I look after the conference programme.”
 
-**Robin, ohne Konto.** [Folie 17](index.html#folie17) → **Einbetten** → Startfolie prüfen → HTML kopieren → im Programm [eingebetteten Player](index.html#einbettung) prüfen.
+**Robin, without an account.** [Slide 17](index.html#folie17) → **Embed** → check start slide → copy HTML → check the [embedded player](index.html#einbettung) in the programme.
 
-Robin testet auf dem Smartphone: Blättern, lesbarer Titel und Link zum Original funktionieren ohne Anmeldung. Das Beispiel bleibt bei v1/17. Nach einem Rückzug zeigt auch der Rahmen den Rückzug an. Einbettungen enthalten keine Kontomenüs.
+Robin tests on a smartphone: paging, a readable title and the link to the original work without signing in. The example stays on v1/17. After a withdrawal, the frame also shows the withdrawal. Embeds contain no account menus.
 
-### 7. Vor dem öffentlichen Pilot: „Was kann ich selbst moderieren?“
+### 7. Before the public pilot: “What can I moderate myself?”
 
-**Lea, als Vortragende.** [Verwalten](index.html#verwalten) → [Diskussion](index.html#diskussion). Lea kann einen Kommentar am eigenen Vortrag ausblenden oder die Diskussion auf FediStage schließen. Die übrigen Kommentare bleiben lesbar. Die Zahl sichtbarer Kommentare aktualisiert sich. Über Sichtbarkeit und Löschung fremder Originale entscheidet weiterhin deren Herkunftsdienst.
+**Lea, as speaker.** [Manage](index.html#verwalten) → [Discussion](index.html#diskussion). Lea can hide a comment on her own talk or close the discussion on FediStage. The other comments remain readable. The number of visible comments updates. The visibility and deletion of remote originals are still decided by their service of origin.
 
-**Kim, in der Instanzmoderation.** Kontomenü → [Moderation](index.html#moderation) → [Meldung prüfen](index.html#meldung) → Maßnahme mit Begründung oder Meldung verwerfen. Ein gemeldeter Beitrag wird bis zur Entscheidung nicht automatisch gelöscht. Kontakt der meldenden Person und Begründung bleiben intern. Die Rolle gibt keinen Zugriff auf fremde Entwürfe.
+**Kim, in instance moderation.** Account menu → [Moderation](index.html#moderation) → [check report](index.html#meldung) → measure with justification or dismiss report. A reported post is not deleted automatically before the decision. Contact of the reporting person and justification stay internal. The role gives no access to other people's drafts.
 
-### 8. Rückzug und späterer Export: „Ich will meine Dateien mitnehmen oder einen Vortrag entfernen.“
+### 8. Withdrawal and later export: “I want to take my files with me or remove a talk.”
 
-**Lea.** [Verwalten](index.html#verwalten) → [Downloads und Export](index.html#downloads) → privates Paket sichern → [Rückzug prüfen](index.html#rueckzug).
+**Lea.** [Manage](index.html#verwalten) → [Downloads and export](index.html#downloads) → save private package → [check withdrawal](index.html#rueckzug).
 
-Nach dem Rückzug liefern die lokalen Adressen [„Vortrag zurückgezogen“](index.html#weg). Lea behält die Kontrolle über ihre bereits geposteten Bilder und Beiträge auf dem eigenen Heimdienst. Das Modell zeigt außerdem die spätere Idee, alle eigenen Fassungen vor dem Rückzug zu exportieren.
+After the withdrawal, the local addresses deliver [“Talk withdrawn”](index.html#weg). Lea keeps control over her already posted images and posts on her own home service. The model also shows the later idea of exporting all own versions before the withdrawal.
 
-## Reaktionen aus dem Fediverse
+## Reactions from the Fediverse
 
-**Ein Satz Zahlen je Vortrag.** Der Player zeigt die vom Ursprungsserver gelieferten Likes und Boosts am Vortragsbeitrag sowie die Zahl der sichtbaren Kommentare im gemeinsamen Gespräch.
+**One set of numbers per talk.** The player shows the likes and boosts on the talk post as provided by the origin server, as well as the number of visible comments in the shared conversation.
 
-- Ein kopierter Link, ein Teilen-Dialog und eine bloße Anmeldebestätigung verändern keine Zahl.
-- „Zu dieser Folie“ zeigt die betreffenden Zweige. Die Zähler und das Ziel des Herzens bleiben beim ganzen Vortrag. Reaktionen auf einzelne Kommentare können dort als Kontext erscheinen.
-- Jeder sichtbare Beitrag zählt einmal. Beim Neuladen gilt der aktuelle öffentliche Stand der Quelle. Eine fehlende Quelle wird kenntlich gemacht.
-- Die Zahlen im früheren Modell sind erfunden. Die [Zählregeln](../adr/0007-statistik.md) und die [Nutzerwege](fediverse.md) beschreiben die geplante Version.
+- A copied link, a share dialogue and a mere sign-in confirmation change no number.
+- “On this slide” shows the branches concerned. The counters and the target of the heart stay with the whole talk. Reactions to individual comments can appear there as context.
+- Every visible post counts once. On reload, the current public state of the source applies. A missing source is marked.
+- The numbers in the earlier model are invented. The [counting rules](../adr/0007-statistik.md) and the [user paths](fediverse.md) describe the planned version.
 
-## Alle Ansichten
+## All views
 
-Die Pfade gehören zum erweiterten Entwurf einschließlich späterer Funktionen. Die `#…`-Sprungziele des Klickmodells dienen ausschließlich der Navigation in der Dokumentation.
+The paths belong to the extended draft including later features. The `#…` jump targets of the click model serve only navigation within the documentation.
 
-| Ansicht und Adresse | Sichtbarkeit und Hauptaktion |
+| View and address | Visibility and primary action |
 |---|---|
-| **Entdecken** `/` · **Ergebnisse** `/search/?q=…` | Öffentlich. Suchen, filtern, Treffer öffnen. |
-| [Öffentliches Profil](index.html#profil) `/u/{account}/` | Name, Heimprofil und freigegebene Vorträge im Jahresraster mit Boosts, Likes und Kommentaren je Vortrag. Keine privaten Statistiken oder Entwürfe. |
-| **Vortrag** `/p/{id}/` · **Fassung** `/p/{id}/v/{n}/` | Aktueller bzw. fest zitierter Stand, Inhaltsübersicht, Material und Diskussion. |
-| **Folie** `/p/{id}/v/{n}/s/{k}/` · **Einbettung** `/embed/{id}/v/{n}/s/{k}/` | Vollständige Folienseite mit Vorschau und Gesprächsbezug oder kompakter lesender Player mit Rücklink. |
-| **Antwort** `/p/{id}/c/{key}/` | Öffnet die richtige Stelle im Gespräch samt Folie und Link zum Original. |
-| **Material vorschlagen** `/p/{id}/suggest/` · **Meine Vorschläge** `/me/offers/` | Vortrag und Stelle vorbelegt. Private Vorschläge der bestätigten Identität ansehen oder zurücknehmen. |
-| **Anmelden** `/login/` | Adresse oder Profillink, Kontonachweis, Rückkehr zur vorherigen Aufgabe. Aus dem ersten Upload führt die Rückkehr in die eigene leere Übersicht. |
-| **Meine Vorträge** `/me/` | Nur eigenes Konto. Dasselbe Raster plus Aufrufe, privater Entwurf und Verwalten-Link. Im leeren Zustand eine direkte Einladung zum ersten Upload. |
-| **Hochladen** `/me/new/` · **Vorschau** `/me/drafts/{draft}/` | Ohne Konto erst Zero State und Anmeldung. Danach leere Übersicht oder Assistent mit zwei Schritten, Verarbeitungsstand, Korrektur, Fehlerbehebung und Freigabe. |
-| **Verwalten** `/me/p/{id}/` | Eine eigene Verwaltungsseite je Vortrag. Fassungen und neue Entwürfe, Materialien, Diskussion, Downloadfreigaben, Export und Rückzug. Weitere Optionen öffnen sich im jeweiligen Abschnitt. |
-| [Konto](index.html#konto) `/me/account/` | Bestätigte Identität, öffentliches Profil ansehen, Sprache, Abmelden und Konto löschen. |
-| **Moderation** `/moderation/` · **Einzelfall** `/moderation/{report}/` | Nur Instanzmoderation. Meldungen, Entscheidungen und Sperren. |
+| **Discover** `/` · **Results** `/search/?q=…` | Public. Search, filter, open results. |
+| [Public profile](index.html#profil) `/u/{account}/` | Name, home profile and released talks in a year grid with boosts, likes and comments per talk. No private statistics or drafts. |
+| **Talk** `/p/{id}/` · **Version** `/p/{id}/v/{n}/` | Current or permanently cited state, table of contents, material and discussion. |
+| **Slide** `/p/{id}/v/{n}/s/{k}/` · **Embed** `/embed/{id}/v/{n}/s/{k}/` | Full slide page with preview and conversation reference, or compact read-only player with backlink. |
+| **Reply** `/p/{id}/c/{key}/` | Opens the right spot in the conversation together with slide and link to the original. |
+| **Suggest material** `/p/{id}/suggest/` · **My suggestions** `/me/offers/` | Talk and spot pre-filled. View or take back private suggestions of the confirmed identity. |
+| **Sign in** `/login/` | Address or profile link, account proof, return to the previous task. From the first upload, the return leads to one's own empty overview. |
+| **My talks** `/me/` | Own account only. The same grid plus views, private draft and Manage link. In the empty state, a direct invitation to the first upload. |
+| **Upload** `/me/new/` · **Preview** `/me/drafts/{draft}/` | Without an account, first zero state and sign-in. Then empty overview or two-step wizard, processing status, correction, error fixing and release. |
+| **Manage** `/me/p/{id}/` | A separate management page per talk. Versions and new drafts, material, discussion, download permissions, export and withdrawal. Further options open in the respective section. |
+| [Account](index.html#konto) `/me/account/` | Confirmed identity, view public profile, language, sign out and delete account. |
+| **Moderation** `/moderation/` · **Individual case** `/moderation/{report}/` | Instance moderation only. Reports, decisions and blocks. |
 
-## Wer darf was?
+## Who may do what?
 
-| Tätigkeit | Gast | Bestätigte Identität | Vortragende am eigenen Vortrag | Instanzmoderation |
+| Activity | Guest | Confirmed identity | Speaker on own talk | Instance moderation |
 |---|---|---|---|---|
-| Lesen, teilen, einbetten | Ja | Ja | Ja | Ja |
-| Im eigenen Dienst antworten, liken, boosten | Mit eigenem Heimkonto | Ja, soweit unterstützt | Ebenso | Ebenso |
-| Direkt im Player handeln | Verbindung anbieten | Mit passender Freigabe | Mit passender Freigabe | Mit passender Freigabe |
-| Material vorschlagen und Angebot lösen | Identität bestätigen | Eigene Vorschläge | Eigene Links und eingehende Anfragen | Keine Sonderrechte |
-| Privaten Entwurf ansehen oder ändern | Nein | Nur mit eigener Vortragsverwaltung | Ja | Keine Sonderrechte |
-| Vortragsdaten, Downloads und Export verwalten | Nein | Nur mit eigener Vortragsverwaltung | Ja | Keine Sonderrechte |
-| Fremden Kommentar ausblenden | Nein | Nein | Am eigenen Vortrag | Bei Moderationsentscheidung |
-| Konto eines anderen Menschen sperren | Nein | Nein | Nein | Ja |
+| Read, share, embed | Yes | Yes | Yes | Yes |
+| Reply, like, boost in own service | With own home account | Yes, where supported | Likewise | Likewise |
+| Act directly in the player | Offer connection | With matching permission | With matching permission | With matching permission |
+| Suggest material and withdraw offer | Confirm identity | Own suggestions | Own links and incoming requests | No special rights |
+| View or change a private draft | No | Only with own talk management | Yes | No special rights |
+| Manage talk data, downloads and export | No | Only with own talk management | Yes | No special rights |
+| Hide someone else's comment | No | No | On own talk | On moderation decision |
+| Block another person's account | No | No | No | Yes |
 
-Serverbetrieb, Sicherungen und Rollenvergabe erfolgen außerhalb dieser Ansichten. Die Anwendung prüft jede Berechtigung auch beim direkten Aufruf. Ein ausgeblendeter Menüpunkt allein schützt keine Daten.
+Server operation, backups and role assignment happen outside these views. The application checks every permission, including on direct access. A hidden menu item alone protects no data.
 
-## Prüfgrundlage
+## Basis for checking
 
-[OpenSpec: Publikation](../../openspec/changes/add-fedistage-mvp/specs/publication/spec.md) · [Player](../../openspec/changes/add-fedistage-mvp/specs/slide-player/spec.md) · [Anmeldung](../../openspec/changes/add-fedistage-mvp/specs/fediverse-login/spec.md) · [Projektplan](../projektplan.md)
+[OpenSpec: publication](../../openspec/changes/add-fedistage-mvp/specs/publication/spec.md) · [Player](../../openspec/changes/add-fedistage-mvp/specs/slide-player/spec.md) · [Sign-in](../../openspec/changes/add-fedistage-mvp/specs/fediverse-login/spec.md) · [Project plan](../projektplan.md)
 
-[Gespräch über Dienstgrenzen](../../openspec/changes/add-fedistage-mvp/specs/federated-conversation/spec.md) · [Materialvorschläge](../../openspec/changes/add-fedistage-mvp/specs/material-offers/spec.md) · [Lokaler Import](../../openspec/changes/add-fedistage-mvp/specs/document-import/spec.md)
+[Conversation across service boundaries](../../openspec/changes/add-fedistage-mvp/specs/federated-conversation/spec.md) · [Material suggestions](../../openspec/changes/add-fedistage-mvp/specs/material-offers/spec.md) · [Local import](../../openspec/changes/add-fedistage-mvp/specs/document-import/spec.md)
 
-Die Abbildungen sind Aufnahmen des lokalen HTML-Entwurfs in Chromium mit erfundenen Daten. Zum Aktualisieren das jeweilige Sprungziel in `index.html` öffnen, bei 1.280 × 900 bzw. 390 × 844 CSS-Pixeln die gesamte Seite aufnehmen und unter demselben Namen ablegen: `profil.png`, `player.png` und `meine.png` für den Desktop, `profil-mobil.png`, `player-mobil.png`, `meine-mobil.png`, `verwalten-mobil.png` und `vorschau-mobil.png` für das Telefon. Vor der Aufnahme nach oben scrollen, damit die klebende Kopfzeile nichts überdeckt. Bei 320 CSS-Pixeln zusätzlich die Bedienbarkeit prüfen. Echte Nutzungstests und Aufnahmen der späteren Anwendung stehen noch aus.
+The figures are captures of the local HTML draft in Chromium with invented data. To update them, open the respective jump target in `index.html`, capture the whole page at 1,280 × 900 or 390 × 844 CSS pixels and save it under the same name: `profil.png`, `player.png` and `meine.png` for desktop, `profil-mobil.png`, `player-mobil.png`, `meine-mobil.png`, `verwalten-mobil.png` and `vorschau-mobil.png` for the phone. Before capturing, scroll to the top so that the sticky header covers nothing. Additionally check usability at 320 CSS pixels. Real usability tests and captures of the later application are still pending.

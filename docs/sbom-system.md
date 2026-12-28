@@ -1,35 +1,35 @@
-# Inventar: Systemkomponenten und Assets
+# Inventory: system components and assets
 
-Ergänzt [`sbom.cdx.json`](sbom.cdx.json) (Python-Pakete aus der Entwicklungsumgebung, erzeugt mit `make sbom`). Stand 24. Dezember 2026, Entwicklungsrechner Fedora 44 (aarch64). Für die ausgerollte Instanz stehen alle Debian- und Python-Pakete samt Version in [`sbom-image.txt`](sbom-image.txt) (Basis `python:3.13-slim`, per Digest im `Dockerfile`; zusätzlich `uv` 0.8.22 zum Bau). Die Lizenztexte der Debian-Pakete liegen im Image unter `/usr/share/doc/*/copyright`; eine Auswertung je Paket steht aus. Statt bubblewrap nutzt die Instanz libseccomp2 (LGPL-2.1). Die Tabelle unten beschreibt den Entwicklungsrechner.
+Supplements [`sbom.cdx.json`](sbom.cdx.json) (Python packages from the development environment, generated with `make sbom`). As of 24 December 2026, development machine Fedora 44 (aarch64). For the deployed instance, all Debian and Python packages with version are in [`sbom-image.txt`](sbom-image.txt) (base `python:3.13-slim`, by digest in the `Dockerfile`; additionally `uv` 0.8.22 for the build). The license texts of the Debian packages are in the image under `/usr/share/doc/*/copyright`; an evaluation per package is pending. Instead of bubblewrap the instance uses libseccomp2 (LGPL-2.1). The table below describes the development machine.
 
-## Laufzeit
+## Runtime
 
-Python-Pakete zur Laufzeit: Django (BSD-3-Clause), asgiref (BSD-3-Clause), sqlparse (BSD), Gunicorn (MIT), Pillow (MIT-CMU), WhiteNoise (MIT). Übrige Einträge der SBOM sind Entwicklungs- und Prüfwerkzeuge.
+Python packages at runtime: Django (BSD-3-Clause), asgiref (BSD-3-Clause), sqlparse (BSD), Gunicorn (MIT), Pillow (MIT-CMU), WhiteNoise (MIT). The remaining SBOM entries are development and checking tools.
 
-| Systemkomponente | Version | Lizenz laut Paket (gekürzt) |
+| System component | Version | License per package (abridged) |
 |---|---|---|
 | Python | 3.14.11 | Python-2.0.1 |
-| SQLite | 3.51.2 | gemeinfrei (blessing) |
-| LibreOffice Impress | 26.2.7.3 | MPL-2.0, LGPL-3.0 und weitere |
-| Poppler-Werkzeuge | 26.01.0 | GPL-2.0 oder GPL-3.0 und weitere |
+| SQLite | 3.51.2 | public domain (blessing) |
+| LibreOffice Impress | 26.2.7.3 | MPL-2.0, LGPL-3.0 and others |
+| Poppler tools | 26.01.0 | GPL-2.0 or GPL-3.0 and others |
 | bubblewrap | 0.12.0 | LGPL-2.1-or-later |
-| util-linux (`prlimit`) | 2.41.6 | GPL-2.0 und weitere |
-| gettext (nur Build) | 0.26 | GPL-3.0-or-later und weitere |
-| Liberation-Schriften | 2.1.5 | OFL-1.1-RFN |
+| util-linux (`prlimit`) | 2.41.6 | GPL-2.0 and others |
+| gettext (build only) | 0.26 | GPL-3.0-or-later and others |
+| Liberation fonts | 2.1.5 | OFL-1.1-RFN |
 | Carlito | 1.103 | OFL-1.1 |
-| Chromium (nur Browsertest) | 159.0 | BSD-3-Clause und weitere |
+| Chromium (browser test only) | 159.0 | BSD-3-Clause and others |
 
-Die Programme werden als eigene Prozesse aufgerufen und nicht mit ausgeliefert.
+The programs are called as separate processes and are not shipped along.
 
-## Mitgelieferte Assets
+## Bundled assets
 
-- `static/` (CSS, JavaScript, Favicon, Korn-Textur): im Projekt erstellt, kein Fremdcode.
-- `static/fonts/`: Inter Tight (latin, latin-ext, variabel, woff2), Copyright The Inter Project Authors, OFL-1.1; Lizenztext in [`OFL.txt`](../static/fonts/OFL.txt) wird mit ausgeliefert. Übernommen aus Fediwings.
-- `demo/`: erfundener Vortrag, mit `demo/make_demo.py` erzeugt. Die PDFs betten Carlito und Liberation Serif ein (OFL-1.1, Einbettung erlaubt).
-- `40C3/`: Pitchmaterial mit eigener Stückliste, derzeit nicht Teil des Repositories.
+- `static/` (CSS, JavaScript, favicon, grain texture): created in the project, no third-party code.
+- `static/fonts/`: Inter Tight (latin, latin-ext, variable, woff2), Copyright The Inter Project Authors, OFL-1.1; license text in [`OFL.txt`](../static/fonts/OFL.txt) is shipped along. Taken from Fediwings.
+- `demo/`: invented talk, generated with `demo/make_demo.py`. The PDFs embed Carlito and Liberation Serif (OFL-1.1, embedding permitted).
+- `40C3/`: pitch material with its own bill of materials, currently not part of the repository.
 
-## Offen
+## Open
 
-- Eigener Code: AGPL-3.0-or-later ([LICENSE](../LICENSE)). Die Laufzeitpakete (BSD, MIT, MIT-CMU) und die OFL-Schriften sind damit vereinbar.
-- Der Seitenfuß verlinkt den Quelltext. Wer eine veränderte Fassung betreibt, muss dort nach AGPL §13 den eigenen anbieten (`SOURCE_URL`).
-- Wird ein Container-Image gebaut und weitergegeben, sind Quell- und Hinweispflichten der GPL-/LGPL-Komponenten zu erfüllen.
+- Own code: AGPL-3.0-or-later ([LICENSE](../LICENSE)). The runtime packages (BSD, MIT, MIT-CMU) and the OFL fonts are compatible with it.
+- The page footer links the source code. Whoever operates a modified version must offer their own there under AGPL §13 (`SOURCE_URL`).
+- If a container image is built and redistributed, the source and notice obligations of the GPL/LGPL components must be fulfilled.

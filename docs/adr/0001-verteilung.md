@@ -1,38 +1,38 @@
-# ADR-0001: Gemeinsames GitHub-Repo und plattformunabhängiger Betrieb
+# ADR-0001: Shared GitHub repo and platform-independent operation
 
 - Status: Accepted
-- Datum: 2026-12-20
-- Verantwortlich: Projektleitung (ausdrückliche Vorgabe zu GitHub, Portabilität und eigener Instanz)
-- Betroffene Guideline: GUIDELINES.md §§3, 10, 12; OPERATIONS-GUIDELINES.md §§5–8; Framework-ADR-0002
-- Ersetzt: keines
-- Ersetzt durch: keines
+- Date: 2026-12-20
+- Responsible: maintainer (explicit requirement on GitHub, portability and own instance)
+- Affected guideline: GUIDELINES.md §§3, 10, 12; OPERATIONS-GUIDELINES.md §§5–8; Framework-ADR-0002
+- Supersedes: none
+- Superseded by: none
 
-## Kontext
+## Context
 
-Auf dem 40C3 sollen Menschen gemeinsam entwickeln und die Anwendung anschließend in ihrer eigenen Serverumgebung betreiben können. Wer einen anderen Prozessmanager, Reverse Proxy oder Hostinganbieter nutzt, braucht dafür denselben geprüften Quellstand.
+At 40C3, people should be able to develop together and afterwards run the application in their own server environment. Anyone using a different process manager, reverse proxy or hosting provider needs the same checked source state for this.
 
-## Entscheidung
+## Decision
 
-GitHub ist das gemeinsame Entwicklungsrepo und die vollständige Quelle für die Installation und alle Updates. Das gilt auch für unsere eigene Instanz. Anwendung, Paketierung, Migrationen, reproduzierbarer Build, Tests, Konfigurationsvorlage und Anleitung werden zusammen versioniert. Die jeweils eigenen Zugangsdaten, Domains und Nutzdaten bleiben beim Betreiber.
+GitHub is the shared development repo and the complete source for installation and all updates. This also applies to our own instance. Application, packaging, migrations, reproducible build, tests, configuration template and instructions are versioned together. Each operator's own credentials, domains and user data stay with that operator.
 
-Anwendungspakete, Konfiguration, Startkommandos und Migrationen sind plattformneutral. Mehrere Betriebswege verwenden dieselbe Version. Eine nachvollziehbare Anleitung für erfahrene Administratorinnen und Administratoren genügt. Es gibt keinen verpflichtenden Installer, keine projektspezifische Registry und keinen zentralen Update- oder Anmeldedienst.
+Application packages, configuration, start commands and migrations are platform-neutral. Several ways of operation use the same version. Traceable instructions for experienced administrators are sufficient. There is no mandatory installer, no project-specific registry and no central update or login service.
 
-Unsere eigene Installation läuft als Cloudron Custom App. Hier überträgt die Cloudron CLI direkt den Quellstand und der Server baut das Paket. Dieser Weg erfordert keinen lokalen Docker- oder Compose-Schritt. Cloudron-spezifische Pfade, Addons und Lebenszyklusregeln bleiben in der Paketierung. GitHub erhält keine Betreiberzugänge.
+Our own installation runs as a Cloudron Custom App. Here the Cloudron CLI transfers the source state directly and the server builds the package. This way requires no local Docker or Compose step. Cloudron-specific paths, addons and lifecycle rules stay in the packaging. GitHub receives no operator credentials.
 
-## Alternativen
+## Alternatives
 
-- Ein ausschließliches Cloudron-Paket schließt andere Serverumgebungen aus.
-- Getrennte Anwendungszweige oder private Paketierungsrepos können auseinanderlaufen.
-- Ein zentral ausgelöstes Update aller Installationen würde fremde Wartungsfenster und Freigabeentscheidungen übergehen.
+- A Cloudron-only package excludes other server environments.
+- Separate application branches or private packaging repos can drift apart.
+- A centrally triggered update of all installations would override other operators' maintenance windows and release decisions.
 
-## Konsequenzen
+## Consequences
 
-Für die eigene Instanz gelten die Cloudron-Vorgaben des Frameworks. Für weitere Zielsysteme erweitern wir dessen Beschränkung auf Cloudron in OPERATIONS-GUIDELINES.md §5.2. Gleichwertige Sicherheits-, Migrations-, Sicherungs- und Rückfallprüfungen gelten überall. Der [Betriebsvertrag](../betrieb.md) und [ADR-0008](0008-betriebswege.md) konkretisieren die vorgeschlagenen Betriebswege.
+The framework's Cloudron requirements apply to our own instance. For further target systems we extend its restriction to Cloudron in OPERATIONS-GUIDELINES.md §5.2. Equivalent security, migration, backup and rollback checks apply everywhere. The [operating contract](../betrieb.md) and [ADR-0008](0008-betriebswege.md) spell out the proposed ways of operation.
 
-## Verifikation
+## Verification
 
-Eine zweite Person legt mit der öffentlichen Anleitung eine Instanz auf einer anderen Plattform an. Die erste Instanz bleibt während des Tests unerreichbar. Sie spielt ein Folge-Release ein und prüft Daten, Links, Konfiguration und Rückfall. Weder ein privates Repository noch Dateien aus dem ersten Deployment oder dessen Plattformdienste dürfen erforderlich sein.
+A second person sets up an instance on a different platform using the public instructions. The first instance stays unreachable during the test. They install a follow-up release and check data, links, configuration and rollback. Neither a private repository nor files from the first deployment or its platform services may be required.
 
-## Ablösung
+## Supersession
 
-Eine Bindung an eine Plattform oder ein Wechsel der gemeinsamen Quelle erfordert ein Nachfolge-ADR mit geprüftem Migrationsweg für bestehende Betreiber.
+Binding to a platform or changing the shared source requires a successor ADR with a tested migration path for existing operators.

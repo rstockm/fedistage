@@ -1,26 +1,26 @@
-# Mit dem eigenen Konto weiter
+# Continue with your own account
 
 ## Purpose
 
-Menschen können anonym lesen und ihre bestehende Identität für die gewählte Aufgabe verwenden.
+People can read anonymously and use their existing identity for the chosen task.
 
 ## ADDED Requirements
 
-### Requirement: Ein Feld und Rückkehr zur Aufgabe
+### Requirement: One field and return to the task
 
-**MUST** – Ein Feld akzeptiert Fediverse-Adresse oder Profillink. Bei vorhandener Sitzung auf einem unterstützten Heimdienst genügt ein Besuch zur Autorisierung der gewählten Rechte. FediStage prüft Herkunft und Identität, fordert kein Passwort und legt nur bei der Vortragsverwaltung ein eigenes Konto an.
+**MUST** – One field accepts a Fediverse address or profile link. With an existing session on a supported home service, one visit is enough to authorize the chosen permissions. FediStage checks origin and identity, asks for no password and creates its own account only for talk management.
 
-#### Scenario: Erster Upload
+#### Scenario: First upload
 
-- **WHEN** Lea „Hochladen“ wählt, ihr Profil einfügt und die Identität beim Heimdienst bestätigt
-- **THEN** sieht sie ihre Adresse und eine primäre Aktion „Ersten Vortrag hochladen“. Sie hat keine Schreibrechte erteilt.
+- **WHEN** Lea chooses “Upload”, pastes their profile and confirms the identity at the home service
+- **THEN** Lea sees their address and a primary action “Upload your first talk”. Lea has not granted write permissions.
 
-#### Scenario: Als Gast antworten
+#### Scenario: Reply as a guest
 
-- **WHEN** Sam im Player die direkte Antwort mit dem eigenen Konto autorisiert
-- **THEN** bleiben Folie, beantworteter Beitrag und Text erhalten. Es gibt keine Registrierung und erst das bewusste Absenden veröffentlicht etwas.
+- **WHEN** Sam authorizes the direct reply in the player with their own account
+- **THEN** slide, replied-to post and text are kept. There is no registration and only the deliberate submission publishes anything.
 
-#### Scenario: Abbruch oder falsche Identität
+#### Scenario: Cancellation or wrong identity
 
-- **WHEN** die Autorisierung abgebrochen wird oder ein anderes Konto als das erwartete zurückkommt
-- **THEN** entsteht kein Zugriff und es wird nichts versendet. Die Folie bleibt öffentlich lesbar.
+- **WHEN** authorization is cancelled or an account other than the expected one comes back
+- **THEN** no access arises and nothing is sent. The slide remains publicly readable.

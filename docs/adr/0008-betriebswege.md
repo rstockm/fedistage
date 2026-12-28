@@ -1,41 +1,41 @@
-# ADR-0008: Gemeinsame Laufzeit mit zwei dokumentierten Betriebswegen
+# ADR-0008: Common runtime with two documented ways of operation
 
 - Status: Proposed
-- Datum: 2026-12-20
-- Verantwortlich: Release und Betrieb
-- Betroffene Guideline: GUIDELINES.md §§3.2, 5, 8, 9.4, 12; OPERATIONS-GUIDELINES.md §§5.2–8
-- Ersetzt: keines
-- Ersetzt durch: keines
+- Date: 2026-12-20
+- Responsible: release and operations
+- Affected guideline: GUIDELINES.md §§3.2, 5, 8, 9.4, 12; OPERATIONS-GUIDELINES.md §§5.2–8
+- Supersedes: none
+- Superseded by: none
 
-## Kontext
+## Context
 
-[ADR-0001](0001-verteilung.md) verlangt ein vollständiges GitHub-Repo und freie Wahl der Serverumgebung. Die Framework-Vorgaben für Service Apps beschreiben standardmäßig nur Cloudron. Webdienst, Import und Verwaltung benötigen außerhalb davon dieselben Sicherheiten.
+[ADR-0001](0001-verteilung.md) requires a complete GitHub repo and free choice of server environment. The framework requirements for service apps describe only Cloudron by default. Web service, import and administration need the same safeguards outside it.
 
-## Entscheidung
+## Decision
 
-Die offizielle Quelle ist ein versionierter GitHub-Quellstand mit Python-Paket, Frontendquellen, Lockfiles, Migrationen und dokumentierten Systemvoraussetzungen. Die Assets werden auf allen Zielsystemen aus denselben Quellen gebaut. Es gibt keine abweichenden Funktionspakete, Plattform-Branches, eingebauten Domains oder Pflichtabfragen an einen zentralen Dienst.
+The official source is a versioned GitHub source state with Python package, frontend sources, lockfiles, migrations and documented system requirements. The assets are built from the same sources on all target systems. There are no diverging feature packages, platform branches, built-in domains or mandatory queries to a central service.
 
-Die App kennt ausschließlich den [gemeinsamen Vertrag](../betrieb.md): Einstellungen über Umgebungsvariablen und geschützte Schlüsseldateien, HTTP/WSGI, Importprozess, Verwaltungskommandos, Signale, Gesundheitsprüfung und Logs. Ein Betreiber kann diese Schnittstellen auf einen anderen Prozessmanager abbilden. Die lokale Entwicklung und die Tests benötigen keine Cloudron-Variablen.
+The app knows only the [common contract](../betrieb.md): settings via environment variables and protected key files, HTTP/WSGI, import process, management commands, signals, health check and logs. An operator can map these interfaces to another process manager. Local development and tests need no Cloudron variables.
 
-Für die Betriebsfreigabe nach der MVP-Vorführung dokumentieren und testen wir zwei Wege:
+For the operational release after the MVP demonstration we document and test two ways:
 
-1. **[Linux](../linux.md):** Referenz Debian 13, systemd für Prozesse und Timer, nginx für HTTPS, lokale Dienstkonten und Sicherung durch den Betreiber.
-2. **[Cloudron](../cloudron.md):** unsere Instanz. CLI mit Server-Build aus demselben Quellstand, Plattform-Proxy, Supervisor, Scheduler und Sicherung über die Plattform.
+1. **[Linux](../linux.md):** reference Debian 13, systemd for processes and timers, nginx for HTTPS, local service accounts and backup by the operator.
+2. **[Cloudron](../cloudron.md):** our instance. CLI with server build from the same source state, platform proxy, supervisor, scheduler and backup via the platform.
 
-Außerhalb von Cloudron ersetzen dokumentierte Hostpfade, eigene Sicherungen und systemd die Vorgaben zu `/app/data`, Addons und Scheduler. Funktionsumfang, Mindestschutz, Tests und Wiederherstellungsziele gelten unverändert. Die [lokale Ablage](0009-lokale-dateien.md) folgt auf beiden Wegen derselben Struktur.
+Outside Cloudron, documented host paths, own backups and systemd replace the requirements on `/app/data`, addons and scheduler. Feature scope, minimum protection, tests and recovery objectives apply unchanged. The [local storage](0009-lokale-dateien.md) follows the same structure on both ways.
 
-## Alternativen
+## Alternatives
 
-Ein vorgeschriebenes Containerformat würde die Betriebsentscheidung vorwegnehmen. Separate Anwendungspakete pro Plattform erschweren Sicherheitsupdates. Ein universeller Installer müsste zahlreiche lokale Entscheidungen zu TLS, Rechten und Pfaden erraten.
+A prescribed container format would pre-empt the operating decision. Separate application packages per platform make security updates harder. A universal installer would have to guess numerous local decisions on TLS, permissions and paths.
 
-## Konsequenzen
+## Consequences
 
-Zusätzlicher Aufwand für zwei Betriebshandbücher und eine gemeinsame Testmatrix. Plattformanpassungen gehören nur in Startskripte, Prozessdefinitionen, Build- und Betriebsdokumente. Systempakete können abweichen; relevante Versionen und Rendervergleich gehören zum Release. Weitere Installationswege sind willkommen, sobald die Prüfungen nachvollziehbar sind.
+Additional effort for two operating manuals and a common test matrix. Platform adaptations belong only in start scripts, process definitions, build and operating documents. System packages may differ; relevant versions and render comparison are part of the release. Further installation ways are welcome as soon as the checks are traceable.
 
-## Verifikation
+## Verification
 
-Ein einziger Tag durchläuft bei zwei Betreibern Neuinstallation, Update vom Vorgänger, Ausfall, Backup und Wiederherstellung. Ohne Cloudron-Umgebung und unter frei gewählten Pfaden muss die normale Linux-Installation alle Funktionen ausführen können. Die Cloudron-Installation darf kein lokal gebautes Image voraussetzen.
+A single tag goes through fresh installation, update from the predecessor, failure, backup and restore with two operators. Without a Cloudron environment and under freely chosen paths, the normal Linux installation must be able to run all features. The Cloudron installation must not require a locally built image.
 
-## Ablösung
+## Supersession
 
-Erfordert eine Funktion zusätzliche Systemdienste oder verhindert eine Zielplattform die Schutzmaßnahmen, ist vor einem Architekturwechsel oder der Einstellung eines Betriebswegs ein Nachfolge-ADR nötig.
+If a feature requires additional system services or a target platform prevents the protective measures, a successor ADR is needed before changing the architecture or discontinuing a way of operation.

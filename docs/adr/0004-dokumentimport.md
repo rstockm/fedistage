@@ -1,38 +1,38 @@
-# ADR-0004: Statische Folien aus isolierter Dokumentverarbeitung
+# ADR-0004: Static slides from isolated document processing
 
 - Status: Proposed
-- Datum: 2026-12-20
-- Verantwortlich: Import und Betrieb
-- Betroffene Guideline: GUIDELINES.md §§6.3, 8, 9.4; DATA-GUIDELINES.md §§5–7; OPERATIONS-GUIDELINES.md §§6–7
-- Ersetzt: keines
-- Ersetzt durch: keines
+- Date: 2026-12-20
+- Responsible: import and operations
+- Affected guideline: GUIDELINES.md §§6.3, 8, 9.4; DATA-GUIDELINES.md §§5–7; OPERATIONS-GUIDELINES.md §§6–7
+- Supersedes: none
+- Superseded by: none
 
-## Kontext
+## Context
 
-PPTX und ODP können lange konvertieren und aktive oder externe Inhalte enthalten. Ein einziger fehlerhafter Vortrag darf keinen Web-Worker auf unbestimmte Zeit binden. Der Auftrag muss unter verschiedenen Prozessmanagern identisch laufen.
+PPTX and ODP can take a long time to convert and can contain active or external content. A single faulty talk must not tie up a web worker indefinitely. The job must run identically under different process managers.
 
-## Entscheidung
+## Decision
 
-- Jede Datei wird in einem privaten Auftrag geprüft. PDF ist das gemeinsame Zwischenformat. LibreOffice Impress exportiert PPTX und ODP ohne Notizen, ausgeblendete Folien und interaktive Effekte. Poppler erzeugt Seitenbilder und extrahiert Text pro Seite. Pillow erstellt skalierte Bilder und Linkkarten. Das Original bleibt unverändert.
-- Die Werkzeuge und ein geprüfter freier Grundbestand an Schriften (Liberation, Carlito, Caladea, Noto) werden als Systemvoraussetzungen dokumentiert, installiert und inventarisiert. Nur nachweislich lizenzierte Fonts ausliefern. Ersetzungen melden; bei kritischen Abweichungen PDF-Export auf dem Ursprungsgerät empfehlen.
-- Ein langlebiges Django Management Command verarbeitet nacheinander Aufträge aus SQLite. Der Prozess reagiert zeitnah und kann länger als ein Web-Request oder ein kurzes Scheduler-Intervall arbeiten. Der lokale Prozessmanager überwacht ihn und den Webdienst. Periodische Bereinigung ist ein eigenes, auf jedem Ziel aufrufbares Kommando.
-- Nur der koordinierende Prozess hat Rechte auf Auftragsdaten. Unterprozesse für fremde Dokumente laufen mit minimalen Rechten, eigener temporärer Arbeitsumgebung und frischem LibreOffice-Profil, ohne Secrets, Zugriff auf Anwendungsdaten oder Netzwerk. Erlaubt sind benötigte schreibgeschützte Binärdateien, Bibliotheken, Fonts und das jeweilige Arbeitsverzeichnis. Auch PDF-Prüfung, Extraktion und Bilddekodierung fallen unter diese Grenze.
-- Umsetzung im MVP: **bubblewrap** (keine Netz-, Prozess- und Nutzer-Namensräume zum Host, nur Systemverzeichnisse lesbar, ein Arbeitsverzeichnis schreibbar, keine Umgebungsvariablen) mit `prlimit` und Zeitlimit. Fehlt die Sandbox, wird der Import abgelehnt. Die von Poppler erzeugten PNGs liest Pillow mit Pixel-Grenze außerhalb der Sandbox. Ein eigener seccomp-Filter und Grenzen für Prozesszahl und Gesamtplatz (cgroups) sind vor dem öffentlichen Pilot zu prüfen. In Containern ohne User-Namespaces läuft dieser Weg nicht.
-- Zweiter Weg für solche Hosts, so auf Cloudron bestätigt (`SANDBOX=landlock`, `apps/talks/jail.py`): **Landlock** (nur Systemverzeichnisse lesbar, ein Arbeitsverzeichnis schreibbar) und ein **seccomp**-Filter (nur Unix-Sockets, keine Zugriffe auf andere Prozesse, keine Änderung an Dateien außerhalb), dazu leere Umgebung, `prlimit` und Beenden der ganzen Prozessgruppe. Die Wahl ist ausdrücklich; ohne wirksamen Schutz wird nichts verarbeitet.
-- Schwächer als bubblewrap: Parser laufen unter derselben UID wie die App; `/tmp` ist nicht les- oder auflistbar, Dateien mit bekanntem Namen darin ließen sich aber löschen (LibreOffice braucht dort seinen Socket). Unix-Sockets bleiben erreichbar, `stat` ist möglich. Der Kernel des Cloudron (5.15) bietet nur Landlock ABI 1.
+- Every file is checked in a private job. PDF is the common intermediate format. LibreOffice Impress exports PPTX and ODP without notes, hidden slides and interactive effects. Poppler generates page images and extracts text per page. Pillow creates scaled images and link cards. The original remains unchanged.
+- The tools and a checked free base set of fonts (Liberation, Carlito, Caladea, Noto) are documented, installed and inventoried as system requirements. Ship only demonstrably licensed fonts. Report substitutions; for critical deviations, recommend PDF export on the original device.
+- A long-running Django management command processes jobs from SQLite one after another. The process reacts promptly and can work longer than a web request or a short scheduler interval. The local process manager supervises it and the web service. Periodic cleanup is a separate command that can be called on every target.
+- Only the coordinating process has permissions on job data. Subprocesses for foreign documents run with minimal permissions, their own temporary working environment and a fresh LibreOffice profile, without secrets, access to application data or network. Allowed are the required read-only binaries, libraries, fonts and the respective working directory. PDF checking, extraction and image decoding also fall within this boundary.
+- Implementation in the MVP: **bubblewrap** (no network, process or user namespaces shared with the host, only system directories readable, one working directory writable, no environment variables) with `prlimit` and a time limit. If the sandbox is missing, the import is rejected. Pillow reads the PNGs generated by Poppler outside the sandbox with a pixel limit. An own seccomp filter and limits for process count and total space (cgroups) are to be examined before the public pilot. This way does not run in containers without user namespaces.
+- Second way for such hosts, confirmed on Cloudron (`SANDBOX=landlock`, `apps/talks/jail.py`): **Landlock** (only system directories readable, one working directory writable) and a **seccomp** filter (only Unix sockets, no access to other processes, no changes to files outside), plus an empty environment, `prlimit` and killing the whole process group. The choice is explicit; without effective protection nothing is processed.
+- Weaker than bubblewrap: parsers run under the same UID as the app; `/tmp` cannot be read or listed, but files with a known name in it could be deleted (LibreOffice needs its socket there). Unix sockets remain reachable, `stat` is possible. The Cloudron's kernel (5.15) only offers Landlock ABI 1.
 
-## Alternativen
+## Alternatives
 
-Gotenberg bietet eine HTTP-Schnittstelle zu LibreOffice, bringt hier aber einen zusätzlichen Dienst mit eigenem Schutz-, Update- und Inventarbedarf. Ein externer Dienst würde vor der Veröffentlichung Zugriff auf private Dateien erhalten. Eine synchrone Konvertierung im Request erschwert Abbruch und Wiederanlauf. Celery und Redis sind für einen seriellen Auftragspfad entbehrlich.
+Gotenberg offers an HTTP interface to LibreOffice, but here it brings an additional service with its own need for protection, updates and inventory. An external service would get access to private files before publication. A synchronous conversion within the request makes cancelling and restarting harder. Celery and Redis are dispensable for a serial job path.
 
-## Konsequenzen
+## Consequences
 
-Größeres Serverpaket, begrenzter Importdurchsatz, keine pixelgenaue Garantie für Office-Dateien. Die sichtbare Vorschau vor Veröffentlichung ist zwingend. Für lokale Player-Arbeit reichen generierte Beispieldaten. Die dauerhafte Ablage und Übernahme der geprüften Ergebnisse beschreibt [ADR-0009](0009-lokale-dateien.md).
+Larger server package, limited import throughput, no pixel-exact guarantee for Office files. The visible preview before publication is mandatory. Generated sample data is enough for local player work. Permanent storage and adoption of the checked results are described in [ADR-0009](0009-lokale-dateien.md).
 
-## Verifikation
+## Verification
 
-Gleiche Seitenfolge, bekannte Texte und Ergebnisse von PDF, PPTX und ODP vergleichen. Ohne reale Geheimnisse prüfen, dass ein Testprozess weder ein benachbartes Testverzeichnis noch eine Netzgegenstelle erreichen kann. Hängenden Auftrag abbrechen, Dienst neu starten, genau einen vollständigen Folienbestand freigeben. Lizenz- und SBOM-Prüfung der ausgelieferten Pakete.
+Compare the same page order, known texts and results of PDF, PPTX and ODP. Without real secrets, check that a test process can reach neither a neighbouring test directory nor a network peer. Abort a hanging job, restart the service, release exactly one complete set of slides. License and SBOM check of the shipped packages.
 
-## Ablösung
+## Supersession
 
-Scheitert die Isolation im Zielsystem oder wächst die Warteschlange dauerhaft, muss vor Öffnung des betroffenen Imports ein neues ADR eine getrennte Ausführung bewerten.
+If isolation fails on the target system or the queue grows permanently, a new ADR must assess separate execution before the affected import is opened.

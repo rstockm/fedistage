@@ -1,37 +1,37 @@
-# ADR-0002: Eine Django-Service-App je Installation
+# ADR-0002: One Django service app per installation
 
 - Status: Proposed
-- Datum: 2026-12-20
-- Verantwortlich: Anwendungsentwicklung
-- Betroffene Guideline: GUIDELINES.md §§3.2, 4–6, 9; DATA-GUIDELINES.md §§1–2
-- Ersetzt: keines
-- Ersetzt durch: keines
+- Date: 2026-12-20
+- Responsible: application development
+- Affected guideline: GUIDELINES.md §§3.2, 4–6, 9; DATA-GUIDELINES.md §§1–2
+- Supersedes: none
+- Superseded by: none
 
-## Kontext
+## Context
 
-Die Anwendung braucht serverseitige Berechtigungen, vollständig lesbare Seiten für Suchmaschinen und gemeinsam bearbeitbare Veröffentlichungen. Neue Mitwirkende sollen mit einem überschaubaren Werkzeugbestand lokal starten können.
+The application needs server-side permissions, pages that search engines can read completely, and publications that can be edited collaboratively. New contributors should be able to start locally with a manageable set of tools.
 
-## Entscheidung
+## Decision
 
-- Profil **Service App**. Python ab 3.13, `uv`, Django 5.2 LTS, Gunicorn, Pillow und WhiteNoise für statische App-Assets. Patchstände stehen in `uv.lock`. WhiteNoise liefert keine Uploads aus.
-- Django Templates liefern vollständige Seiten, dazu eigenes CSS und wenig Vanilla-JavaScript. **Kein HTMX, Tailwind oder Node:** Die wenigen dynamischen Stellen (Importstatus, Gespräch, Tasten, Wischen, Link kopieren) kommen ohne Framework und ohne Build-Schritt aus. Keine Drittanbieter-CDNs.
-- Der Player reagiert direkt im Browser. Die Folienadresse beschreibt die bestätigte Auswahl.
-- Django ORM und Migrationen führen den operativen Zustand in SQLite. Eindeutigkeit und Bereichsprüfungen in der Datenbank, kurze Transaktionen, bedingte Updates mit Revisionsnummer. Ein Konflikt liefert `409` mit Möglichkeit zum Neuladen. Kein Verlass auf Zeilensperren.
-- SQLite FTS5 hält einen wiederaufbaubaren lokalen Suchindex. Nur diese virtuelle Tabelle und ihre Abfragen benötigen gekapseltes, parametrisiertes SQL. Build und Start prüfen die FTS5-Unterstützung.
-- Zwei synchrone Web-Worker als Ausgangswert und ein getrennter serieller [Import](0004-dokumentimport.md). Die Heimdienste übernehmen die Föderation. Der Player liest das [Gespräch](0010-gespraech.md) und die [Reaktionen](0007-statistik.md) über deren API.
+- Profile **Service App**. Python 3.13 or later, `uv`, Django 5.2 LTS, Gunicorn, Pillow and WhiteNoise for static app assets. Patch levels are in `uv.lock`. WhiteNoise serves no uploads.
+- Django templates deliver complete pages, plus own CSS and a little vanilla JavaScript. **No HTMX, Tailwind or Node:** the few dynamic spots (import status, conversation, keys, swiping, copying a link) work without a framework and without a build step. No third-party CDNs.
+- The player reacts directly in the browser. The slide address describes the confirmed selection.
+- Django ORM and migrations keep the operational state in SQLite. Uniqueness and range checks in the database, short transactions, conditional updates with a revision number. A conflict returns `409` with the option to reload. No reliance on row locks.
+- SQLite FTS5 holds a rebuildable local search index. Only this virtual table and its queries need encapsulated, parameterised SQL. Build and start check FTS5 support.
+- Two synchronous web workers as the initial value and a separate serial [import](0004-dokumentimport.md). The home services handle federation. The player reads the [conversation](0010-gespraech.md) and the [reactions](0007-statistik.md) through their API.
 
-## Alternativen
+## Alternatives
 
-Eine statische App kann die kontenübergreifenden Rechte nicht selbst durchsetzen. Eine SPA mit separater API, ein externer Suchcluster oder eine zweite operative Datenbank erhöhen den Betriebsaufwand. Eine eigene Animationsbibliothek prüfen wir erst, wenn ein konkreter Versuch mit Browsermitteln zu aufwendig wird.
+A static app cannot enforce cross-account permissions itself. An SPA with a separate API, an external search cluster or a second operational database increase the operating effort. We only examine an own animation library once a concrete attempt with browser means becomes too laborious.
 
-## Konsequenzen
+## Consequences
 
-Lesen und Navigation funktionieren auch bei fehlendem Clientskript. Der Schreibdurchsatz einer einzelnen SQLite-Datenbank ist begrenzt. Suche kennt zunächst Unicode-Wortgrenzen, keine sprachspezifische Morphologie. Die Versionswahl wird vor dem ersten Build auf Supportzeitraum und Sicherheitsupdates geprüft.
+Reading and navigation work even without the client script. The write throughput of a single SQLite database is limited. For now, search knows Unicode word boundaries, no language-specific morphology. The choice of versions is checked for support period and security updates before the first build.
 
-## Verifikation
+## Verification
 
-Auf Telefon und Desktop den Player während eines Imports lesen und eine Folie suchen. Vor dem [öffentlichen Pilot](../betrieb.md) Ressourcen, gleichzeitige Schreibzugriffe und Wiederherstellung des Index prüfen.
+On phone and desktop, read the player during an import and search for a slide. Before the [public pilot](../betrieb.md), check resources, concurrent writes and restoration of the index.
 
-## Ablösung
+## Supersession
 
-Wiederholte Schreibkonflikte im Normalbetrieb, nicht erreichte Antwortzeiten nach Messung oder ein echter externer Client lösen eine erneute Architekturprüfung aus.
+Repeated write conflicts in normal operation, response times not met after measurement, or a real external client trigger a renewed architecture review.

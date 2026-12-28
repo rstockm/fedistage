@@ -1,27 +1,27 @@
-# Probe 1.2: Das Gespräch über zwei Server
+# Probe 1.2: The conversation across two servers
 
-**Stand:** 24. Dezember 2026 · **Status:** echter Lauf durchgeführt. Gespräch vollständig, ein Befund bei Kommentar-Likes.
+**As of:** 24 December 2026 · **Status:** real run carried out. Conversation complete, one finding on comment likes.
 
-Diese Probe prüft die Kernannahme des [MVP](../projektplan.md): Reicht der öffentliche Gesprächsverlauf auf dem Heimserver der vortragenden Person, um Sams Frage, Leas Antwort, Sams Rückfrage und Jos Antwort samt Reaktionen im Player zu zeigen? Das Skript [`scripts/probe-conversation.py`](../../scripts/probe-conversation.py) spielt die Geschichte über die dokumentierten Mastodon-API-Methoden durch und vergleicht anschließend die Sicht des Ursprungsservers mit den Originalen auf den Heimservern.
+This probe checks the core assumption of the [MVP](../projektplan.md): is the public conversation thread on the speaker's home server enough to show Sam's question, Lea's reply, Sam's follow-up and Jo's reply, including reactions, in the player? The script [`scripts/probe-conversation.py`](../../scripts/probe-conversation.py) plays through the story via the documented Mastodon API methods and then compares the view of the origin server with the originals on the home servers.
 
-## Was die Probe braucht
+## What the probe needs
 
-- **Drei Testkonten auf mindestens zwei unabhängigen Servern**, die die Mastodon-API anbieten:
-  - **Lea** (Vortragende, Ursprungsserver): veröffentlicht Hauptbeitrag und Bildantwort.
-  - **Sam** (anderer Server): fragt unter dem Bild, reagiert und antwortet auf Lea.
-  - **Jo** (weiterer Server, am besten ein dritter): fragt Sam unter dem Bild und reagiert. Jo darf auf Sams Server liegen; auf Leas Server nicht.
-- **Öffentliche Profile** und öffentliche Beiträge. Keine geschützten Konten, keine geschlossene Föderation, keine stummen oder blockierten Gegenstellen.
-- **Freigabe** durch die Betreiber der Testkonten und Server für diese öffentlichen synthetischen Beiträge.
-- Ein **Token je Konto** mit mindestens diesen Rechten:
+- **Three test accounts on at least two independent servers** that offer the Mastodon API:
+  - **Lea** (speaker, origin server): publishes main post and image reply.
+  - **Sam** (other server): asks below the image, reacts and replies to Lea.
+  - **Jo** (further server, ideally a third one): asks Sam below the image and reacts. Jo may be on Sam's server; not on Lea's server.
+- **Public profiles** and public posts. No protected accounts, no closed federation, no muted or blocked counterparts.
+- **Approval** by the operators of the test accounts and servers for these public synthetic posts.
+- One **token per account** with at least these scopes:
   - Lea: `read:accounts`, `read:search`, `read:statuses`, `write:statuses`, `write:media`
   - Sam: `read:accounts`, `read:search`, `read:statuses`, `write:statuses`, `write:favourites`
   - Jo: `read:accounts`, `read:search`, `read:statuses`, `write:statuses`, `write:favourites`
 
-  In der Mastodon-Oberfläche lassen sich die Leserechte auch über `read` abdecken. Rebloggen braucht `write:statuses`. Die Tokens werden nur für die Probe verwendet und nicht im Repository abgelegt. Ein Token entsteht in der Mastodon-Oberfläche unter **Einstellungen → Entwicklung → Neue Anwendung**; die Rückleitungsadresse ist für diese Probe beliebig (z. B. `urn:ietf:wg:oauth:2.0:oob`), kopiert wird das angezeigte Zugriffstoken.
+  In the Mastodon interface, the read scopes can also be covered by `read`. Reblogging needs `write:statuses`. The tokens are used only for the probe and are not stored in the repository. A token is created in the Mastodon interface under **Preferences → Development → New application**; the redirect URI is arbitrary for this probe (e.g. `urn:ietf:wg:oauth:2.0:oob`), and the displayed access token is copied.
 
-## Tokens bereitstellen
+## Providing tokens
 
-Die Tokens werden als Umgebungsvariablen gelesen. Am besten in einer Datei außerhalb des Repositories mit Modus `0600`:
+The tokens are read as environment variables. Best in a file outside the repository with mode `0600`:
 
 ```sh
 cat > /tmp/opencode/fedistage-probe.env <<'EOF'
@@ -36,75 +36,75 @@ chmod 600 /tmp/opencode/fedistage-probe.env
 set -a; . /tmp/opencode/fedistage-probe.env; set +a
 ```
 
-Es werden keine Tokens in `state.json` oder in den Bericht geschrieben. Der Zustandsordner wird mit Modus `0700` angelegt.
+No tokens are written to `state.json` or to the report. The state folder is created with mode `0700`.
 
-## Ablauf
+## Procedure
 
 ```sh
 python3 scripts/probe-conversation.py
 ```
 
-Das Skript tut Schritt für Schritt, was die Planung für FediStage beschreibt:
+The script does step by step what the plan describes for FediStage:
 
-1. Es prüft Tokens, Konten und Serverversionen. Lea und Sam müssen auf verschiedenen Servern liegen, Jo nicht auf Leas Server.
-2. Lea legt den öffentlichen Hauptbeitrag an. Danach lädt sie das synthetische Testbild [`scripts/probe-slide.png`](../../scripts/probe-slide.png) mit Alternativtext hoch und postet es als direkte Bildantwort mit Festlink darunter.
-3. Sam löst die Bildantwort per Suche auf seinem Server auf und fragt öffentlich unter dem Bild. Lea löst Sams Frage auf ihrem Server auf und antwortet im Player. Sam antwortet auf Leas Antwort; Jo auf Sams erste Frage.
-4. Zwischen den Schritten beobachtet das Skript den öffentlichen `context` des Hauptbeitrags **ohne Token** auf Leas Server. Es hält fest, wann welcher Beitrag erscheint, ob eine `Mastodon-Async-Refresh`-Kopfzeile zum Nachladen führt und ob alle fünf Antworten ankommen.
-5. Sam und Jo setzen über ihre Heimserver Likes und Boosts am Vortrag, Sam zusätzlich ein Like an Bild und Leas Antwort, Jo ein Like an Sams Frage. Danach wird gewartet, bis der Ursprungsserver die erwarteten Zahlen zeigt.
-6. Zum Schluss vergleicht das Skript den Verlauf auf Leas Server mit den Originalen auf den jeweiligen Heimservern: Vollständigkeit, Dubletten, direkte Vorgänger, Urheber, Sichtbarkeit, Bild samt Alternativtext und Link sowie Likes und Boosts.
+1. It checks tokens, accounts and server versions. Lea and Sam must be on different servers, Jo not on Lea's server.
+2. Lea creates the public main post. Then she uploads the synthetic test image [`scripts/probe-slide.png`](../../scripts/probe-slide.png) with alt text and posts it below as a direct image reply with permanent link.
+3. Sam resolves the image reply via search on their server and asks publicly below the image. Lea resolves Sam's question on her server and replies in the player. Sam replies to Lea's reply; Jo to Sam's first question.
+4. Between the steps, the script observes the public `context` of the main post **without a token** on Lea's server. It records when which post appears, whether a `Mastodon-Async-Refresh` header leads to further fetching and whether all five replies arrive.
+5. Sam and Jo set likes and boosts on the talk via their home servers, Sam additionally a like on the image and on Lea's reply, Jo a like on Sam's question. Then it waits until the origin server shows the expected numbers.
+6. Finally, the script compares the thread on Lea's server with the originals on the respective home servers: completeness, duplicates, direct predecessors, authors, visibility, image including alt text and link, as well as likes and boosts.
 
-Alle Beiträge tragen die Kennung `[FediStage-Test 1.2 <Lauf-ID>]` und verlinken auf reservierte `.example`-Adressen. Es werden keine echten Vortragsdaten veröffentlicht.
+All posts carry the identifier `[FediStage-Test 1.2 <run ID>]` and link to reserved `.example` addresses. No real talk data are published.
 
-## Ergebnis und Bericht
+## Result and report
 
-Der Lauf endet mit Exit-Code `0` bei **BESTANDEN** und `1` bei **NICHT BESTANDEN**; `2` bedeutet Eingabe- oder Bedienfehler. Der Bericht liegt standardmäßig unter `/tmp/opencode/fedistage-probe-1.2/`:
+The run ends with exit code `0` for **PASSED** and `1` for **FAILED**; `2` means an input or usage error. By default the report is located under `/tmp/opencode/fedistage-probe-1.2/`:
 
-- `report.md` – lesbarer Bericht mit Baum, Prüfliste, Reaktionszahlen und Abrufprotokoll
-- `report.json` – dieselben Daten maschinenlesbar
-- `state.json` – Zuordnung der angelegten Beiträge für Fortsetzung und Aufräumen (ohne Tokens)
+- `report.md` – readable report with tree, checklist, reaction counts and fetch log
+- `report.json` – the same data in machine-readable form
+- `state.json` – mapping of the created posts for resuming and clean-up (without tokens)
 
-Ein Abbruch lässt sich durch einen erneuten Aufruf mit demselben Zustandsordner fortsetzen. Bereits angelegte Beiträge werden über ihre gespeicherten Kennungen und `Idempotency-Key` wiederverwendet, nicht doppelt gepostet.
+An aborted run can be resumed by calling the script again with the same state folder. Posts already created are reused via their stored identifiers and `Idempotency-Key`, not posted twice.
 
-**Grenzen des Berichts:** Der Stand gilt für den Zeitpunkt des Abrufs. Öffentliche Reaktionszählungen können auf Servern unterschiedlich aktuell sein. Fehlende Beiträge oder abweichende Zählungen sind Befunde. Der anonyme Abruf entspricht der geplanten anonymen Lesesicht; verweigert der Server ihn, liest das Skript mit Leas Token weiter und vermerkt das als Fehler in der Prüfung „Ursprungsserver liefert den Kontext ohne Token“.
+**Limits of the report:** It reflects the state at the time of fetching. Public reaction counts can be differently up to date across servers. Missing posts or differing counts are findings. The anonymous fetch corresponds to the planned anonymous reading view; if the server refuses it, the script continues reading with Lea's token and records this as a failure in the check “Origin server returns the context without a token”.
 
-## Aufräumen
+## Clean-up
 
-Die Testbeiträge sind öffentlich und bleiben bestehen, bis sie ausdrücklich entfernt werden:
+The test posts are public and remain until they are explicitly removed:
 
 ```sh
 set -a; . /tmp/opencode/fedistage-probe.env; set +a
 python3 scripts/probe-conversation.py --cleanup
 ```
 
-Das löscht alle sechs Beiträge über die Heimserver der jeweiligen Verfasser (mit `delete_media=true`), jos Antwort zuerst, den Hauptbeitrag zuletzt. Kopien auf fremden Servern können kurz nachhängen. Danach `state.json` nicht mehr für einen neuen Lauf verwenden; der nächste Aufruf beginnt automatisch einen neuen Lauf.
+This deletes all six posts via the home servers of their respective authors (with `delete_media=true`), Jo's reply first, the main post last. Copies on remote servers may linger briefly. Afterwards, do not use `state.json` for a new run any more; the next call automatically starts a new run.
 
-## Echter Lauf vom 24. Dezember 2026
+## Real run of 24 December 2026
 
-Lauf `fs12-4784c2`. Lea auf chaos.social (Mastodon 4.7.10), Sam auf openbiblio.social (4.7.10), Jo auf mastodon.social (5.0.4). Die Testbeiträge wurden danach gelöscht.
+Run `fs12-4784c2`. Lea on chaos.social (Mastodon 4.7.10), Sam on openbiblio.social (4.7.10), Jo on mastodon.social (5.0.4). The test posts were deleted afterwards.
 
 ```text
-Hauptbeitrag (Lea)
-└─ Bildantwort Folie 17 (Lea)
-   └─ Sams Frage
-      ├─ Leas Antwort
-      │  └─ Sams Rückfrage
-      └─ Jos Antwort
+Main post (Lea)
+└─ Image reply slide 17 (Lea)
+   └─ Sam's question
+      ├─ Lea's reply
+      │  └─ Sam's follow-up
+      └─ Jo's reply
 ```
 
-| Prüfung | Ergebnis |
+| Check | Result |
 |---|---|
-| Alle Beiträge ohne Token im Verlauf, keine Dubletten | OK, spätestens 18 s nach dem letzten Beitrag |
-| Direkte Vorgänger, Urheber, Sichtbarkeit | OK |
-| Bild, Alternativtext, Festlink | OK |
-| Likes und Boosts am Vortrag | OK, je 2 |
-| Likes an Kommentaren | **Abweichung:** Jos Like an Sams Frage steht auf openbiblio.social (1), auf chaos.social nicht (0), auch bei der Nachkontrolle |
+| All posts in the thread without a token, no duplicates | OK, 18 s after the last post at the latest |
+| Direct predecessors, authors, visibility | OK |
+| Image, alt text, permanent link | OK |
+| Likes and boosts on the talk | OK, 2 each |
+| Likes on comments | **Deviation:** Jo's like on Sam's question shows on openbiblio.social (1), not on chaos.social (0), also on re-check |
 
-**Befund:** Ein Like geht an den Server des gelikten Beitrags. Die Zahlen an fremden Kommentaren sind beim Ursprungsserver daher unvollständig. Likes an Leas eigenen Beiträgen waren vollständig.
+**Finding:** A like goes to the server of the liked post. The numbers on remote comments are therefore incomplete on the origin server. Likes on Lea's own posts were complete.
 
-**Nicht belegt:** Lea und Sam folgen sich gegenseitig. Das kann die Zustellung von Jos Antwort an chaos.social begünstigt haben. Ein Lauf ohne Folgebeziehungen zum Ursprungsserver steht aus. Die Testantworten enthielten außerdem keine `@`-Erwähnungen, wie sie Mastodon-Oberflächen üblicherweise vorausfüllen.
+**Not shown:** Lea and Sam follow each other. This may have favoured the delivery of Jo's reply to chaos.social. A run without follow relationships to the origin server is still pending. The test replies also contained no `@` mentions, as Mastodon interfaces usually pre-fill them.
 
-**Entscheidung:** Likes und Boosts je Kommentar beim Server des Kommentars abfragen ([ADR-0007](../adr/0007-statistik.md)).
+**Decision:** Query likes and boosts per comment from the comment's server ([ADR-0007](../adr/0007-statistik.md)).
 
-## Lauf mit dem Code der App
+## Run with the app's code
 
-Am 24. Dezember 2026 lief die Geschichte zusätzlich durch die Views der fertigen App (`scripts/live-check.py`): Demo-PDF hochladen, veröffentlichen, ankündigen, Folie 17 als Bild posten, Frage, Antwort, Rückfrage, Likes. Vortragendes Konto war ein Testkonto auf mastodon.social, dazu je ein Konto auf openbiblio.social und chaos.social. Alle Prüfungen waren erfolgreich, auch das Like an der Frage des zweiten Kontos; die fünf Testbeiträge wurden gelöscht. Die Zustimmungsseite der Dienste im Browser wurde dabei übersprungen (vorbereitete Tokens).
+On 24 December 2026, the story was additionally run through the views of the finished app (`scripts/live-check.py`): upload the demo PDF, publish, announce, post slide 17 as image, question, reply, follow-up, likes. The speaker account was a test account on mastodon.social, plus one account each on openbiblio.social and chaos.social. All checks were successful, including the like on the second account's question; the five test posts were deleted. The services' consent page in the browser was skipped (prepared tokens).

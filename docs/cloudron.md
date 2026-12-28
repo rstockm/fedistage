@@ -1,39 +1,39 @@
-# Betriebsweg B · Cloudron CLI mit Server-Build
+# Operating way B · Cloudron CLI with server build
 
-**Unser vorgesehener Betriebsweg für den Pilot nach der MVP-Vorführung.** Die Befehlsformen für Installation, Status, Backup und Update sind gegen die Hilfe der Cloudron CLI 9.0.3 geprüft. Ein installierbares Paket und die praktische Betriebsprobe stehen noch aus. 
+**Our intended way of operation for the pilot after the MVP demonstration.** The command forms for installation, status, backup and update have been checked against the help of Cloudron CLI 9.0.3. An installable package and the practical operational probe are still pending. 
 
-**Stand 28. Dezember 2026:** Version 0.2.4 (Konto in der Kopfleiste) läuft als Testinstanz auf <https://fedistage.wolkenbar.de>, installiert mit `cloudron install` direkt aus dem lokalen Arbeitsverzeichnis (noch ohne Git-Tag). Das Paket besteht aus `Dockerfile`, `CloudronManifest.json`, `.dockerignore` und `deploy/start.sh`; `start.sh` überwacht Web und Import und beendet den Container, wenn einer ausfällt. Cloudron verbietet User-Namespaces, der Import nutzt deshalb `SANDBOX=landlock` ([ADR-0004](adr/0004-dokumentimport.md)). PDF, PPTX und ODP wurden auf dem Server verarbeitet, die Sicherung bei früheren Updates lief durch. Das Update auf 0.2.2 lief ohne Sicherung (`--no-backup`), weil auf dem Sicherungsziel der Platz fehlte. Die Wiederherstellung ist nicht erprobt. Die folgenden Abschnitte beschreiben darüber hinaus den Sollzustand (u. a. Release-Tags, Scheduler, Supervisor), der noch nicht umgesetzt ist.
+**As of 28 December 2026:** version 0.2.4 (account in the header bar) runs as a test instance on <https://fedistage.wolkenbar.de>, installed with `cloudron install` directly from the local working directory (still without a Git tag). The package consists of `Dockerfile`, `CloudronManifest.json`, `.dockerignore` and `deploy/start.sh`; `start.sh` supervises web and import and terminates the container if one fails. Cloudron forbids user namespaces, so the import uses `SANDBOX=landlock` ([ADR-0004](adr/0004-dokumentimport.md)). PDF, PPTX and ODP were processed on the server, the backup during earlier updates succeeded. The update to 0.2.2 ran without a backup (`--no-backup`) because there was not enough space on the backup target. Restore has not been tried. The following sections additionally describe the target state (including release tags, scheduler, supervisor), which is not yet implemented.
 
-Update: Version im Manifest erhöhen, `make check`, dann `cloudron update --app fedistage.wolkenbar.de`.
+Update: raise the version in the manifest, `make check`, then `cloudron update --app fedistage.wolkenbar.de`.
 
- Es gelten die [gemeinsamen Einstellungen, Release- und Prüfschritte](betrieb.md).
+ The [common settings, release and check steps](betrieb.md) apply.
 
-## 1. Abbildung des gemeinsamen Pakets
+## 1. Mapping of the common package
 
-Die CLI überträgt den frischen Quellstand aus GitHub. Cloudron führt die Bauanweisung auf dem Server aus. Es sind weder lokale Docker-Kommandos noch eine Registry nötig.
+The CLI transfers the fresh source state from GitHub. Cloudron executes the build instructions on the server. Neither local Docker commands nor a registry are needed.
 
-| Cloudron-spezifischer Teil im Repo | Aufgabe |
+| Cloudron-specific part in the repo | Task |
 |---|---|
-| `CloudronManifest.json` | Manifest v2, stabile App-ID, Release-SemVer ohne `v`, `httpPort: 8000`, `healthCheckPath: /health/`, zunächst `memoryLimit: 2147483648`, `localstorage` und Scheduler. Kein SSO-Zwang. |
-| `Dockerfile` | Basis-Images per Digest, gemeinsamer Build, Systemprogramme einschließlich `sqlite3`, Supervisor und unprivilegiertes Dienstkonto. |
-| `.dockerignore` | `.git`, `.env`, lokale Daten, Caches, virtuelle Umgebungen und `40C3/` ausschließen. Manifest, Bauanweisung, Lizenzen und Laufzeitquellen einschließen. |
-| `start.sh` und `deploy/cloudron/` | Plattformwerte auf die gemeinsamen Einstellungen abbilden, Verzeichnisse einrichten, einmalige Schlüsselbereitstellung, Prüfung, Migration, Prozessaufsicht und Signalweiterleitung. |
+| `CloudronManifest.json` | Manifest v2, stable app ID, release SemVer without `v`, `httpPort: 8000`, `healthCheckPath: /health/`, initially `memoryLimit: 2147483648`, `localstorage` and scheduler. No forced SSO. |
+| `Dockerfile` | Base images by digest, common build, system programs including `sqlite3`, supervisor and unprivileged service account. |
+| `.dockerignore` | Exclude `.git`, `.env`, local data, caches, virtual environments and `40C3/`. Include manifest, build instructions, licenses and runtime sources. |
+| `start.sh` and `deploy/cloudron/` | Map platform values to the common settings, set up directories, one-time key provisioning, check, migration, process supervision and signal forwarding. |
 
-`STATE_DIR=/app/data`, geschützte Präsentationsdateien unter `/app/data/files/`, `TMPDIR` in einem privaten Unterverzeichnis von `/tmp`. Laufzeitkonfiguration und ein flüchtiges, privates `ACTION_TOKEN_DIR` unter `/run`. Schlüssel pro Instanz geschützt unter `/app/data` bereitstellen. `localstorage.sqlite.paths` nennt `/app/data/db.sqlite3` und jede zusätzlich eingeführte SQLite-Datei. Die 2 GiB sind ein RAM-Budget. Den Platz für Präsentationen und Sicherungen separat messen.
+`STATE_DIR=/app/data`, protected presentation files under `/app/data/files/`, `TMPDIR` in a private subdirectory of `/tmp`. Runtime configuration and a volatile, private `ACTION_TOKEN_DIR` under `/run`. Provide keys per instance, protected, under `/app/data`. `localstorage.sqlite.paths` names `/app/data/db.sqlite3` and every additionally introduced SQLite file. The 2 GiB are a RAM budget. Measure the space for presentations and backups separately.
 
-`APP_ENV=production` für den regulären Betrieb. Eigene `PUBLIC_ORIGIN` gegen die konfigurierte App-Domain prüfen. Nur den tatsächlichen Plattform-Proxy als vertrauenswürdig konfigurieren. Die App lauscht intern auf `0.0.0.0:8000`. TLS terminiert am Proxy. Interner HTTP-Healthcheck ohne erzwungenen HTTPS-Redirect und mit kontrollierter Hostprüfung. Etwaige Django-Warnung zur TLS-Terminierung separat beurteilen.
+`APP_ENV=production` for regular operation. Check own `PUBLIC_ORIGIN` against the configured app domain. Configure only the actual platform proxy as trusted. The app listens internally on `0.0.0.0:8000`. TLS terminates at the proxy. Internal HTTP health check without forced HTTPS redirect and with controlled host check. Assess any Django warning about TLS termination separately.
 
-Das Startskript darf für Dateirechte kurz privilegiert laufen. Migration, Web und Import laufen unprivilegiert. `exec` übergibt die Kontrolle an die Prozessaufsicht, die beide Dienste überwacht und Signale weiterleitet. Der Scheduler führt das gemeinsame Bereinigungskommando mit derselben Konfiguration aus. Eine neue CLI-Exec-Sitzung erbt keine nur im Startskript exportierten Werte.
+The start script may briefly run privileged for file permissions. Migration, web and import run unprivileged. `exec` hands control to the process supervision, which monitors both services and forwards signals. The scheduler runs the common cleanup command with the same configuration. A new CLI exec session inherits no values that are only exported in the start script.
 
 ## 2. Installation
 
-Voraussetzungen sind ein eigenes Cloudron mit Custom-App-Rechten, eine freie Domain und die Cloudron CLI (`npm install -g cloudron`, beim Release geprüfte Version beachten). Fehlt der globale Binärlink, in jedem Befehl `cloudron` durch `node "$(npm root -g)/cloudron/bin/cloudron"` ersetzen. Beispiel:
+Prerequisites are an own Cloudron with custom app rights, a free domain and the Cloudron CLI (`npm install -g cloudron`, note the version checked at release time). If the global binary link is missing, replace `cloudron` in every command with `node "$(npm root -g)/cloudron/bin/cloudron"`. Example:
 
 ```sh
 node "$(npm root -g)/cloudron/bin/cloudron" status --app slides.example.org
 ```
 
-Nach Vorprüfung und ausdrücklicher Freigabe im sauberen Arbeitsbaum des Tags, mit eigenen Domains:
+After pre-check and explicit approval, in the clean working tree of the tag, with your own domains:
 
 ```sh
 cloudron login my.example.org
@@ -42,24 +42,24 @@ cloudron status --app slides.example.org
 curl --fail --silent --show-error https://slides.example.org/health/
 ```
 
-Betreiberangaben aus dem Betriebsvertrag konfigurieren, für den Seitenfuß:
+Configure operator details from the operating contract, for the page footer:
 
 ```sh
 cloudron env set --app slides.example.org IMPRINT_URL=https://example.org/impressum PRIVACY_URL=https://example.org/datenschutz
 ```
 
-Danach `200` ohne Umleitung, CSS und Kernfunktionen prüfen. Erst ein erfolgreicher Backup-Lauf einschließlich SQLite, `/app/data/files/`, Schlüsseln und zugeordneter Konfiguration sowie eine isolierte Wiederherstellungsprobe schließen die Betriebsprüfung ab. Fehlen notwendige Einstellungen, Ursache beheben und erneut prüfen.
+Then check `200` without redirect, CSS and core functions. Only a successful backup run including SQLite, `/app/data/files/`, keys and associated configuration, plus an isolated restore probe, complete the operational check. If necessary settings are missing, fix the cause and check again.
 
-## 3. Update und Rückfall
+## 3. Update and rollback
 
-Nach Auswahl des neuen GitHub-Releases Vorprüfung wiederholen, Änderungen und Rückfall dokumentieren. Vor der Sicherung Schreibzugriffe, Import und Bereinigung pausieren. Im frischen Arbeitsbaum des neuen Tags:
+After selecting the new GitHub release, repeat the pre-check, document changes and rollback. Before the backup, pause write access, import and cleanup. In the fresh working tree of the new tag:
 
 ```sh
 cloudron status --app slides.example.org
 cloudron backup create --app slides.example.org
 ```
 
-Erfolg der Sicherung kontrollieren. Danach das freigegebene Update am selben Ziel ausführen:
+Verify that the backup succeeded. Then run the approved update on the same target:
 
 ```sh
 cloudron update --app slides.example.org
@@ -67,4 +67,4 @@ cloudron status --app slides.example.org
 curl --fail --silent --show-error https://slides.example.org/health/
 ```
 
-Cloudron baut erneut aus dem Quellstand. Kein Überspringen der integrierten Sicherung. Einstellungen und App-Identität beibehalten, Datenmigration und gemeinsame Funktionsprobe kontrollieren. Bei Fehlschlag letzten funktionierenden Stand mit passendem Schema bzw. passender Cloudron-Sicherung wiederherstellen und isoliert prüfen. Das Inventar muss den tatsächlichen Server-Build einschließlich Systemkomponenten abdecken.
+Cloudron builds again from the source state. No skipping the integrated backup. Keep settings and app identity, check data migration and the common functional probe. On failure, restore the last working state with a matching schema or matching Cloudron backup and check in isolation. The inventory must cover the actual server build including system components.

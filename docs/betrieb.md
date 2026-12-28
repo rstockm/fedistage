@@ -1,26 +1,26 @@
-# Betrieb aus einem GitHub-Release
+# Operation from a GitHub release
 
-**Für den späteren öffentlichen Pilot.** Diese Anleitung für erfahrene Server-Admins beschreibt den Sollzustand. Die MVP-App läuft lokal ([Entwicklung](entwicklung.md)), ein freigegebenes Release gibt es noch nicht.
+**For the later public pilot.** This guide for experienced server admins describes the target state. The MVP app runs locally ([development](entwicklung.md)), there is no released release yet.
 
-> **Im MVP noch nicht vorhanden:** `check_import`, `cleanup`, `set_moderator`, `TRUSTED_PROXIES`, `SITE_NAME`, `DEFAULT_LANGUAGE`, Kontakt-, Datenschutz- und Regelseiten, Moderation, `deploy/`, Cloudron-Baudateien, CI. Abgelaufene Tokens räumt die App beim nächsten Speichern selbst weg. Vor einem öffentlichen Betrieb sind diese Punkte zu klären. Für die [MVP-Vorführung](projektplan.md) genügen der lokale Start und freigegebene Testgegenstellen.
+> **Not yet present in the MVP:** `check_import`, `cleanup`, `set_moderator`, `TRUSTED_PROXIES`, `SITE_NAME`, `DEFAULT_LANGUAGE`, contact, privacy and rules pages, moderation, `deploy/`, Cloudron build files, CI. The app clears expired tokens itself on the next save. These points must be resolved before public operation. For the [MVP demonstration](projektplan.md), local start and approved test peers are enough.
 
-Der Quellstand ist für alle Betreiber gleich. Dieses Dokument beschreibt, was eine beliebige Umgebung bereitstellen muss. Die beiden ersten Anleitungen zeigen die Zuordnung zu [Linux mit systemd und nginx](linux.md) und [Cloudron mit CLI](cloudron.md). Wer einen anderen Prozessmanager nutzt, kann dieselben Kommandos, Einstellungen und Prüffälle übernehmen.
+The source state is the same for all operators. This document describes what any environment must provide. The first two guides show the mapping to [Linux with systemd and nginx](linux.md) and [Cloudron with CLI](cloudron.md). Anyone using a different process manager can take over the same commands, settings and test cases.
 
-## 1. Was GitHub liefert
+## 1. What GitHub delivers
 
-| Bestandteil eines veröffentlichten Tags | Was er reproduzierbar macht |
+| Part of a published tag | What it makes reproducible |
 |---|---|
-| Python-Projekt, Templates, Übersetzungen, Frontendquellen, Schema- und Datenmigrationen | Gleicher Funktionsumfang vom ersten Start bis zum Update. |
-| `pyproject.toml`, `uv.lock`, fixierte Tool-Versionen, Systempaketliste, `Makefile` | Gemeinsame Prüfungen und Build mit öffentlichen Bezugsquellen. |
-| `.env.example`, Konfigurationsreferenz, Beispielkonfigurationen in `deploy/`, Cloudron-Baudateien | Keine privaten Vorlagen, geheimen Projektpakete oder manuell gepatchten Quellen. |
-| Tests, Generator für synthetische Vorträge, GitHub Actions, Inventargenerator, Lizenzen und NOTICE | Gleiche Abnahme und prüfbare Weitergabe. |
-| README, Betriebsanleitungen, Changelog, OpenSpec und ADRs | Installation, Aktualisierung, Migration, Sicherung und Rückfall. |
+| Python project, templates, translations, frontend sources, schema and data migrations | The same feature scope from first start to update. |
+| `pyproject.toml`, `uv.lock`, pinned tool versions, system package list, `Makefile` | Common checks and build with public sources. |
+| `.env.example`, configuration reference, sample configurations in `deploy/`, Cloudron build files | No private templates, secret project packages or manually patched sources. |
+| Tests, generator for synthetic talks, GitHub Actions, inventory generator, licenses and NOTICE | The same acceptance and verifiable redistribution. |
+| README, operating guides, changelog, OpenSpec and ADRs | Installation, update, migration, backup and rollback. |
 
-`main` ist der Entwicklungsstand. Ein Release trägt einen unveränderlichen SemVer-Tag `vX.Y.Z`. Es nennt Commit-ID, minimale Ausgangsversion und Zwischenupdates, Versionen der getesteten Werkzeuge, neue Konfigurationswerte, Auswirkungen auf Daten, Ausfallzeit, Rückfallweg und bekannte Grenzen. Sicherheitskorrekturen werden hier ebenfalls veröffentlicht. Betreiber wählen den Zeitpunkt. Kein automatischer Abruf von ausführbarem Code durch die laufende App.
+`main` is the development state. A release carries an immutable SemVer tag `vX.Y.Z`. It states commit ID, minimum starting version and intermediate updates, versions of the tested tools, new configuration values, effects on data, downtime, rollback path and known limits. Security fixes are published here too. Operators choose the timing. No automatic fetching of executable code by the running app.
 
-### Quelle auswählen und prüfen
+### Select and check the source
 
-`REPO_URL`, `TAG` und `RELEASE_COMMIT` stehen künftig in README bzw. Release. Vorprüfung in einem eigenen Arbeitsbereich ohne Produktionszugänge. Bei einem Fehler anhalten.
+`REPO_URL`, `TAG` and `RELEASE_COMMIT` will in future be given in the README or release. Pre-check in a separate working area without production access. Stop on an error.
 
 ```sh
 git clone "$REPO_URL" fedistage
@@ -34,72 +34,72 @@ test -z "$(git status --porcelain)"
 git worktree add --detach "../source-$TAG" "$RELEASE_COMMIT"
 ```
 
-Beim Update im ursprünglichen Klon ab `git fetch` mit neuem Tag und Commit wiederholen. Den frischen Arbeitsbaum `source-$TAG` als Quelle verwenden. Keine lokalen Einstellungen in den Quellbaum schreiben. Forks können das gemeinsame Repo als `upstream` verfolgen. Für normalen Betrieb genügt ein Klon.
+For an update, repeat in the original clone from `git fetch` onwards with the new tag and commit. Use the fresh working tree `source-$TAG` as the source. Do not write local settings into the source tree. Forks can track the shared repo as `upstream`. For normal operation one clone is enough.
 
-## 2. Gemeinsames Anwendungspaket
+## 2. Common application package
 
-- Python 3.13, `uv`, SQLite mit FTS5, aktuelle unterstützte Linux-Laufzeit mit isolierbaren Unterprozessen. Node wird nicht benötigt. Die Versionsdateien des jeweiligen Releases legen Patchstände fest.
-- Gemeinsame Build-Schritte: `uv sync --frozen --no-dev`, `msgfmt` für `locale/`, `.venv/bin/python manage.py collectstatic --noinput`. Nur statische Anwendungsassets kommen in den Auslieferungspfad. Der Build braucht keine Produktionsschlüssel oder Verbindung zur operativen Datenbank.
-- Systemprogramme: `sqlite3`, LibreOffice Impress im Headless-Betrieb, Poppler-Werkzeuge, bubblewrap und `prlimit` (mit User-Namespaces), gettext, Fontconfig und dokumentierte freie Schriften. Der Import-Selbsttest prüft Zugriffsbeschränkungen, Ressourcenlimits und Schriften. Ohne bestandenen Isolationstest bleibt der betroffene Parser aus.
-- Das gebaute Programm bleibt im Betrieb schreibgeschützt. Web und Import verwenden dieselbe freigegebene Version und den gemeinsamen lokalen Zustand. SQLite hält auch die Importaufträge. Die Heimdienste übernehmen die Föderation.
+- Python 3.13, `uv`, SQLite with FTS5, a current supported Linux runtime with isolatable subprocesses. Node is not needed. The version files of the respective release set the patch levels.
+- Common build steps: `uv sync --frozen --no-dev`, `msgfmt` for `locale/`, `.venv/bin/python manage.py collectstatic --noinput`. Only static application assets go into the delivery path. The build needs no production keys or connection to the operational database.
+- System programs: `sqlite3`, LibreOffice Impress in headless mode, Poppler tools, bubblewrap and `prlimit` (with user namespaces), gettext, Fontconfig and documented free fonts. The import self-test checks access restrictions, resource limits and fonts. Without a passed isolation test the affected parser stays off.
+- The built program stays read-only in operation. Web and import use the same released version and the shared local state. SQLite also holds the import jobs. The home services handle federation.
 
-## 3. Einstellungen je Installation
+## 3. Settings per installation
 
-| Schlüssel | Bedeutung und Prüfung |
+| Key | Meaning and check |
 |---|---|
-| `APP_ENV` | `development`, `test` oder `production`, explizit gesetzt. Produktion erzwingt `DEBUG=False` und deaktiviert Demo-Anmeldung sowie Testdatenbefüllung. |
-| `PUBLIC_ORIGIN` | Eigene dauerhafte HTTPS-Origin ohne Pfad, Query oder Zugangsdaten. Quelle für Links, Karten, zugelassene Hosts, CSRF und OAuth-Callbacks. |
-| `STATE_DIR` | Geschütztes lokales Verzeichnis mit `db.sqlite3` und `files/` für Originale, PDFs, Bilder und Karten. Auslieferung immer über die Rechteprüfung der App. |
-| `TMPDIR` | Privater Arbeitsbereich, je Auftrag getrennt. Nur geprüfte Ergebnisse über einen privaten Zwischenschritt auf dem Zieldateisystem nach `files/` übernehmen. |
-| `ACTION_TOKEN_DIR` | Ausschließlich für die Web-Worker: gemeinsames, geschütztes flüchtiges Verzeichnis außerhalb von `STATE_DIR`, Parserbereich und Sicherungen. Für direkte Heimaktionen erforderlich. |
-| `DJANGO_SECRET_KEY_FILE` | Nur für berechtigte Prozesse lesbarer Django-Schlüssel. Die OAuth-Clientdaten liegen im MVP unverschlüsselt in SQLite; Datenbank und Sicherungen entsprechend schützen. Einmalig je Installation erzeugen, bei Update erhalten und geschützt sichern. |
-| `TRUSTED_PROXIES` | Genaue Adressen bzw. Netze der eigenen Eingangsproxies. Keine pauschale Freigabe. Interne Probe mit zugelassenem Hostnamen. |
-| `SITE_NAME`, `DEFAULT_LANGUAGE` | Lokaler Name und Standardoberfläche (`en`, alternativ `de`). Die Sprache eines Vortrags ist unabhängig davon. |
-| `CONTACT_URL`, `PRIVACY_URL`, `RULES_URL` | Öffentliche Kontakt-, Datenschutz- und Regelseiten pro Betreiber. Voraussetzung vor Freischaltung echter Konten. |
+| `APP_ENV` | `development`, `test` or `production`, set explicitly. Production enforces `DEBUG=False` and disables demo login and test data seeding. |
+| `PUBLIC_ORIGIN` | Own permanent HTTPS origin without path, query or credentials. Source for links, cards, allowed hosts, CSRF and OAuth callbacks. |
+| `STATE_DIR` | Protected local directory with `db.sqlite3` and `files/` for originals, PDFs, images and cards. Delivery always via the app's permission check. |
+| `TMPDIR` | Private working area, separated per job. Move only checked results to `files/` via a private intermediate step on the target file system. |
+| `ACTION_TOKEN_DIR` | Exclusively for the web workers: shared, protected volatile directory outside `STATE_DIR`, parser area and backups. Required for direct home actions. |
+| `DJANGO_SECRET_KEY_FILE` | Django key readable only by authorised processes. In the MVP the OAuth client data is stored unencrypted in SQLite; protect database and backups accordingly. Generate once per installation, keep on update and back up protected. |
+| `TRUSTED_PROXIES` | Exact addresses or networks of one's own ingress proxies. No blanket approval. Internal probe with an allowed host name. |
+| `SITE_NAME`, `DEFAULT_LANGUAGE` | Local name and default interface (`en`, alternatively `de`). The language of a talk is independent of this. |
+| `CONTACT_URL`, `PRIVACY_URL`, `RULES_URL` | Public contact, privacy and rules pages per operator. Prerequisite before enabling real accounts. |
 
-Pflichtwerte werden beim Start validiert. Fehlt bei einem bestehenden Bestand ein Schlüssel, stoppt der Start. Der erste Besucher erhält keine Sonderrechte. Die [Aktionsberechtigungen](adr/0006-beteiligung.md) nur kurzzeitig geschützt vorhalten. Ist dies auf einem Zielsystem nicht möglich, zum Original verlinken.
+Mandatory values are validated at startup. If a key is missing for an existing data store, the start stops. The first visitor gets no special rights. Keep the [action permissions](adr/0006-beteiligung.md) protected only briefly. If this is not possible on a target system, link to the original.
 
-Bis zur Abnahme nur synthetische Daten und freigegebene Testziele verwenden. `APP_ENV=test` erlaubt den wegwerfbaren Beispielbestand. Eine Demo-Authentifizierung darf an keinem öffentlich zugänglichen Dienst aktiv sein.
+Until acceptance, use only synthetic data and approved test targets. `APP_ENV=test` allows the disposable sample data set. Demo authentication must not be active on any publicly accessible service.
 
-## 4. Prozesse und Schnittstellen
+## 4. Processes and interfaces
 
-Kommandos verwenden Python und Gunicorn aus der gebauten virtuellen Umgebung im Release-Verzeichnis. Das Betriebssystem injiziert die Einstellungen. Es gibt keinen Plattformschalter im Fachcode.
+Commands use Python and Gunicorn from the built virtual environment in the release directory. The operating system injects the settings. There is no platform switch in the business code.
 
-| Aufgabe | Geplanter Aufruf | Vertrag |
+| Task | Planned call | Contract |
 |---|---|---|
-| Vorprüfung | `python manage.py check --deploy` und `python manage.py check_import` | Einstellungen, Laufzeit, FTS5, Schriften und Parserisolation prüfen. Warnungen einzeln bewerten. |
-| Migration | `python manage.py migrate --noinput` | Genau einmal vor Freigabe der neuen Prozesse, wiederholbar. |
-| Web | `gunicorn config.wsgi:application --workers 2 --bind HOST:PORT` | Nur hinter dem eigenen Proxy erreichbar; Bind-Adresse bestimmt der Betreiber. |
-| Import | `python manage.py run_imports` | Ein serieller Prozess, globaler Lock. Startbudget pro isolierter Parsergruppe: 1 GiB RAM und 180 Sekunden. Unterbrochene Importe kennzeichnen und bewusst neu starten. |
-| Bereinigung | `python manage.py cleanup` | Stündlich, exklusiv, außer im Sicherungsfenster; abgelaufene Verfahren und temporäre Daten bereinigen. |
-| Rollen | `python manage.py set_moderator ACCOUNT_ID` | Expliziter protokollierter Betriebsauftrag, nur für stark bestätigte lokale Konten. |
-| Prüfung | `GET /health/` | `200` nach erfolgreichem Start mit lesbarer migrierter Datenbank und zugänglichem Dateiverzeichnis, sonst `503`; ohne sensible Details oder Netzaufrufe. Import und Platz getrennt überwachen. |
+| Pre-check | `python manage.py check --deploy` and `python manage.py check_import` | Check settings, runtime, FTS5, fonts and parser isolation. Assess warnings individually. |
+| Migration | `python manage.py migrate --noinput` | Exactly once before releasing the new processes, repeatable. |
+| Web | `gunicorn config.wsgi:application --workers 2 --bind HOST:PORT` | Reachable only behind one's own proxy; the operator sets the bind address. |
+| Import | `python manage.py run_imports` | One serial process, global lock. Start budget per isolated parser group: 1 GiB RAM and 180 seconds. Mark interrupted imports and restart deliberately. |
+| Cleanup | `python manage.py cleanup` | Hourly, exclusive, except during the backup window; clean up expired procedures and temporary data. |
+| Roles | `python manage.py set_moderator ACCOUNT_ID` | Explicit logged operating job, only for strongly confirmed local accounts. |
+| Check | `GET /health/` | `200` after a successful start with a readable migrated database and accessible file directory, otherwise `503`; without sensitive details or network calls. Monitor import and space separately. |
 
-Alle langlebigen Prozesse laufen unprivilegiert. `SIGTERM` beendet die Annahme neuer Arbeit und hinterlässt einen eindeutig fortsetzbaren oder fehlgeschlagenen Auftrag. Logs auf stdout/stderr enthalten Zeit, Korrelations-ID, Status, Dauer und relevante Mengen. Dateiinhalte, Vorschläge, Suchtexte, Sitzungen, Tokens, Codes, Signaturen und OAuth-Parameter auch aus Proxy-Logs heraushalten. Fehler bei Jobs, Locks, Sicherungen und Prozessneustarts sichtbar melden.
+All long-running processes run unprivileged. `SIGTERM` stops accepting new work and leaves a job that is clearly resumable or failed. Logs on stdout/stderr contain time, correlation ID, status, duration and relevant quantities. Keep file contents, suggestions, search texts, sessions, tokens, codes, signatures and OAuth parameters out, also out of proxy logs. Report errors in jobs, locks, backups and process restarts visibly.
 
-HTTPS am vorgeschalteten Proxy erzwingen, Host und Forwarded-Header kontrollieren, keine direkte öffentliche Verbindung zum App-Port. Sichere Cookies und HSTS. Startwerte: maximal 105 MiB Requestgröße für 100 MiB Datei und Formularanteil, 300 sichtbare Folien. Die App prüft die Grenzen ebenfalls. Speicher für Originale, Derivate, Arbeitskopien und Sicherungen vor der Freigabe messen.
+Enforce HTTPS at the upstream proxy, control host and forwarded headers, no direct public connection to the app port. Secure cookies and HSTS. Initial values: at most 105 MiB request size for a 100 MiB file and form part, 300 visible slides. The app checks the limits as well. Measure storage for originals, derivatives, working copies and backups before release.
 
-## 5. Freigabe und Update
+## 5. Release and update
 
-1. Release-Hinweise, erlaubten Versionssprung, Konfigurations- und Schemaänderungen prüfen. Ausgangsversion, Commit und Rückfallweg festhalten. Pro Betreiber und Aktion eigene Freigabe.
-2. Frischen Quellstand prüfen, neuen Build getrennt vorbereiten. Vor Migration die unten beschriebene Schreibpause einrichten und eine gemeinsame Sicherung prüfen. Beim ersten Start leere Datenbank verwenden.
-3. Migration mit dem neuen Paket ausführen und Prozesse starten. Bei Fehler nicht für Schreibzugriffe öffnen. Wiederholter Start darf keine doppelte Befüllung oder Schlüsselrotation auslösen.
-4. Health, CSS, Profil, Anmeldung, Import, Suche, bekannte Folie, Karte, Bildbeitrag, Kommentar und Abmeldung auf dem freigegebenen Testziel prüfen. Nach erster Installation Sicherung und Restore mit Beispieldaten nachweisen.
-5. Bei Fehlschlag vorherige Version nur mit kompatiblem Schema erneut starten. Sonst Anwendung und zusammengehörige Daten aus der Sicherung isoliert wiederherstellen und prüfen. Erst dann zurückschalten. Seit der Sicherung erfolgte Änderungen und Löschungen vor Wiederöffnung abgleichen.
-6. Version, Commit, Migrationsstand, Ergebnis, Backup-Referenz und Inventar je Installation protokollieren. In GitHub nur anonymisierte Ergebnisse.
+1. Check release notes, permitted version jump, configuration and schema changes. Record starting version, commit and rollback path. Separate approval per operator and action.
+2. Check the fresh source state, prepare the new build separately. Before migration set up the write pause described below and check a joint backup. On first start use an empty database.
+3. Run the migration with the new package and start processes. On error do not open for write access. A repeated start must not trigger double seeding or key rotation.
+4. Check health, CSS, profile, login, import, search, known slide, card, image post, comment and logout on the approved test target. After the first installation, prove backup and restore with sample data.
+5. On failure, restart the previous version only with a compatible schema. Otherwise restore application and associated data from the backup in isolation and check. Only then switch back. Reconcile changes and deletions made since the backup before reopening.
+6. Log version, commit, migration state, result, backup reference and inventory per installation. Only anonymised results in GitHub.
 
-### Gemeinsame Sicherung und isolierte Wiederherstellung
+### Joint backup and isolated restore
 
-**Zielwerte:** höchstens 24 Stunden Datenverlust, Wiederanlauf innerhalb von vier Stunden. Vor dem Pilot Aufbewahrung und Löschung festlegen. Mindestens täglich verschlüsselt und unabhängig vom App-Server sichern. Vierteljährlich und vor riskanten Migrationen eine Wiederherstellung prüfen.
+**Target values:** at most 24 hours of data loss, restart within four hours. Define retention and deletion before the pilot. Back up at least daily, encrypted and independent of the app server. Check a restore quarterly and before risky migrations.
 
-1. Schreibzugriffe, Import und Bereinigung pausieren. Gemeinsam SQLite, `files/`, Konfiguration und Schlüssel sichern. Arbeitskopien und befristete Aktionsrechte ausschließen.
-2. Kopie vor dem ersten Start vom Netz isolieren. Mit passender Version wiederherstellen. Datenbank, Dateien, Zitat v1/17 und Suchtreffer v2/18 prüfen. Die Datenbank enthält die Verweise auf das Gespräch; die Beiträge selbst bleiben bei ihren Heimdiensten.
-3. Alte Sitzungen verwerfen, spätere Sperren, Rückzüge und Löschungen vor Wiederöffnung abgleichen. Dauer und Ergebnis dokumentieren. Eine Testkopie darf keine echten Dienste kontaktieren.
+1. Pause write access, import and cleanup. Back up SQLite, `files/`, configuration and keys together. Exclude working copies and time-limited action permissions.
+2. Isolate the copy from the network before the first start. Restore with the matching version. Check database, files, quote v1/17 and search hit v2/18. The database contains the references to the conversation; the posts themselves stay with their home services.
+3. Discard old sessions, reconcile later blocks, withdrawals and deletions before reopening. Document duration and result. A test copy must not contact real services.
 
-## 6. Gleiche Prüfungen für beide Wege
+## 6. The same checks for both ways
 
-- **Unabhängigkeit:** Zwei Betreiber installieren Release N unter unterschiedlichen Domains. B auf Linux arbeitet bei unerreichbarem A auf Cloudron, aktualisiert auf N+1 und behält Profil, Gesprächsverweis, v1/17, Schlüssel und Einstellungen. A bleibt auf N. Danach A ebenfalls aktualisieren. Eigene Folienlinks und OAuth-Callbacks müssen jeweils zur eigenen Origin gehören.
-- **Lastprobe:** Startbudget 2 GiB RAM je Instanz, zwei Web-Worker und ein Importprozess. Player und Suche unter parallelen Zugriffen und während eines Imports prüfen. CPU, RAM-Spitze, Plattenbedarf, Antwortzeiten und SQLite-Lockfehler protokollieren.
-- **Interoperabilität:** Die [Vorführung](ux/fediverse.md) mit freigegebenen Gegenstellen prüfen. Bleibt der Heimserver unerreichbar, müssen die eigenen Folien und die Suche verfügbar bleiben.
-- **Reproduzierbarkeit:** Testvortrag in allen drei Formaten prüfen. Ein Betreiber muss die Installation mit öffentlichen Quellen, eigenen Ressourcen und eigener Konfiguration ohne private Unterlagen durchführen können.
-- **Inventar:** CI erzeugt und validiert CycloneDX für Quellstand, Lockfiles und gebündelte Assets. Je Betriebsweg zusätzlich tatsächliche Systemkomponenten, Konverter, Schriften, gegebenenfalls Basis-Image und transitive Abhängigkeiten inventarisieren. Generator fixieren, bei Komponentenänderung neu erzeugen, Lizenz-/NOTICE-/Quellpflichten und Sicherheitsbefunde prüfen. Inventar und bekannte Lücken Commit und Build zuordnen. Das [Pitch-Inventar](../40C3/Material/Folien.cdx.xml) erfasst nur das Vortragsmaterial.
+- **Independence:** Two operators install release N under different domains. B on Linux works while A on Cloudron is unreachable, updates to N+1 and keeps profile, conversation reference, v1/17, keys and settings. A stays on N. Then update A as well. Own slide links and OAuth callbacks must each belong to the own origin.
+- **Load probe:** Start budget 2 GiB RAM per instance, two web workers and one import process. Check player and search under parallel access and during an import. Log CPU, RAM peak, disk usage, response times and SQLite lock errors.
+- **Interoperability:** Check the [demonstration](ux/fediverse.md) with approved peers. If the home server stays unreachable, one's own slides and search must remain available.
+- **Reproducibility:** Check the test talk in all three formats. An operator must be able to carry out the installation with public sources, own resources and own configuration without private documents.
+- **Inventory:** CI generates and validates CycloneDX for source state, lockfiles and bundled assets. Per way of operation additionally inventory the actual system components, converters, fonts, base image if applicable and transitive dependencies. Pin the generator, regenerate on component changes, check license/NOTICE/source obligations and security findings. Assign inventory and known gaps to commit and build. The [pitch inventory](../40C3/Material/Folien.cdx.xml) covers only the talk material.

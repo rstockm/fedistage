@@ -1,11 +1,11 @@
 Closes #
 
-**Was ändert sich für wen?**
+**What changes for whom?**
 
-**Wie geprüft?** (`make check`, `make smoke`, von Hand …)
+**How was it checked?** (`make check`, `make smoke`, by hand …)
 
-**Welche Grenze bleibt?**
+**What limitation remains?**
 
-- [ ] Nur das geändert, was zur Aufgabe gehört
-- [ ] Keine Secrets oder privaten Daten
-- [ ] Screenshots/SBOM in `docs/` nicht erneuert
+- [ ] Changed only what belongs to the task
+- [ ] No secrets or private data
+- [ ] Screenshots/SBOM in `docs/` not regenerated

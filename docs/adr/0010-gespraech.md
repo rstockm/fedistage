@@ -1,41 +1,41 @@
-# ADR-0010: Den Vortragsbeitrag auf dem Heimserver nutzen
+# ADR-0010: Use the talk post on the home server
 
 - Status: Proposed
-- Datum: 2026-12-20
-- Verantwortlich: Föderation und Produkt
-- Betroffene Guideline: GUIDELINES.md §§2, 6.3, 8, 11; OPERATIONS-GUIDELINES.md §§1, 3
-- Ersetzt: keines
-- Ersetzt durch: keines
+- Date: 2026-12-20
+- Responsible: federation and product
+- Affected guideline: GUIDELINES.md §§2, 6.3, 8, 11; OPERATIONS-GUIDELINES.md §§1, 3
+- Supersedes: none
+- Superseded by: none
 
-## Kontext
+## Context
 
-Eine Linkkarte zeigt ein Bild. Für eine Unterhaltung über Dienstgrenzen brauchen Sam und Lea außerdem einen Beitrag, auf den beide antworten können.
+A link card shows an image. For a discussion across service boundaries, Sam and Lea also need a post that both can reply to.
 
-## Entscheidung
+## Decision
 
-Für den ersten Versuch nutzen wir den vorhandenen Heimserver der vortragenden Person. Er übernimmt ActivityPub, Zustellung und die öffentliche Ansicht des Gesprächs. Die [Mastodon-API](../fediverse-praxis.md) ist der erste Prüfweg.
+For the first attempt we use the existing home server of the speaker. It handles ActivityPub, delivery and the public view of the conversation. The [Mastodon API](../fediverse-praxis.md) is the first test path.
 
-| Gegenstand | Zuordnung |
+| Item | Assignment |
 |---|---|
-| Vortrag | Lea kündigt ihn bewusst über ihr Konto an. Der Beitrag mit der Hauptadresse bleibt bei einer Korrektur derselbe. Er ist das Ziel für Likes und Boosts. |
-| Folie | Jede Folie hat eine eigene [Webseite mit Bildkarte](0005-folienadressen.md). Wenn Lea eine Folie als Bild postet, speichert FediStage die URI dieser Bildantwort beim festen Folienzitat. |
-| Frage | Eine öffentliche Antwort auf den Bildbeitrag gehört zur Folie. Fehlt der Bildbeitrag, antwortet der Player auf die Ankündigung mit Folienlink und speichert die Zuordnung der Frage. |
-| Folgeantwort | Sie antwortet auf den direkten Vorgänger und übernimmt dessen Folienbezug. Das Antwortfeld füllt die `@`-Erwähnungen (beantwortete Person, Vortragende) sichtbar und änderbar vor. Die Darstellung verlinkt auf das jeweilige Original. |
+| Talk | Lea deliberately announces it via their account. The post with the main address stays the same after a correction. It is the target for likes and boosts. |
+| Slide | Every slide has its own [web page with image card](0005-folienadressen.md). When Lea posts a slide as an image, FediStage stores the URI of this image reply with the fixed slide quote. |
+| Question | A public reply to the image post belongs to the slide. If the image post is missing, the player replies to the announcement with a slide link and stores the assignment of the question. |
+| Follow-up reply | It replies to the direct predecessor and takes over its slide reference. The reply field pre-fills the `@` mentions (person replied to, speaker) visibly and editably. The display links to the respective original. |
 
-Beim Öffnen und nach Aktionen den öffentlichen Hauptbeitrag und `GET /api/v1/statuses/:id/context` auf seinem Server lesen. Aus `descendants` mit `in_reply_to_id` den Baum bilden. Lokale IDs gelten nur auf diesem Server. Für [Aktionen auf anderen Servern](0006-beteiligung.md) die globale `uri` auflösen. Nur öffentliche, zuordenbare Beiträge und ihre [Reaktionen](0007-statistik.md) darstellen.
+When opening and after actions, read the public main post and `GET /api/v1/statuses/:id/context` on its server. Build the tree from `descendants` with `in_reply_to_id`. Local IDs apply only on this server. For [actions on other servers](0006-beteiligung.md), resolve the global `uri`. Show only public, assignable posts and their [reactions](0007-statistik.md).
 
-## Alternativen
+## Alternatives
 
-Ein eigener Dienstakteur mit Inbox, Outbox und Zustellprozess wäre eine Option, falls der Heimserver die Kernaufgabe nachweislich nicht erfüllt. Eine zweite lokale Diskussion würde das Gespräch aufteilen.
+An own service actor with inbox, outbox and delivery process would be an option if the home server demonstrably does not fulfil the core task. A second local discussion would split the conversation.
 
-## Konsequenzen
+## Consequences
 
-Ohne Leas Ankündigung bleiben Weblinks und Bildkarten verfügbar. Der Gesprächsverlauf hängt von ihrem Server und seinen Abrufgrenzen ab. Bei fremden Instanzen können Antworten fehlen. Mit Rückzug sperrt FediStage die lokalen Inhalte. Die Person behält die Kontrolle über ihre bereits geposteten Beiträge und Bilder beim Heimdienst.
+Without Lea's announcement, web links and image cards remain available. The course of the conversation depends on their server and its retrieval limits. Replies may be missing with foreign instances. On withdrawal FediStage blocks the local content. The person keeps control over their already posted posts and images at the home service.
 
-## Verifikation
+## Verification
 
-Mit Freigabe auf zwei unabhängigen Servern die [vier Testbeiträge](../ux/fediverse.md) vergleichen. Im Player müssen Frage, direkte Antwort, Rückfrage und zweite direkte Antwort samt verfügbaren Reaktionen mit den Originalen übereinstimmen.
+With approval, compare the [four test posts](../ux/fediverse.md) on two independent servers. In the player, question, direct reply, follow-up question and second direct reply, including available reactions, must match the originals.
 
-## Ablösung
+## Supersession
 
-Falls diese Probe selbst nach Aktualisierung einen falschen oder unvollständigen Verlauf zeigt, den fehlenden Schritt untersuchen und das Modell vor der Abnahme neu bewerten.
+If this probe shows a wrong or incomplete course even after refreshing, investigate the missing step and reassess the model before acceptance.

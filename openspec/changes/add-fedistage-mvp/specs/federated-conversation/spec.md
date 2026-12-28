@@ -1,53 +1,53 @@
-# Ein Gespräch im Player und im Fediverse
+# One conversation in the player and in the Fediverse
 
 ## Purpose
 
-Die Beteiligten verwenden ihr gewohntes Konto und finden die öffentliche Unterhaltung in beiden Ansichten wieder.
+Participants use their usual account and find the public conversation again in both views.
 
 ## ADDED Requirements
 
-### Requirement: Vortrag und ausgewählte Folie verbinden
+### Requirement: Connect talk and selected slide
 
-**MUST** – Die vortragende Person kann einen öffentlichen Hauptbeitrag mit dem Vortrag verbinden und eine ausgewählte Folie als direkte Bildantwort mit Alternativtext und Festlink veröffentlichen. Erst mit dem Hauptbeitrag werden Gespräch und Reaktionen im Player angeboten. Das Teilen eines Weblinks bleibt unabhängig möglich.
+**MUST** – The speaker can connect a public main post with the talk and publish a selected slide as a direct image reply with alt text and permalink. Only with the main post are conversation and reactions offered in the player. Sharing a web link remains possible independently.
 
-#### Scenario: Folie 17 zeigen
+#### Scenario: Show slide 17
 
-- **WHEN** Lea den Vortrag ankündigt und Folie 17 bewusst als Bild postet
-- **THEN** sieht Sam im Heimdienst den Hauptbeitrag und darunter genau die gewählte Folie. Der Rücklink öffnet v1/17. Die übrigen Folien werden nicht gepostet.
+- **WHEN** Lea announces the talk and deliberately posts slide 17 as an image
+- **THEN** Sam sees in the home service the main post and below it exactly the chosen slide. The backlink opens v1/17. The other slides are not posted.
 
-### Requirement: Öffentlich in beiden Richtungen antworten
+### Requirement: Reply publicly in both directions
 
-**MUST** – Der Player zeigt den öffentlichen Gesprächsbaum des Ursprungsservers mit Einrückung, direktem Vorgänger, Urheber, Original und verfügbaren Kommentarreaktionen. Eine Antwort aus dem Player geht über das gewählte Heimkonto an den richtigen Beitrag. Der Folienbezug bleibt im Zweig erhalten.
+**MUST** – The player shows the public conversation tree of the origin server with indentation, direct predecessor, author, original and available comment reactions. A reply from the player goes through the chosen home account to the correct post. The slide relation is kept within the branch.
 
-#### Scenario: Gespräch über zwei Server
+#### Scenario: Conversation across two servers
 
-- **WHEN** Sam unter dem Bild fragt, Lea im Player antwortet, Sam auf Lea und Jo auf Sams erste Frage antwortet
-- **THEN** stehen nach dem Aktualisieren alle vier Beiträge genau einmal im Gespräch. Lea und Jo sind direkte Antworten auf Sam, Sams Rückfrage steht unter Lea. Die Originale bestätigen Absender, Eltern und Reaktionen.
+- **WHEN** Sam asks below the image, Lea replies in the player, Sam replies to Lea and Jo replies to Sam's first question
+- **THEN** after refreshing, all four posts appear exactly once in the conversation. Lea and Jo are direct replies to Sam, Sam's follow-up sits under Lea. The originals confirm senders, parents and reactions.
 
-#### Scenario: Folie ohne eigenen Bildbeitrag
+#### Scenario: Slide without its own image post
 
-- **WHEN** Sam im Player eine erste Frage zu einer noch nicht als Bild geteilten Folie absendet
-- **THEN** antwortet Sam auf den Hauptbeitrag mit dem sichtbaren Festlink. Die Frage und ihre Antworten bleiben dieser Folie zugeordnet.
+- **WHEN** Sam submits a first question in the player on a slide not yet shared as an image
+- **THEN** Sam replies to the main post with the visible permalink. The question and its replies stay assigned to this slide.
 
-#### Scenario: Öffentlichkeitsgrenze
+#### Scenario: Public boundary
 
-- **WHEN** ein privater Beitrag in den gelieferten Daten vorkommt oder der Dienst den Verlauf nicht bereitstellt
-- **THEN** erscheint kein privater Inhalt. Bei fehlendem Verlauf bleibt die Folie mit Hinweis und Link zum Original lesbar.
+- **WHEN** a private post occurs in the delivered data or the service does not provide the thread
+- **THEN** no private content appears. If the thread is missing, the slide remains readable with a notice and a link to the original.
 
-### Requirement: Reaktionen an Kommentaren und Erwähnungen
+### Requirement: Reactions on comments and mentions
 
-**MUST** – Likes und Boosts eines Kommentars werden beim Server dieses Kommentars abgefragt; nicht ermittelbare Werte bleiben ausgeblendet. Antworten füllen die Erwähnungen der beantworteten Person und der Vortragenden sichtbar vor.
+**MUST** – Likes and boosts of a comment are queried from that comment's server; values that cannot be determined stay hidden. Replies visibly prefill the mentions of the person replied to and of the speaker.
 
-#### Scenario: Like an einem fremden Kommentar
+#### Scenario: Like on a remote comment
 
-- **WHEN** Jo Sams Frage auf Jos eigenem Server ein Like gibt und dieser Server das Like nur an Sams Server meldet
-- **THEN** zeigt der Player an Sams Frage die Zahl von Sams Server.
+- **WHEN** Jo likes Sam's question on Jo's own server and that server reports the like only to Sam's server
+- **THEN** the player shows on Sam's question the count from Sam's server.
 
-### Requirement: Reaktionen am Vortrag
+### Requirement: Reactions on the talk
 
-**MUST** – Likes und Boosts im Player richten sich nur an den Hauptbeitrag. Mit passender aktiver Berechtigung erfordern Setzen und Zurücknehmen jeweils einen Klick ohne externe Navigation und ohne Verwaltungskonto.
+**MUST** – Likes and boosts in the player are addressed only to the main post. With a matching active permission, setting and undoing each require one click without external navigation and without a management account.
 
-#### Scenario: Ein Herz für den Vortrag
+#### Scenario: A heart for the talk
 
-- **WHEN** Sam im Player ein Like setzt, weiterblättert und später die Fassung wechselt
-- **THEN** bleibt es ein Like am selben Vortrag. Reaktionen auf Bilder und Kommentare verändern die Vortragszahlen nicht. Ein kopierter Link oder geöffneter Dialog zählt nie als Aktion.
+- **WHEN** Sam sets a like in the player, pages on and later switches the version
+- **THEN** it remains one like on the same talk. Reactions on images and comments do not change the talk's counts. A copied link or an opened dialog never counts as an action.

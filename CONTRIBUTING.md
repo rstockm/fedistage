@@ -1,23 +1,21 @@
-# Mitmachen auf dem 40C3
+# Contributing at 40C3
 
-In fünf Schritten vom Klon zum Pull Request. Welchen Editor oder Agenten (Harness) du nutzt, ist egal.
+Five steps from clone to pull request. Use whichever editor or agent (harness) you like.
 
-**English:** follow the five steps below; you can paste the setup prompt in step 2 into your coding agent. Code and commit subjects are English, docs are German. Contributions are AGPL-3.0-or-later.
+**You need:** a GitHub account, your own agent with your own API key, Linux with `git`, `make` and [`uv`](https://docs.astral.sh/uv/). Document import only runs on Linux; on macOS or Windows use a Linux VM (WSL2 is untested). No setup? Ask the maintainer, or take on the text walkthrough or the phone test on <https://fedistage.wolkenbar.de>.
 
-**Du brauchst:** GitHub-Konto, eigenen Agenten mit eigenem API-Key, Linux mit `git`, `make` und [`uv`](https://docs.astral.sh/uv/). Der Dokumentimport läuft nur unter Linux; auf macOS oder Windows nimm eine Linux-VM (WSL2 ist ungetestet). Ohne Setup: Projektleitung fragen, oder Textprobe und Telefontest auf <https://fedistage.wolkenbar.de> übernehmen.
+## 1. Fork and clone
 
-## 1. Forken und klonen
-
-Auf GitHub [forken](https://github.com/rstockm/fedistage/fork), dann (nicht unter `/tmp`, sonst schlägt ein Sandbox-Test fehl):
+[Fork](https://github.com/rstockm/fedistage/fork) on GitHub, then (not below `/tmp`, or a sandbox test fails):
 
 ```sh
-git clone https://github.com/<dein-name>/fedistage.git && cd fedistage
+git clone https://github.com/<your-name>/fedistage.git && cd fedistage
 git remote add upstream https://github.com/rstockm/fedistage.git
 ```
 
-## 2. Einrichten
+## 2. Set up
 
-Systempakete:
+System packages:
 
 ```sh
 # Debian/Ubuntu
@@ -26,80 +24,80 @@ sudo apt-get install libreoffice-impress poppler-utils bubblewrap util-linux get
 sudo dnf install libreoffice-impress poppler-utils bubblewrap util-linux gettext liberation-fonts google-carlito-fonts
 ```
 
-Ubuntu ab 24.04 sperrt die Sandbox; bis zum Neustart öffnet sie `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`.
+Ubuntu 24.04 and later blocks the sandbox; `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` opens it until the next reboot.
 
-Dann selbst `make demo && make dev` (<http://localhost:8000>) oder deinen Agenten im Projektordner damit starten:
+Then either run `make demo && make dev` yourself (<http://localhost:8000>), or start your agent in the project folder with:
 
 ```text
-Richte dieses Projekt für mich ein.
-1. Lies AGENTS.md, CONTRIBUTING.md und openspec/config.yaml. Diese Regeln gelten für alles Weitere.
-2. Prüfe die Voraussetzungen aus docs/entwicklung.md. Installationen und sudo nur nach Rückfrage.
-3. Installiere OpenSpec nach https://raw.githubusercontent.com/Fission-AI/OpenSpec/main/install.md
-   und richte es für diesen Harness ein. Das Projekt ist schon initialisiert: openspec/ nicht neu
-   anlegen. Danach muss `git status` sauber sein.
-4. Führe `make demo` und `make check` aus.
-5. Fasse in höchstens zehn Zeilen zusammen: Stand, offene Aufgaben, was nicht funktioniert.
+Set up this project for me.
+1. Read AGENTS.md, CONTRIBUTING.md and openspec/config.yaml. These rules apply to everything that follows.
+2. Check the prerequisites in docs/entwicklung.md. Ask before installing anything or using sudo.
+3. Install OpenSpec following https://raw.githubusercontent.com/Fission-AI/OpenSpec/main/install.md
+   and set it up for this harness. The project is already initialized: do not recreate openspec/.
+   `git status` must be clean afterwards.
+4. Run `make demo` and `make check`.
+5. Summarize in ten lines at most: current state, open tasks, what does not work.
 ```
 
-## 3. OpenSpec nutzen
+## 3. Use OpenSpec
 
-[OpenSpec](https://openspec.dev/docs) hält fest, *was* gebaut wird, bevor Code entsteht. Ohne Prompt aus Schritt 2:
+[OpenSpec](https://openspec.dev/docs) records *what* gets built before any code is written. Without the prompt from step 2:
 
 ```sh
-curl -fsSL https://openspec.dev/cli/install.sh | sh   # oder: npm install -g @fission-ai/openspec (Node >= 22.20)
-openspec init --tools <dein-harness> --scope global   # z. B. claude, opencode, codex, cursor
-openspec list                                         # offene Changes
+curl -fsSL https://openspec.dev/cli/install.sh | sh   # or: npm install -g @fission-ai/openspec (Node >= 22.20)
+openspec init --tools <your-harness> --scope global   # e.g. claude, opencode, codex, cursor
+openspec list                                         # open changes
 ```
 
-Danach den Harness neu starten. Die Telemetrie schaltet `export OPENSPEC_TELEMETRY=0` ab.
+Restart your harness afterwards. `export OPENSPEC_TELEMETRY=0` turns telemetry off.
 
-- **Lesen:** `openspec/changes/add-fedistage-mvp/` mit `proposal.md`, `design.md`, `tasks.md` und `specs/`.
-- **Fehler, Texte, kleine Korrekturen:** kein Change nötig.
-- **Größere Verhaltensänderung:** eigener Change mit `/openspec-propose <name>` (Codex: `$openspec-propose`), Vorschlag im Issue abstimmen, dann `/openspec-apply-change`. Den MVP-Change nicht erweitern, `openspec/specs/` erst beim Archivieren fortschreiben.
+- **Read:** `openspec/changes/add-fedistage-mvp/` with `proposal.md`, `design.md`, `tasks.md` and `specs/`.
+- **Bugs, wording, small fixes:** no change needed.
+- **Larger change in behavior:** your own change via `/openspec-propose <name>` (Codex: `$openspec-propose`), agree on the proposal in the issue, then `/openspec-apply-change`. Do not extend the MVP change; only update `openspec/specs/` when archiving.
 
-## 4. Aufgabe nehmen
+## 4. Pick a task
 
-Die [Issues mit Label `40C3`](https://github.com/rstockm/fedistage/issues?q=is%3Aopen+label%3A40C3) sind die Aufgabenliste; `good first issue` eignet sich zum Einstieg. Eine Person je Issue, vor dem Start kommentieren oder zuweisen lassen. Zu zweit ist gern gesehen.
+The [issues labelled `40C3`](https://github.com/rstockm/fedistage/issues?q=is%3Aopen+label%3A40C3) are the task list; `good first issue` is a good start. One person per issue; comment or ask to be assigned before you begin. Pairing is welcome.
 
-## 5. Bauen und abgeben
+## 5. Build and submit
 
 ```sh
-git fetch upstream && git switch -c thema/kurzbeschreibung upstream/main
-# arbeiten
-make check       # immer
-make smoke       # zusätzlich bei Abläufen oder UI (braucht Chromium)
+git fetch upstream && git switch -c topic/short-description upstream/main
+# work
+make check       # always
+make smoke       # also for flows or UI (needs Chromium)
 git fetch upstream && git merge upstream/main
 git push -u origin HEAD
 ```
 
-Pull Request öffnen und Vorlage ausfüllen. Die CI muss grün sein, die Projektleitung führt zusammen. Ein Merge löst kein Deployment aus.
+Open a pull request and fill in the template. CI must be green; the maintainer merges. A merge does not deploy anything.
 
-## Entwicklungsregeln
+## Development rules
 
-Verbindlich für Menschen und Agenten ([AGENTS.md](AGENTS.md)):
+Binding for humans and agents ([AGENTS.md](AGENTS.md)):
 
-- **KISS:** Django-Templates, eigenes CSS, Vanilla-JS. Kein HTMX, Tailwind oder Node in der App.
-- **Ein Issue, ein Branch, ein kleiner Pull Request.** Kein Nebenbei-Refactoring, kein Umformatieren. Fremde Änderungen nie verwerfen, kein Force-Push auf fremde Branches.
-- **Sprache:** Doku auf Deutsch, Code und Commit-Betreff auf Englisch.
-- **Oberfläche:** [Styleguide](docs/styleguide.md), Werte nur über die Variablen in `static/app.css`.
-- **Tests** laufen gegen `tests/fakemasto.py`. Echte Anmeldung nur mit Einwilligung und Testkonto, Testbeiträge wieder löschen.
-- **Keine** Secrets, Tokens, privaten Vorträge, Profile, Standortdaten oder Screenshots aus echten Sitzungen. Sicherheitsprobleme privat melden ([SECURITY.md](SECURITY.md)).
-- **Neue Abhängigkeiten** nur nach Absprache im Issue. Neue Laufzeitdienste sowie Sicherheits-, Daten- oder Betriebsentscheidungen als ADR in `docs/adr/` vorschlagen.
-- **Lizenz:** Dein Beitrag steht unter AGPL-3.0-or-later; du versicherst, dass du das darfst, auch für vom Agenten erzeugten Code.
+- **KISS:** Django templates, own CSS, vanilla JS. No HTMX, Tailwind or Node in the app.
+- **One issue, one branch, one small pull request.** No drive-by refactoring, no reformatting. Never discard other people's changes, never force-push to their branches.
+- **Language:** docs, specs, code comments and commit subjects are in English. The UI has German source strings plus an English translation in `django.po`.
+- **UI:** follow the [style guide](docs/styleguide.md); values only through the variables in `static/app.css`.
+- **Tests** run against `tests/fakemasto.py`. Real sign-ins only with consent and a test account; delete test posts afterwards.
+- **Never** commit secrets, tokens, private talks, profiles, location data or screenshots of real sessions. Report security problems privately ([SECURITY.md](SECURITY.md)).
+- **New dependencies** only after agreement in the issue. Propose new runtime services and security, data or operations decisions as an ADR in `docs/adr/`.
+- **License:** your contribution is AGPL-3.0-or-later; you confirm that you may contribute it, including agent-generated code.
 
-Hier kracht es sonst:
+Where things usually collide:
 
-| Datei | Regel |
+| File | Rule |
 | --- | --- |
-| `models.py`, Migrationen | Nur mit Label `migration`, höchstens eines gleichzeitig offen. |
-| `static/app.css`, `django.po` | Nur betroffene Zeilen; kein `msgmerge` über die ganze Datei. |
-| `docs/screenshots/`, `docs/sbom*` | Nicht anfassen, erneuert die Projektleitung. Screenshot an den Pull Request hängen. |
-| `40C3/`, `docs/ux/index.html`, alte Bilder in `docs/ux/` | Historisch, bleiben unverändert. |
+| `models.py`, migrations | Only with the `migration` label, at most one open at a time. |
+| `static/app.css`, `django.po` | Change only the affected lines; never run `msgmerge` over the whole file. |
+| `docs/screenshots/`, `docs/sbom*` | Leave alone, the maintainer renews them. Attach a screenshot to your pull request. |
+| `40C3/`, `docs/ux/index.html`, old images in `docs/ux/` | Historical, stay unchanged. |
 
-Für zweite Arbeitskopien auf demselben Rechner `git worktree` nutzen. `make dev` (Port 8000) und `make smoke` (Port 8765) haben feste Ports und laufen nicht doppelt.
+Use `git worktree` for a second working copy on the same machine. `make dev` (port 8000) and `make smoke` (port 8765) use fixed ports and cannot run twice.
 
-## Nachschlagen
+## Reference
 
-[Befehle und Variablen](docs/entwicklung.md) · [Schnittstellen](docs/schnittstellen.md) · [Projektplan](docs/projektplan.md) · [Nutzerwege](docs/ux/fediverse.md) · [Linux-Betrieb](docs/linux.md)
+[Commands and variables](docs/entwicklung.md) · [Interfaces](docs/schnittstellen.md) · [Project plan](docs/projektplan.md) · [User journeys](docs/ux/fediverse.md) · [Running on Linux](docs/linux.md)
 
-**Screenshots (Projektleitung):** `make screenshots` erzeugt sie auf `main` aus dem Demobestand, Desktop 1.440 × 900 und mobil 390 × 844; Bedienbarkeit auch bei 320 CSS-Pixeln prüfen. Abgedeckt sind Suche, Folie, Profil, Anmeldung, private Vorschau, Veröffentlichung, Gespräch und Materialangebot. Mit Alternativtext relativ verlinken, Lücken benennen, keine gestalteten Ersatzbilder.
+**Screenshots (maintainer):** `make screenshots` creates them on `main` from the demo data, desktop 1,440 × 900 and mobile 390 × 844; also check usability at 320 CSS pixels. Covered are search, slide, profile, sign-in, private preview, publishing, conversation and material offer. Link them relatively with alt text, name any gaps, no mock-ups posing as screenshots.

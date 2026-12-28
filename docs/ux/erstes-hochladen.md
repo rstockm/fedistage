@@ -1,58 +1,58 @@
-# Der erste Vortrag
+# The first talk
 
-**Textentwurf mit Beispieldaten.** Lea kommt gerade aus dem Vortrag. Sie hat ihre Folien und ein bestehendes Fediverse-Konto. Die ersten fünf Minuten entscheiden, ob sie den Link noch im Saal weitergeben kann.
+**Text draft with example data.** Lea has just come from her talk. She has her slides and an existing Fediverse account. The first five minutes decide whether she can still pass on the link in the hall.
 
-## 1. Hochladen ohne bisheriges Konto bei FediStage
+## 1. Uploading without a previous account at FediStage
 
-Lea öffnet FediStage. Sie kann ohne Anmeldung Vorträge lesen, suchen und teilen. Oben wählt sie **Hochladen**.
+Lea opens FediStage. Without signing in, she can read, search and share talks. At the top she chooses **Upload**.
 
-> **Deine Folien verdienen ein Publikum.**  
-> Mit deinem Fediverse-Konto kannst du hier Vorträge verwalten. Bis zur Veröffentlichung siehst nur du deinen Entwurf.
+> **Your slides deserve an audience.**  
+> With your Fediverse account you can manage talks here. Until publication, only you see your draft.
 >
-> **Dein Fediverse-Konto**  
-> Deine Adresse oder der Link zu deinem Profil
+> **Your Fediverse account**  
+> Your address or the link to your profile
 
-Lea fügt ihren Profillink ein. Aus `@lea@social.example` würde FediStage dasselbe Ziel erkennen. Sie wählt **Weiter bei social.example**. Es gibt keine Serverliste, keine Frage nach der verwendeten Software und kein Passwortfeld.
+Lea pastes her profile link. From `@lea@social.example`, FediStage would recognise the same target. She chooses **Continue at social.example**. There is no server list, no question about the software used and no password field.
 
-## 2. Bestätigen und anfangen
+## 2. Confirm and start
 
-Im selben Browser ist Lea bei social.example schon angemeldet. Sie bestätigt, dass FediStage ihr Profil erkennen darf. Es wird keine Erlaubnis verlangt, Beiträge zu veröffentlichen. Zurück bei FediStage sieht sie:
+In the same browser, Lea is already signed in at social.example. She confirms that FediStage may recognise her profile. No permission to publish posts is requested. Back at FediStage she sees:
 
-> Verbunden als **@lea@social.example** · Konto wechseln  
-> **Noch kein Vortrag.**  
-> **Ersten Vortrag hochladen**
+> Connected as **@lea@social.example** · Switch account  
+> **No talk yet.**  
+> **Upload your first talk**
 
-Das ist die leere Ansicht von **Meine Vorträge**. Es gibt genau eine primäre Aktion. Wer bereits Vorträge hat, sieht hier die eigene Galerie. Wer von einer Frage oder einem Materialvorschlag kam, kehrt direkt zu dieser Aufgabe zurück.
+This is the empty view of **My talks**. There is exactly one primary action. Those who already have talks see their own gallery here. Those who came from a question or a material suggestion return directly to that task.
 
-## 3. Datei und Angaben
+## 3. File and details
 
-Lea wählt ihre Datei aus. PDF, PPTX und ODP führen durch denselben Assistenten. Aus dem Dateinamen wird **„Licht über dem Hackspace“**, die Sprache ist mit **Deutsch** vorbelegt. Beides kann Lea ändern. Anlass, Datum und Lizenz sind optional und eingeklappt. Eine freie Lizenz muss Lea selbst wählen.
+Lea selects her file. PDF, PPTX and ODP lead through the same wizard. The file name becomes **“Licht über dem Hackspace”**, the language is pre-set to **German**. Lea can change both. Event, date and license are optional and collapsed. A free license Lea has to choose herself.
 
-Lea tippt auf **Private Vorschau erstellen**. Während der Übertragung bleibt der Tab offen. Sobald die Datei dauerhaft beim Entwurf liegt, steht dort **„Datei gesichert. Du kannst später unter ‚Meine Vorträge‘ weitermachen.“** Die Folien werden auf dieser Installation verarbeitet. Es gibt noch keinen öffentlichen Link.
+Lea taps **Create private preview**. During the transfer the tab stays open. As soon as the file is permanently stored with the draft, it says **“File saved. You can continue later under ‘My talks’.”** The slides are processed on this installation. There is no public link yet.
 
-## 4. Prüfen und veröffentlichen
+## 4. Check and publish
 
-Lea blättert durch die 20 Folien. Die Vorschau zeigt dieselben Bilder und Lesetexte, die später öffentlich werden. Auf Folie 17 ergänzt Lea eine Beschreibung des grünen Bogens am Himmel. Fehlt eine Schrift oder ist ein Text unlesbar, kann sie die Datei durch einen eigenen PDF-Export ersetzen. Das Original bleibt privat.
+Lea pages through the 20 slides. The preview shows the same images and reading texts that will later become public. On slide 17, Lea adds a description of the green arc in the sky. If a font is missing or a text is illegible, she can replace the file with her own PDF export. The original stays private.
 
-Unter der Vorschau stehen Titel, Name und **„Ich darf diese Inhalte veröffentlichen.“** Lea bestätigt die Rechte und wählt **Veröffentlichen**. Erst jetzt erscheinen Fassung 1, Profil und Suchtreffer.
+Below the preview are title, name and **“I am allowed to publish this content.”** Lea confirms the rights and chooses **Publish**. Only now do version 1, profile and search result appear.
 
-## 5. Link weitergeben
+## 5. Pass on the link
 
-> **Dein Vortrag ist online.**  
-> **Link kopieren** · Im Fediverse ankündigen
+> **Your talk is online.**  
+> **Copy link** · Announce in the Fediverse
 
-Lea kann den Link sofort verschicken. Die Ankündigung ist freiwillig. Entscheidet sie sich dafür, sieht sie das verwendete Konto, den Text und die öffentliche Adresse. Erst nach Freigabe des Schreibrechts und bewusstem Absenden erscheint der Hauptbeitrag unter ihrem Namen. Anschließend kann sie [Folie 17 als Bild darunter teilen](fediverse.md). Die Veröffentlichung der Folien bleibt auch bei abgebrochener Ankündigung bestehen.
+Lea can send the link right away. The announcement is voluntary. If she decides to do it, she sees the account used, the text and the public address. Only after granting write permission and deliberately sending does the main post appear under her name. Afterwards she can [share slide 17 as an image below it](fediverse.md). The publication of the slides remains even if the announcement is cancelled.
 
-Beim nächsten Besuch findet Lea den Vortrag unter **Meine Vorträge → Verwalten**. Dort ergänzt sie die Aufzeichnung, prüft Vorschläge und veröffentlicht bei Bedarf eine neue Fassung.
+On her next visit, Lea finds the talk under **My talks → Manage**. There she adds the recording, checks suggestions and publishes a new version if needed.
 
-## Wenn es hakt
+## When something gets stuck
 
-| Was passiert? | Wie geht es weiter? |
+| What happens? | How does it continue? |
 |---|---|
-| Falsches Konto oder Anmeldung abgebrochen | Zurück zum Einstieg, Konto wechseln oder weiterstöbern. |
-| Datei lässt sich nicht verarbeiten | Der Entwurf bleibt privat. Lea sieht den Grund und kann eine andere Datei wählen. |
-| Lea braucht noch Zeit | Nach „Datei gesichert“ führt **Entwurf fortsetzen** zur privaten Vorschau. |
+| Wrong account or sign-in cancelled | Back to the entry, switch account or keep browsing. |
+| File cannot be processed | The draft stays private. Lea sees the reason and can choose another file. |
+| Lea needs more time | After “File saved”, **Continue draft** leads to the private preview. |
 
-**Textprobe:** Versteht Lea ohne Erklärung, wo sie hochlädt, wann die Folien öffentlich werden und wann ein Beitrag unter ihrem Namen erscheint? Auf Telefon und Desktop prüfen. Das [frühere Klickmodell](index.html#start) zeigt noch getrennte Einstiegsseiten.
+**Text trial:** Does Lea understand without explanation where she uploads, when the slides become public and when a post appears under her name? Check on phone and desktop. The [earlier click model](index.html#start) still shows separate entry pages.
 
-[Gesamte Geschichte](fediverse.md) · [Vorträge und Fassungen](../../openspec/changes/add-fedistage-mvp/specs/publication/spec.md) · [Anmeldung](../../openspec/changes/add-fedistage-mvp/specs/fediverse-login/spec.md)
+[Whole story](fediverse.md) · [Talks and versions](../../openspec/changes/add-fedistage-mvp/specs/publication/spec.md) · [Sign-in](../../openspec/changes/add-fedistage-mvp/specs/fediverse-login/spec.md)

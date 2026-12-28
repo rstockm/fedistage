@@ -2,34 +2,34 @@
 
 ## Why
 
-Sam stellt in der eigenen App eine Frage zu Folie 17. Lea antwortet im Player und verlinkt auf 12:43 in PeerTube. Jo bietet ein Foto von Pixelfed an. Damit zeigt [eine einzige Geschichte](../../../docs/ux/fediverse.md), wie freie Dienste mit vorhandenen Konten zusammenarbeiten können.
+Sam asks a question about slide 17 in their own app. Lea replies in the player and links to 12:43 in PeerTube. Jo offers a photo from Pixelfed. In this way, [a single story](../../../docs/ux/fediverse.md) shows how free services can work together with existing accounts.
 
 ## What Changes
 
-- Ein Einstieg mit bestehendem Konto, lokale Dateien, private Vorschau und feste Folienlinks mit Bildkarte.
-- Der öffentliche Vortragsbeitrag der vortragenden Person verbindet beide Ansichten des Gesprächs. Likes und Boosts gelten der Präsentation. Ein gezielt geteilter Bildbeitrag verbindet Antworten mit der Folie.
-- Ein privater Vorschlag enthält einen Link. Die vortragende Person entscheidet über die Verknüpfung.
+- One entry with an existing account, local files, private preview and fixed slide links with an image card.
+- The speaker's public talk post connects both views of the conversation. Likes and boosts apply to the presentation. A deliberately shared image post connects replies with the slide.
+- A private suggestion contains a link. The speaker decides whether to add it.
 
 ### Non-Goals
 
-Eigener ActivityPub-Server, parallele lokale Diskussion, weitere Anmeldeverfahren, Nextcloud, Medienhosting, Detailstatistik und Betriebsautomatisierung. Der öffentliche Pilot braucht eine gesonderte Freigabe.
+Own ActivityPub server, parallel local discussion, further sign-in methods, Nextcloud, media hosting, detailed statistics and operations automation. The public pilot needs separate approval.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `fediverse-login`: bestehendes Konto bestätigen und zur Aufgabe zurückkehren.
-- `document-import`: PDF, PPTX und ODP lokal und privat aufbereiten.
-- `publication`: Vorträge, Freigabe, Fassungen und Rückzug verwalten.
-- `slide-player`: finden, lesen und mit Bildvorschau zitieren.
-- `federated-conversation`: mit dem Heimkonto auf den Vortrag reagieren und auf beiden Seiten antworten.
-- `material-offers`: einen Link privat vorschlagen, annehmen oder entfernen.
-- `service-operations`: die Vorführung aus demselben Quellstand unabhängig starten und prüfen.
+- `fediverse-login`: confirm an existing account and return to the task.
+- `document-import`: process PDF, PPTX and ODP locally and privately.
+- `publication`: manage talks, publishing, versions and withdrawal.
+- `slide-player`: find, read and cite with image preview.
+- `federated-conversation`: react to the talk with the home account and reply from both sides.
+- `material-offers`: privately suggest a link, accept or remove it.
+- `service-operations`: start and check the demonstration independently from the same source state.
 
 ### Modified Capabilities
 
-Keine. Das Projekt ist in Planung.
+None. The project is in planning.
 
 ## Impact
 
-Für den ersten Versuch verwenden wir die [vorhandene Schnittstelle des Heimdienstes](../../../docs/fediverse-praxis.md). Ihr öffentlicher Verlauf kann begrenzt sein. Der Test über zwei Server steht daher am Anfang. [Entwurf](design.md) · [Umfang und spätere Schritte](../../../docs/projektplan.md)
+For the first trial we use the [existing interface of the home service](../../../docs/fediverse-praxis.md). Its public thread may be limited. The test across two servers therefore comes first. [Design](design.md) · [Scope and later steps](../../../docs/projektplan.md)

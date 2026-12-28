@@ -1,48 +1,48 @@
-# Entwicklung
+# Development
 
-## Voraussetzungen
+## Prerequisites
 
-- Python >= 3.13 (über uv verwaltet)
+- Python >= 3.13 (managed via uv)
 - uv
 - LibreOffice Impress
 - poppler-utils
 - bubblewrap
 - util-linux (prlimit)
 - gettext (msgfmt)
-- Liberation-Schriften
+- Liberation fonts
 
-## Befehle
+## Commands
 
-| Befehl | Zweck |
+| Command | Purpose |
 | --- | --- |
-| `make setup` | Synchronisiert Abhängigkeiten (`uv sync`), führt Migrationen aus und übersetzt die Locale-Dateien mit `msgfmt`. |
-| `make demo` | Führt `setup` aus und legt per `manage.py demo` Demo-Daten an; nutzt kein Netz und verweigert `APP_ENV=production`. |
-| `make dev` | Führt `setup` aus und startet Import-Worker und Entwicklungsserver (Strg-C beendet beide). |
-| `make smoke` | Spielt die Geschichte im Browser durch (System-Chromium, echter Import, simulierte Fediverse-Server, Port 8765). |
-| `make screenshots` | Derselbe Lauf, erneuert `docs/screenshots/`. |
-| `make sbom` | Erzeugt `docs/sbom.cdx.json` aus der Python-Umgebung; [Systemkomponenten](sbom-system.md) werden von Hand gepflegt. |
-| `make check` | Prüft Formatierung, Lint, Django-Konfiguration, Migrationen und führt die Tests (`pytest`) aus. |
+| `make setup` | Syncs dependencies (`uv sync`), runs migrations and compiles the locale files with `msgfmt`. |
+| `make demo` | Runs `setup` and creates demo data via `manage.py demo`; uses no network and refuses `APP_ENV=production`. |
+| `make dev` | Runs `setup` and starts import worker and development server (Ctrl-C stops both). |
+| `make smoke` | Plays through the story in the browser (system Chromium, real import, simulated Fediverse servers, port 8765). |
+| `make screenshots` | The same run, renews `docs/screenshots/`. |
+| `make sbom` | Generates `docs/sbom.cdx.json` from the Python environment; [system components](sbom-system.md) are maintained by hand. |
+| `make check` | Checks formatting, lint, Django configuration, migrations and runs the tests (`pytest`). |
 
-Die App ist danach unter <http://localhost:8000> erreichbar.
+The app is then reachable at <http://localhost:8000>.
 
-## Umgebungsvariablen
+## Environment variables
 
-| Variable | Vorgabe | Bedeutung |
+| Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_ENV` | `development` | `production` aktiviert den Produktionsmodus. |
-| `STATE_DIR` | `./var` | Ablage für Datenbank und Dateien (`FILES_DIR` = `STATE_DIR/files`). |
-| `ACTION_TOKEN_DIR` | `/tmp/fedistage-tokens-<uid>` | Schreib-Tokens (bis zur Abmeldung), bewusst flüchtig und außerhalb von `STATE_DIR`. |
-| `PUBLIC_ORIGIN` | `http://localhost:8000` | Öffentliche Basis-URL; in Produktion zwingend `https`. |
-| `DJANGO_SECRET_KEY` | leer | In Produktion erforderlich. |
-| `DJANGO_SECRET_KEY_FILE` | nicht gesetzt | Datei mit dem Secret, falls `DJANGO_SECRET_KEY` leer ist. |
-| `DEBUG` | `1` | Nur außerhalb von Produktion wirksam; `1` aktiviert Debug. |
-| `SANDBOX` | `bwrap` | Isolation des Imports; `landlock` für Hosts ohne User-Namespaces (braucht libseccomp). |
-| `COMMENT_COUNT_CACHE_SECONDS` | `60` | Wie lange Likes und Boosts je Kommentar zwischengespeichert werden. |
-| `SOURCE_URL` | GitHub-Repo | Link „Quelltext“ im Seitenfuß. Wer eine veränderte Fassung betreibt, trägt hier deren Quelltext ein (AGPL §13). |
-| `IMPRINT_URL`, `PRIVACY_URL`, `ACCESSIBILITY_URL` | leer | Seiten des Betreibers für Impressum, Datenschutz und Barrierefreiheit. Ohne Wert erscheint kein Link. |
-| `FEDI_ALLOW_LOOPBACK` | nicht gesetzt | `1` erlaubt Loopback-Testserver, nie in Produktion. |
+| `APP_ENV` | `development` | `production` enables production mode. |
+| `STATE_DIR` | `./var` | Storage for database and files (`FILES_DIR` = `STATE_DIR/files`). |
+| `ACTION_TOKEN_DIR` | `/tmp/fedistage-tokens-<uid>` | Write tokens (until logout), deliberately volatile and outside `STATE_DIR`. |
+| `PUBLIC_ORIGIN` | `http://localhost:8000` | Public base URL; `https` mandatory in production. |
+| `DJANGO_SECRET_KEY` | empty | Required in production. |
+| `DJANGO_SECRET_KEY_FILE` | not set | File with the secret, if `DJANGO_SECRET_KEY` is empty. |
+| `DEBUG` | `1` | Effective only outside production; `1` enables debug. |
+| `SANDBOX` | `bwrap` | Isolation of the import; `landlock` for hosts without user namespaces (needs libseccomp). |
+| `COMMENT_COUNT_CACHE_SECONDS` | `60` | How long likes and boosts per comment are cached. |
+| `SOURCE_URL` | GitHub repo | “Source code” link in the page footer. Whoever operates a modified version enters its source code here (AGPL §13). |
+| `IMPRINT_URL`, `PRIVACY_URL`, `ACCESSIBILITY_URL` | empty | The operator's pages for legal notice, privacy and accessibility. Without a value no link appears. |
+| `FEDI_ALLOW_LOOPBACK` | not set | `1` allows loopback test servers, never in production. |
 
-## Hinweise
+## Notes
 
-- Ohne `bubblewrap` werden Importe abgelehnt.
-- `make demo` benötigt kein Netz und verweigert `APP_ENV=production`.
+- Without `bubblewrap`, imports are rejected.
+- `make demo` needs no network and refuses `APP_ENV=production`.

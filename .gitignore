@@ -6,5 +6,5 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 staticfiles/
-# Pitchmaterial: erst nach Prüfung veröffentlichen
+# Pitch material: publish only after review
 40C3/

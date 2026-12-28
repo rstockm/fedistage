@@ -1,15 +1,15 @@
-# FediStage · Woran wir den MVP erkennen
+# FediStage · How we recognize the MVP
 
-**Risikostufe: Epic · Planung.** Eine Geschichte auf Telefon und Desktop, mit zwei unabhängigen Heimservern und erfundenen Inhalten. Die Abnahme steht aus.
+**Risk level: Epic · Planning.** One story on phone and desktop, with two independent home servers and invented content. Acceptance is pending.
 
-| Schritt | Beobachtbares Ergebnis |
+| Step | Observable result |
 |---|---|
-| [Konto](../../openspec/changes/add-fedistage-mvp/specs/fediverse-login/spec.md) | Lea gibt ihr Profil einmal an und bestätigt es beim vertrauten Dienst. Bei aktiver Heimsitzung genügt eine Autorisierung für den gewünschten Zugriff. |
-| [Datei](../../openspec/changes/add-fedistage-mvp/specs/document-import/spec.md) und [Freigabe](../../openspec/changes/add-fedistage-mvp/specs/publication/spec.md) | Lea prüft die private Vorschau. Erst nach Freigabe ist der Vortrag öffentlich. PDF, PPTX und ODP führen zum selben Player. |
-| [Folie](../../openspec/changes/add-fedistage-mvp/specs/slide-player/spec.md) | „Polarlicht“ findet v1/17. Sam sieht das geteilte Bild und öffnet die richtige Folie anonym. Nach der Korrektur findet die Suche v2/18, das alte Zitat bleibt bei v1/17. |
-| [Gespräch](../../openspec/changes/add-fedistage-mvp/specs/federated-conversation/spec.md) | Sam fragt im Heimdienst, Lea antwortet im Player, Sam und Jo antworten auf verschiedenen Ebenen. Alle vier öffentlichen Beiträge, direkte Eltern, Originale und verfügbare Reaktionen stimmen nach dem Neuladen. Ein Like braucht bei aktiver Freigabe einen Klick. Likes und Boosts gelten dem Vortrag. |
-| [Material](../../openspec/changes/add-fedistage-mvp/specs/material-offers/spec.md) | Robin bietet PeerTube bei 12:43 an, Jo einen Pixelfed-Link. Nur angenommene Verweise werden öffentlich. Beide Seiten können sie entfernen. |
+| [Account](../../openspec/changes/add-fedistage-mvp/specs/fediverse-login/spec.md) | Lea enters their profile once and confirms it at the trusted service. With an active home session, one authorization is enough for the desired access. |
+| [File](../../openspec/changes/add-fedistage-mvp/specs/document-import/spec.md) and [publishing](../../openspec/changes/add-fedistage-mvp/specs/publication/spec.md) | Lea checks the private preview. Only after publishing is the talk public. PDF, PPTX and ODP lead to the same player. |
+| [Slide](../../openspec/changes/add-fedistage-mvp/specs/slide-player/spec.md) | “Polarlicht” finds v1/17. Sam sees the shared image and opens the correct slide anonymously. After the correction, search finds v2/18, the old citation stays at v1/17. |
+| [Conversation](../../openspec/changes/add-fedistage-mvp/specs/federated-conversation/spec.md) | Sam asks in the home service, Lea replies in the player, Sam and Jo reply at different levels. All four public posts, direct parents, originals and available reactions are correct after reloading. With active approval, a like needs one click. Likes and boosts apply to the talk. |
+| [Material](../../openspec/changes/add-fedistage-mvp/specs/material-offers/spec.md) | Robin offers PeerTube at 12:43, Jo a Pixelfed link. Only accepted references become public. Both sides can remove them. |
 
-**Zuerst das Gespräch belegen.** Eine simulierte Antwort genügt dafür nicht. Je Versuch reichen Serverversionen, Gerät, beobachtete Schritte und Ergebnis. Ein fehlender Beitrag im Beispiel ist ein offener Befund. Fremde Dienste können die Sicht auf andere Unterhaltungen begrenzen.
+**Prove the conversation first.** A simulated reply is not enough for this. Per trial, server versions, device, observed steps and result suffice. A missing post in the example is an open finding. External services may limit the view of other conversations.
 
-Der [lokale Start](../../openspec/changes/add-fedistage-mvp/specs/service-operations/spec.md) muss ohne produktive Zugänge möglich sein. [Betriebsprüfung und öffentliche Freigabe](../../docs/betrieb.md) folgen separat. [Projektplan](../../docs/projektplan.md) · [Aufgaben](../../openspec/changes/add-fedistage-mvp/tasks.md)
+The [local start](../../openspec/changes/add-fedistage-mvp/specs/service-operations/spec.md) must be possible without production access. [Operational check and public approval](../../docs/betrieb.md) follow separately. [Project plan](../../docs/projektplan.md) · [Tasks](../../openspec/changes/add-fedistage-mvp/tasks.md)

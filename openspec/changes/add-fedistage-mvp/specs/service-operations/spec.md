@@ -1,16 +1,16 @@
-# Reproduzierbare Vorführung
+# Reproducible demonstration
 
 ## Purpose
 
-Eine zweite Person kann das Beispiel aus derselben Quelle starten und prüfen.
+A second person can start and check the example from the same source.
 
 ## ADDED Requirements
 
-### Requirement: Unabhängiger lokaler Start
+### Requirement: Independent local start
 
-**MUST** – Der Quellstand enthält Anleitung, reproduzierbare Abhängigkeiten, synthetische Beispiele und ein Prüfkommando. Lokale Arbeit erfordert weder Cloudron noch private Konten oder Produktivdaten. Simulierte und echte Interaktionen sind klar unterscheidbar.
+**MUST** – The source state contains instructions, reproducible dependencies, synthetic examples and a check command. Local work requires neither Cloudron nor private accounts or production data. Simulated and real interactions are clearly distinguishable.
 
-#### Scenario: Mitarbeit am 40C3
+#### Scenario: Contributing at 40C3
 
-- **WHEN** eine neue Person der Anleitung auf einem frischen System folgt
-- **THEN** findet sie „Polarlicht“, kann die Beispielkorrektur nachvollziehen und die Prüfungen ohne Kontakt zu echten Heimdiensten ausführen. Für die Abnahme des Gesprächs wird die gesondert freigegebene echte Probe dokumentiert.
+- **WHEN** a new person follows the instructions on a fresh system
+- **THEN** they find “Polarlicht”, can follow the example correction and run the checks without contacting real home services. For acceptance of the conversation, the separately approved real trial is documented.

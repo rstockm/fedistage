@@ -1,31 +1,31 @@
 schema: spec-driven
 
 context: |
-  FediStage macht erlebbar, wie freie Dienste mit vorhandenen Konten zusammenarbeiten.
-  Ein Gespräch je Vortrag, feste Folienzitate mit Vorschau und zugehörigen Antwortzweigen.
-  Likes und Boosts gelten der Präsentation. PeerTube und Pixelfed bleiben Quelle ihrer Medien.
-  Schreibe auf Deutsch; OpenSpec-Überschriften, MUST/SHALL, WHEN/THEN und Bezeichner bleiben englisch.
-  Projektplan: docs/projektplan.md. Entscheidungen: docs/adr/. Nur Accepted ist verbindlich.
-  KISS: Eine Vorführung mit zwei Heimservern entscheidet über den MVP. Sonderfälle erst bei belegtem Bedarf.
-  Zuerst eine kompatible OAuth-Anmeldung und die öffentliche Unterhaltung am Vortragsbeitrag der Person nutzen.
-  Der Heimdienst übernimmt ActivityPub. Keine eigene Zustellung, keine zweite lokale Diskussion.
-  Nutzerwege zuerst als Text prüfen. Die responsive Oberfläche später auf echten Geräten erproben.
-  Durchgehend dunkle Oberfläche, unabhängig vom Systemdesign. Farben der Folien unverändert lassen.
-  Plattformneutrale Service App mit gemeinsamen Paketen, Einstellungen und Startkommandos.
-  Dokumentierte Betriebswege für erfahrene Admins, zunächst Linux und Cloudron. Eigene Instanz per Cloudron CLI.
-  GitHub ist das vollständige Entwicklungsrepo und die gemeinsame Quelle für Erstinstallation und Updates.
-  Jede Instanz arbeitet unabhängig. Lokale Beiträge ohne Docker, Cloudron-Zugang oder Secrets.
-  Publikum liest anonym und reagiert mit bestehender Identität ohne eigene Registrierung bei FediStage.
-  Keine lokalen Passwörter. Anmeldung und freiwillige Schreibfreigabe getrennt behandeln.
-  MVP-Plan: lokale App-Dateien und SQLite. Nur synthetische Testdaten bis zur Betriebsfreigabe.
-  Öffentlicher Pilot und Betriebsabnahme sind separate Schritte.
+  FediStage lets people experience how free services work together with existing accounts.
+  One conversation per talk, fixed slide citations with preview and their associated reply branches.
+  Likes and boosts apply to the presentation. PeerTube and Pixelfed remain the source of their media.
+  Write in English; OpenSpec headings, MUST/SHALL, WHEN/THEN and identifiers stay English.
+  Project plan: docs/projektplan.md. Decisions: docs/adr/. Only Accepted is binding.
+  KISS: A demonstration with two home servers decides on the MVP. Special cases only once a need is proven.
+  First use a compatible OAuth sign-in and the public conversation on the person's talk post.
+  The home service handles ActivityPub. No delivery of our own, no second local discussion.
+  Check user journeys as text first. Try the responsive interface on real devices later.
+  Consistently dark interface, independent of the system theme. Leave slide colors unchanged.
+  Platform-neutral Service App with shared packages, settings and start commands.
+  Documented operating paths for experienced admins, initially Linux and Cloudron. Own instance via Cloudron CLI.
+  GitHub is the complete development repo and the shared source for first installation and updates.
+  Every instance works independently. Local contributions without Docker, Cloudron access or secrets.
+  The audience reads anonymously and reacts with an existing identity without their own registration with FediStage.
+  No local passwords. Treat sign-in and voluntary write approval separately.
+  MVP plan: local app files and SQLite. Only synthetic test data until approval for operation.
+  Public pilot and operational acceptance are separate steps.
 rules:
   proposal:
-    - Beschreibe den Nutzen an einem konkreten Vortrag und grenze Nicht-Ziele ab.
+    - Describe the benefit using a concrete talk and delimit non-goals.
   specs:
-    - Beschreibe beobachtbares Verhalten mit Erfolgsfall und relevanten Fehler- oder Missbrauchsfällen.
+    - Describe observable behavior with the success case and relevant error or abuse cases.
   design:
-    - Verlinke betroffene ADRs. Benenne Rechte, Datenfluss, Ausfallverhalten und Verifikation.
+    - Link affected ADRs. Name permissions, data flow, failure behavior and verification.
   tasks:
-    - Schneide Beiträge so klein, dass sie einzeln überprüfbar sind. Nenne je Aufgabe einen Nachweis.
-    - Trenne lokale Arbeit von ausdrücklich freizugebenden Betriebsaktionen.
+    - Cut contributions so small that they can be checked individually. Name one piece of evidence per task.
+    - Separate local work from operational actions that require explicit approval.

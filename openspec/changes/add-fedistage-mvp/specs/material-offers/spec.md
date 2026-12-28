@@ -1,21 +1,21 @@
-# Ein Link als Materialvorschlag
+# A link as a material suggestion
 
 ## Purpose
 
-Das Publikum kann Aufnahmen und Fotos mit Zustimmung der vortragenden Person verlinken lassen.
+The audience can have recordings and photos linked with the speaker's consent.
 
 ## ADDED Requirements
 
-### Requirement: Privat vorschlagen und bewusst verlinken
+### Requirement: Suggest privately and link deliberately
 
-**MUST** – Eine bestätigte Identität kann einen öffentlichen HTTPS-Link am Vortrag oder an der aktuellen Folie privat vorschlagen. Nur Absender und Vortragende sehen die Anfrage. Ausschließlich ein angenommener Link erscheint öffentlich. Beide Seiten können ihn entfernen. Die Medien bleiben auf ihrem Ursprungsdienst.
+**MUST** – A confirmed identity can privately suggest a public HTTPS link on the talk or on the current slide. Only sender and speaker see the request. Only an accepted link appears publicly. Both sides can remove it. The media stay on their origin service.
 
-#### Scenario: PeerTube ab 12:43
+#### Scenario: PeerTube from 12:43
 
-- **WHEN** Robin den Zeitlink zu v1/17 einfügt und Lea ihn annimmt
-- **THEN** öffnet der Verweis die Aufnahme an der gewünschten Stelle. Der Link bleibt bei v1/17 und der Player lädt beim Lesen keine fremden Medien.
+- **WHEN** Robin pastes the timestamped link on v1/17 and Lea accepts it
+- **THEN** the reference opens the recording at the desired point. The link stays with v1/17 and the player loads no external media while reading.
 
-#### Scenario: Pixelfed anbieten
+#### Scenario: Offer Pixelfed
 
-- **WHEN** Jo einen öffentlichen Pixelfed-Beitrag vorschlägt
-- **THEN** kann Lea den Link annehmen oder ablehnen. Nach Ablehnung oder späterer Rücknahme ist kein Verweis öffentlich. Das Original bleibt unverändert.
+- **WHEN** Jo suggests a public Pixelfed post
+- **THEN** Lea can accept or decline the link. After declining or later taking it back, no reference is public. The original remains unchanged.

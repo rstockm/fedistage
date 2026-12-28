@@ -1,36 +1,36 @@
-# FediStage · Ein Vortrag, viele Dienste, ein Gespräch
+# FediStage · One talk, many services, one conversation
 
-> „Dieser Dienst soll erstmalig zeigen, wie das Fediverse zusammenarbeiten könnte wenn sich alle mal anstrengen würden.“
+> “This service is meant to show for the first time how the Fediverse could work together if everyone made an effort.”
 
-**MVP-Entwurf · 20. Dezember 2026.** Eine selbst betreibbare Alternative zu SlideShare ist unser Beispiel dafür. Wir wollen sehen, wie weit wir mit einem echten Vortrag, vorhandenen Konten und den Schnittstellen der beteiligten Dienste kommen.
+**MVP draft · 20 December 2026.** A self-hostable alternative to SlideShare is our example of this. We want to see how far we get with a real talk, existing accounts and the interfaces of the services involved.
 
-## Wenn das klappt, haben wir einen MVP
+## If this works, we have an MVP
 
-1. **Lea veröffentlicht.** Sie gibt einmal ihr Fediverse-Konto an, bestätigt es beim eigenen Dienst und lädt ihre Folien hoch. Sie prüft die private Vorschau und gibt den Vortrag frei.
-2. **Sam sieht Folie 17.** Lea kündigt den Vortrag mit ihrem Konto an und teilt die ausgewählte Folie als Bild darunter. Sam sieht das Bild in der eigenen App. Der Link öffnet die Folie ohne Anmeldung.
-3. **Beide reden miteinander.** Sam fragt unter dem Bild. Lea antwortet im Player. Sam antwortet aus der eigenen App zurück. Beide sehen, wer wem geantwortet hat. Ein Like oder Boost im Player gilt immer dem Vortrag. Niemand braucht zum Reagieren ein neues Konto.
-4. **Das Publikum ergänzt den Vortrag.** Robin bietet den PeerTube-Link ab 12:43 an, Jo einen Pixelfed-Beitrag. Lea entscheidet je Link. Die Medien bleiben bei ihren Diensten.
-5. **Das Zitat bleibt richtig.** Lea fügt eine Folie ein. Die Suche findet „Polarlicht“ jetzt auf v2/18. Der alte Link, das Bild und das Gespräch bleiben auf v1/17.
+1. **Lea publishes.** She enters her Fediverse account once, confirms it with her own service and uploads her slides. She checks the private preview and releases the talk.
+2. **Sam sees slide 17.** Lea announces the talk from her account and shares the selected slide as an image below it. Sam sees the image in their own app. The link opens the slide without signing in.
+3. **The two talk to each other.** Sam asks a question below the image. Lea replies in the player. Sam replies back from their own app. Both see who replied to whom. A like or boost in the player always applies to the talk. Nobody needs a new account to react.
+4. **The audience adds to the talk.** Robin offers the PeerTube link from 12:43, Jo a Pixelfed post. Lea decides for each link. The media stay with their services.
+5. **The citation stays correct.** Lea inserts a slide. Search now finds “Polarlicht” on v2/18. The old link, the image and the conversation stay on v1/17.
 
-[Die Geschichte im Detail](ux/fediverse.md) · [Erster Upload](ux/erstes-hochladen.md) · [Abnahme](../specs/fedistage-mvp/SPEC.md) · [Arbeitsliste](../openspec/changes/add-fedistage-mvp/tasks.md)
+[The story in detail](ux/fediverse.md) · [First upload](ux/erstes-hochladen.md) · [Acceptance](../specs/fedistage-mvp/SPEC.md) · [Task list](../openspec/changes/add-fedistage-mvp/tasks.md)
 
-## Wie wir klein anfangen
+## How we start small
 
-**Zuerst Schritt 3 prüfen.** Ein Testbeitrag, ein Folienbild und zwei unabhängige Heimserver genügen. Ein vorhandener Mastodon-Server kann den öffentlichen Gesprächsbaum liefern. Wir gleichen den Verlauf im Player mit den Originalen ab. Erst wenn dabei ein wesentlicher Beitrag fehlt, untersuchen wir, was dem vorhandenen Weg fehlt. [Befunde und Grenzen](fediverse-praxis.md) · [Vorschlag zum Gespräch](adr/0010-gespraech.md)
+**Check step 3 first.** One test post, one slide image and two independent home servers are enough. An existing Mastodon server can provide the public conversation tree. We compare the thread in the player with the originals. Only if an essential post is missing do we investigate what the existing path lacks. [Findings and limits](fediverse-praxis.md) · [Proposal on the conversation](adr/0010-gespraech.md)
 
-**Dann die Folien anschließen.** Ein gemeinsamer Weg für PDF, PPTX und ODP, angefangen mit PDF. Eine dunkle, responsive Oberfläche auf Deutsch und Englisch, mehrere Vorträge je Profil, Volltextsuche, feste Links und eine eigene Bildvorschau je Folie. Dateien bleiben bei der App. Für ein Materialangebot genügt ein Link.
+**Then attach the slides.** One common path for PDF, PPTX and ODP, starting with PDF. A dark, responsive interface in German and English, several talks per profile, full-text search, permanent links and a separate image preview for each slide. Files stay with the app. A link is enough to offer material.
 
-**Ein Anmeldeweg zuerst.** Wir erproben OAuth mit vorhandener Sitzung auf einem kompatiblen Dienst, zuerst Mastodon. Friendica, Pixelfed und PeerTube bleiben weitere Prüfziele. Für Fotos und Aufzeichnungen genügt schon der öffentliche Beitragslink. Ein neues Anmeldeverfahren führen wir erst bei einer beobachteten Lücke ein.
+**One sign-in path first.** We try out OAuth with an existing session on a compatible service, Mastodon first. Friendica, Pixelfed and PeerTube remain further test targets. For photos and recordings, the public post link is already enough. We introduce a new sign-in method only when a gap has been observed.
 
-## Was warten kann
+## What can wait
 
-| Wann | Umfang |
+| When | Scope |
 |---|---|
-| Vor dem öffentlichen Pilot | Lizenzpflichten, Datenschutz, Moderation, Löschung, sichere Importumgebung, Sicherung und Wiederherstellung sowie Installation und Update auf Linux und Cloudron prüfen. Eigene Instanz per Cloudron CLI auf `https://fedistage.wolkenbar.de`, nur mit Auftrag. |
-| Bei echtem Bedarf | Weitere Anmeldeverfahren, eigene ActivityPub-Zustellung, detaillierte Statistik, ZIP-Export, automatische Medienprüfung, Mehrfachangebote, Speicherkontingente und besondere Bediengesten. |
+| Before the public pilot | Check license obligations, privacy, moderation, deletion, a secure import environment, backup and restore, and installation and update on Linux and Cloudron. Own instance via Cloudron CLI at `https://fedistage.wolkenbar.de`, only on request. |
+| When actually needed | Further sign-in methods, own ActivityPub delivery, detailed statistics, ZIP export, automatic media checks, multiple offers, storage quotas and special gestures. |
 
-Der MVP ist eine kontrollierte Vorführung. Private Entwürfe, sichere Anmeldung, isolierter Import, bewusste Freigabe und Schutz privater Nachrichten gelten von Anfang an. Für den 40C3 verwenden wir erfundene Inhalte. Externe Proben brauchen freigegebene Testkonten und Ziele. Eine Simulation wird als solche gekennzeichnet.
+The MVP is a controlled demonstration. Private drafts, secure sign-in, isolated import, deliberate release and protection of private messages apply from the start. For 40C3 we use invented content. External trials need approved test accounts and targets. A simulation is labelled as such.
 
-## Entscheidungen
+## Decisions
 
-[ADR-0001](adr/0001-verteilung.md) ist angenommen: eine gemeinsame GitHub-Quelle für unabhängige Installationen und Updates. Alle technischen ADRs sind Vorschläge. Der [technische Entwurf](../openspec/changes/add-fedistage-mvp/design.md) beschreibt den MVP. Die [Betriebsunterlagen](betrieb.md) und die [weiteren Ansichten](ux/README.md) dienen dem späteren Ausbau. Das [Klickmodell](ux/index.html) bleibt ein früherer Entwurf. Weitere Visuals warten bis nach der Textprobe.
+[ADR-0001](adr/0001-verteilung.md) is accepted: one shared GitHub source for independent installations and updates. All technical ADRs are proposals. The [technical design](../openspec/changes/add-fedistage-mvp/design.md) describes the MVP. The [operations documents](betrieb.md) and the [further views](ux/README.md) serve later expansion. The [click model](ux/index.html) remains an earlier draft. Further visuals wait until after the text trial.

@@ -1,4 +1,4 @@
-/* FediStage, Theme "Graphit". Regeln und Begründungen: docs/styleguide.md.
+/* FediStage, theme "Graphit". Rules and rationale: docs/styleguide.md.
    Farben, Radien, Schatten und Schriften nur über die Variablen in :root verwenden. */
 
 @font-face {
@@ -15,13 +15,13 @@
 }
 
 :root {
-  /* Flächen, von versenkt nach angehoben */
+  /* Surfaces, from recessed to raised */
   --well: #08080a;
   --base: #17181b;
   --raised: #202125;
   --control: #2a2b30;
   --control-hover: #34353b;
-  /* Text und Signale */
+  /* Text and signals */
   --ink: #ececee;
   --muted: #a3a5ad;
   --on-light: #131316;
@@ -42,7 +42,7 @@
   --r-xl: 16px;
   --r-stage: 18px;
   --r-full: 999px;
-  /* Licht und Schatten */
+  /* Light and shadow */
   --edge: inset 0 1px 0 #ffffff12;
   --lift: var(--edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000b3;
   --sink: inset 0 2px 6px #00000066;
@@ -51,7 +51,7 @@
   --font-body: Inter, Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-display: "Inter Tight", var(--font-body);
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  /* Maße */
+  /* Dimensions */
   --width: 1120px;
   --gap: clamp(12px, 3.5vw, 36px);
   color-scheme: dark;
@@ -83,7 +83,7 @@ a:hover { text-decoration: underline; text-underline-offset: .22em }
 .narrow { max-width: 720px; margin-inline: auto }
 .narrow.wide { max-width: 860px }
 
-/* Rahmen der Seite */
+/* Page frame */
 header.site { background: var(--well); border-bottom: 1px solid var(--line) }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 10px }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font: 800 1.2rem var(--font-display); letter-spacing: -.03em }
@@ -93,7 +93,7 @@ header.site { background: var(--well); border-bottom: 1px solid var(--line) }
 .account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 .search > .btn { margin: 0 }
 
-/* Konto: rundes Bild, darunter Initialen; Hover zeigt das Konto, Klick öffnet das Menü */
+/* Account: round picture, initials as fallback; hover shows the account, click opens the menu */
 .usermenu { position: relative; border: 0 }
 .usermenu summary { display: block; padding: 0; border-radius: var(--r-full); list-style: none; color: var(--ink) }
 .usermenu summary::-webkit-details-marker { display: none }
@@ -115,7 +115,7 @@ footer.site { display: flex; flex-wrap: wrap; justify-content: space-between; al
 .legal a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px }
 .language { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 
-/* Knöpfe: hell = Hauptaktion, .light = alles andere, .warn = unwiderruflich */
+/* Buttons: bright = primary action, .light = everything else, .warn = irreversible */
 .btn, button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; min-width: 44px; padding: 9px 18px; border-radius: var(--r-m);
@@ -130,7 +130,7 @@ footer.site { display: flex; flex-wrap: wrap; justify-content: space-between; al
 .btn[aria-pressed="true"], .btn[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink) }
 form > .btn, form > button { margin-top: 10px }
 
-/* Formulare: versenkt, mit deutlichem Rand */
+/* Forms: recessed, with a clear border */
 label { display: block; margin: 14px 0 6px; font-size: .84rem; font-weight: 600; color: var(--muted) }
 input, textarea, select {
   width: 100%; min-height: 44px; margin-bottom: 4px; padding: 10px 12px;
@@ -144,7 +144,7 @@ label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; c
 label.check input { flex: none; width: 22px; min-height: 22px; height: 22px; margin: 0; accent-color: var(--accent); box-shadow: none }
 progress { width: 100%; accent-color: var(--accent) }
 
-/* Karten und Hinweise */
+/* Cards and notices */
 .card { background: var(--raised); border-radius: var(--r-xl); padding: clamp(16px, 3vw, 26px); margin-block: 18px; box-shadow: var(--lift) }
 .card > h2:first-child { margin-bottom: 10px }
 .kicker { color: var(--muted); font: 600 .7rem/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase }
@@ -168,7 +168,7 @@ summary { padding-block: 10px; color: var(--accent); font-weight: 550; cursor: p
 details { border-top: 1px solid var(--line) }
 .danger-zone summary { color: var(--danger) }
 
-/* Bühne: Folie, Fortschritt und Blättern als ein versenktes Element */
+/* Stage: slide, progress and paging as one recessed element */
 .theater { margin-top: 18px; background: var(--well); border-radius: var(--r-stage); padding: clamp(6px, 1.4vw, 12px); box-shadow: var(--stage-shadow) }
 .stage { touch-action: pan-y pinch-zoom }
 .stage img { display: block; width: 100%; height: auto; max-height: 76vh; object-fit: contain; border-radius: var(--r-s) }
@@ -184,7 +184,7 @@ details { border-top: 1px solid var(--line) }
 .reactbar, .toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px }
 .reactbar > span { color: var(--muted); font-size: .86rem }
 
-/* Player: Gespräch links, Angaben rechts */
+/* Player: conversation left, details right */
 .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr); gap: 0 22px; align-items: start }
 .side { grid-column: 2; grid-row: 1 }
 .discussion { grid-column: 1; grid-row: 1 }
@@ -195,7 +195,7 @@ details { border-top: 1px solid var(--line) }
 .links > li { padding-block: 12px; border-top: 1px solid var(--line) }
 .links > li:first-child { border-top: 0 }
 
-/* Gespräch */
+/* Conversation */
 .counts { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: .88rem }
 .counts b { color: var(--ink) }
 .post { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 14px 0 6px; border-top: 1px solid var(--line) }
@@ -219,14 +219,14 @@ details { border-top: 1px solid var(--line) }
 .answer { display: inline-flex; align-items: center; min-height: 44px; font-size: .86rem }
 .replyform { margin-top: 12px; border-top: 1px solid var(--line) }
 
-/* Galerie: die Karte ist der Listeneintrag */
+/* Gallery: the card is the list item */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px }
 .grid > li { padding: 8px 8px 4px; border-radius: var(--r-xl); background: var(--raised); box-shadow: var(--lift) }
 .grid > li:hover { background: var(--control) }
 .grid .owner-link { padding-inline: 8px; font-size: .84rem }
 .deck { display: block; color: var(--ink) }
 .deck:hover { text-decoration: none }
-/* 16:9 schneidet die dunklen Ränder der Linkkarte (1200 × 630) ab. */
+/* 16:9 crops the dark edges of the link card (1200 × 630). */
 .deck img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-s); background: var(--well) }
 .deck strong { display: block; margin: 12px 8px 0; font: 650 1.02rem/1.32 var(--font-display) }
 .hit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start }
@@ -247,5 +247,5 @@ details { border-top: 1px solid var(--line) }
 @media (prefers-reduced-motion: no-preference) {
   .btn, button, .grid > li { transition: background-color .18s ease, border-color .18s ease }
 }
-/* Einzeln stehende Links in Karten und Listen behalten die volle Trefferfläche. */
+/* Standalone links in cards and lists keep the full hit area. */
 h2 > a, .links > li > p:not(.kicker) > a, .hit p > a, .narrow > p > a { display: inline-flex; align-items: center; min-height: 44px }

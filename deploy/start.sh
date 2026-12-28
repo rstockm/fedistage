@@ -1,5 +1,5 @@
 #!/bin/bash
-# Verzeichnisse vorbereiten (als root), dann migrieren und Web und Import unprivilegiert starten.
+# Prepare directories (as root), then migrate and start web and import unprivileged.
 set -eu
 
 mkdir -p /app/data /run/fedistage/tokens

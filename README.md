@@ -1,104 +1,104 @@
 # FediStage
 
-**Ein Vortrag, viele Dienste, ein Gespräch.**
+**One talk, many services, one conversation.**
 
-> „Dieser Dienst soll erstmalig zeigen, wie das Fediverse zusammenarbeiten könnte wenn sich alle mal anstrengen würden.“
+> "This service is meant to show for the first time how the Fediverse could work together if everyone really made an effort."
 
-Du fragst auf Mastodon nach einer Folie. Die Vortragende antwortet direkt neben der Folie und zeigt dir die passende Stelle auf PeerTube. Jemand aus dem Publikum bietet Fotos von Pixelfed an. Alle behalten ihre Konten und die Kontrolle über ihre Beiträge.
+You ask about a slide on Mastodon. The speaker answers right next to the slide and points you to the matching moment on PeerTube. Someone in the audience offers photos from Pixelfed. Everyone keeps their account and control over their posts.
 
-Der Vortrag bringt diese freien Dienste zusammen. Jede Community soll FediStage selbst betreiben können. Lesen, Suchen und Zitieren bleiben anonym möglich.
+The talk brings these free services together. Every community should be able to run FediStage itself. Reading, searching and quoting stay possible anonymously.
 
-**Stand: MVP als Testinstanz auf <https://fedistage.wolkenbar.de>.** Noch kein Release.
+**Status: MVP as a test instance at <https://fedistage.wolkenbar.de>.** No release yet.
 
-![Player mit Folie 17 aus dem Demo-Vortrag und dem Gespräch aus dem Fediverse](docs/screenshots/player-desktop.png)
+![Player showing slide 17 of the demo talk and the conversation from the Fediverse](docs/screenshots/player-desktop.png)
 
-## Was der MVP kann
+## What the MVP can do
 
-| Funktion | Was das ermöglicht |
+| Feature | What it enables |
 |---|---|
-| Vorhandenes Fediverse-Konto (Mastodon-API) | Ein Kontofeld, keine eigenen Passwörter. Schreibrechte erst bei der ersten Aktion; angemeldet bis zur Abmeldung. |
-| PDF, PPTX und ODP | Isoliert aufbereiten, privat prüfen, dann veröffentlichen. Ausgeblendete Folien und Notizen bleiben draußen. |
-| Volltextsuche und feste Links | Jede Folie hat eine Adresse mit Bildkarte. Alte Links zeigen auch nach einer Korrektur dieselbe Folie. |
-| Gespräch je Vortrag | Ankündigen, Folie als Bild posten, aus der eigenen App oder im Player antworten. Likes und Boosts auch je Kommentar. |
-| Material | PeerTube- oder Pixelfed-Link vorschlagen; sichtbar erst nach Zustimmung. |
-| Oberfläche | Dunkel, für Telefon und Desktop, Deutsch und Englisch. Lesen ohne Anmeldung. |
+| Existing Fediverse account (Mastodon API) | One account field, no passwords of our own. Write access only from the first action on; signed in until you log out. |
+| PDF, PPTX and ODP | Processed in isolation, checked privately, then published. Hidden slides and notes stay out. |
+| Full-text search and permalinks | Every slide has an address with an image card. Old links keep showing the same slide after a correction. |
+| One conversation per talk | Announce, post a slide as an image, reply from your own app or in the player. Likes and boosts per comment too. |
+| Material | Suggest a PeerTube or Pixelfed link; visible only after approval. |
+| Interface | Dark, for phone and desktop, German and English. Reading without signing in. |
 
-## Ausprobieren
+## Try it
 
-Voraussetzungen (Linux): `uv`, LibreOffice Impress, poppler-utils, bubblewrap mit User-Namespaces, `prlimit`, gettext. Details in [docs/entwicklung.md](docs/entwicklung.md).
+Prerequisites (Linux): `uv`, LibreOffice Impress, poppler-utils, bubblewrap with user namespaces, `prlimit`, gettext. Details in [docs/entwicklung.md](docs/entwicklung.md).
 
 ```sh
 git clone https://github.com/rstockm/fedistage.git && cd fedistage
-make demo   # richtet alles ein und lädt den Demo-Vortrag
+make demo   # sets everything up and loads the demo talk
 make dev    # http://localhost:8000
 ```
 
-Lesen und Suchen (etwa nach *Polarlicht*) gehen sofort. Die vollständige Anmeldung mit echten Konten ist noch nicht erprobt, und Beiträge von einer lokalen Instanz enthielten Links, die nur auf diesem Rechner funktionieren. `make smoke` spielt die ganze Geschichte mit simulierten Gegenstellen durch. Die Demo-Dateien liegen in [demo/](demo/).
+Reading and searching (for example for *Polarlicht*) work right away. The full sign-in with real accounts is not yet proven, and posts from a local instance would contain links that only work on your machine. `make smoke` plays through the whole story with simulated counterparts. The demo files are in [demo/](demo/).
 
 ```sh
-make check        # Format, Lint, Django-Prüfungen, Tests
-make smoke        # Browser-Durchlauf (braucht Chromium)
-make screenshots  # erneuert die Bilder dieser README
+make check        # format, lint, Django checks, tests
+make smoke        # browser run (needs Chromium)
+make screenshots  # renews the images in this README
 ```
 
-## Die Ansichten
+## The views
 
-Gestaltung nach dem [Styleguide „Graphit“](docs/styleguide.md). Alle Bilder stammen aus `make screenshots` (Stand 28. Dezember 2026): echte App, Demo-Vortrag, **erfundene Konten auf simulierten Servern**.
+Designed after the ["Graphit" style guide](docs/styleguide.md). All images come from `make screenshots` (as of 28 December 2026, German interface): real app, demo talk, **invented accounts on simulated servers**.
 
-| Start | Suche | Profil |
+| Home | Search | Profile |
 |---|---|---|
-| ![Startseite mit veröffentlichten Vorträgen](docs/screenshots/start-desktop.png) | ![Suchtreffer für Polarlicht auf Folie 18 der neuen Fassung](docs/screenshots/suche-desktop.png) | ![Öffentliches Profil der Vortragenden](docs/screenshots/profil-desktop.png) |
+| ![Home page with published talks](docs/screenshots/start-desktop.png) | ![Search results for Polarlicht on slide 18 of the new version](docs/screenshots/suche-desktop.png) | ![Public profile of the speaker](docs/screenshots/profil-desktop.png) |
 
-| Anmelden | Hochladen | Private Vorschau |
+| Sign in | Upload | Private preview |
 |---|---|---|
-| ![Anmeldung mit einem Fediverse-Kontofeld](docs/screenshots/anmelden-desktop.png) | ![Upload-Formular für PDF, PPTX und ODP](docs/screenshots/hochladen-desktop.png) | ![Private Vorschau mit Lesetext und Alternativtext je Folie](docs/screenshots/vorschau-desktop.png) |
+| ![Sign-in with one Fediverse account field](docs/screenshots/anmelden-desktop.png) | ![Upload form for PDF, PPTX and ODP](docs/screenshots/hochladen-desktop.png) | ![Private preview with reading text and alt text per slide](docs/screenshots/vorschau-desktop.png) |
 
-| Meine Vorträge | Verwalten |
+| My talks | Manage |
 |---|---|
-| ![Eigene Vorträge und offene Materialvorschläge](docs/screenshots/meine-desktop.png) | ![Vortrag verwalten: neue Fassung, Ankündigung, Rückzug](docs/screenshots/verwalten-desktop.png) |
+| ![Own talks and open material suggestions](docs/screenshots/meine-desktop.png) | ![Managing a talk: new version, announcement, withdrawal](docs/screenshots/verwalten-desktop.png) |
 
 <details>
-<summary>Mobilansichten</summary>
+<summary>Mobile views</summary>
 
-| Player | Verwalten | Suche |
+| Player | Manage | Search |
 |---|---|---|
-| ![Player am Telefon](docs/screenshots/player-mobil.png) | ![Verwaltung am Telefon](docs/screenshots/verwalten-mobil.png) | ![Suche am Telefon](docs/screenshots/suche-mobil.png) |
+| ![Player on a phone](docs/screenshots/player-mobil.png) | ![Management on a phone](docs/screenshots/verwalten-mobil.png) | ![Search on a phone](docs/screenshots/suche-mobil.png) |
 
-| Start | Profil | Anmelden |
+| Home | Profile | Sign in |
 |---|---|---|
-| ![Startseite am Telefon](docs/screenshots/start-mobil.png) | ![Profil am Telefon](docs/screenshots/profil-mobil.png) | ![Anmeldung am Telefon](docs/screenshots/anmelden-mobil.png) |
+| ![Home page on a phone](docs/screenshots/start-mobil.png) | ![Profile on a phone](docs/screenshots/profil-mobil.png) | ![Sign-in on a phone](docs/screenshots/anmelden-mobil.png) |
 
-| Hochladen | Vorschau | Meine Vorträge |
+| Upload | Preview | My talks |
 |---|---|---|
-| ![Upload am Telefon](docs/screenshots/hochladen-mobil.png) | ![Private Vorschau am Telefon](docs/screenshots/vorschau-mobil.png) | ![Eigene Vorträge am Telefon](docs/screenshots/meine-mobil.png) |
+| ![Upload on a phone](docs/screenshots/hochladen-mobil.png) | ![Private preview on a phone](docs/screenshots/vorschau-mobil.png) | ![Own talks on a phone](docs/screenshots/meine-mobil.png) |
 
 </details>
 
-## Grenzen
+## Limits
 
-- Erprobt ist ein Anmeldeweg (Mastodon-API). Ein [echter Lauf über drei Server](docs/proben/gespraech.md) war erfolgreich; die Zustimmungsseite im Browser bei echten Diensten ist noch nicht erprobt. Friendica, Pixelfed und PeerTube sind als Anmeldedienste ungeprüft.
-- Der Heimdienst entscheidet mit, welche Antworten sichtbar sind.
-- Noch nicht für öffentlichen Betrieb: keine Moderation, Löschfristen oder Datenschutzseiten, keine Wiederherstellungsprobe, Auf Cloudron läuft der Import mit der schwächeren Landlock-Sandbox ([ADR-0004](docs/adr/0004-dokumentimport.md)).
-- Wischen ist noch nicht auf echten Telefonen getestet.
+- One sign-in method is proven (Mastodon API). A [real run across three servers](docs/proben/gespraech.md) succeeded; the consent page in the browser on real services is not yet proven. Friendica, Pixelfed and PeerTube are untested as sign-in services.
+- Your home service has a say in which replies are visible.
+- Not ready for public operation: no moderation, retention periods or privacy pages, no restore test. On Cloudron the import runs with the weaker Landlock sandbox ([ADR-0004](docs/adr/0004-dokumentimport.md)).
+- Swiping has not been tested on real phones yet.
 
-## Mehr lesen
+## Read more
 
-- [Die Vorführung und sechs Nutzerwege](docs/ux/fediverse.md) · [Was Cards und Schnittstellen leisten](docs/fediverse-praxis.md)
-- [Mitmachen / Contribute](CONTRIBUTING.md) · [Projektplan](docs/projektplan.md) · [OpenSpec](openspec/changes/add-fedistage-mvp/proposal.md) · [Abnahme](specs/fedistage-mvp/SPEC.md) · [ADRs](docs/adr/)
-- [Inventar](docs/sbom-system.md) · [Vergleich mit Cosmoslide und SlideFed](docs/vergleich-slidefed-cosmoslide.md)
-- Betrieb (Entwurf): [gemeinsam](docs/betrieb.md) · [Linux](docs/linux.md) · [Cloudron](docs/cloudron.md)
-- Früher Entwurf mit Beispieldaten: [Klickmodell](docs/ux/index.html) und [Ansichten](docs/ux/README.md)
+- [The demonstration and six user journeys](docs/ux/fediverse.md) · [What cards and APIs can do](docs/fediverse-praxis.md)
+- [Contributing](CONTRIBUTING.md) · [Project plan](docs/projektplan.md) · [OpenSpec](openspec/changes/add-fedistage-mvp/proposal.md) · [Acceptance](specs/fedistage-mvp/SPEC.md) · [ADRs](docs/adr/)
+- [Inventory](docs/sbom-system.md) · [Comparison with Cosmoslide and SlideFed](docs/vergleich-slidefed-cosmoslide.md)
+- Operations (draft): [common](docs/betrieb.md) · [Linux](docs/linux.md) · [Cloudron](docs/cloudron.md)
+- Early draft with sample data: [click model](docs/ux/index.html) and [views](docs/ux/README.md)
 
-## Historisches Pitchmaterial zur Namenswahl
+## Historical pitch material on the choice of name
 
-[![Pitchmaterial: links drei Folien zu OneSlideBack mit Diaprojektor, rechts drei Folien zu FediStage mit Scheinwerfer und Raumstation](40C3/Vorschau.jpg)](40C3/40C3-Name-Vote.pdf)
+[![Pitch material: on the left three slides about OneSlideBack with a slide projector, on the right three slides about FediStage with a spotlight and space station](40C3/Vorschau.jpg)](40C3/40C3-Name-Vote.pdf)
 
-[Vorführ-PDF](40C3/40C3-Name-Vote.pdf) · [PowerPoint mit Notizen](40C3/40C3-Name-Vote.pptx) · [Sprechzettel](40C3/40C3-Sprechzettel.pdf)
+[Presentation PDF](40C3/40C3-Name-Vote.pdf) · [PowerPoint with notes](40C3/40C3-Name-Vote.pptx) · [Speaker sheet](40C3/40C3-Sprechzettel.pdf) (all in German)
 
-Das Bild zeigt die beiden Markenideen.
+The image shows the two brand ideas.
 
-## Mitmachen und Lizenz
+## Contributing and license
 
-Wie mehrere Menschen und ihre Agenten parallel arbeiten, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Sicherheitslücken bitte nach [SECURITY.md](SECURITY.md) melden.
+How several people and their agents work in parallel is described in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues as described in [SECURITY.md](SECURITY.md).
 
-Copyright © 2026 Ralf Stockmann und Mitwirkende. FediStage steht unter der [GNU Affero General Public License 3.0 oder neuer](LICENSE). Fremdkomponenten behalten ihre eigenen Lizenzen, siehe [Inventar](docs/sbom-system.md). Zum Pitchmaterial gibt es eine eigene [Stückliste](40C3/Material/Folien.cdx.xml) und die [Lizenz der dort verwendeten Schrift](40C3/Material/Liberation-OFL.txt).
+Copyright © 2026 Ralf Stockmann and contributors. FediStage is licensed under the [GNU Affero General Public License 3.0 or later](LICENSE). Third-party components keep their own licenses, see the [inventory](docs/sbom-system.md). The pitch material has its own [bill of materials](40C3/Material/Folien.cdx.xml) and the [license of the font used there](40C3/Material/Liberation-OFL.txt).
