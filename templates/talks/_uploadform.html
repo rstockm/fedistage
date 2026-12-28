@@ -1,5 +1,5 @@
 {% load i18n %}
-<form method="post" action="{{ action }}" enctype="multipart/form-data">
+<form method="post" action="{{ action }}" enctype="multipart/form-data" data-upload>
   {% csrf_token %}
   <label for="file">{% trans "Datei (PDF, PPTX oder ODP, bis 100 MiB)" %}</label>
   <input id="file" type="file" name="file" accept=".pdf,.pptx,.odp" required>
@@ -11,5 +11,10 @@
     <option value="en"{% if language == "en" %} selected{% endif %}>English</option>
   </select>
   <p class="hint">{% trans "Lass diesen Tab während der Übertragung offen. Die Vorschau sieht nur, wer den Vortrag verwaltet." %}</p>
+  <div data-upload-progress hidden>
+    <progress aria-label="{% trans 'Übertragung' %}"></progress>
+    <p class="hint" data-upload-text data-saving="{% trans 'Datei wird gesichert …' %}"></p>
+  </div>
+  <p class="notice" role="alert" data-upload-error="{% trans 'Die Übertragung ist fehlgeschlagen. Bitte versuche es noch einmal.' %}" hidden></p>
   <button class="btn" type="submit">{% trans "Private Vorschau erstellen" %}</button>
 </form>

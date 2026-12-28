@@ -447,7 +447,20 @@ msgstr ""
 "Keep this tab open while uploading. Only the person managing the talk can "
 "see the preview."
 
-#: templates/talks/_uploadform.html:14
+#: templates/talks/_uploadform.html:15
+msgid "Übertragung"
+msgstr "Upload"
+
+#: templates/talks/_uploadform.html:16
+msgid "Datei wird gesichert …"
+msgstr "Saving the file …"
+
+#: templates/talks/_uploadform.html:18
+msgid ""
+"Die Übertragung ist fehlgeschlagen. Bitte versuche es noch einmal."
+msgstr "The upload failed. Please try again."
+
+#: templates/talks/_uploadform.html:19
 msgid "Private Vorschau erstellen"
 msgstr "Create private preview"
 
@@ -481,6 +494,10 @@ msgid "Verarbeitung"
 msgstr "Processing"
 
 #: templates/talks/draft.html:13
+msgid "{done} von {total} Folien"
+msgstr "{done} of {total} slides"
+
+#: templates/talks/draft.html:14
 msgid "Datei gesichert. Die Folien werden verarbeitet."
 msgstr "File saved. The slides are being processed."
 

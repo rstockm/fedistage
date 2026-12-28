@@ -81,22 +81,81 @@ if (conversation) {
     });
 }
 
+const percent = (done, total) =>
+  (done / total).toLocaleString(document.documentElement.lang, { style: "percent" });
+
+// Upload with progress; without JavaScript the form is submitted as usual.
+for (const form of document.querySelectorAll("form[data-upload]")) {
+  const box = form.querySelector("[data-upload-progress]");
+  const bar = box.querySelector("progress");
+  const text = box.querySelector("[data-upload-text]");
+  const error = form.querySelector("[data-upload-error]");
+  const button = form.querySelector("button[type=submit]");
+  const show = (active) => {
+    box.hidden = !active;
+    button.disabled = active;
+    bar.removeAttribute("value");
+    text.textContent = "";
+  };
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const request = new XMLHttpRequest();
+    const fail = (message) => {
+      show(false);
+      error.textContent = message || error.dataset.uploadError;
+      error.hidden = false;
+    };
+    request.upload.addEventListener("progress", ({ lengthComputable, loaded, total }) => {
+      if (!lengthComputable) return;
+      bar.value = loaded / total;
+      text.textContent = percent(loaded, total);
+    });
+    request.upload.addEventListener("load", () => {
+      bar.removeAttribute("value");
+      text.textContent = text.dataset.saving;
+    });
+    request.addEventListener("load", () => {
+      const answer = request.response; // null if it is not JSON, e.g. an error page
+      if (answer?.next) window.location.assign(answer.next);
+      else fail(answer?.error);
+    });
+    request.addEventListener("error", () => fail());
+    request.open("POST", form.action);
+    request.responseType = "json";
+    request.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+    error.hidden = true;
+    show(true);
+    request.send(new FormData(form));
+  });
+  // Coming back with the browser's back button restores the page as it was left.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) show(false);
+  });
+}
+
 const poll = document.querySelector("[data-poll]");
 if (poll) {
+  const bar = poll.querySelector("progress");
+  const text = poll.querySelector("[data-poll-text]");
   const check = async () => {
     try {
       const response = await fetch(poll.dataset.poll);
-      const { state } = await response.json();
+      const { state, done, total } = await response.json();
       if (state !== "queued" && state !== "processing") {
         window.location.reload();
         return;
       }
+      if (total) {
+        bar.value = done / total;
+        const count = text.dataset.pollText.replace("{done}", done).replace("{total}", total);
+        text.textContent = `${count} · ${percent(done, total)}`;
+      }
     } catch {
       // Try again; the manual refresh link stays available.
     }
-    window.setTimeout(check, 2500);
+    window.setTimeout(check, 1000);
   };
-  window.setTimeout(check, 2500);
+  check();
 }
 
 // Account menu: close on Escape and on a click elsewhere.

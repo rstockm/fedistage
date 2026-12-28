@@ -66,6 +66,7 @@ def test_demo_files(talk, source_name, count, polar):
     assert (version.state, version.error) == (Version.State.READY, "")
     assert [slide.position for slide in version.slides.all()] == list(range(1, count + 1))
     assert polar_pages(version) == [polar]
+    assert storage.import_progress(version) == (count, count)
     assert {slide.alt_text for slide in version.slides.all()} == {""}
     with Image.open(storage.image_path(version, polar)) as image:
         assert image.width == 1600 and abs(image.height - 900) <= 1  # PPTX rounds the page size
