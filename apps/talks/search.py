@@ -1,8 +1,11 @@
 """SQLite FTS5 index over the slides of current, published versions."""
 
 import re
+import unicodedata
 
 from django.db import connection
+
+MAX_TERMS = 200  # indexed words added per search word; keeps one-letter searches fast
 
 
 def remove_talk(talk_id) -> None:
@@ -28,15 +31,34 @@ def index_version(version) -> None:
         )
 
 
+def _fold(word: str) -> str:
+    """Fold like the tokenizer of the index: lower case, no diacritics."""
+    letters = unicodedata.normalize("NFD", word.lower())
+    return unicodedata.normalize("NFC", "".join(c for c in letters if not unicodedata.combining(c)))
+
+
 def search(query: str, limit: int = 50) -> list[int]:
-    """Return slide primary keys matching all words (prefix match)."""
+    """Return slide primary keys matching all words, each also as part of a longer word."""
     words = re.findall(r"\w+", query)[:10]
     if not words:
         return []
-    match = " ".join(f'"{word}"*' for word in words)
+    groups = []
     with connection.cursor() as cursor:
+        # The vocabulary is a view on the index, local to this connection; it stores nothing.
+        cursor.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS temp.slide_terms USING fts5vocab('main', 'slide_fts', 'row')"
+        )
+        for word in words:
+            # FTS5 finds word beginnings itself; look up the words that contain it further in.
+            cursor.execute(
+                "SELECT term FROM temp.slide_terms WHERE instr(term, %s) > 1 "
+                "ORDER BY length(term), term LIMIT %s",
+                [_fold(word), MAX_TERMS],
+            )
+            terms = [f'"{word}"*', *(f'"{term}"' for (term,) in cursor.fetchall())]
+            groups.append(f"({' OR '.join(terms)})")
         cursor.execute(
             "SELECT slide_id FROM slide_fts WHERE slide_fts MATCH %s ORDER BY rank LIMIT %s",
-            [match, limit],
+            [" AND ".join(groups), limit],
         )
         return [row[0] for row in cursor.fetchall()]

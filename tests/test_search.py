@@ -53,6 +53,42 @@ def test_prefix_search_finds_slide(talk, make_version):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("query", "positions"),
+    [
+        ("licht", {2, 3}),  # end of a word, and inside "Nordlichter"
+        ("olarlich", {2}),
+        ("BÄR", {1}),
+        ("bar", {1}),
+        ("ki", {4, 5}),  # two letters: whole word and end of a word
+        ("licht leucht", {2}),  # all words must match
+        ("licht eis", set()),
+        ("AND", set()),  # operators are plain words
+    ],
+)
+def test_finds_parts_of_words(talk, make_version, query, positions):
+    texts = ["Eisbär", "Polarlicht leuchtet", "Nordlichter", "KI im Alltag", "GenKI"]
+    version = make_version(texts)
+    publishing.publish(version)
+
+    hits = search.search(query)
+
+    assert {version.slides.get(pk=pk).position for pk in hits} == positions
+
+
+@pytest.mark.django_db
+def test_many_matching_words_keep_word_beginnings(talk, make_version, monkeypatch):
+    monkeypatch.setattr(search, "MAX_TERMS", 1)
+    version = make_version(["Lichtung", "Polarlicht", "Nordlicht"])
+    publishing.publish(version)
+
+    hits = search.search("licht")
+
+    assert version.slides.get(position=1).pk in hits
+    assert len(hits) == 2
+
+
+@pytest.mark.django_db
 def test_new_version_replaces_index(talk, make_version):
     first = make_version(["Eisbär", "Polarlicht", "Nordlicht"])
     publishing.publish(first)
@@ -72,6 +108,7 @@ def test_withdraw_removes_hits(talk, make_version):
     publishing.withdraw(talk)
 
     assert search.search("Polarlicht") == []
+    assert search.search("licht") == []
 
 
 @pytest.mark.django_db
