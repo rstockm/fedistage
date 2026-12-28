@@ -85,13 +85,14 @@ a:hover { text-decoration: underline; text-underline-offset: .22em }
 
 /* Page frame */
 header.site { background: var(--well); border-bottom: 1px solid var(--line) }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 10px }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font: 800 1.2rem var(--font-display); letter-spacing: -.03em }
+.bar { display: flex; align-items: center; gap: 20px; padding-block: 10px }
+.brand { display: inline-flex; flex: none; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font: 800 1.2rem var(--font-display); letter-spacing: -.03em }
 .brand:hover { text-decoration: none }
-.search { display: flex; flex: 1 1 260px; gap: 6px; margin: 0 }
+.search { display: flex; flex: 1; max-width: 24rem; gap: 6px; margin: 0 }
 .search input { flex: 1; margin: 0; background: var(--base) }
-.account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.account { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto }
 .search > .btn { margin: 0 }
+.compact { display: none }
 
 /* Account: round picture, initials as fallback; hover shows the account, click opens the menu */
 .usermenu { position: relative; border: 0 }
@@ -235,9 +236,20 @@ details { border-top: 1px solid var(--line) }
 @media (max-width: 860px) {
   .columns { display: block }
 }
+/* Narrow header: icons instead of labels, always one row. Labels stay for screen readers. */
+@media (max-width: 760px) {
+  .bar { gap: 12px }
+  .search > .btn { padding-inline: 12px }
+  .search .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+}
+@media (max-width: 640px) {
+  .bar { gap: 8px }
+  .brand { min-width: 32px }
+  .account .btn { padding-inline: 12px }
+  .compact { display: block }
+  .brand .label, .account .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+}
 @media (max-width: 560px) {
-  .search { order: 3; flex-basis: 100% }
-  .account { margin-left: auto; justify-content: flex-end }
   .hit { grid-template-columns: minmax(0, 1fr) }
   .pager { grid-template-columns: 1fr 1fr }
   .pager strong { grid-column: 1 / -1; grid-row: 1 }
