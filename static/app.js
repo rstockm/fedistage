@@ -143,12 +143,20 @@ if (grid) {
   let open = null; // { card, drawer }
   let wanted = null;
 
-  // Put the drawer after the last card of the row and point its notch at the card.
+  // Put the drawer after the last card of the row and join its surface to the card's rim.
   const place = (card, drawer) => {
     const row = [...grid.querySelectorAll(":scope > .talk")].filter((item) => item.offsetTop === card.offsetTop);
     const last = row[row.length - 1];
     if (last.nextElementSibling !== drawer) last.after(drawer);
-    drawer.style.setProperty("--notch", `${card.offsetLeft - grid.offsetLeft + card.offsetWidth / 2}px`);
+    const halo = parseFloat(getComputedStyle(grid).getPropertyValue("--halo"));
+    const tray = drawer.getBoundingClientRect();
+    const box = card.getBoundingClientRect();
+    const left = box.left - halo - tray.left;
+    const right = box.right + halo - tray.left;
+    drawer.style.setProperty("--tab-left", `${left}px`);
+    drawer.style.setProperty("--tab-right", `${right}px`);
+    drawer.classList.toggle("flush-left", left < 1);
+    drawer.classList.toggle("flush-right", right > tray.width - 1);
   };
 
   // The negative margin swallows the grid gap, so the rows below move without a jump.

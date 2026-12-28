@@ -225,7 +225,7 @@ details { border-top: 1px solid var(--line) }
 
 /* Gallery: the card is the list item */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px }
-.grid > .talk { position: relative; z-index: 0; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--raised); box-shadow: var(--lift) }
+.grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--raised); box-shadow: var(--lift) }
 .grid .owner-link { align-self: flex-start }
 .grid .owner-link { padding-inline: 8px; font-size: .84rem }
 .deck { display: block; color: var(--ink) }
@@ -239,16 +239,25 @@ details { border-top: 1px solid var(--line) }
 .pile::before, .pile::after { content: ""; position: absolute; top: 100%; height: 5px; border-radius: 0 0 var(--r-m) var(--r-m); box-shadow: var(--lift); pointer-events: none }
 .pile::before { left: 14px; right: 14px; background: var(--control) }
 .pile::after { left: 28px; right: 28px; margin-top: 5px; background: var(--raised) }
-.grid > .talk.open { box-shadow: var(--lift), 0 0 0 1px var(--accent) }
 .talk.open .pile { color: var(--accent) }
 .talk.open .pile svg { transform: rotate(180deg) }
 .talk.open .pile::before, .talk.open .pile::after { opacity: 0; transform: translateY(-5px) }
 
-/* Carpet: a recessed tray with every slide, below the row of its card. */
-.grid > .drawer { grid-column: 1 / -1; position: relative }
-.drawer::before { content: ""; position: absolute; top: -7px; left: var(--notch, 50%); width: 14px; height: 14px; background: var(--well); box-shadow: -1px -1px 0 var(--line); transform: translateX(-50%) rotate(45deg) }
+/* Carpet: one recessed surface around the open card and the tray with every slide below its row.
+   --halo is the rim around the card; the two curves bridge the rest of the row gap. */
+.grid { --halo: 10px; --curve: 14px; position: relative; z-index: 0 }
+.talk::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--halo)) calc(-1 * var(--halo)) calc(-1 * (var(--halo) + var(--curve))); border-radius: var(--r-stage) var(--r-stage) 0 0; background: var(--well); opacity: 0; pointer-events: none }
+.talk.open::before { opacity: 1 }
+.grid > .drawer { grid-column: 1 / -1; position: relative; margin-inline: calc(-1 * var(--halo)) }
+.drawer::before, .drawer::after { content: ""; position: absolute; top: calc(-1 * var(--curve)); width: var(--curve); height: var(--curve); pointer-events: none }
+.drawer::before { left: calc(var(--tab-left) - var(--curve)); background: radial-gradient(circle at 0 0, transparent var(--curve), var(--well) calc(var(--curve) + .5px)) }
+.drawer::after { left: var(--tab-right); background: radial-gradient(circle at 100% 0, transparent var(--curve), var(--well) calc(var(--curve) + .5px)) }
+/* A card in the first or last column runs straight into the tray. */
+.drawer.flush-left::before, .drawer.flush-right::after { display: none }
+.drawer.flush-left > div, .drawer.flush-left .tray { border-top-left-radius: 0 }
+.drawer.flush-right > div, .drawer.flush-right .tray { border-top-right-radius: 0 }
 .drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage) }
-.tray { background: var(--well); border-radius: var(--r-stage); padding: clamp(8px, 1.6vw, 16px); box-shadow: inset 0 0 0 1px var(--line) }
+.tray { background: var(--well); border-radius: var(--r-stage); padding: clamp(8px, 1.6vw, 16px) }
 .carpet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 42%), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none }
 .carpet a { display: block; border-radius: var(--r-s) }
 .carpet a:focus-visible { outline-offset: -2px }
@@ -288,6 +297,7 @@ details { border-top: 1px solid var(--line) }
 }
 @media (prefers-reduced-motion: no-preference) {
   .btn, button, .grid > .talk, .pile { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
+  .talk::before { transition: opacity .3s ease }
   .pile::before, .pile::after, .pile svg, .deck img, .carpet img { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s ease, box-shadow .18s ease }
   /* Hover shows which of the two areas is aimed at: the cover lifts, or the pile fans out. */
   .grid .deck:hover img { transform: translateY(-2px); box-shadow: 0 10px 18px -12px #000 }
