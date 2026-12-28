@@ -16,7 +16,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `oauth.parse_account(text) -> Account(username, domain)`: `@a@b.example`, `a@b.example`, `https://b.example/@a`, `/users/a`.
 - `oauth.discover(account) -> Home(base, acct, actor_url)`: WebFinger; `base` is the origin of the home service, `acct` is `name@domain`.
 - `oauth.start(home, scopes: list[str]) -> (authorize_url, pending: dict)`: register the app if needed (`OAuthClient`), PKCE S256, `state`. `pending` is JSON-serialisable and belongs in the session.
-- `oauth.finish(pending, code, state) -> Grant(token, scopes, identity)`: exchange the code, check identity via `verify_credentials` against `pending`. `identity = {"acct", "url", "base", "name"}`, with a profile picture also `"avatar"` (address at the home service). `GET /konto/avatar/` passes through only one's own picture (`apps/talks/avatar.py`), without storing it.
+- `oauth.finish(pending, code, state) -> Grant(token, scopes, identity)`: exchange the code, check identity via `verify_credentials` against `pending`. `identity = {"acct", "url", "base", "name"}`, with a profile picture also `"avatar"` (address at the home service). `GET /konto/avatar/` passes through only one's own picture, `GET /avatar/?ref=` a commenter's picture; `ref` is the signed address, so the request cannot choose it (both in `apps/talks/avatar.py`, without storing).
 - `oauth.revoke(base, token)`: best effort.
 - Scope names: `profile` (fallback `read:accounts`), `read:search`, `write:favourites`, `write:statuses`, `write:media`.
 - `tokens.store(token, scopes, base) -> key`, `tokens.load(key) -> (token, scopes) | None`: files with mode 0600 in `ACTION_TOKEN_DIR`. Expiry `ACTION_TOKEN_SECONDS` (same as the session, 400 days) from last use; `load` extends it.
@@ -29,7 +29,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
   Likes and boosts of the replies are queried **from the server of the respective post** (check URI, 60 s cache,
   limited and in parallel); not determinable = `None`.
 - `Post`: dataclass with `id, uri, url, acct, name, author_url, text` (plain text, no HTML), `spoiler, created_at (datetime),
-  favourites, boosts (int | None), depth, parent_uri, parent_acct, image_alt`.
+  favourites, boosts (int | None), depth, parent_uri, parent_acct, image_alt, avatar` (picture address from `avatar_static`, empty if none).
 
 ## Test peer (`tests/fakemasto.py`)
 

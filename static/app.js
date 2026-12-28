@@ -125,3 +125,11 @@ if (account) {
   account.addEventListener("input", update);
   update();
 }
+
+// Comment pictures that fail to load make way for the initial underneath.
+document.addEventListener("error", (event) => {
+  if (event.target.matches?.(".avatar img")) event.target.remove();
+}, true);
+for (const img of document.querySelectorAll(".avatar img")) {
+  if (img.complete && !img.naturalWidth) img.remove(); // failed before this script ran
+}

@@ -22,6 +22,7 @@ urlpatterns = [
     path("oauth/callback", auth.callback, name="oauth-callback"),
     path("logout/", auth.logout_view, name="logout"),
     path("konto/avatar/", avatar.avatar, name="avatar"),
+    path("avatar/", avatar.comment_avatar, name="comment-avatar"),
     path("meine/", studio.mine, name="mine"),
     path("hochladen/", studio.upload, name="upload"),
     path("entwurf/<uuid:version_id>/", studio.draft, name="draft"),

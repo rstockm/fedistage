@@ -39,6 +39,7 @@ class Post:
     parent_uri: str = ""
     parent_acct: str = ""
     image_alt: str = ""
+    avatar: str = ""  # picture address; empty for the service's placeholder
 
 
 @dataclass
@@ -96,6 +97,12 @@ def safe_url(url) -> str:
     return url
 
 
+def avatar_url(account: dict) -> str:
+    """The account's picture, unless it is missing, unsafe or the service's placeholder."""
+    url = safe_url(account.get("avatar_static"))
+    return "" if url.endswith("/missing.png") else url
+
+
 def _string(value, limit=500) -> str:
     return value[:limit] if isinstance(value, str) else ""
 
@@ -145,6 +152,7 @@ def parse_status(data, local_domain: str) -> Post | None:
             created_at=created_at if created_at.tzinfo else created_at.replace(tzinfo=UTC),
             favourites=_count(data.get("favourites_count")),
             boosts=_count(data.get("reblogs_count")),
+            avatar=avatar_url(account),
             image_alt=_string(images[0].get("description"), 2000) if images else "",
         )
     except (KeyError, TypeError, ValueError, AttributeError):

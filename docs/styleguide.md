@@ -125,7 +125,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Stage | `div.theater` > `figure.stage`, `progress.slide-progress`, `nav.pager` | one recessed block; paging buttons without a surface |
 | Gallery | `ul.grid` > `li` > `a.deck` | the list entry is the card; image in 16 : 9 format |
 | Result list | `ul.hits` > `li.card.hit` | image left, text right, below it on phones |
-| Conversation | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | indentation up to 5, no avatar on phones; `.image-post` recessed |
+| Conversation | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | indentation up to 5, avatar shows the picture with the initial as fallback, no avatar on phones; `.image-post` recessed |
 | Search in the header bar | `form.search` | at most 24 rem, account stays flush right; button with magnifier (inline SVG) and “Search”, magnifier only up to 760 px; own row up to 560 px |
 | Search in the header bar | `form.search` | at most 24 rem, account stays flush right; magnifier (inline SVG) and “Search”, magnifier only up to 760 px. The header is always one row; up to 640 px the brand shows its mark only and the account buttons show icons (`svg.compact`, text in `span.label` stays for screen readers) |
 | Account in the header bar | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `div.menu` | round picture 44 px, otherwise initials; hover/focus shows the account, click opens name, account and “Disconnect”. Without sign-in `a.btn.light` “Sign in” |

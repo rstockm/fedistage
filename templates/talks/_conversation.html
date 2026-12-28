@@ -19,7 +19,7 @@
       {% for item in items %}
         {% with post=item.post %}
           <li class="post indent-{{ item.indent }}{% if item.is_image %} image-post{% endif %}">
-            <span class="avatar" aria-hidden="true">{{ post.name|default:post.acct|slice:":1"|upper }}</span>
+            <span class="avatar" aria-hidden="true">{{ post.name|default:post.acct|slice:":1"|upper }}{% if item.avatar_ref %}<img src="{% url 'comment-avatar' %}?ref={{ item.avatar_ref|urlencode:'' }}" alt="" width="34" height="34" loading="lazy">{% endif %}</span>
             <div>
             <p class="byline">
               <a href="{{ post.author_url }}" rel="noopener noreferrer"><strong>{{ post.name|default:post.acct }}</strong> @{{ post.acct }}</a>

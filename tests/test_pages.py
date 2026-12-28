@@ -133,7 +133,7 @@ def test_conversation(client, talk, monkeypatch):
         uri="https://other.example/s/2", url="https://other.example/@sam/2", acct="sam@other.example",
         name="Sam", author_url="https://other.example/@sam", text="Sichtbar?\n<b>x</b>", spoiler="",
         created_at=datetime(2026, 1, 1, tzinfo=UTC), favourites=3, boosts=None, depth=1,
-        parent_uri=talk.status_uri, parent_acct="lea@social.example", image_alt="",
+        parent_uri=talk.status_uri, parent_acct="lea@social.example", image_alt="", avatar="https://other.example/sam.png",
     )  # fmt: skip
     root = SimpleNamespace(acct="lea@social.example", uri=talk.status_uri, favourites=7, boosts=2)
     thread = SimpleNamespace(root=root, replies=[reply])
@@ -146,6 +146,7 @@ def test_conversation(client, talk, monkeypatch):
     path = f"/p/{talk.pk}/v/1/s/1/gespraech/"
     fragment = html(client.get(path, {"alle": "1", "an": reply.uri}, headers={"X-Fragment": "1"}))
     assert "<html" not in fragment
+    assert '<img src="/avatar/?ref=' in fragment and "other.example/sam.png" not in fragment
     assert "Antwort an @lea@social.example" in fragment
     assert "&lt;b&gt;x&lt;/b&gt;" in fragment
     assert f'name="parent" value="{reply.uri}"' in fragment

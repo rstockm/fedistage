@@ -3,6 +3,7 @@
 from apps.fedi import conversation
 from apps.fedi.errors import FediError
 
+from .avatar import comment_ref
 from .models import SlidePost
 
 
@@ -32,6 +33,7 @@ def annotate(talk, thread) -> list[dict]:
             {
                 "post": reply,
                 "slide": slide,
+                "avatar_ref": comment_ref(reply.avatar) if reply.avatar else "",
                 "is_image": bool(own and own.kind == SlidePost.Kind.IMAGE),
                 "indent": min(reply.depth, 6) - 1,
             }
