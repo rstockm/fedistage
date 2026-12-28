@@ -1,4 +1,4 @@
-# FediStage
+# <img src="docs/fedistage.png" width="360" alt="FediStage">
 
 **One talk, many services, one conversation.**
 

@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="9" fill="#6a48f0"/>
-  <rect x="6" y="8" width="20" height="13" rx="2.5" fill="#f3f1f8"/>
-  <path d="M14 11.500v6l5-3z" fill="#6a48f0"/>
-  <path d="M10 25h12" stroke="#ff8fa6" stroke-width="2.500" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g transform="translate(49 49) scale(0.7)"><path transform="rotate(-12) translate(10 -5)" fill="#e3b261" d="M-19 -52H19Q23 -52 23 -48V-32Q23 -28 19 -28H-19Q-23 -28 -23 -32V-48Q-23 -52 -19 -52Z"/><path transform="rotate(60) translate(10 -5)" fill="#e3b261" d="M-19 -52H19Q23 -52 23 -48V-32Q23 -28 19 -28H-19Q-23 -28 -23 -32V-48Q-23 -52 -19 -52Z"/><path transform="rotate(132) translate(10 -5)" fill="#e3b261" d="M-19 -52H19Q23 -52 23 -48V-32Q23 -28 19 -28H-19Q-23 -28 -23 -32V-48Q-23 -52 -19 -52Z"/><path transform="rotate(204) translate(10 -5)" fill="#e3b261" d="M-19 -52H19Q23 -52 23 -48V-32Q23 -28 19 -28H-19Q-23 -28 -23 -32V-48Q-23 -52 -19 -52Z"/><path transform="rotate(276) translate(10 -5)" fill="#e3b261" d="M-19 -52H19Q23 -52 23 -48V-32Q23 -28 19 -28H-19Q-23 -28 -23 -32V-48Q-23 -52 -19 -52Z"/><circle r="10" fill="#ffffff"/></g></svg>

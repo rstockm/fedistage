@@ -166,6 +166,6 @@ Checklist:
 - [ ] No `style` attributes (the CSP blocks them) and no third-party servers for fonts or images.
 - [ ] Keyboard, focus, 320 px and 1440 px checked; `make check`, `make smoke`, `make screenshots`.
 
-## Open
+## Logo
 
-The logo is being redesigned. Until then, the previous violet mark stands next to the amber accent.
+The horizontal Orbit logo (`static/fedistage.svg`) pairs amber panels and “Fedi” with a white centre and “Stage”. Use it at 160 × 32 px on the dark header. At 640 px and below, show only the mark (`static/favicon.svg`) at 32 × 32 px. Keep “FediStage” as the home link’s accessible name at all sizes.
