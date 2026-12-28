@@ -1,0 +1,3 @@
+- [x] Icon set, manifest and links
+- [x] Test
+- [ ] Check installation on a real iPhone and Android phone, including login
