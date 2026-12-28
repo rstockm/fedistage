@@ -135,7 +135,7 @@ A `button` without a class looks like the primary action, so always choose delib
 
 ## 9. Layout and spacing
 
-- Width: `--width` 1120 px; forms `section.narrow` 720 px (`.wide` 860 px).
+- Width: `--width` 1120 px; pages with the gallery (header and footer too) `--width-gallery` 1440 px, at most four cards in a row; forms `section.narrow` 720 px (`.wide` 860 px).
 - Spacing steps: 4, 8, 12, 14, 18, 24 px. 24 px between sections, 16–26 px within cards.
 - Two columns only in the player (conversation 2 : details 1); single column below 860 px.
 - No horizontal scrolling from 320 px width upwards.

@@ -53,6 +53,7 @@
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   /* Dimensions */
   --width: 1120px;
+  --width-gallery: 1440px;
   --gap: clamp(12px, 3.5vw, 36px);
   color-scheme: dark;
   font: 16px/1.6 var(--font-body);
@@ -224,7 +225,9 @@ details { border-top: 1px solid var(--line) }
 .replyform { margin-top: 12px; border-top: 1px solid var(--line) }
 
 /* Gallery: the card is the list item */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px }
+/* Gallery pages use a wider frame; cards are at least 280px wide and never more than four in a row. */
+body:has(.grid) { --width: var(--width-gallery) }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(280px, (100% - 72px) / 4), 100%), 1fr)); gap: 24px }
 .grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--raised); box-shadow: var(--lift) }
 .grid .owner-link { align-self: flex-start }
 .grid .owner-link { padding-inline: 8px; font-size: .84rem }
