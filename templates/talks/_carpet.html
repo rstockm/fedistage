@@ -1,0 +1,10 @@
+{% load i18n %}
+<ol class="carpet" aria-label="{% blocktrans with title=version.title %}Alle Folien von „{{ title }}“{% endblocktrans %}">
+  {% for slide in slides %}
+    <li>
+      <a href="{% url 'slide' talk.pk version.number slide.position %}" title="{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}">
+        <img src="{% url 'slide-thumb' talk.pk version.number slide.position %}" alt="{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% if slide.alt_text %}: {{ slide.alt_text }}{% endif %}" width="400" height="225" loading="lazy">
+      </a>
+    </li>
+  {% endfor %}
+</ol>

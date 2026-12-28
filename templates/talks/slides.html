@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ version.title }} · FediStage{% endblock %}
+{% block content %}
+<p><a class="back" href="{% url 'home' %}">{% trans "← Alle Vorträge" %}</a></p>
+<h1><a class="deck" href="{% url 'talk' talk.pk %}">{{ version.title }}</a></h1>
+<div class="tray">{% include "talks/_carpet.html" %}</div>
+{% endblock %}

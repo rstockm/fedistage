@@ -1,12 +1,17 @@
 {% load i18n %}
-<ul class="grid">
+<ul class="grid" data-grid>
   {% for talk in talks %}
-    <li>
+    <li class="talk">
       <a class="deck" href="{% url 'talk' talk.pk %}">
         <img src="{% url 'slide-card' talk.pk talk.current.number 1 %}" alt="" width="1200" height="630" loading="lazy">
         <strong>{{ talk.current.title }}</strong>
       </a>
       <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
+      <a class="pile" href="{% url 'slides' talk.pk talk.current.number %}" data-pile>
+        <span>{% blocktrans count n=talk.slide_count %}{{ n }} Folie{% plural %}{{ n }} Folien{% endblocktrans %}</span>
+        <span class="sr">{% blocktrans with title=talk.current.title %}– Vorschau für „{{ title }}“{% endblocktrans %}</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </a>
     </li>
   {% endfor %}
 </ul>

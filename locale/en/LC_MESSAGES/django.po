@@ -993,3 +993,20 @@ msgstr "Privacy"
 #: templates/base.html
 msgid "Barrierefreiheit"
 msgstr "Accessibility"
+
+#: templates/talks/_grid.html
+#, python-format
+msgid "%(n)s Folie"
+msgid_plural "%(n)s Folien"
+msgstr[0] "%(n)s slide"
+msgstr[1] "%(n)s slides"
+
+#: templates/talks/_grid.html
+#, python-format
+msgid "– Vorschau für „%(title)s“"
+msgstr "– preview of “%(title)s”"
+
+#: templates/talks/_carpet.html
+#, python-format
+msgid "Alle Folien von „%(title)s“"
+msgstr "All slides of “%(title)s”"

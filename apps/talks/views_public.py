@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import connection
+from django.db.models import Count
 from django.http import FileResponse, HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -12,6 +13,7 @@ def _published():
     return (
         Talk.objects.filter(withdrawn_at__isnull=True, current__isnull=False)
         .select_related("current", "owner")
+        .annotate(slide_count=Count("current__slides"))
         .order_by("-current__published_at")
     )
 
@@ -68,6 +70,16 @@ def _current(talk_id):
     return talk, version, get_object_or_404(Slide, version=version, position=1)
 
 
+def slides(request, talk_id, number):
+    """All slides of a version: fragment for the overview, standalone page without script."""
+    try:
+        talk, version = access.public_version(talk_id, number)
+    except access.Gone:
+        return access.gone_response(request)
+    template = "talks/_carpet.html" if request.headers.get("X-Fragment") else "talks/slides.html"
+    return render(request, template, {"talk": talk, "version": version, "slides": version.slides.all()})
+
+
 def conversation(request, talk_id, number, position):
     """HTML fragment (or standalone page without script) with counts and the thread."""
     try:
@@ -117,8 +129,12 @@ def slide_image(request, talk_id, number, position, kind):
     if request.headers.get("If-None-Match") == etag:
         response = HttpResponseNotModified()
     else:
-        path = (storage.card_path if kind == "card" else storage.image_path)(version, slide.position)
-        response = FileResponse(path.open("rb"), content_type="image/png")
+        if kind == "thumb":
+            path, content_type = storage.thumbnail(version, slide.position), "image/webp"
+        else:
+            path = (storage.card_path if kind == "card" else storage.image_path)(version, slide.position)
+            content_type = "image/png"
+        response = FileResponse(path.open("rb"), content_type=content_type)
     response["ETag"] = etag
     response["Cache-Control"] = "no-cache"
     return response

@@ -133,3 +133,101 @@ document.addEventListener("error", (event) => {
 for (const img of document.querySelectorAll(".avatar img")) {
   if (img.complete && !img.naturalWidth) img.remove(); // failed before this script ran
 }
+
+// Overview: the pile below a card unrolls all slides of that talk under its row.
+const grid = document.querySelector("[data-grid]");
+if (grid) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const timing = (duration, extra) => ({ duration: still.matches ? 0 : duration, easing: "cubic-bezier(.22, .8, .24, 1)", ...extra });
+  const fragments = new Map();
+  let open = null; // { card, drawer }
+  let wanted = null;
+
+  // Put the drawer after the last card of the row and point its notch at the card.
+  const place = (card, drawer) => {
+    const row = [...grid.querySelectorAll(":scope > .talk")].filter((item) => item.offsetTop === card.offsetTop);
+    const last = row[row.length - 1];
+    if (last.nextElementSibling !== drawer) last.after(drawer);
+    drawer.style.setProperty("--notch", `${card.offsetLeft - grid.offsetLeft + card.offsetWidth / 2}px`);
+  };
+
+  // The negative margin swallows the grid gap, so the rows below move without a jump.
+  const frames = (drawer) => {
+    const gap = getComputedStyle(grid).rowGap;
+    return [
+      { height: "0px", marginTop: `-${gap}`, opacity: 0 },
+      { height: `${drawer.offsetHeight}px`, marginTop: "0px", opacity: 1 },
+    ];
+  };
+
+  const mark = (card, expanded) => {
+    card.classList.toggle("open", expanded);
+    card.querySelector("[data-pile]").setAttribute("aria-expanded", expanded);
+  };
+
+  const close = () => {
+    if (!open) return;
+    const { card, drawer } = open;
+    open = null;
+    mark(card, false);
+    drawer.inert = true;
+    drawer.animate(frames(drawer).reverse(), timing(320, { fill: "forwards" })).finished.then(() => drawer.remove());
+  };
+
+  const show = async (card, link) => {
+    wanted = card;
+    let html = fragments.get(link.href);
+    if (!html) {
+      const response = await fetch(link.href, { headers: { "X-Fragment": "1" } });
+      if (!response.ok) throw new Error(response.status);
+      html = await response.text();
+      fragments.set(link.href, html);
+    }
+    if (wanted !== card) return; // another pile was chosen meanwhile
+    close();
+    const drawer = document.createElement("li");
+    drawer.className = "drawer";
+    drawer.innerHTML = `<div><div class="tray">${html}</div></div>`; // our own, server-escaped fragment
+    place(card, drawer);
+    open = { card, drawer };
+    mark(card, true);
+    const grow = drawer.animate(frames(drawer), timing(460));
+    drawer.querySelectorAll(".carpet > li").forEach((item, index) => {
+      item.animate(
+        [{ opacity: 0, transform: "translateY(-14px) scale(.94)" }, { opacity: 1, transform: "none" }],
+        timing(380, { delay: still.matches ? 0 : 90 + Math.min(index * 26, 650), fill: "backwards" }),
+      );
+    });
+    await grow.finished;
+    if (open?.drawer === drawer && card.getBoundingClientRect().top > window.innerHeight * 0.4) {
+      card.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
+    }
+  };
+
+  for (const link of grid.querySelectorAll("[data-pile]")) {
+    link.setAttribute("aria-expanded", "false");
+    link.addEventListener("click", (event) => {
+      if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const card = link.closest(".talk");
+      if (open?.card === card) {
+        wanted = null;
+        close();
+        return;
+      }
+      show(card, link).catch(() => window.location.assign(link.href));
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !open || document.querySelector("[data-menu][open]")) return;
+    const link = open.card.querySelector("[data-pile]");
+    wanted = null;
+    close();
+    link.focus();
+  });
+
+  new ResizeObserver(() => {
+    if (open) place(open.card, open.drawer);
+  }).observe(grid);
+}

@@ -175,3 +175,24 @@ def test_footer_links(client, settings):
     assert "Impressum" not in page
     settings.IMPRINT_URL = "https://legal.example/impressum"
     assert '<a href="https://legal.example/impressum">Impressum</a>' in html(client.get("/"))
+
+
+def test_overview_offers_all_slides(client, talk):
+    page = html(client.get("/"))
+    assert f'href="/p/{talk.pk}/v/1/folien/"' in page and "2 Folien" in page
+
+    fragment = html(client.get(f"/p/{talk.pk}/v/1/folien/", headers={"X-Fragment": "1"}))
+    assert "<html" not in fragment
+    for position in (1, 2):
+        assert f'href="/p/{talk.pk}/v/1/s/{position}/"' in fragment
+        assert f'src="/p/{talk.pk}/v/1/s/{position}/thumb.webp"' in fragment
+    assert "<html" in html(client.get(f"/p/{talk.pk}/v/1/folien/"))
+
+    thumb = client.get(f"/p/{talk.pk}/v/1/s/2/thumb.webp")
+    assert thumb["Content-Type"] == "image/webp"
+    assert b"".join(thumb.streaming_content)[8:12] == b"WEBP"
+
+    talk.withdrawn_at = datetime.now(UTC)
+    talk.save()
+    assert client.get(f"/p/{talk.pk}/v/1/folien/").status_code == 410
+    assert client.get(f"/p/{talk.pk}/v/1/s/2/thumb.webp").status_code == 410
