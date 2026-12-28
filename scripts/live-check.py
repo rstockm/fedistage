@@ -60,7 +60,7 @@ def client_for(person, user=None):
         client.force_login(user)
     session = client.session
     session["identity"] = person["identity"]
-    session["token_key"] = tokens.store(person["token"], SCOPES)
+    session["token_key"] = tokens.store(person["token"], SCOPES, person["base"])
     session["token_base"] = person["base"]
     session.save()
     return client

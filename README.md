@@ -16,7 +16,7 @@ Der Vortrag bringt diese freien Dienste zusammen. Jede Community soll FediStage 
 
 | Funktion | Was das ermöglicht |
 |---|---|
-| Vorhandenes Fediverse-Konto (Mastodon-API) | Ein Kontofeld, keine eigenen Passwörter. Schreibrechte erst bei der jeweiligen Aktion. |
+| Vorhandenes Fediverse-Konto (Mastodon-API) | Ein Kontofeld, keine eigenen Passwörter. Schreibrechte erst bei der ersten Aktion; angemeldet bis zur Abmeldung. |
 | PDF, PPTX und ODP | Isoliert aufbereiten, privat prüfen, dann veröffentlichen. Ausgeblendete Folien und Notizen bleiben draußen. |
 | Volltextsuche und feste Links | Jede Folie hat eine Adresse mit Bildkarte. Alte Links zeigen auch nach einer Korrektur dieselbe Folie. |
 | Gespräch je Vortrag | Ankündigen, Folie als Bild posten, aus der eigenen App oder im Player antworten. Likes und Boosts auch je Kommentar. |

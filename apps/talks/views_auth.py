@@ -63,7 +63,7 @@ def callback(request):
     drafts = request.session.get("drafts", {})
     if previous and previous["acct"] != identity["acct"]:
         drafts = {}  # never carry input over to another account
-        tokens.delete(request.session.get("token_key") or "")
+        tokens.revoke(request.session.get("token_key"))
         logout(request)
     if need == "upload":
         user, created = get_user_model().objects.get_or_create(username=identity["acct"])
@@ -73,9 +73,9 @@ def callback(request):
         login(request, user)
     request.session["identity"] = identity
     request.session["drafts"] = drafts
-    tokens.delete(request.session.pop("token_key", "") or "")
+    tokens.revoke(request.session.pop("token_key", None), keep=grant.token)
     if any(scope not in ("profile", "read:accounts") for scope in grant.scopes):
-        request.session["token_key"] = tokens.store(grant.token, grant.scopes)
+        request.session["token_key"] = tokens.store(grant.token, grant.scopes, identity["base"])
         request.session["token_base"] = identity["base"]
     else:  # identity proof only: discard the token right away
         oauth.revoke(identity["base"], grant.token)
@@ -88,9 +88,6 @@ def callback(request):
 
 @require_POST
 def logout_view(request):
-    stored = tokens.load(request.session.get("token_key") or "")
-    if stored:
-        oauth.revoke(request.session.get("token_base", ""), stored[0])
-        tokens.delete(request.session["token_key"])
+    tokens.revoke(request.session.get("token_key"))
     logout(request)
     return redirect("home")

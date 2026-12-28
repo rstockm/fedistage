@@ -626,27 +626,12 @@ msgstr ""
 
 #: templates/talks/login.html:10
 msgid ""
-"Für „Gefällt mir“ fragt FediStage dein Profil, die Suche nach dem Beitrag "
-"und das Recht zu favorisieren an."
+"Für „Gefällt mir“, Boosten und Antworten fragt FediStage einmal dein Profil, "
+"die Suche nach dem Beitrag und das Recht, zu favorisieren und in deinem Namen "
+"zu posten, an."
 msgstr ""
-"To like, FediStage asks for your profile, looking up the post and permission "
-"to favourite."
-
-#: templates/talks/login.html:11
-msgid ""
-"Zum Boosten fragt FediStage dein Profil, die Suche nach dem Beitrag und das "
-"Recht, in deinem Namen zu posten, an."
-msgstr ""
-"To boost, FediStage asks for your profile, looking up the post and "
-"permission to post in your name."
-
-#: templates/talks/login.html:12
-msgid ""
-"Zum Antworten fragt FediStage dein Profil, die Suche nach dem Beitrag und "
-"das Recht, in deinem Namen zu posten, an."
-msgstr ""
-"To reply, FediStage asks for your profile, looking up the post and "
-"permission to post in your name."
+"To like, boost and reply, FediStage asks once for your profile, looking up the "
+"post and permission to favourite and to post in your name."
 
 #: templates/talks/login.html:13
 msgid ""
@@ -694,6 +679,10 @@ msgid ""
 "Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen "
 "Server."
 msgstr "No password at FediStage. You approve access on your own server."
+
+#: templates/talks/login.html:26
+msgid "Du bleibst angemeldet, bis du dich abmeldest."
+msgstr "You stay signed in until you sign out."
 
 #: templates/talks/login.html:28
 msgid "Abbrechen und weiter lesen"

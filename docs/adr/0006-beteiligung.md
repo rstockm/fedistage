@@ -13,7 +13,7 @@ Sam möchte ein Herz setzen oder eine Frage stellen. Eine Registrierung und wied
 
 ## Entscheidung
 
-Die gewählte Aktion startet direkt die passende Autorisierung mit [Kontoprüfung](0003-fediverse-anmeldung.md). Eine aktive Berechtigung gilt für weitere gleichartige Aktionen. Keine pauschalen Schreibrechte. Das Konto, der endgültige Inhalt und das Ziel sind vor dem Absenden sichtbar.
+Die gewählte Aktion startet direkt die passende Autorisierung mit [Kontoprüfung](0003-fediverse-anmeldung.md). Gefällt mir, Boost und Antwort werden in einer gemeinsamen Zustimmung erfragt (`read:search`, `write:favourites`, `write:statuses`), das Bildrecht erst beim Folienbild. Die reine Anmeldung bleibt beim Profilrecht. Das Konto, der endgültige Inhalt und das Ziel sind vor dem Absenden sichtbar.
 
 | Aktion auf Mastodon | Zusätzlich benötigtes Recht |
 |---|---|
@@ -24,7 +24,9 @@ Die gewählte Aktion startet direkt die passende Autorisierung mit [Kontoprüfun
 
 Die [Status-API](https://docs.joinmastodon.org/methods/statuses/) erwartet eine lokale Ziel-ID des handelnden Heimservers. Nach [Auflösung der URI](https://docs.joinmastodon.org/methods/search/#v2) Urheber und Ziel prüfen. Den direkten Vorgänger und die öffentliche Sichtbarkeit vor dem Senden festlegen. Zustandsänderungen nur per bewusstem, CSRF-geschütztem POST. Ein Login versendet nichts.
 
-Rückkehr zur Folie und zum Entwurf im selben Tab. Beim Kontowechsel keine fremden Eingaben übernehmen. Aktionsrechte nur kurzzeitig serverseitig geschützt halten, als Startwert höchstens eine Stunde. Keine Tokens in Browserdaten, Backups oder Logs. Trennen und Abmelden beenden den lokalen Zugriff, Token soweit möglich widerrufen.
+Rückkehr zur Folie und zum Entwurf im selben Tab. Beim Kontowechsel keine fremden Eingaben übernehmen. Anmeldung und Aktionsrechte gelten bis zur ausdrücklichen Abmeldung, auch nach längst geschlossenem Browser. Technische Grenze: Browser behalten Cookies höchstens 400 Tage; jeder Nutzungstag beginnt die Frist für Sitzung und Token neu. Tokens nur serverseitig geschützt und flüchtig halten: Nach Neustart oder Deployment kann eine neue Zustimmung nötig sein. Keine Tokens in Browserdaten, Backups oder Logs. Trennen und Abmelden beenden den lokalen Zugriff; abgemeldete, ersetzte und abgelaufene Token soweit möglich widerrufen (abgelaufene beim nächsten Speichern eines Tokens). Lehnt der Heimserver ein Token ab, wird es verworfen und die Zustimmung neu erfragt.
+
+Preis dieser Entscheidung: Schreib-Tokens liegen lange auf dem Server, bei einem Einbruch ist der mögliche Schaden größer, und die erste Zustimmung umfasst mehr als die gewählte Aktion. Verworfen: eine Stunde ab Erstellung (ständige Rückfragen) und 7 Tage ab letzter Nutzung ([Issue #9](https://github.com/rstockm/fedistage/issues/9)).
 
 ## Alternativen
 

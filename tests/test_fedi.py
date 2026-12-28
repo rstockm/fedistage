@@ -1,7 +1,9 @@
+import os
 import socket
 import ssl
 import stat
 import threading
+import time
 
 import pytest
 from django.core.cache import cache
@@ -314,21 +316,35 @@ def test_profile_scope_fallback_and_new_redirect_uri(fedi, settings):
 
 
 def test_tokens(settings):
-    key = tokens.store("secret", ["profile"])
+    key = tokens.store("secret", ["profile"], "http://127.0.0.1:1")
     path = settings.ACTION_TOKEN_DIR / key
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
-    assert tokens.load(key) == ("secret", ["profile"])
     assert tokens.load("../" + key) is None
     assert tokens.load(None) is None
-    settings.ACTION_TOKEN_SECONDS = 0
-    assert tokens.load(key) is None
-    assert not path.exists()
-    settings.ACTION_TOKEN_SECONDS = 3600
-    key = tokens.store("secret", [])
+    almost = time.time() - settings.ACTION_TOKEN_SECONDS + 60
+    os.utime(path, (almost, almost))
+    assert tokens.load(key) == ("secret", ["profile"])
+    assert path.stat().st_mtime > almost + 3600  # use restarts the lifetime
     tokens.delete(key)
     tokens.delete(key)
     assert tokens.load(key) is None
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("trigger", ["load", "store"])
+def test_unused_token_is_deleted_and_revoked(fedi, settings, trigger):
+    server = fedi.add_server(accounts=["lea"])
+    grant = login(server, "lea")
+    key = tokens.store(grant.token, grant.scopes, server.base)
+    old = time.time() - settings.ACTION_TOKEN_SECONDS - 1
+    os.utime(settings.ACTION_TOKEN_DIR / key, (old, old))
+    if trigger == "load":
+        assert tokens.load(key) is None
+    else:
+        tokens.store("other", [], server.base)
+    assert not (settings.ACTION_TOKEN_DIR / key).exists()
+    assert server.tokens == {}
 
 
 # --- actions ---

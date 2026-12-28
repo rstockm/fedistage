@@ -7,13 +7,14 @@ from apps.fedi import tokens
 
 from .models import Slide, Talk, Version
 
-# Scopes requested per task; write access is only asked for the chosen action.
+# Scopes requested per task. Like, boost and reply share one consent; images are asked separately.
+REACT = ["profile", "read:search", "write:favourites", "write:statuses"]
 NEEDS = {
     "upload": ["profile"],
     "offer": ["profile"],
-    "like": ["profile", "read:search", "write:favourites"],
-    "boost": ["profile", "read:search", "write:statuses"],
-    "reply": ["profile", "read:search", "write:statuses"],
+    "like": REACT,
+    "boost": REACT,
+    "reply": REACT,
     "announce": ["profile", "write:statuses"],
     "image": ["profile", "write:statuses", "write:media"],
 }

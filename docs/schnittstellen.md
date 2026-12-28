@@ -19,7 +19,8 @@ Freigabe: `apps/talks/publishing.py`, Suche: `apps/talks/search.py`, Einstellung
 - `oauth.finish(pending, code, state) -> Grant(token, scopes, identity)`: Code tauschen, Identität per `verify_credentials` gegen `pending` prüfen. `identity = {"acct", "url", "base", "name"}`.
 - `oauth.revoke(base, token)`: bestmöglich.
 - Scope-Namen: `profile` (Fallback `read:accounts`), `read:search`, `write:favourites`, `write:statuses`, `write:media`.
-- `tokens.store(token, scopes) -> key`, `tokens.load(key) -> (token, scopes) | None`, `tokens.delete(key)`: Dateien mit Modus 0600 in `ACTION_TOKEN_DIR`, Ablauf nach `ACTION_TOKEN_SECONDS` bei jedem Zugriff prüfen.
+- `tokens.store(token, scopes, base) -> key`, `tokens.load(key) -> (token, scopes) | None`: Dateien mit Modus 0600 in `ACTION_TOKEN_DIR`. Ablauf `ACTION_TOKEN_SECONDS` (wie die Sitzung, 400 Tage) ab letzter Nutzung; `load` verlängert.
+- `tokens.revoke(key, keep=None)`: lokal löschen und beim Heimserver widerrufen. `tokens.delete(key)`: nur lokal, für abgelehnte Tokens (HTTP 401).
 - `api.resolve(base, token, uri) -> str` (lokale ID), `api.favourite(base, token, id, on: bool)`, `api.boost(base, token, id, on: bool)`,
   `api.post(base, token, text, *, reply_to=None, media_ids=(), language=None, idempotency_key=None) -> Post`,
   `api.upload_image(base, token, path, description) -> media_id`. Sichtbarkeit immer `public`.

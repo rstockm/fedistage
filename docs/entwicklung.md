@@ -31,7 +31,7 @@ Die App ist danach unter <http://localhost:8000> erreichbar.
 | --- | --- | --- |
 | `APP_ENV` | `development` | `production` aktiviert den Produktionsmodus. |
 | `STATE_DIR` | `./var` | Ablage für Datenbank und Dateien (`FILES_DIR` = `STATE_DIR/files`). |
-| `ACTION_TOKEN_DIR` | `/tmp/fedistage-tokens-<uid>` | Kurzlebige Schreib-Tokens, bewusst außerhalb von `STATE_DIR`. |
+| `ACTION_TOKEN_DIR` | `/tmp/fedistage-tokens-<uid>` | Schreib-Tokens (bis zur Abmeldung), bewusst flüchtig und außerhalb von `STATE_DIR`. |
 | `PUBLIC_ORIGIN` | `http://localhost:8000` | Öffentliche Basis-URL; in Produktion zwingend `https`. |
 | `DJANGO_SECRET_KEY` | leer | In Produktion erforderlich. |
 | `DJANGO_SECRET_KEY_FILE` | nicht gesetzt | Datei mit dem Secret, falls `DJANGO_SECRET_KEY` leer ist. |
