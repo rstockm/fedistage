@@ -85,13 +85,14 @@ a:hover { text-decoration: underline; text-underline-offset: .22em }
 
 /* Page frame */
 header.site { background: var(--well); border-bottom: 1px solid var(--line) }
-.bar { display: flex; align-items: center; gap: 20px; padding-block: 10px }
-.brand { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; min-width: 44px }
+/* Brand left, search in the middle of the page, account right: equal side columns. */
+.bar { display: grid; grid-template-columns: 1fr minmax(0, min(24rem, 100% - 32rem)) 1fr; align-items: center; gap: 20px; padding-block: 10px }
+.brand { display: inline-flex; justify-self: start; align-items: center; justify-content: center; min-height: 44px; min-width: 44px }
 .brand img { display: block }
 .brand:hover { text-decoration: none }
-.search { display: flex; flex: 1; max-width: 24rem; gap: 6px; margin: 0 }
+.search { display: flex; gap: 6px; margin: 0 }
 .search input { flex: 1; margin: 0; background: var(--base) }
-.account { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto }
+.account { display: flex; justify-self: end; align-items: center; gap: 8px }
 .search > .btn { margin: 0 }
 .compact { display: none }
 
@@ -239,17 +240,23 @@ details { border-top: 1px solid var(--line) }
   .columns { display: block }
 }
 /* Narrow header: icons instead of labels, always one row. Labels stay for screen readers. */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .bar { gap: 12px }
   .search > .btn { padding-inline: 12px }
   .search .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 }
-@media (max-width: 640px) {
-  .bar { gap: 8px }
-  .brand img { width: 32px }
+@media (max-width: 800px) {
+  .bar { grid-template-columns: 1fr minmax(0, min(24rem, 100% - 22rem)) 1fr }
   .account .btn { padding-inline: 12px }
   .compact { display: block }
   .account .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+}
+/* Phones: equal side columns would squeeze the field, so the search takes the space in between. */
+@media (max-width: 640px) {
+  .bar { display: flex; gap: 8px }
+  .brand { flex: none; min-width: 32px }
+  .search { flex: 1; max-width: 24rem; margin-inline: auto }
+  .account { flex: none }
 }
 @media (max-width: 560px) {
   .hit { grid-template-columns: minmax(0, 1fr) }

@@ -126,8 +126,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Gallery | `ul.grid` > `li` > `a.deck` | the list entry is the card; image in 16 : 9 format |
 | Result list | `ul.hits` > `li.card.hit` | image left, text right, below it on phones |
 | Conversation | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | indentation up to 5, avatar shows the picture with the initial as fallback, no avatar on phones; `.image-post` recessed |
-| Search in the header bar | `form.search` | at most 24 rem, account stays flush right; button with magnifier (inline SVG) and “Search”, magnifier only up to 760 px; own row up to 560 px |
-| Search in the header bar | `form.search` | at most 24 rem, account stays flush right; magnifier (inline SVG) and “Search”, magnifier only up to 760 px. The header is always one row; up to 640 px the brand shows its mark only and the account buttons show icons (`svg.compact`, text in `span.label` stays for screen readers) |
+| Search in the header bar | `form.search` | at most 24 rem, centred on the page between brand (left) and account (right); magnifier (inline SVG) and “Search”, magnifier only up to 900 px. The header is always one row; up to 800 px the account buttons show icons, up to 640 px the brand shows its mark only and the search fills the space in between (`svg.compact`, text in `span.label` stays for screen readers) |
 | Account in the header bar | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `div.menu` | round picture 44 px, otherwise initials; hover/focus shows the account, click opens name, account and “Disconnect”. Without sign-in `a.btn.light` “Sign in” |
 | List in card | `ul.links` | dividers, no sub-cards |
 | Notice | `p.notice`, `li.message.success/.error` | recessed with marker on the left |
