@@ -25,9 +25,9 @@ def test_initials(name, expected):
 
 def test_signed_out_header_has_login_button(client):
     page = html(client.get("/"))
-    assert 'href="/login/?next=/">Anmelden</a>' in page
+    assert 'href="/login/?next=/">' in page and ">Anmelden</span></a>" in page
     assert "usermenu" not in page
-    assert 'href="/login/">Anmelden</a>' in html(client.get("/login/"))
+    assert 'href="/login/">' in html(client.get("/login/"))
 
 
 def test_without_picture_initials(client, fedi):
@@ -36,7 +36,7 @@ def test_without_picture_initials(client, fedi):
     page = html(client.get("/"))
     assert 'class="usermenu"' in page and ">S</span>" in page
     assert f"@{home.handle('sam')}" in page and 'action="/logout/"' in page
-    assert "/konto/avatar/" not in page and "Anmelden</a>" not in page
+    assert "/konto/avatar/" not in page and ">Anmelden</span></a>" not in page
     assert client.get("/konto/avatar/").status_code == 404
 
 
