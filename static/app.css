@@ -233,15 +233,11 @@ details { border-top: 1px solid var(--line) }
 /* 16:9 crops the dark edges of the link card (1200 × 630). */
 .deck img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-s); background: var(--well) }
 .deck strong { display: block; margin: 12px 8px 0; font: 650 1.02rem/1.32 var(--font-display) }
-/* Slide pile: two sheet edges below a card are the second hit area (all slides). */
+/* Slide pile: the foot of a card is the second hit area (all slides). */
 .pile { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: auto -8px 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--r-xl) var(--r-xl); color: var(--muted); font-size: .8rem; font-weight: 500; font-variant-numeric: tabular-nums }
 .pile:hover { background: var(--control); color: var(--ink); text-decoration: none }
-.pile::before, .pile::after { content: ""; position: absolute; top: 100%; height: 5px; border-radius: 0 0 var(--r-m) var(--r-m); box-shadow: var(--lift); pointer-events: none }
-.pile::before { left: 14px; right: 14px; background: var(--control) }
-.pile::after { left: 28px; right: 28px; margin-top: 5px; background: var(--raised) }
 .talk.open .pile { color: var(--accent) }
 .talk.open .pile svg { transform: rotate(180deg) }
-.talk.open .pile::before, .talk.open .pile::after { opacity: 0; transform: translateY(-5px) }
 
 /* Carpet: one recessed surface around the open card and the tray with every slide below its row.
    --halo is the rim around the card; the two curves bridge the rest of the row gap. */
@@ -298,11 +294,10 @@ details { border-top: 1px solid var(--line) }
 @media (prefers-reduced-motion: no-preference) {
   .btn, button, .grid > .talk, .pile { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
   .talk::before { transition: opacity .3s ease }
-  .pile::before, .pile::after, .pile svg, .deck img, .carpet img { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s ease, box-shadow .18s ease }
-  /* Hover shows which of the two areas is aimed at: the cover lifts, or the pile fans out. */
+  .pile svg, .deck img, .carpet img { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s ease, box-shadow .18s ease }
+  /* Hover shows which of the two areas is aimed at: the cover lifts, or the arrow dips. */
   .grid .deck:hover img { transform: translateY(-2px); box-shadow: 0 10px 18px -12px #000 }
-  .talk:not(.open) .pile:hover::before { transform: translateY(2px) }
-  .talk:not(.open) .pile:hover::after { transform: translateY(5px) }
+  .talk:not(.open) .pile:hover svg { transform: translateY(2px) }
   .carpet a:hover img { transform: scale(1.04) }
 }
 /* Standalone links in cards and lists keep the full hit area. */
