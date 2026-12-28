@@ -231,7 +231,12 @@ def _identity(pending: dict, token: str) -> dict:
         if http.origin(data["url"]) != base:
             raise wrong
         name = data.get("display_name") or data["username"]
-        return {"acct": pending["acct"], "url": data["url"], "base": base, "name": str(name)[:200]}
+        identity = {"acct": pending["acct"], "url": data["url"], "base": base, "name": str(name)[:200]}
+        avatar = str(data.get("avatar_static") or "")
+        # Mastodon names its placeholder missing.png: then the initials say more.
+        if avatar and len(avatar) <= 2000 and not avatar.endswith("/missing.png"):
+            identity["avatar"] = avatar
+        return identity
     except (KeyError, TypeError, AttributeError):
         raise wrong from None
 

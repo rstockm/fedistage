@@ -99,6 +99,19 @@ if (poll) {
   window.setTimeout(check, 2500);
 }
 
+// Account menu: close on Escape and on a click elsewhere.
+const menu = document.querySelector("[data-menu]");
+if (menu) {
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+}
+
 // Login: name the home server on the button.
 const account = document.querySelector("[data-account]");
 if (account) {

@@ -90,9 +90,23 @@ header.site { background: var(--well); border-bottom: 1px solid var(--line) }
 .brand:hover { text-decoration: none }
 .search { display: flex; flex: 1 1 260px; gap: 6px; margin: 0 }
 .search input { flex: 1; margin: 0; background: var(--base) }
-.account, .session { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.acct { max-width: min(18rem, 60vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: .86rem }
-.search > .btn, .session > .btn { margin: 0 }
+.account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.search > .btn { margin: 0 }
+
+/* Konto: rundes Bild, darunter Initialen; Hover zeigt das Konto, Klick öffnet das Menü */
+.usermenu { position: relative; border: 0 }
+.usermenu summary { display: block; padding: 0; border-radius: var(--r-full); list-style: none; color: var(--ink) }
+.usermenu summary::-webkit-details-marker { display: none }
+.userpic { position: relative; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: var(--r-full); background: var(--control); font: 700 .9rem var(--font-display) }
+.userpic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-strong) }
+.userpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.usermenu summary:hover .userpic::after, .usermenu[open] .userpic::after { box-shadow: inset 0 0 0 2px var(--accent) }
+.tip, .menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 4; width: max-content; max-width: min(20rem, 80vw); background: var(--raised); box-shadow: var(--lift) }
+.tip { visibility: hidden; padding: 6px 12px; border-radius: var(--r-s); font-size: .84rem; pointer-events: none }
+.usermenu:not([open]) summary:hover .tip, .usermenu:not([open]) summary:focus-visible .tip { visibility: visible }
+.menu { display: grid; min-width: 12rem; padding: 14px 16px; border-radius: var(--r-l) }
+.menu .acct { color: var(--muted); font-size: .84rem }
+.menu form { display: grid; margin: 0 }
 
 main { padding-block: clamp(24px, 4vw, 44px) }
 main > * + * { margin-top: 24px }
@@ -224,7 +238,6 @@ details { border-top: 1px solid var(--line) }
 @media (max-width: 560px) {
   .search { order: 3; flex-basis: 100% }
   .account { margin-left: auto; justify-content: flex-end }
-  .session { width: 100%; justify-content: flex-end }
   .hit { grid-template-columns: minmax(0, 1fr) }
   .pager { grid-template-columns: 1fr 1fr }
   .pager strong { grid-column: 1 / -1; grid-row: 1 }

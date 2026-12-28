@@ -16,7 +16,7 @@ Freigabe: `apps/talks/publishing.py`, Suche: `apps/talks/search.py`, Einstellung
 - `oauth.parse_account(text) -> Account(username, domain)`: `@a@b.example`, `a@b.example`, `https://b.example/@a`, `/users/a`.
 - `oauth.discover(account) -> Home(base, acct, actor_url)`: WebFinger; `base` ist die Origin des Heimdienstes, `acct` ist `name@domain`.
 - `oauth.start(home, scopes: list[str]) -> (authorize_url, pending: dict)`: App bei Bedarf registrieren (`OAuthClient`), PKCE S256, `state`. `pending` ist JSON-serialisierbar und gehört in die Sitzung.
-- `oauth.finish(pending, code, state) -> Grant(token, scopes, identity)`: Code tauschen, Identität per `verify_credentials` gegen `pending` prüfen. `identity = {"acct", "url", "base", "name"}`.
+- `oauth.finish(pending, code, state) -> Grant(token, scopes, identity)`: Code tauschen, Identität per `verify_credentials` gegen `pending` prüfen. `identity = {"acct", "url", "base", "name"}`, mit Profilbild zusätzlich `"avatar"` (Adresse beim Heimdienst). `GET /konto/avatar/` reicht nur das eigene Bild durch (`apps/talks/avatar.py`), ohne Speicherung.
 - `oauth.revoke(base, token)`: bestmöglich.
 - Scope-Namen: `profile` (Fallback `read:accounts`), `read:search`, `write:favourites`, `write:statuses`, `write:media`.
 - `tokens.store(token, scopes, base) -> key`, `tokens.load(key) -> (token, scopes) | None`: Dateien mit Modus 0600 in `ACTION_TOKEN_DIR`. Ablauf `ACTION_TOKEN_SECONDS` (wie die Sitzung, 400 Tage) ab letzter Nutzung; `load` verlängert.
