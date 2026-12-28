@@ -7,9 +7,7 @@
   <div class="card">
     <p>
       {% if need == "offer" %}{% trans "Dein Dienst bestätigt nur dein Profil, damit die Vortragenden sehen, von wem der Vorschlag kommt. Keine Schreibrechte." %}
-      {% elif need == "like" %}{% trans "Für „Gefällt mir“ fragt FediStage dein Profil, die Suche nach dem Beitrag und das Recht zu favorisieren an." %}
-      {% elif need == "boost" %}{% trans "Zum Boosten fragt FediStage dein Profil, die Suche nach dem Beitrag und das Recht, in deinem Namen zu posten, an." %}
-      {% elif need == "reply" %}{% trans "Zum Antworten fragt FediStage dein Profil, die Suche nach dem Beitrag und das Recht, in deinem Namen zu posten, an." %}
+      {% elif need == "like" or need == "boost" or need == "reply" %}{% trans "Für „Gefällt mir“, Boosten und Antworten fragt FediStage einmal dein Profil, die Suche nach dem Beitrag und das Recht, zu favorisieren und in deinem Namen zu posten, an." %}
       {% elif need == "announce" %}{% trans "Zum Ankündigen fragt FediStage dein Profil und das Recht, in deinem Namen zu posten, an." %}
       {% elif need == "image" %}{% trans "Für den Bildbeitrag fragt FediStage dein Profil und das Recht, in deinem Namen zu posten und Bilder hochzuladen, an." %}
       {% else %}{% trans "Zum Verwalten deiner Vorträge bestätigt dein Dienst nur dein Profil. Keine Schreibrechte." %}{% endif %}
@@ -23,7 +21,7 @@
       <p class="hint" id="account-help">{% trans "Deine Adresse (@name@server) oder der Link zu deinem Profil" %}</p>
       <button class="btn" type="submit" data-continue="{% trans 'Weiter bei %s' %}">{% trans "Weiter zu deinem Dienst" %}</button>
     </form>
-    <p class="hint">{% trans "Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen Server." %}</p>
+    <p class="hint">{% trans "Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen Server." %} {% trans "Du bleibst angemeldet, bis du dich abmeldest." %}</p>
   </div>
   <p><a href="{% url 'home' %}">{% trans "Abbrechen und weiter lesen" %}</a></p>
 </section>

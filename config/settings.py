@@ -12,7 +12,7 @@ PRODUCTION = APP_ENV == "production"
 
 STATE_DIR = Path(os.environ.get("STATE_DIR", BASE_DIR / "var")).resolve()
 FILES_DIR = STATE_DIR / "files"
-# Short-lived write tokens of visitors. Keep outside STATE_DIR so backups never contain them.
+# Write tokens of visitors. Keep outside STATE_DIR so backups never contain them.
 ACTION_TOKEN_DIR = Path(os.environ.get("ACTION_TOKEN_DIR", f"/tmp/fedistage-tokens-{os.getuid()}")).resolve()
 for _directory in (STATE_DIR, FILES_DIR, ACTION_TOKEN_DIR):
     _directory.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -43,7 +43,6 @@ ACCESSIBILITY_URL = os.environ.get("ACCESSIBILITY_URL", "")
 
 # Test servers on loopback. Never possible in production.
 FEDI_ALLOW_LOOPBACK = not PRODUCTION and os.environ.get("FEDI_ALLOW_LOOPBACK") == "1"
-ACTION_TOKEN_SECONDS = 3600
 # Isolation of the document import: "bwrap", or "landlock" where user namespaces are forbidden.
 SANDBOX = os.environ.get("SANDBOX", "bwrap")
 # Comment likes and boosts are asked at each comment's own server; how long to reuse an answer.
@@ -64,6 +63,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.talks.middleware.KeepSignedInMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -117,6 +117,9 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PRODUCTION
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
+# Signed in until logout: 400 days is the longest cookie browsers keep, renewed on every day of use.
+SESSION_COOKIE_AGE = 400 * 24 * 3600
+ACTION_TOKEN_SECONDS = SESSION_COOKIE_AGE  # since last use
 SECURE_HSTS_SECONDS = 31536000 if PRODUCTION else 0
 SECURE_SSL_REDIRECT = PRODUCTION
 SECURE_REDIRECT_EXEMPT = [r"^health/$"]  # the platform probes over plain HTTP

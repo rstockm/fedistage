@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from apps.fedi import api, oauth
+from apps.fedi import api, oauth, tokens
 from apps.fedi.errors import FediError
 
 from . import access, conversations, storage
@@ -28,6 +28,14 @@ def _authorize(request, need: str, target: str):
         except FediError as error:
             messages.error(request, str(error))
     return redirect(reverse("login") + "?" + urlencode({"need": need, "next": target}))
+
+
+def _rejected(request, error: FediError) -> bool:
+    """The home server no longer accepts the token: drop it, so consent can be asked again."""
+    if error.status != 401:
+        return False
+    tokens.delete(request.session.pop("token_key", None))
+    return True
 
 
 def _remember(request, key: str, value: str) -> None:
@@ -66,6 +74,8 @@ def react(request, talk_id):
         status_id = api.resolve(base, token, talk.status_uri)
         (api.favourite if need == "like" else api.boost)(base, token, status_id, on)
     except FediError as error:
+        if _rejected(request, error):
+            return _authorize(request, need, back)
         messages.error(request, str(error))
     else:
         reacted = request.session.get("reacted", {})
@@ -95,6 +105,9 @@ def announce(request, talk_id):
     try:
         post = api.post(base, token, text, language=version.language, idempotency_key=f"announce-{talk.pk}")
     except FediError as error:
+        if _rejected(request, error):
+            _remember(request, f"announce:{talk.pk}", text)
+            return _authorize(request, "announce", back)
         messages.error(request, str(error))
         return redirect(back)
     talk.status_base, talk.status_id = base, post.id
@@ -137,6 +150,8 @@ def post_image(request, talk_id, number, position):
             idempotency_key=f"image-{version.pk}-{position}",
         )
     except FediError as error:
+        if _rejected(request, error):
+            return _authorize(request, "image", back)
         messages.error(request, str(error))
         return redirect(back)
     SlidePost.objects.get_or_create(
@@ -199,6 +214,8 @@ def reply(request, talk_id, number, position):
         )
     except FediError as error:
         _remember(request, draft_key, text)
+        if _rejected(request, error):
+            return _authorize(request, "reply", back_to_form)
         messages.error(request, str(error))
         return redirect(back_to_form)
     if new_question:
