@@ -65,6 +65,7 @@ def fresh_guard(monkeypatch):
 @pytest.fixture(autouse=True)
 def tools(monkeypatch):
     """The document tools only run on Linux (test_import.py); here two pages are enough."""
+    monkeypatch.setattr(importer, "STORE_RETRY_DELAYS", (0, 0, 0))
     monkeypatch.setattr(importer.sandbox, "check", lambda work: None)
     monkeypatch.setattr(importer, "_page_count", lambda work: 2)
     image = Image.new("RGB", (1600, 900), (20, 200, 90))
@@ -189,6 +190,11 @@ def test_interrupted_upload_leaves_no_file():
     assert not storage.incoming_path(version).exists()
 
 
+def test_waiting_upload_is_private(client, owner):
+    upload(client, owner)
+    assert storage.incoming_path(Version.objects.get()).stat().st_mode & 0o777 == 0o600
+
+
 def test_worker_removes_uploads_without_version(client, owner):
     upload(client, owner)
     waiting = storage.incoming_path(Version.objects.get())
@@ -205,6 +211,53 @@ def test_upload_does_not_need_the_s3_store(client, owner, s3_in_use):
     s3_in_use.down = True
     assert upload(client, owner).status_code == 200
     assert not s3_in_use.requests
+
+
+def test_worker_removes_stale_uploads_while_running(client, owner, monkeypatch):
+    from apps.talks.management.commands import run_imports
+
+    upload(client, owner)
+    stale = storage.incoming_path(Version.objects.get()).with_name("stale")
+
+    def idle(seconds):
+        if stale.exists():
+            raise KeyboardInterrupt  # not cleaned up in this round
+        if idle.seen:
+            raise KeyboardInterrupt
+        stale.write_bytes(b"x")
+        os.utime(stale, (0, 0))
+        idle.seen = True
+
+    idle.seen = False
+    monkeypatch.setattr(run_imports, "CLEANUP_SECONDS", -1)
+    monkeypatch.setattr(run_imports.signal, "signal", lambda *args: None)
+    monkeypatch.setattr(run_imports.time, "sleep", idle)
+    call_command("run_imports")
+    assert idle.seen and not stale.exists()
+
+
+def test_short_outage_does_not_stop_the_import(client, owner, s3_in_use):
+    upload(client, owner)
+    s3_in_use.fail_next = 5  # more than one call of the store survives by itself
+    assert importer.run_pending()
+    version = Version.objects.get()
+    assert version.state == Version.State.READY, version.error
+
+
+def test_time_for_the_store_does_not_count_for_the_import(client, owner, monkeypatch):
+    upload(client, owner)
+    clock = [0.0]
+    save = storage.save
+
+    def slow_save(*args):
+        clock[0] += importer.TOTAL_TIMEOUT
+        save(*args)
+
+    monkeypatch.setattr(storage, "save", slow_save)
+    monkeypatch.setattr(importer.time, "monotonic", lambda: clock[0])
+    importer.run_pending()
+    version = Version.objects.get()
+    assert version.state == Version.State.READY, version.error
 
 
 def test_outage_during_import_ends_as_failed(client, owner, s3_in_use, monkeypatch):
@@ -274,6 +327,8 @@ def test_outage_while_reading(client, owner, s3_in_use, caplog):
     assert response.status_code == 503 and response["Cache-Control"] == "no-store"
     assert "ETag" not in response
     assert client.get(f"/p/{version.talk_id}/v/1/s/1/").status_code == 200
+    for _ in range(storage.guard.FAILURES - 1):
+        assert client.get(image_url(version)).status_code == 503
     s3_in_use.requests.clear()
     assert client.get(image_url(version, "card.png")).status_code == 503
     assert client.get("/health/").status_code == 200
@@ -283,6 +338,26 @@ def test_outage_while_reading(client, owner, s3_in_use, caplog):
     s3_in_use.down = False
     storage.guard.paused_until = 0
     assert client.get(image_url(version)).status_code == 200
+
+
+def test_single_failures_do_not_pause_other_images(client, owner, s3_in_use):
+    version = imported(client, owner)
+    for _ in range(storage.guard.FAILURES + 1):
+        s3_in_use.fail_next = 2  # both attempts of one request
+        assert client.get(image_url(version)).status_code == 503
+        assert client.get(image_url(version, position=2)).status_code == 200
+
+
+def test_after_the_pause_one_failure_is_enough(client, owner, s3_in_use):
+    version = imported(client, owner)
+    s3_in_use.down = True
+    for _ in range(storage.guard.FAILURES):
+        client.get(image_url(version))
+    storage.guard.paused_until = 0
+    assert client.get(image_url(version)).status_code == 503
+    s3_in_use.requests.clear()
+    assert client.get(image_url(version)).status_code == 503
+    assert not s3_in_use.requests
 
 
 def test_hanging_store_does_not_occupy_the_app(client, owner, s3_in_use, monkeypatch):
@@ -337,6 +412,12 @@ def test_check_storage_finds_problems(s3, capsys):
     with pytest.raises(CommandError, match="public"):
         call_command("check_storage", "--store", "s3")
     s3.public = False
+    # An outage during the anonymous request must not count as private.
+    s3.anonymous_status = 503
+    with pytest.raises(CommandError, match="failed"):
+        call_command("check_storage", "--store", "s3")
+    assert "refused" not in capsys.readouterr().out and not s3.objects
+    s3.anonymous_status = 403
     s3.corrupt = True
     with pytest.raises(CommandError, match="different"):
         call_command("check_storage", "--store", "s3")

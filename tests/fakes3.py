@@ -14,6 +14,8 @@ class FakeS3:
         self.uploads = {}
         self.requests = []
         self.public = self.down = self.corrupt = False
+        self.fail_next = 0  # so many requests get a 503
+        self.anonymous_status = 403
         self.release = threading.Event()  # clear it to let requests hang
         self.release.set()
         handler = type("Handler", (_Handler,), {"fake": self})
@@ -54,11 +56,14 @@ class _Handler(BaseHTTPRequestHandler):
         query = parse_qs(url.query, keep_blank_values=True)
         fake.requests.append((self.command, url.path))
         fake.release.wait(30)
+        if fake.fail_next:
+            fake.fail_next -= 1
+            return self._error(503, "ServiceUnavailable")
         if fake.down:
             return self._error(503, "ServiceUnavailable")
         authorization = self.headers.get("Authorization", "")
         if f"Credential={KEY_ID}/" not in authorization and not (fake.public and self.command == "GET"):
-            return self._error(403, "AccessDenied")
+            return self._error(403 if authorization else fake.anonymous_status, "AccessDenied")
         # Stricter than most services: the client must not rely on the newer checksums.
         if any(name.lower().startswith("x-amz-checksum") for name in self.headers):
             return self._error(400, "InvalidRequest")

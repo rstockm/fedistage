@@ -32,7 +32,8 @@ MAX_IMAGE_BYTES = 30 * sandbox.MiB
 MAX_TEXT_BYTES = 100 * 1024
 CONVERT_TIMEOUT = 180
 PAGE_TIMEOUT = 60
-TOTAL_TIMEOUT = 900
+TOTAL_TIMEOUT = 900  # without the time spent on the store
+STORE_RETRY_DELAYS = (2, 10, 30)  # seconds; nobody waits for the worker as for a web page
 PDF_EXPORT = (
     "pdf:impress_pdf_Export:{"
     '"ExportHiddenSlides":{"type":"boolean","value":"false"},'
@@ -169,19 +170,35 @@ def _png(image: Image.Image) -> bytes:
     return output.getvalue()
 
 
+def _patiently(action, *args) -> None:
+    """Call a function of the store again after a short outage."""
+    for delay in STORE_RETRY_DELAYS:
+        try:
+            return action(*args)
+        except storage.StorageUnavailable:
+            time.sleep(delay)
+    return action(*args)
+
+
+def _store_slide(version: Version, position: int, image: Image.Image) -> None:
+    _patiently(storage.save, storage.image_name(version, position), _png(image))
+    _patiently(storage.save, storage.card_name(version, position), _png(_link_card(image)))
+    _patiently(storage.save, storage.thumb_name(version, position), storage.make_thumbnail(image))
+
+
 def _extract(version: Version) -> list[str]:
     """Write images and cards of all slides and return their texts in order."""
-    deadline = time.monotonic() + TOTAL_TIMEOUT
     with tempfile.TemporaryDirectory(prefix="fedistage-import-", ignore_cleanup_errors=True) as directory:
         work = Path(directory)
         source = work / ("source" + Path(version.source_name).suffix.lower())
         try:
-            storage.fetch_source(version, source)
+            _patiently(storage.fetch_source, version, source)
         except FileNotFoundError as error:
             raise ImportFailed(_("Die hochgeladene Datei wurde nicht gefunden.")) from error
         suffix = _check_source(source)
         sandbox.check(work)
-        storage.store_source(version)
+        _patiently(storage.store_source, version)
+        deadline = time.monotonic() + TOTAL_TIMEOUT
         if suffix != ".pdf":
             _convert_to_pdf(work, f"source{suffix}")
             if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
@@ -193,9 +210,9 @@ def _extract(version: Version) -> list[str]:
             if time.monotonic() > deadline:
                 raise sandbox.SandboxTimeout("total")
             image, text = _render_page(work, page)
-            storage.save(storage.image_name(version, page), _png(image))
-            storage.save(storage.card_name(version, page), _png(_link_card(image)))
-            storage.save(storage.thumb_name(version, page), storage.make_thumbnail(image))
+            started = time.monotonic()
+            _store_slide(version, page, image)
+            deadline += time.monotonic() - started
             storage.write_progress(version, page, total)
             texts.append(text)
     return texts

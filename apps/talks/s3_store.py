@@ -55,6 +55,9 @@ class S3Store(S3Storage):
         """Whether the file can be read through the S3 address without credentials."""
         try:
             self._get(self.unsigned_connection, name).close()
-        except ClientError:
-            return False
+        except ClientError as error:
+            # Only a real refusal proves that the file is private; an outage proves nothing.
+            if error.response["ResponseMetadata"]["HTTPStatusCode"] in (401, 403):
+                return False
+            raise
         return True

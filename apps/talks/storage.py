@@ -7,6 +7,7 @@ of an import is kept there too.
 
 import io
 import logging
+import os
 import shutil
 import tempfile
 import threading
@@ -109,20 +110,25 @@ def is_public(name: str, store: str) -> bool:
 class _Guard:
     """Keep a hanging store from occupying all threads of a web process.
 
-    Few requests may wait for the store at once. If it fails, or if no slot becomes free in
-    time, further requests are refused at once for a while.
+    Few requests may wait for the store at once. After several failures in a row, further
+    requests are refused at once for a while. No free slot in time counts as a failure too.
+    After the pause a single failure is enough to start the next one; a success resets the count.
     """
 
     SLOTS = 2
     WAIT_SECONDS = 2
+    FAILURES = 3
     PAUSE_SECONDS = 15
 
     def __init__(self):
         self.slots = threading.BoundedSemaphore(self.SLOTS)
+        self.failures = 0
         self.paused_until = 0.0
 
-    def _pause(self) -> None:
-        self.paused_until = time.monotonic() + self.PAUSE_SECONDS
+    def _failed(self) -> None:
+        self.failures += 1
+        if self.failures >= self.FAILURES:
+            self.paused_until = time.monotonic() + self.PAUSE_SECONDS
 
     @contextmanager
     def __call__(self):
@@ -132,13 +138,18 @@ class _Guard:
         if time.monotonic() < self.paused_until:
             raise StorageUnavailable("paused")
         if not self.slots.acquire(timeout=self.WAIT_SECONDS):
-            self._pause()
+            self._failed()
             raise StorageUnavailable("busy")
         try:
             yield
         except StorageUnavailable:
-            self._pause()
+            self._failed()
             raise
+        except FileNotFoundError:
+            self.failures = 0  # the store has answered
+            raise
+        else:
+            self.failures = 0
         finally:
             self.slots.release()
 
@@ -193,7 +204,7 @@ def accept(version, chunks) -> None:
     path = incoming_path(version)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
-        with path.open("xb") as target:
+        with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as target:
             for chunk in chunks:
                 target.write(chunk)
     except OSError:
