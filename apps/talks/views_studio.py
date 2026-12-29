@@ -14,7 +14,7 @@ from django.utils.dates import MONTHS
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import dates, publishing, storage, suggest, vectors
+from . import dates, hashtags, publishing, storage, suggest, vectors
 from .access import known_talks
 from .models import MaterialOffer, Talk, Version
 from .views_public import vector_response
@@ -73,17 +73,32 @@ def _known(user) -> dict:
     return {"events": sorted(events.items(), key=order), "tag_options": sorted(tags.items(), key=order)}
 
 
+def _suggestions(talk, title: str) -> list[str]:
+    return hashtags.suggest(title, talk.occasion.hashtag if talk.occasion else "")
+
+
+def _announcement(talk) -> str:
+    """Title, address and the hashtags of talk and event."""
+    if not talk.current:
+        return ""
+    event_tag = talk.occasion.hashtag if talk.occasion else ""
+    tags = {tag.casefold(): f"#{tag}" for tag in (talk.hashtag, event_tag) if tag}
+    lines = [talk.current.title, f"{settings.PUBLIC_ORIGIN}/p/{talk.pk}/", " ".join(tags.values())]
+    return "\n".join(line for line in lines if line)
+
+
 def _details(request, talk) -> dict:
     """Values for the details form: what is stored, or what was just entered."""
     form = {"months": MONTHS.items(), "error": ""} | _known(request.user)
     if request.method == "POST":
-        names = ("day", "month", "year", "event", "event_was", "description", "tags")
+        names = ("day", "month", "year", "event", "event_was", "description", "tags", "hashtag")
         return form | {name: request.POST.get(name, "") for name in names}
     stored = {
         "event": talk.event,
         "event_was": talk.event,
         "description": talk.description,
         "tags": talk.tags,
+        "hashtag": talk.hashtag,
     }
     return form | dates.fields(talk.date) | stored
 
@@ -91,12 +106,13 @@ def _details(request, talk) -> dict:
 def _save_details(form: dict, talk) -> bool:
     try:
         date = dates.parse(form["year"], form["month"], form["day"])
-    except dates.InvalidDate as error:
+        hashtag = hashtags.clean(form["hashtag"])
+    except (dates.InvalidDate, hashtags.InvalidHashtag) as error:
         form["error"] = str(error)
         return False
     # Left as it was shown: keep the event, even if someone renamed it in the meantime.
     event = talk.event if form["event"] == form["event_was"] else form["event"]
-    publishing.save_details(talk, date, event, form["description"], form["tags"])
+    publishing.save_details(talk, date, event, form["description"], form["tags"], hashtag)
     return True
 
 
@@ -130,6 +146,8 @@ def draft(request, version_id):
         return redirect("manage", version.talk_id)
     # Details apply to all versions: once the talk is public, they are only edited there.
     details = None if version.talk.current_id else _details(request, version.talk)
+    if details:
+        details["suggestions"] = _suggestions(version.talk, version.title)
     if request.method == "POST" and version.state == Version.State.READY:
         version.title = request.POST.get("title", "").strip()[:200] or version.title
         language = request.POST.get("language")
@@ -251,6 +269,8 @@ def manage(request, talk_id):
     if talk.withdrawn_at:
         return render(request, "talks/gone.html", status=410)
     details = _details(request, talk) if talk.current else None
+    if details:
+        details["suggestions"] = _suggestions(talk, talk.current.title)
     published = talk.versions.filter(state=Version.State.PUBLISHED)
     if request.method == "POST" and "sharpness" in request.POST:
         for version in published:
@@ -281,8 +301,7 @@ def manage(request, talk_id):
         "sharpness": _sharpness(published),
         "versions": talk.versions.order_by("-number", "-created_at"),
         "offers": talk.offers.select_related("slide__version").order_by("state", "-created_at"),
-        "announcement": request.session.get("drafts", {}).get(f"announce:{talk.pk}")
-        or (f"{talk.current.title}\n{settings.PUBLIC_ORIGIN}/p/{talk.pk}/" if talk.current else ""),
+        "announcement": request.session.get("drafts", {}).get(f"announce:{talk.pk}") or _announcement(talk),
     }
     status = 400 if details and details["error"] else 200
     return render(request, "talks/manage.html", context, status=status)

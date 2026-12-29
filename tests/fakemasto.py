@@ -16,6 +16,7 @@ import hashlib
 import http.client
 import itertools
 import json
+import re
 import secrets
 import threading
 from dataclasses import dataclass, field
@@ -24,7 +25,7 @@ from email import message_from_bytes
 from email.policy import HTTP
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
 
 @dataclass
@@ -110,6 +111,8 @@ class FakeServer:
         self.account_domain = self.domain
         self.redirects = {}  # path -> Location
         self.avatar = None  # None: Mastodon's placeholder
+        self.noindex = set()  # local account names that do not want to be indexed
+        self.tag_status = None  # error status of the tag timeline, e.g. 422
 
     def delegate(self, api_server):
         """Accounts of `api_server` get this server's domain (like LOCAL_DOMAIN/WEB_DOMAIN)."""
@@ -189,7 +192,7 @@ class FakeServer:
         raise Reply(404, {"error": "Record not found"})
 
     def account_json(self, server, name, viewer):
-        return {
+        data = {
             "id": str(server.accounts.index(name) + 1) if name in server.accounts else "0",
             "username": name,
             "acct": name if server is viewer else f"{name}@{server.account_domain}",
@@ -198,6 +201,9 @@ class FakeServer:
             "uri": f"{server.base}/users/{name}",
             "avatar_static": server.avatar or f"{server.base}/avatars/original/missing.png",
         }
+        if server is viewer and name in server.noindex:  # like Mastodon: local accounts only
+            data["noindex"] = True
+        return data
 
     def status_json(self, post, viewer=None):
         def known(reactions):
@@ -285,6 +291,8 @@ class FakeServer:
             return self.media[parts[3]]
         if (method, path) == ("POST", "/api/v1/statuses"):
             return self.create_status(form, headers)
+        if method == "GET" and parts[:4] == ["api", "v1", "timelines", "tag"] and len(parts) == 5:
+            return self.tag_timeline(unquote(parts[4]), int(query.get("limit", 20)))
         if parts[:3] == ["api", "v1", "statuses"] and len(parts) in (4, 5):
             post = self.find(parts[3])
             if method == "GET" and len(parts) == 4:
@@ -373,6 +381,14 @@ class FakeServer:
                 known.add(post.uri)
                 found.append(self.status_json(post))
         return {"ancestors": [], "descendants": found}
+
+    def tag_timeline(self, tag, limit):
+        """Newest first. Lenient like `context`: clients must filter by visibility."""
+        if self.tag_status:
+            raise Reply(self.tag_status, {"error": "Tag timeline unavailable"})
+        pattern = re.compile(rf"(?<![&\w])#{re.escape(tag)}(?!\w)", re.IGNORECASE)
+        posts = sorted(self.fediverse.posts.values(), key=lambda p: p.created_at, reverse=True)
+        return [self.status_json(p) for p in posts if pattern.search(p.content)][:limit]
 
     def react(self, post, action, headers):
         scope = "write:statuses" if action.endswith("reblog") else "write:favourites"

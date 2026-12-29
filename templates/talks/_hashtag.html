@@ -1,0 +1,67 @@
+{% load i18n %}
+{% if collected %}
+  <section class="collected" aria-labelledby="hashtag-titel">
+    <h3 id="hashtag-titel">{% blocktrans with tag=talk.hashtag %}Auch unter #{{ tag }}{% endblocktrans %}</h3>
+    {% if collected.busy %}
+      <p class="hint">{% trans "Gerade viel los. Bitte lade die Seite gleich noch einmal." %}</p>
+    {% elif collected.failed %}
+      <p class="hint">{% trans "Die Beiträge zum Hashtag sind gerade nicht erreichbar." %}</p>
+    {% else %}
+      <ol class="thread">
+        {% for item in collected.items %}
+          {% with post=item.post %}
+            <li class="post indent-0">
+              <span class="avatar" aria-hidden="true">{{ post.name|default:post.acct|slice:":1"|upper }}{% if item.avatar_ref %}<img src="{% url 'comment-avatar' %}?ref={{ item.avatar_ref|urlencode:'' }}" alt="" width="34" height="34" loading="lazy">{% endif %}</span>
+              <div>
+                <p class="byline"><a href="{{ post.author_url }}" rel="noopener noreferrer"><strong>{{ post.name|default:post.acct }}</strong> @{{ post.acct }}</a></p>
+                {% if post.spoiler %}
+                  <details><summary>{{ post.spoiler }}</summary>{{ post.text|linebreaks }}</details>
+                {% else %}
+                  <div class="body">{{ post.text|linebreaks }}</div>
+                {% endif %}
+                <p class="meta">
+                  <a href="{{ post.url|default:post.uri }}" rel="noopener noreferrer"><time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"SHORT_DATETIME_FORMAT" }}</time> · {% trans "Original" %}</a>
+                </p>
+                {% if moderator %}
+                  <form class="hide" method="post" action="{% url 'hide' talk.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'slide' talk.pk version.number slide.position %}#gespraech">
+                    <input type="hidden" name="uri" value="{{ post.uri }}">
+                    <input type="hidden" name="acct" value="{{ post.acct }}">
+                    <button class="btn light" type="submit" name="kind" value="post">{% trans "Beitrag ausblenden" %}</button>
+                    <button class="btn light" type="submit" name="kind" value="account">{% blocktrans with acct=post.acct %}@{{ acct }} ausblenden{% endblocktrans %}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </li>
+          {% endwith %}
+        {% empty %}
+          <li class="empty">{% trans "Noch keine Beiträge unter diesem Hashtag." %}</li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+    {% if moderator %}
+      {% with hidden=talk.hidden.all %}
+        {% if hidden %}
+          <details>
+            <summary>{% blocktrans with number=hidden|length %}Ausgeblendet ({{ number }}){% endblocktrans %}</summary>
+            <ul class="links">
+              {% for entry in hidden %}
+                <li>
+                  <p>{% if entry.kind == "account" %}@{{ entry.value }}{% else %}{{ entry.value }}{% endif %}</p>
+                  <form class="hide" method="post" action="{% url 'hide' talk.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'slide' talk.pk version.number slide.position %}#gespraech">
+                    <input type="hidden" name="{% if entry.kind == 'account' %}acct{% else %}uri{% endif %}" value="{{ entry.value }}">
+                    <input type="hidden" name="kind" value="{{ entry.kind }}">
+                    <button class="btn light" type="submit" name="show" value="1">{% trans "Wieder zeigen" %}</button>
+                  </form>
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+      {% endwith %}
+    {% endif %}
+  </section>
+{% endif %}

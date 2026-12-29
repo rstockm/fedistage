@@ -19,8 +19,8 @@ def user(name):
     return get_user_model().objects.create(username=name)
 
 
-def details(talk, event):  # noqa: F811
-    publishing.save_details(talk, "", event, "", "")
+def details(talk, event, hashtag=None):  # noqa: F811
+    publishing.save_details(talk, "", event, "", "", hashtag)
     talk.refresh_from_db()
     return talk.occasion
 
@@ -176,7 +176,7 @@ def test_an_old_form_keeps_the_renamed_event(client, talk, owner):  # noqa: F811
     event = details(talk, "Chaos Camp")
     events.update(event, form(name="Sommerlager"), owner)
     client.force_login(owner)
-    values = dict.fromkeys(("day", "month", "year", "tags"), "")
+    values = dict.fromkeys(("day", "month", "year", "tags", "hashtag"), "")
     values |= {"details": "1", "event": "Chaos Camp", "event_was": "Chaos Camp", "description": "Neu"}
     assert client.post(f"/p/{talk.pk}/verwalten/", values).status_code == 302
     talk.refresh_from_db()
