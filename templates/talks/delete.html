@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Vortrag löschen" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p>{% if own %}<a class="back" href="{% url 'mine' %}">{% trans "← Meine Vorträge" %}</a>{% else %}<a class="back" href="{% url 'administration' %}">{% trans "← Verwaltung" %}</a>{% endif %}</p>
+  <p class="kicker">{% trans "Vortrag löschen" %}</p>
+  <h1>{{ title }}</h1>
+  <div class="card">
+    {% if not own %}<p class="notice">{% blocktrans with acct=talk.owner.username %}Dieser Vortrag gehört @{{ acct }}.{% endblocktrans %}</p>{% endif %}
+    <p>{% trans "Alle Fassungen, Folien, Dateien und Materialvorschläge werden endgültig gelöscht. Das lässt sich nicht rückgängig machen." %}</p>
+    <p>{% trans "Beiträge im Fediverse bleiben bestehen. Du verwaltest sie bei deinem Dienst." %}</p>
+    {% if posts %}
+      <ul class="links">
+        {% for url in posts %}<li><a href="{{ url }}" rel="noopener noreferrer">{{ url }}</a></li>{% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post" action="{% url 'delete' talk.pk %}">
+      {% csrf_token %}
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> {% trans "Ja, diesen Vortrag endgültig löschen." %}</label>
+      <button class="btn warn" type="submit">{% trans "Endgültig löschen" %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -528,3 +528,17 @@ def test_cancelling_while_vector_graphics_are_made(talk, monkeypatch):
     monkeypatch.setattr(vectors, "make", cancel)
     assert importer.run_pending()
     assert not Version.objects.exists() and not storage.version_dir(version).exists()
+
+
+def test_talk_deleted_while_processing(talk, monkeypatch):
+    version = queue(talk, f"{NAME}.pdf")
+    render = importer._render_page
+
+    def delete_after_first_page(work, page):
+        result = render(work, page)
+        publishing.delete_talk(version.talk)
+        return result
+
+    monkeypatch.setattr(importer, "_render_page", delete_after_first_page)
+    assert importer.run_pending()
+    assert not Version.objects.exists() and not storage.version_dir(version).parent.exists()

@@ -10,6 +10,13 @@
   <ul class="hits">
     {% for entry in entries %}
       <li class="card hit">
+        {% if entry.talk.withdrawn_at %}
+        <span class="badge">{% trans "Zurückgezogen" %}</span>
+        <div>
+          <h2>{{ entry.talk.current.title }}</h2>
+          <p><a class="btn light" href="{% url 'delete' entry.talk.pk %}">{% trans "Löschen …" %}</a></p>
+        </div>
+        {% else %}
         {% if entry.talk.current %}
           <a class="deck" href="{% url 'talk' entry.talk.pk %}"><img src="{% url 'slide-card' entry.talk.pk entry.talk.current.number 1 %}" alt="" width="1200" height="630" loading="lazy"></a>
         {% else %}
@@ -28,6 +35,7 @@
           {% endfor %}
           <p><a class="btn light" href="{% url 'manage' entry.talk.pk %}">{% trans "Verwalten" %}</a></p>
         </div>
+        {% endif %}
       </li>
     {% endfor %}
   </ul>

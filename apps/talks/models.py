@@ -53,6 +53,13 @@ class Origin(models.Model):
     counted_at = models.DateTimeField()
 
 
+class DeletedOrigin(models.Model):
+    """Address of an imported talk that was deleted, so that the import does not bring it back."""
+
+    url = models.URLField(max_length=500, unique=True)
+    deleted_at = models.DateTimeField(auto_now_add=True)
+
+
 class Version(models.Model):
     """A draft until `number` is set; published versions are immutable."""
 

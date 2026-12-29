@@ -218,7 +218,7 @@ def _sharpness(versions) -> str:
 @login_required
 def mine(request):
     talks = (
-        Talk.objects.filter(owner=request.user, withdrawn_at__isnull=True)
+        Talk.objects.filter(owner=request.user)
         .select_related("current")
         .prefetch_related("versions")
         .order_by("-created_at")

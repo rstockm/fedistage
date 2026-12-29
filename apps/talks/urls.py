@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import avatar
 from . import views_actions as actions
+from . import views_admin as admin
 from . import views_auth as auth
 from . import views_public as public
 from . import views_studio as studio
@@ -35,6 +36,8 @@ urlpatterns = [
     path("entwurf/<uuid:version_id>/bild/<int:position>.png", studio.draft_image, name="draft-image"),
     path("entwurf/<uuid:version_id>/bild/<int:position>.svg", studio.draft_vector, name="draft-vector"),
     path("p/<uuid:talk_id>/verwalten/", studio.manage, name="manage"),
+    path("p/<uuid:talk_id>/loeschen/", admin.delete, name="delete"),
+    path("verwaltung/", admin.overview, name="administration"),
     path("p/<uuid:talk_id>/ankuendigen/", actions.announce, name="announce"),
     path("p/<uuid:talk_id>/reaktion/", actions.react, name="react"),
     path(slide + "als-bild/", actions.post_image, name="post-image"),
