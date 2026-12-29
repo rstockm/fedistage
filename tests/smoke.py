@@ -72,7 +72,7 @@ def send_reply(page, text: str):
     page.get_by_role("button", name="Öffentlich senden").click()
 
 
-def story(run: Run, browser, fedi: FakeFediverse, servers: dict):
+def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     lea, sam, jo = (servers[name] for name in ("lea", "sam", "jo"))
     lea_page, sam_page, jo_page = (run.new_page(browser) for _ in range(3))
 
@@ -198,6 +198,52 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict):
     card = page.locator("meta[property='og:image']").get_attribute("content")
     assert card.endswith("/v/1/s/17/card.png") and page.request.get(card).ok
 
+    # Filters: a second talk by someone else, then every change shows at once.
+    add_demo()
+    page.goto(slide17)
+    page.locator(".filter-toggle").click()
+    page.wait_for_url("**/?filter=1")
+    expect(page.locator(".grid > .talk")).to_have_count(2)
+    page.locator("[data-pile]").first.click()
+    expect(page.locator(".drawer")).to_be_visible()
+    page.evaluate("window.samepage = true")
+    page.get_by_label("Bis Jahr").select_option("2025")
+    expect(page.locator(".grid > .talk")).to_have_count(1)
+    expect(page.locator("[data-filter-count]")).to_have_text("1")
+    expect(page.locator("[data-filter-status]")).to_have_text("1 Vortrag gefunden")
+    page.locator("[data-pile]").click()  # the slide pile works in the new results
+    expect(page.locator(".drawer")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator(".drawer")).to_have_count(0)
+    run.shot(page, "filter")
+    run.narrow_ok(page, "filters")
+    page.get_by_label("Schlagwort").select_option("Schlagwort 3")
+    place = page.locator(".brand").bounding_box()
+    page.locator("#q").press_sequentially("Polarlicht")
+    expect(page.locator(".hits > .hit").first).to_be_visible()
+    assert page.locator(".brand").bounding_box() == place, "header jumps while typing"
+    shared = page.url
+    assert "bis=2025" in shared and "q=Polarlicht" in shared, shared
+    sam_page.goto(shared)
+    expect(sam_page.get_by_label("Schlagwort")).to_have_value("Schlagwort 3")
+    expect(sam_page.locator(".hits > .hit")).to_have_count(page.locator(".hits > .hit").count())
+    page.locator("#q").fill("")
+    expect(page.locator(".grid > .talk")).to_have_count(1)
+    page.get_by_label("Person").select_option("demo@example.invalid")
+    page.get_by_text("Kein Vortrag passt zu diesen Filtern.").wait_for()
+    page.locator("[data-results] [data-filter-reset]").click()
+    expect(page.locator(".grid > .talk")).to_have_count(2)
+    page.locator(".filter-toggle").click()
+    expect(page.get_by_label("Bis Jahr")).to_be_hidden()
+    assert page.evaluate("window.samepage"), "the page was reloaded"
+    context = browser.new_context(java_script_enabled=False, locale="de-DE")
+    plain = context.new_page()
+    plain.goto(f"{ORIGIN}/?filter=1")
+    plain.get_by_label("Bis Jahr").select_option("2025")
+    plain.get_by_role("button", name="Anwenden").click()
+    expect(plain.locator(".grid > .talk")).to_have_count(1)
+    context.close()
+
     # Withdrawal closes every public address.
     page.goto(f"{talk_url}verwalten/")
     page.get_by_text("Vortrag zurückziehen …").click()
@@ -245,7 +291,8 @@ def main() -> int:
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=CHROMIUM)
                 try:
-                    story(run, browser, fedi, servers)
+                    demo = lambda: subprocess.run([*manage, "demo"], env=env, cwd=ROOT, check=True)  # noqa: E731
+                    story(run, browser, fedi, servers, demo)
                 finally:
                     browser.close()
             assert not run.errors, run.errors

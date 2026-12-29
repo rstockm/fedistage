@@ -29,6 +29,7 @@ def publish(version: Version) -> Version:
     return version
 
 
+@transaction.atomic
 def save_details(talk: Talk, date: str, event: str, description: str, tags: str) -> None:
     """Store the details of all versions. `date` comes from `dates.parse`."""
     talk.date = date
@@ -37,6 +38,10 @@ def save_details(talk: Talk, date: str, event: str, description: str, tags: str)
     names = dict.fromkeys(" ".join(tag.split()) for tag in tags[:500].split(","))
     talk.tags = ", ".join(name for name in names if name)[:500]
     talk.save(update_fields=["date", "event", "description", "tags"])
+    # Ask the database: the talk may have been withdrawn since it was loaded.
+    public = Talk.objects.filter(pk=talk.pk, withdrawn_at__isnull=True, current__isnull=False).first()
+    if public:
+        search.index_version(public.current)
 
 
 @transaction.atomic

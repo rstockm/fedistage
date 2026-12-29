@@ -194,8 +194,11 @@ for (const img of document.querySelectorAll(".avatar img")) {
 }
 
 // Overview: the pile below a card unrolls all slides of that talk under its row.
-const grid = document.querySelector("[data-grid]");
-if (grid) {
+let leaveGrid = new AbortController();
+const setupGrid = (grid) => {
+  leaveGrid.abort(); // the filters may have replaced an earlier grid
+  if (!grid) return;
+  leaveGrid = new AbortController();
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const timing = (duration, extra) => ({ duration: still.matches ? 0 : duration, easing: "cubic-bezier(.22, .8, .24, 1)", ...extra });
   const fragments = new Map();
@@ -292,9 +295,91 @@ if (grid) {
     wanted = null;
     close();
     link.focus();
-  });
+  }, { signal: leaveGrid.signal });
 
   new ResizeObserver(() => {
     if (open) place(open.card, open.drawer);
   }).observe(grid);
+};
+setupGrid(document.querySelector("[data-grid]"));
+
+// Overview: search word and filters take effect at once; the address follows, so it can be shared.
+const filters = document.querySelector("[data-filters]");
+if (filters) {
+  const form = document.getElementById("search");
+  const results = document.querySelector("[data-results]");
+  const toggle = document.querySelector("[data-filter-toggle]");
+  const opened = filters.querySelector("[data-filter-open]");
+  const fields = [...filters.querySelectorAll("select, input[type=checkbox]")];
+  let request = new AbortController();
+  let timer = 0;
+
+  const address = () => {
+    const query = new URLSearchParams([...new FormData(form)].filter(([, value]) => value.trim()));
+    return `${form.action}${query.size ? `?${query}` : ""}`;
+  };
+  const remember = () => {
+    window.history.replaceState(null, "", address());
+    // The language buttons lead back to this address.
+    document.querySelector(".language [name=next]").value = window.location.pathname + window.location.search;
+  };
+
+  const update = async () => {
+    window.clearTimeout(timer);
+    request.abort(); // only the last change counts
+    request = new AbortController();
+    const { signal } = request;
+    const active = fields.filter((field) => (field.type === "checkbox" ? field.checked : field.value)).length;
+    toggle.querySelector("[data-filter-count]").textContent = active || "";
+    filters.querySelector("[data-filter-reset]").hidden = !active;
+    remember();
+    try {
+      const response = await fetch(address(), { headers: { "X-Fragment": "1" }, cache: "no-store", signal });
+      if (!response.ok) throw new Error(response.status);
+      const next = document.createElement("template");
+      next.innerHTML = await response.text(); // our own, server-escaped fragment
+      if (signal.aborted) return;
+      // Pictures that stay are moved over, so they do not flicker.
+      const known = new Map([...results.querySelectorAll("img")].map((img) => [img.getAttribute("src"), img]));
+      for (const img of next.content.querySelectorAll("img")) {
+        const old = known.get(img.getAttribute("src"));
+        if (old) img.replaceWith(old);
+      }
+      results.replaceChildren(next.content);
+      setupGrid(results.querySelector("[data-grid]"));
+      filters.parentElement.querySelector("[data-filter-status]").textContent =
+        results.querySelector("[data-count]")?.textContent ?? "";
+    } catch {
+      if (!signal.aborted) window.location.assign(address());
+    }
+  };
+
+  toggle.addEventListener("click", (event) => {
+    if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const open = filters.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", open);
+    opened.disabled = !open;
+    remember();
+  });
+  for (const field of fields) field.addEventListener("change", update);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    update();
+  });
+  form.querySelector("[name=q]").addEventListener("input", () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(update, 250);
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-filter-reset]")) return;
+    event.preventDefault();
+    for (const field of fields) {
+      if (field.type === "checkbox") field.checked = false;
+      else field.value = "";
+    }
+    // The link disappears; keep the keyboard in the filter area.
+    (fields[0] ?? toggle).focus();
+    update();
+  });
 }

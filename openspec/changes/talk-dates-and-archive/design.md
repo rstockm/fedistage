@@ -30,6 +30,8 @@ Affected ADRs: [0004](../../../docs/adr/0004-dokumentimport.md) (sandbox, unchan
 
 **Search.** Event, description and tags go into the `body` of the first slide's row. The index table stays as it is. Saving details of a published talk calls `index_version` in the same transaction; withdrawn talks are refused before that.
 
+**Filters.** The fields belong to the ordinary search form (`form="search"`), so everything works as a plain GET request. With script, each change fetches the same address with `X-Fragment` and replaces only the results; the address follows with `replaceState`. `apps/talks/filters.py` reads the values, builds the choices from the published talks and narrows the query. Search receives the remaining talk IDs, because filtering after its limit of 50 hits would lose results. Rejected: filtering in the browser, which would need a second copy of the rules and all talks loaded.
+
 **Import command.** `manage.py import_archive <directory> --owner <user@domain> [--only ID …] [--publish] [--dry-run]`
 
 1. Check format, account and all entries. Archive IDs must be digits; the file path is built from the ID, never read from the manifest. The file must match the SHA-256 in the manifest.

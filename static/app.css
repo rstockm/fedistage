@@ -99,6 +99,19 @@ header.site { background: var(--well); border-bottom: 1px solid var(--line) }
 .search button { flex: none; min-height: 44px; margin: 0; padding: 0; background: transparent; color: var(--muted) }
 .search button:hover { background: transparent; color: var(--ink) }
 .search button:focus-visible { outline-offset: -4px }
+.search .filter-toggle { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-m); color: var(--muted) }
+.search .filter-toggle:hover, .filter-toggle[aria-expanded="true"] { color: var(--ink) }
+.search .filter-toggle:focus-visible { outline-offset: -4px }
+.filter-toggle .count { position: absolute; top: 1px; right: 1px; min-width: 16px; padding-inline: 4px; border-radius: var(--r-full); background: var(--accent); color: var(--on-light); font: 700 .66rem/16px var(--font-body); text-align: center }
+.filter-toggle .count:empty { display: none }
+/* Filter area: a second row of the header that unfolds and moves the page down. */
+.filters { display: grid; grid-template-rows: 0fr; visibility: hidden }
+.filters.open { grid-template-rows: 1fr; visibility: visible }
+.filters > div { overflow: hidden }
+.filters .wrap { padding-block: 4px 14px; border-top: 1px solid var(--line) }
+.filters .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 45%), 1fr)); gap: 0 14px }
+.filters .actions { gap: 0 24px; margin-top: 8px }
+.filters label.check { margin: 0 }
 .account { display: flex; justify-self: end; align-items: center; gap: 14px }
 .compact { display: none }
 
@@ -235,7 +248,7 @@ details { border-top: 1px solid var(--line) }
 
 /* Gallery: the card is the list item */
 /* Gallery pages use a wider frame; cards are at least 280px wide and never more than four in a row. */
-body:has(.grid) { --width: var(--width-gallery) }
+body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(280px, (100% - 72px) / 4), 100%), 1fr)); gap: 24px }
 .grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--raised); box-shadow: var(--lift) }
 .grid .owner-link { align-self: flex-start }
@@ -319,6 +332,7 @@ body:has(.grid) { --width: var(--width-gallery) }
 }
 @media (prefers-reduced-motion: no-preference) {
   .btn, button, .grid > .talk, .pile { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
+  .filters { transition: grid-template-rows .32s cubic-bezier(.22, .8, .24, 1), visibility .32s }
   .talk::before { transition: opacity .3s ease }
   .pile svg, .deck img, .carpet img { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s ease, box-shadow .18s ease }
   /* Hover shows which of the two areas is aimed at: the cover lifts, or the arrow dips. */

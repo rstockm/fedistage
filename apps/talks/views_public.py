@@ -1,12 +1,14 @@
 from django.conf import settings
 from django.db import connection
 from django.db.models import Case, CharField, Count, When
-from django.db.models.functions import Cast, Coalesce, TruncDate
+from django.db.models.functions import Cast, Coalesce, Substr, TruncDate
 from django.http import FileResponse, HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils.cache import patch_vary_headers
 
 from . import access, conversations, search, storage
+from .filters import Filters
 from .models import MaterialOffer, Slide, SlidePost, Talk
 
 
@@ -20,18 +22,30 @@ def _published():
             slide_count=Count("current__slides"),
             day=Case(When(date__gt="", then="date"), default=Cast(uploaded, CharField())),
         )
+        .annotate(year=Substr("day", 1, 4))
         .order_by("-day", "-current__published_at")
     )
 
 
 def home(request):
+    """Overview, search and filters; as a fragment only the results below the header."""
     query = request.GET.get("q", "").strip()[:200]
+    talks = _published()
+    filters = Filters(request.GET, talks)
+    talks = filters.apply(talks)
     hits = None
     if query:
-        ids = search.search(query)
-        found = Slide.objects.select_related("version__talk").in_bulk(ids)
+        ids = search.search(query, talks=talks.values_list("pk", flat=True) if len(filters) else None)
+        found = Slide.objects.select_related("version__talk__current", "version__talk__origin").in_bulk(ids)
         hits = [found[pk] for pk in ids if pk in found and not found[pk].version.talk.withdrawn_at]
-    return render(request, "talks/home.html", {"query": query, "hits": hits, "talks": _published()})
+    fragment = request.headers.get("X-Fragment")
+    context = {"query": query, "hits": hits, "talks": talks, "filters": filters}
+    response = render(request, "talks/_results.html" if fragment else "talks/home.html", context)
+    # Both answers share one address; the back button must not show the bare fragment.
+    patch_vary_headers(response, ["X-Fragment"])
+    if fragment:
+        response["Cache-Control"] = "no-store"
+    return response
 
 
 def profile(request, acct):

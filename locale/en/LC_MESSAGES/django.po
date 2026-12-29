@@ -1082,3 +1082,48 @@ msgstr "This date does not exist."
 
 msgid "Das Datum muss zwischen 1900 und höchstens einem Jahr in der Zukunft liegen."
 msgstr "The date must be between 1900 and at most one year ahead."
+
+msgid "Von Jahr"
+msgstr "From year"
+
+msgid "Bis Jahr"
+msgstr "To year"
+
+msgid "Person"
+msgstr "Person"
+
+msgid "Veranstaltung"
+msgstr "Event"
+
+msgid "Schlagwort"
+msgstr "Tag"
+
+msgid "Mit Gespräch im Fediverse"
+msgstr "With a Fediverse conversation"
+
+msgid "Mit Material"
+msgstr "With material"
+
+msgid "Vorträge filtern"
+msgstr "Filter talks"
+
+msgid "Alle"
+msgstr "All"
+
+msgid "Anwenden"
+msgstr "Apply"
+
+msgid "Filter zurücksetzen"
+msgstr "Reset filters"
+
+msgid "Filter"
+msgstr "Filters"
+
+msgid "Kein Vortrag passt zu diesen Filtern."
+msgstr "No talk matches these filters."
+
+#, python-format
+msgid "%(n)s Vortrag gefunden"
+msgid_plural "%(n)s Vorträge gefunden"
+msgstr[0] "%(n)s talk found"
+msgstr[1] "%(n)s talks found"

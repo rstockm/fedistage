@@ -121,7 +121,7 @@ def test_owner_edits_details_of_a_published_talk(client, owner, talk):  # noqa: 
     for number in (1, 2):
         page = html(client.get(f"/p/{talk.pk}/v/{number}/s/1/"))
         assert "Oktober 2007" in page and "LIBER Workshop" in page
-        assert "METS · Goobi" in page
+        assert ">METS</a>" in page and ">Goobi</a>" in page
         assert "&lt;script&gt;alert(1)" in page and "<script>alert(1)" not in page
     page = html(client.get(url))
     assert '<option value="10" selected>Oktober</option>' in page and 'value="METS, Goobi"' in page

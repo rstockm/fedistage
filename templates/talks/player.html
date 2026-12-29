@@ -68,7 +68,7 @@
         <section class="card">
           <h2>{% trans "Über den Vortrag" %}</h2>
           {% if talk.description %}<div class="reading">{{ talk.description|linebreaks }}</div>{% endif %}
-          {% if talk.tags %}<p class="hint">{% trans "Schlagwörter:" %} {{ talk.tag_list|join:" · " }}</p>{% endif %}
+          {% if talk.tags %}<p class="meta">{% trans "Schlagwörter:" %} {% for tag in talk.tag_list %}<a href="{% url 'home' %}?schlagwort={{ tag|urlencode:'' }}">{{ tag }}</a>{% endfor %}</p>{% endif %}
         </section>
       {% endif %}
 

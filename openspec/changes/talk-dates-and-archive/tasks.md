@@ -15,9 +15,11 @@ Three pull requests, each usable on its own: groups 1–2, group 3, group 4. Gro
 - [x] 2.3 Add English texts for the new lines only in `django.po`; update README. Evidence: `make check`.
 - [x] 2.4 Check layout at desktop, tablet and phone width with long event names and 16 tags. Evidence: `make smoke` and a screenshot in the pull request.
 
-## 3. Search
+## 3. Search and filters
 
-- [ ] 3.1 Index event, description and tags with the first slide, renew the index when details change, and turn the tags on the talk page into search links. Evidence: tests for a hit, a removed tag, a draft and a withdrawn talk.
+- [x] 3.1 Index event, description and tags with the first slide, renew the index when details change, and turn the tags on the talk page into links. Evidence: tests for a hit, a removed tag, a draft and a withdrawn talk.
+- [x] 3.2 Filter the overview and search by year, person, event, tag, language, conversation and material. Evidence: tests for each filter, combinations, unknown values and choices from published talks only.
+- [x] 3.3 Filter area in the header with immediate effect, shareable address and a button without script. Evidence: `make smoke` with and without JavaScript, layout at 320, 768 and 1440 px.
 
 ## 4. Import
 

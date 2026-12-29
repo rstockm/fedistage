@@ -1,0 +1,39 @@
+{% load i18n %}
+{% if query %}
+  <p><a class="back" href="{% url 'home' %}">{% trans "← Alle Vorträge" %}</a></p>
+  <h1>{% blocktrans %}„{{ query }}“{% endblocktrans %}</h1>
+  <p data-count>{% blocktrans count n=hits|length %}{{ n }} Folie gefunden{% plural %}{{ n }} Folien gefunden{% endblocktrans %}</p>
+  <ul class="hits">
+    {% for hit in hits %}
+      <li class="card hit">
+        <a class="deck" href="{% url 'slide' hit.version.talk_id hit.version.number hit.position %}">
+          <img src="{% url 'slide-card' hit.version.talk_id hit.version.number hit.position %}" alt="{{ hit.alt_text }}" width="1200" height="630" loading="lazy">
+        </a>
+        <div>
+          <p class="kicker">{% blocktrans with position=hit.position number=hit.version.number %}Folie {{ position }} · Fassung {{ number }}{% endblocktrans %}</p>
+          <h2><a href="{% url 'slide' hit.version.talk_id hit.version.number hit.position %}">{{ hit.version.title }}</a></h2>
+          <p class="hint">{% include "talks/_date.html" with when=hit.version.talk.when %}{% if hit.version.talk.event %} · {{ hit.version.talk.event }}{% endif %}</p>
+          <p>{{ hit.text|truncatewords:30 }}</p>
+        </div>
+      </li>
+    {% empty %}
+      <li class="card">{% trans "Nichts gefunden. Versuche ein kürzeres Wort." %}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <h1>{% trans "Vorträge" %}</h1>
+  {% if filters.values %}<p data-count>{% blocktrans count n=talks|length %}{{ n }} Vortrag gefunden{% plural %}{{ n }} Vorträge gefunden{% endblocktrans %}</p>{% endif %}
+  {% if talks %}
+    {% include "talks/_grid.html" %}
+  {% elif filters.values %}
+    <div class="card">
+      <p>{% trans "Kein Vortrag passt zu diesen Filtern." %}</p>
+      <p><a class="btn light" href="{% url 'home' %}?filter=1" data-filter-reset>{% trans "Filter zurücksetzen" %}</a></p>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>{% trans "Noch ist kein Vortrag veröffentlicht." %}</p>
+      <p><a class="btn" href="{% url 'upload' %}">{% trans "Ersten Vortrag hochladen" %}</a></p>
+    </div>
+  {% endif %}
+{% endif %}

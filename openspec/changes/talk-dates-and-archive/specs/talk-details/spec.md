@@ -11,7 +11,7 @@ The owner SHALL be able to give a talk a description of up to 5,000 characters a
 
 #### Scenario: Talk with description
 - **WHEN** a visitor opens a talk with description and tags
-- **THEN** the talk page shows both, and each tag leads to the search for that tag
+- **THEN** the talk page shows both, and each tag leads to the overview filtered by that tag
 
 #### Scenario: Nothing entered
 - **WHEN** a talk has no description, tags, event or origin

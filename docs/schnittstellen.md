@@ -16,6 +16,11 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `publishing.save_details(talk, date, event, description, tags)`: the only place that changes them; valid for all versions.
 - `Talk.when`: shown date; `uploaded` is true if only the upload is known (`Origin.published_at`, otherwise publication).
 
+## Overview, search and filters
+
+- `GET /`: `q`, `von`, `bis`, `person`, `veranstaltung`, `schlagwort`, `sprache`, `gespraech=1`, `material=1`; `filter=1` opens the area. All apply together, unknown values are ignored. With the header `X-Fragment` only the results.
+- `search.search(query, limit, talks)`: slide IDs; `talks` limits the search to these talk IDs. Event, description and tags are found on the first slide.
+
 ## Fediverse (`apps/fedi/`)
 
 `api.py`, `oauth.py`, `tokens.py`, `conversation.py`, `http.py`. All network errors as `apps.fedi.errors.FediError(message)`.
