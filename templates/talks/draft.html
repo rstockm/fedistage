@@ -16,7 +16,11 @@
         <progress aria-label="{% trans 'Verarbeitung' %}"></progress>
         <h2>{% trans "Datei gesichert. Die Folien werden verarbeitet." %}</h2>
         <p class="hint">{% trans "Du kannst später unter „Meine Vorträge“ weitermachen." %}</p>
-        <p><a class="btn light" href="{% url 'draft' version.pk %}">{% trans "Aktualisieren" %}</a></p>
+        <noscript><p><a class="btn light" href="{% url 'draft' version.pk %}">{% trans "Aktualisieren" %}</a></p></noscript>
+        <form method="post" action="{% url 'draft-cancel' version.pk %}">
+          {% csrf_token %}
+          <button class="btn light" type="submit">{% trans "Abbrechen" %}</button>
+        </form>
       </div>
     </div>
   {% elif version.state == "failed" %}

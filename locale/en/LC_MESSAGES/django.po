@@ -485,6 +485,12 @@ msgstr "You can continue later under “My talks”."
 msgid "Aktualisieren"
 msgstr "Refresh"
 
+msgid "Abbrechen"
+msgstr "Cancel"
+
+msgid "Die Verarbeitung ist abgebrochen, die Datei ist gelöscht."
+msgstr "Processing was cancelled and the file was deleted."
+
 #: templates/talks/draft.html:19
 msgid "Die Datei ließ sich nicht verarbeiten."
 msgstr "The file could not be processed."
