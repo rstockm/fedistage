@@ -19,4 +19,4 @@ All steps are local work; no migration.
 
 ## 4. Operation (only after explicit approval)
 
-- [ ] 4.1 Deploy and import one Keynote file on the Cloudron (Landlock, other LibreOffice version)
+- [x] 4.1 Deploy and import one Keynote file on the Cloudron (Landlock) – Evidence: 0.2.25 on 29 December 2026; the test fixture and a variant with a cut image ran through the import steps on the server without touching the database (LibreOffice 26.8.3.1). Not yet tried: a real talk through the web form.
