@@ -298,3 +298,42 @@ def test_processing_draft_has_a_place_for_the_newest_slide(client, owner):
     client.force_login(owner)
     page = html(client.get(f"/entwurf/{version.pk}/"))
     assert f'data-image="/entwurf/{version.pk}/bild/0.png"' in page and "pile-view" in page
+
+
+def test_cancel_processing_discards_the_upload(client, owner, talk):
+    client.force_login(owner)
+    client.post(reverse("upload"), {"file": SimpleUploadedFile("a.pdf", b"%PDF-")})
+    new = Version.objects.get(state=Version.State.QUEUED)
+    url = reverse("draft-cancel", args=[new.pk])
+    assert f'action="{url}"' in html(client.get(reverse("draft", args=[new.pk])))
+    assert client.get(url).status_code == 405
+
+    client.force_login(get_user_model().objects.create(username="sam@other.example"))
+    assert client.post(url).status_code == 404
+    client.force_login(owner)
+    assert client.post(url).url == reverse("mine")
+    assert not Talk.objects.filter(pk=new.talk_id).exists()
+    assert not storage.version_dir(new).parent.exists()
+
+    # A new version of a public talk: only the draft goes.
+    draft = make_version(talk, publish=False)
+    assert client.post(reverse("draft-cancel", args=[draft.pk])).url == reverse("manage", args=[talk.pk])
+    assert not Version.objects.filter(pk=draft.pk).exists()
+    assert not storage.version_dir(draft).exists()
+    public = reverse("draft-cancel", args=[talk.current_id])
+    assert client.post(public).url == reverse("manage", args=[talk.pk])
+    assert storage.image_path(talk.current, 1).exists()
+
+
+def test_cancel_while_the_file_is_still_being_stored(client, owner, monkeypatch):
+    path = storage.source_path
+
+    def cancel_first(version):
+        target = path(version)
+        Version.objects.filter(pk=version.pk).delete()
+        return target
+
+    monkeypatch.setattr(storage, "source_path", cancel_first)
+    client.force_login(owner)
+    response = client.post(reverse("upload"), {"file": SimpleUploadedFile("a.pdf", b"%PDF-")})
+    assert response.status_code == 200 and not Version.objects.exists()

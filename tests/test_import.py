@@ -15,7 +15,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from PIL import Image
 
-from apps.talks import importer, sandbox, search, storage, suggest
+from apps.talks import importer, publishing, sandbox, search, storage, suggest
 from apps.talks.models import Talk, Version
 
 DEMO = django_settings.BASE_DIR / "demo"
@@ -396,3 +396,21 @@ def test_failing_suggestions_do_not_fail_the_import(talk, monkeypatch, broken):
     version = imported(upload(talk, "talk.pdf", (DEMO / f"{NAME}.pdf").read_bytes()))
     assert (version.state, version.error) == (Version.State.READY, "")
     assert version.slides.count() == 20
+
+
+def test_cancelled_while_processing(talk, monkeypatch):
+    version = queue(talk, f"{NAME}.pdf")
+    render = importer._render_page
+    pages = []
+
+    def cancel_after_first_page(work, page):
+        pages.append(page)
+        result = render(work, page)
+        publishing.discard(version)
+        return result
+
+    monkeypatch.setattr(importer, "_render_page", cancel_after_first_page)
+    assert importer.run_pending()
+    assert pages == [1]
+    assert not Version.objects.filter(pk=version.pk).exists()
+    assert not storage.version_dir(version).exists()

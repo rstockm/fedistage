@@ -1,5 +1,6 @@
 """Upload, private preview and management for the owner."""
 
+import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.dates import MONTHS
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
 from . import dates, publishing, storage, suggest
 from .access import known_talks
@@ -51,8 +53,12 @@ def _accept_upload(request, talk=None) -> Version | None:
     with storage.source_path(version).open("xb") as target:
         for chunk in upload.chunks():
             target.write(chunk)
+    if not Version.objects.filter(pk=version.pk).update(state=Version.State.QUEUED):
+        # Cancelled in another tab while the file was still being stored.
+        shutil.rmtree(storage.version_dir(version), ignore_errors=True)
+        messages.info(request, _("Die Verarbeitung ist abgebrochen, die Datei ist gelöscht."))
+        return None
     version.state = Version.State.QUEUED
-    version.save(update_fields=["state"])
     return version
 
 
@@ -139,6 +145,17 @@ def draft(request, version_id):
             messages.success(request, _("Entwurf gespeichert."))
         return redirect("draft", version.pk)
     return render(request, "talks/draft.html", _draft_context(version, details))
+
+
+@login_required
+@require_POST
+def draft_cancel(request, version_id):
+    version = _own_version(request, version_id)
+    if version.state == Version.State.PUBLISHED:
+        return redirect("manage", version.talk_id)
+    talk_remains = publishing.discard(version)
+    messages.success(request, _("Die Verarbeitung ist abgebrochen, die Datei ist gelöscht."))
+    return redirect("manage", version.talk_id) if talk_remains else redirect("mine")
 
 
 def _draft_context(version, details) -> dict:

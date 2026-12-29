@@ -1,10 +1,12 @@
 """Publishing and withdrawal. The only places that change what the public can see."""
 
+import shutil
+
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
-from . import search
+from . import search, storage
 from .models import Talk, Version
 
 
@@ -48,3 +50,21 @@ def save_details(talk: Talk, date: str, event: str, description: str, tags: str)
 def withdraw(talk: Talk) -> None:
     Talk.objects.filter(pk=talk.pk, withdrawn_at__isnull=True).update(withdrawn_at=timezone.now())
     search.remove_talk(talk.pk)
+
+
+def discard(version: Version) -> bool:
+    """Delete an unpublished version and its files. False if the talk went with it.
+
+    The import worker notices that the version is gone and stops.
+    """
+    directory = storage.version_dir(version)
+    with transaction.atomic():
+        Version.objects.filter(pk=version.pk).exclude(state=Version.State.PUBLISHED).delete()
+        remains = Version.objects.filter(talk_id=version.talk_id).exists()
+        if not remains:
+            Talk.objects.filter(pk=version.talk_id).delete()
+    if not Version.objects.filter(pk=version.pk).exists():
+        shutil.rmtree(directory, ignore_errors=True)
+        if not remains:
+            shutil.rmtree(directory.parent, ignore_errors=True)
+    return remains
