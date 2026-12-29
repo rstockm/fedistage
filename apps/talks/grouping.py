@@ -24,6 +24,7 @@ class Group(NamedTuple):
     talks: list
     hashtag: str = ""  # of an event, without "#"
     hashtag_url: str = ""
+    rest: bool = False  # without event or tag
 
 
 # A search shows its hits as talks or as single slides.
@@ -93,5 +94,5 @@ def group(items, by: str, talk_of=lambda item: item, server: str = "") -> list[G
             groups.append(Group(name, "", members))
     if rest:
         label = _("Ohne Veranstaltung") if by == "veranstaltung" else _("Ohne Schlagwort")
-        groups.append(Group(label, "", rest))
+        groups.append(Group(label, "", rest, rest=True))
     return groups

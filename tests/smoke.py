@@ -372,6 +372,32 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     expect(page.locator(".drawer")).to_have_count(0)
     run.shot(page, "gruppen")
     run.narrow_ok(page, "groups")
+    # The tab unrolls the selection window; a capsule jumps to its strip.
+    tab, window = page.locator("[data-lasche]"), page.locator("#auswahl")
+    tab.click()
+    expect(window).to_be_visible()
+    expect(window.locator(".capsule")).to_have_count(2)
+    jump = window.locator(".capsule").last
+    target = jump.get_attribute("href")
+    jump.click()
+    expect(page.locator(f"{target}.group.landed")).to_be_in_viewport()
+    run.shot(page, "auswahl")
+    run.narrow_ok(page, "selection window")
+    page.locator(".segments").get_by_role("link", name="Jahre").click()
+    expect(page.locator(".segments [aria-current]")).to_have_text("Jahre")
+    expect(window).to_be_visible()  # stays open across a grouping switch
+    expect(window.locator(".capsule .face")).to_have_count(0)
+    page.locator(".segments").get_by_role("link", name="Jahre").click()  # the chosen grouping closes it
+    expect(window).to_be_hidden()
+    tab.click()
+    expect(window).to_be_visible()
+    tab.click()
+    expect(window).to_be_hidden()
+    tab.click()
+    page.keyboard.press("Escape")
+    expect(window).to_be_hidden()
+    page.locator(".segments").get_by_role("link", name="Personen").click()
+    expect(page.locator(".segments [aria-current]")).to_have_text("Personen")
     # A filter adds to the grouping.
     page.get_by_label("Bis Jahr").select_option("2025")
     expect(page.locator(".grid > .group")).to_have_count(1)

@@ -396,6 +396,7 @@ const setupGrid = (grid) => {
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !open || document.querySelector("[data-menu][open]")) return;
+    if (event.target.closest("[data-facets], .heading.results")) return; // closes the selection window instead
     const link = open.card.querySelector("[data-pile]");
     wanted = null;
     close();
@@ -407,6 +408,109 @@ const setupGrid = (grid) => {
   }).observe(grid);
 };
 setupGrid(document.querySelector("[data-grid]"));
+
+// Overview: the tab below the chosen grouping unrolls a window to jump to a group.
+let facetsOpen = false;
+let toggleFacets = null;
+let leaveFacets = new AbortController();
+const setupFacets = (root) => {
+  leaveFacets.abort();
+  toggleFacets = null;
+  const tab = root?.querySelector("[data-lasche]");
+  const panel = root?.querySelector("[data-facets]");
+  if (!tab || !panel) return;
+  leaveFacets = new AbortController();
+  const { signal } = leaveFacets;
+  const head = tab.parentElement;
+  const track = head.querySelector(".segments:not(.views)");
+  const list = panel.querySelector("[data-facet-list]");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Hang the tab below the chosen grouping; open, it reaches down into the window.
+  const place = () => {
+    const box = head.getBoundingClientRect();
+    const rail = track.getBoundingClientRect();
+    const chosen = track.querySelector("[aria-current]").getBoundingClientRect();
+    // Two by two on phones: a choice in the upper row has no edge below it, so the tab takes the whole switch.
+    const wide = rail.bottom - chosen.bottom > 8;
+    const flush = !wide && rail.right - chosen.right < 6;
+    const left = wide ? rail.left - box.left + 24 : chosen.left - box.left;
+    const width = wide ? rail.width - 48 : flush ? rail.right - box.left - left : chosen.width;
+    // Anchored on the right: until the next placement, a resize cannot push the page wider.
+    tab.style.right = `${box.width - left - width}px`;
+    tab.style.width = `${width}px`;
+    tab.style.top = `${rail.bottom - box.top - 1}px`;
+    tab.style.height = facetsOpen ? `${box.bottom - rail.bottom + parseFloat(getComputedStyle(panel).marginTop) + 2}px` : "";
+    tab.classList.toggle("flush", flush);
+    panel.classList.toggle("flush", flush && box.right - rail.right < 2);
+  };
+  const fade = () => list.classList.toggle("more", list.scrollTop + list.clientHeight < list.scrollHeight - 2);
+  const show = (open) => {
+    facetsOpen = open;
+    tab.classList.toggle("open", open);
+    tab.setAttribute("aria-expanded", open);
+  };
+  const toggle = () => {
+    for (const running of panel.getAnimations()) running.cancel();
+    const open = !facetsOpen;
+    show(open);
+    panel.hidden = false;
+    panel.inert = !open;
+    place();
+    fade();
+    const full = getComputedStyle(panel);
+    const frames = [
+      { height: "0px", paddingTop: "0px", paddingBottom: "0px", marginTop: "8px", opacity: 0 },
+      { height: full.height, paddingTop: full.paddingTop, paddingBottom: full.paddingBottom, marginTop: full.marginTop, opacity: 1 },
+    ];
+    const run = panel.animate(open ? frames : frames.reverse(), { duration: still.matches ? 0 : 380, easing: "cubic-bezier(.22, .8, .24, 1)" });
+    if (!open) run.finished.then(() => { panel.hidden = true; }).catch(() => {});
+  };
+  toggleFacets = toggle;
+
+  tab.hidden = false;
+  if (facetsOpen) {
+    show(true);
+    panel.hidden = false;
+    fade();
+  }
+  place();
+  tab.addEventListener("click", toggle, { signal });
+  list.addEventListener("scroll", fade, { signal, passive: true });
+  panel.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href^='#']");
+    if (!link || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const target = root.querySelector(link.getAttribute("href"));
+    for (const other of list.querySelectorAll("[aria-current]")) other.removeAttribute("aria-current");
+    link.setAttribute("aria-current", "true");
+    for (const other of root.querySelectorAll(".landed")) other.classList.remove("landed");
+    target.classList.add("landed");
+    target.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
+    if (!event.detail) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+    window.setTimeout(() => target.classList.remove("landed"), 2500);
+  }, { signal });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !facetsOpen) return;
+    // Safari leaves the focus on the page after a click.
+    const at = document.activeElement;
+    if (at !== document.body && !panel.contains(at) && !head.contains(at)) return;
+    toggle();
+    tab.focus();
+  }, { signal });
+  const resized = new ResizeObserver(() => { place(); fade(); });
+  resized.observe(head);
+  resized.observe(track); // the web font changes its width only
+  signal.addEventListener("abort", () => resized.disconnect());
+  // Fetch the first pictures while nothing else is going on, so the window opens complete.
+  (window.requestIdleCallback ?? ((run) => window.setTimeout(run, 500)))(() => {
+    for (const img of [...panel.querySelectorAll("img")].slice(0, 30)) new Image().src = img.getAttribute("src");
+  });
+};
+setupFacets(document.querySelector("[data-results]"));
 
 // Overview: search word and filters take effect at once; the address follows, so it can be shared.
 const filters = document.querySelector("[data-filters]");
@@ -447,7 +551,7 @@ if (filters) {
       await ready;
       if (signal.aborted) return;
       // Pictures that stay are moved over, so they do not flicker.
-      const known = new Map([...results.querySelectorAll("img")].map((img) => [img.getAttribute("src"), img]));
+      const known = new Map([...results.querySelectorAll("img")].filter((img) => !img.closest(".drawer")).map((img) => [img.getAttribute("src"), img]));
       for (const img of next.content.querySelectorAll("img")) {
         const old = known.get(img.getAttribute("src"));
         if (!old) continue;
@@ -456,6 +560,7 @@ if (filters) {
       }
       results.replaceChildren(next.content);
       setupGrid(results.querySelector("[data-grid]"));
+      setupFacets(results);
       filters.parentElement.querySelector("[data-filter-status]").textContent =
         results.querySelector("[data-count]")?.textContent ?? "";
     } catch {
@@ -493,6 +598,11 @@ if (filters) {
     if (!choice || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     const { name, value } = choice.dataset;
+    // The chosen grouping opens and closes its window, like the tab below it.
+    if (name === "gruppe" && choice.hasAttribute("aria-current") && toggleFacets) {
+      toggleFacets();
+      return;
+    }
     const field = results.querySelector(`[data-field="${name}"]`);
     field.value = value;
     field.disabled = value === choice.parentElement.dataset.default; // stays out of the address

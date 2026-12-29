@@ -14,12 +14,14 @@
     {% if found %}
       {% if query %}{% trans "Treffer zeigen als" as label %}{% include "talks/_switch.html" with switch=switches.ansicht icons=True %}{% endif %}
       {% trans "Vorträge gruppieren" as label %}{% include "talks/_switch.html" with switch=switches.gruppe %}
+      <button class="lasche" type="button" data-lasche aria-expanded="false" aria-controls="auswahl" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="sr">{% trans "Auswahlfenster zum Springen" %}</span></button>
     {% endif %}
   </div>
+  {% if found %}{% include "talks/_facets.html" %}{% endif %}
   {% if slides and found %}
     <ul class="hits">
       {% for group in groups %}
-        <li class="group">
+        <li class="group" id="g-{{ forloop.counter }}">
           <h2>{% if group.url %}<a href="{{ group.url }}">{{ group.label }}</a>{% else %}{{ group.label }}{% endif %}</h2>
           {% if group.hashtag %}{% if group.hashtag_url %}<a class="hashtag" href="{{ group.hashtag_url }}" rel="noopener noreferrer">#{{ group.hashtag }}</a>{% else %}<span class="hashtag">#{{ group.hashtag }}</span>{% endif %}{% endif %}
           <span class="kicker">{% blocktrans count n=group.talks|length %}{{ n }} Folie{% plural %}{{ n }} Folien{% endblocktrans %}</span>
