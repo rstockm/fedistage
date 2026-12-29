@@ -69,6 +69,7 @@ def test_search_shows_grouped_talks(client, talks):  # noqa: F811
     assert "4 Vorträge gefunden" in page and "1 Folie passt" in page
     assert f'href="/p/{talks["Alpha"].pk}/v/1/s/2/"' in page  # the cover opens the hit
     assert 'href="/?q=Polarlicht&amp;gruppe=person&amp;ansicht=folien"' in page
+    assert 'class="clear" href="/?gruppe=person"' in page  # lifting the search keeps the grouping
 
 
 def test_search_shows_grouped_slides(client, talks):  # noqa: F811

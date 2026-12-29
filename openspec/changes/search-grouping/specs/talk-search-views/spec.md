@@ -21,6 +21,13 @@ A search SHALL show the matching talks, each with its best matching slide as cov
 - **WHEN** more than 50 slides match
 - **THEN** the slide view shows the best 50 and says how many match
 
+### Requirement: Stable heading
+A search SHALL NOT add lines above the results on wide screens, and the grouping switch MUST stay in place. The search MUST be removable there while filters and grouping stay.
+
+#### Scenario: Start and end a search
+- **WHEN** a visitor searches and then lifts the search
+- **THEN** the grouping switch does not move and filters and grouping stay
+
 ### Requirement: Grouped results
 Both views SHALL offer the same groupings as the overview.
 

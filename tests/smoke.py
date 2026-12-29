@@ -187,7 +187,11 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
     page.get_by_role("button", name="Veröffentlichen").click()
     page.wait_for_url("**/p/**")
+    page.goto(ORIGIN)
+    switch = page.get_by_role("navigation", name="Vorträge gruppieren")
+    place = switch.bounding_box()
     page.goto(f"{ORIGIN}/?q=Polarlicht")
+    assert switch.bounding_box() == place, "the grouping switch moves when searching"
     # Talks first; the cover is the best slide. Then the single slides, still grouped.
     expect(page.locator(".grid > .talk")).to_have_count(1)
     page.get_by_role("link", name="Folien", exact=True).click()
@@ -239,8 +243,10 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     sam_page.goto(shared)
     expect(sam_page.get_by_label("Schlagwort")).to_have_value("Schlagwort 3")
     expect(sam_page.locator(".hits > .hit")).to_have_count(page.locator(".hits > .hit").count())
-    page.locator("#q").fill("")
+    page.get_by_role("link", name="Suche aufheben").click()
+    expect(page.locator("#q")).to_have_value("")
     expect(page.locator(".grid > .talk")).to_have_count(1)
+    assert "q=" not in page.url and "bis=2025" in page.url, page.url
     page.get_by_label("Person").select_option("demo@example.invalid")
     page.get_by_text("Kein Vortrag passt zu diesen Filtern.").wait_for()
     page.locator("[data-results] [data-filter-reset]").click()

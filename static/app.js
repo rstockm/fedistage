@@ -403,6 +403,17 @@ if (filters) {
     window.clearTimeout(timer);
     timer = window.setTimeout(update, 250);
   });
+  // Lift the search, keep filters and grouping.
+  results.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-search-clear]") || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const field = form.querySelector("[name=q]");
+    field.value = "";
+    const view = results.querySelector('[data-field="ansicht"]');
+    if (view) view.disabled = true;
+    if (!event.detail) field.focus(); // the link disappears under the keyboard
+    update();
+  });
   document.addEventListener("click", (event) => {
     if (!event.target.closest("[data-filter-reset]")) return;
     event.preventDefault();
