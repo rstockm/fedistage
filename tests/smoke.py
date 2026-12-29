@@ -244,6 +244,22 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     arrow = page.locator(".grid > .talk .pile svg").first.bounding_box()
     assert abs(arrow["x"] + arrow["width"] / 2 - (pile["x"] + pile["width"] / 2)) < 1.5, "arrow not centred"
     run.shot(page, "zahlen")
+    slides = page.locator(".grid > .talk .pile > span:first-child").first.bounding_box()
+    numbers = page.locator(".grid > .talk .stats").first.bounding_box()
+    assert abs(slides["x"] - pile["x"] - 12) < 1.5, "slide count not flush left"
+    assert abs(pile["x"] + pile["width"] - 12 - numbers["x"] - numbers["width"]) < 1.5, (
+        "numbers not flush right"
+    )
+    # Open: every icon of the foot is upside down (ADR 0016).
+    foot = page.locator(".grid > .talk .pile").first
+    foot.click()
+    expect(page.locator(".drawer")).to_be_visible()
+    icons = foot.locator("svg")
+    assert icons.count() > 1, "no statistic icons to check"
+    for index in range(icons.count()):
+        expect(icons.nth(index)).to_have_css("transform", re.compile(r"^matrix\(-1, .*, -1, 0, 0\)$"))
+    page.keyboard.press("Escape")
+    expect(page.locator(".drawer")).to_have_count(0)
     run.narrow_ok(page, "stats")
 
     # A correction: the search moves to slide 18, the old quote stays.
