@@ -271,12 +271,39 @@ for (const img of document.querySelectorAll(".avatar img")) {
   if (img.complete && !img.naturalWidth) img.remove(); // failed before this script ran
 }
 
+// Overview: likes, boosts and comments are asked for once a card comes into view.
+const numbers = new Map(); // address -> promise of the fragment
+const lanes = [Promise.resolve(), Promise.resolve()]; // at most two requests at a time
+let turn = 0;
+const ask = (url, tries = 4) => fetch(url).then((response) => {
+  if (response.status === 503 && tries > 1) { // the server is busy with others
+    return new Promise((done) => window.setTimeout(done, 1000)).then(() => ask(url, tries - 1));
+  }
+  return response.ok ? response.text() : "";
+}).catch(() => "");
+const watcher = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    watcher.unobserve(target);
+    const url = target.dataset.stats;
+    if (!numbers.has(url)) {
+      turn = 1 - turn;
+      lanes[turn] = lanes[turn].then(() => ask(url));
+      numbers.set(url, lanes[turn]);
+    }
+    numbers.get(url).then((html) => {
+      target.querySelector(".stats").innerHTML = html; // our own, server-escaped fragment
+    });
+  }
+}, { rootMargin: "200px" });
+
 // Overview: the pile below a card unrolls all slides of that talk under its row.
 let leaveGrid = new AbortController();
 const setupGrid = (grid) => {
   leaveGrid.abort(); // the filters may have replaced an earlier grid
   if (!grid) return;
   leaveGrid = new AbortController();
+  for (const pile of grid.querySelectorAll("[data-stats]")) watcher.observe(pile);
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   const timing = (duration, extra) => ({ duration: still.matches ? 0 : duration, easing: "cubic-bezier(.22, .8, .24, 1)", ...extra });
   const fragments = new Map();

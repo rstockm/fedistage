@@ -1,0 +1,3 @@
+- [x] Numbers on the cards; evidence: `tests/test_stats.py`
+- [x] Browser run; evidence: `make smoke`
+- [ ] Deploy 0.2.29 to the test instance
