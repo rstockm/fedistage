@@ -261,10 +261,13 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .deck { display: block; color: var(--ink) }
 .deck:hover { text-decoration: none }
 /* Grouping: a switch beside the heading, and a strip across the grid before each group. */
-.segments { display: flex; gap: 2px; padding: 3px; border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink), 0 0 0 1px var(--line) }
-.segments a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 16px; border: 1px solid transparent; border-radius: var(--r-s); color: var(--muted); font-size: .88rem; font-weight: 600 }
+.segments { position: relative; z-index: 0; display: flex; gap: 2px; padding: 3px; border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink), 0 0 0 1px var(--line) }
+.segments a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 16px; border: 1px solid transparent; border-radius: var(--r-s); color: var(--muted); font-size: .88rem; font-weight: 600 }
 .segments a:hover { background: var(--raised); color: var(--ink); text-decoration: none }
-.segments a[aria-current] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink) }
+.segments a[aria-current] { background: transparent; color: var(--ink) }
+/* The mark of the chosen grouping lies behind the labels, so that app.js can slide it across. */
+.segments a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: -1px; border: 1px solid var(--accent); border-radius: var(--r-s); background: var(--accent-soft) }
+.segments a:focus-visible { outline-offset: -3px }
 .grid > .group { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; min-height: 44px }
 .grid > .group:not(:first-child) { margin-top: 18px }
 .group h2 { font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em }

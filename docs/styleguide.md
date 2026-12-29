@@ -124,7 +124,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Card | `section.card` with `h2` | level 1, `--r-xl`, `--lift` |
 | Stage | `div.theater` > `figure.stage`, `progress.slide-progress`, `nav.pager` | one recessed block; paging buttons without a surface |
 | Gallery | `ul.grid` > `li.talk` > `a.deck`, `a.pile` | the list entry is the card; image in 16 : 9 format. Two hit areas, no button on the slide: the cover opens the talk, the pile (card foot with slide count and arrow) unrolls all slides |
-| Grouping switch | `div.heading` > `nav.segments` > `a` | recessed track top right of the heading, one link per grouping, `aria-current` in accent; two by two on phones. The one switch for every grouping |
+| Grouping switch | `div.heading` > `nav.segments` > `a` | recessed track top right of the heading, one link per grouping, `aria-current` in accent; the accent mark slides to the new choice (none with reduced motion), a focus ring stays on only after keyboard use; two by two on phones. The one switch for every grouping |
 | Group strip | `li.group` > `h2` + `span.kicker` | across the whole gallery: name, hairline, number of talks; every group starts a new row |
 | Slide carpet | `li.drawer` > `div.tray` > `ol.carpet` | one recessed surface: a rim around the open card flows into the tray below its row (concave corners, straight edge in outer columns), outlined by the hairline and shadow of the stage, amber pile label; Escape or the pile closes |
 | Result list | `ul.hits` > `li.card.hit` | image left, text right, below it on phones |

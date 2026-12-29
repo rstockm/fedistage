@@ -243,6 +243,11 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.locator(".segments").get_by_role("link", name="Personen").click()
     expect(page.locator(".segments [aria-current]")).to_have_text("Personen")
     expect(page.locator(".grid > .group h2").first).to_contain_text("@")
+    assert not page.locator(".segments :focus").count(), "a click leaves a focus ring"
+    # The keyboard keeps its place in the switch.
+    for name in ("Jahre", "Personen"):
+        page.locator(".segments").get_by_role("link", name=name).press("Enter")
+        expect(page.locator(".segments :focus")).to_have_text(name)
     expect(page.locator(".grid > .group")).to_have_count(2)
     assert "gruppe=person" in page.url, page.url
     assert page.evaluate("window.samepage"), "the page was reloaded"
