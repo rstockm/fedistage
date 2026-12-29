@@ -79,6 +79,32 @@ All long-running processes run unprivileged. `SIGTERM` stops accepting new work 
 
 Enforce HTTPS at the upstream proxy, control host and forwarded headers, no direct public connection to the app port. Secure cookies and HSTS. Initial values: at most 105 MiB request size for a 100 MiB file and form part, 300 visible slides. The app checks the limits as well. Measure storage for originals, derivatives, working copies and backups before release.
 
+### Import an archive of earlier talks
+
+`import_archive` brings talks from another platform into one account that has already signed in here. It sends nothing to other services.
+
+```sh
+python manage.py import_archive ARCHIVE --owner name@domain --dry-run   # check only
+python manage.py import_archive ARCHIVE --owner name@domain             # private drafts
+python manage.py import_archive ARCHIVE --owner name@domain --publish   # publish the drafts
+```
+
+- `--publish` replaces the owner's confirmation of rights. Use it only with their explicit consent.
+- `--only ID …` limits the run. Running the command again is safe: finished talks are skipped, changes by the owner stay, failed ones are tried again.
+- Do not run it twice at the same time, and do not restart `run_imports` meanwhile. Check the free space first: every slide is stored as image and link card.
+
+The directory holds `manifest.json` and `pdf/<id>.pdf`. The manifest has `format` (`slideshare-archive/1`), `collected_at` and `talks`, each with:
+
+| Field | Meaning |
+|---|---|
+| `id`, `url`, `title`, `language` | digits, https address of the origin, up to 200 characters, `de` or `en` |
+| `talk_date`, `talk_date_confidence` | `2009`, `2009-03` or `2009-03-25`; `certain`, `likely` (listed for checking) or `upload` (only the upload is known, so the date stays empty) |
+| `event`, `description`, `tags` | text or empty, `tags` as a list |
+| `uploaded_at`, `stats` | time with zone; `views`, `likes`, `downloads` |
+| `pdf` | `sha256` of the file |
+
+Other fields, such as generated descriptions in `ai_description`, are ignored.
+
 ## 5. Release and update
 
 1. Check release notes, permitted version jump, configuration and schema changes. Record starting version, commit and rollback path. Separate approval per operator and action.

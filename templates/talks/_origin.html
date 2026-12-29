@@ -1,0 +1,11 @@
+{% load i18n %}
+<p class="hint">
+  <a href="{{ origin.url }}" rel="noopener noreferrer">{% blocktrans with service=origin.service %}Zuerst auf {{ service }}{% endblocktrans %}</a>, {{ origin.published_at|date:"DATE_FORMAT" }}
+  {% if origin.views or origin.likes or origin.downloads %}
+    <br>
+    {% if origin.views %}{% blocktrans count n=origin.views with shown=origin.views|floatformat:"0g" %}{{ shown }} Aufruf{% plural %}{{ shown }} Aufrufe{% endblocktrans %} · {% endif %}
+    {% if origin.likes %}{% blocktrans count n=origin.likes with shown=origin.likes|floatformat:"0g" %}{{ shown }} Like{% plural %}{{ shown }} Likes{% endblocktrans %} · {% endif %}
+    {% if origin.downloads %}{% blocktrans count n=origin.downloads with shown=origin.downloads|floatformat:"0g" %}{{ shown }} Download{% plural %}{{ shown }} Downloads{% endblocktrans %} · {% endif %}
+    {% blocktrans with date=origin.counted_at|date:"DATE_FORMAT" %}Stand {{ date }}{% endblocktrans %}
+  {% endif %}
+</p>

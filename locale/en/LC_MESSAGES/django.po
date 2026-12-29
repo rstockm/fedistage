@@ -1127,3 +1127,29 @@ msgid "%(n)s Vortrag gefunden"
 msgid_plural "%(n)s Vorträge gefunden"
 msgstr[0] "%(n)s talk found"
 msgstr[1] "%(n)s talks found"
+
+#, python-format
+msgid "Zuerst auf %(service)s"
+msgstr "First on %(service)s"
+
+#, python-format
+msgid "Stand %(date)s"
+msgstr "as of %(date)s"
+
+#, python-format
+msgid "%(shown)s Aufruf"
+msgid_plural "%(shown)s Aufrufe"
+msgstr[0] "%(shown)s view"
+msgstr[1] "%(shown)s views"
+
+#, python-format
+msgid "%(shown)s Like"
+msgid_plural "%(shown)s Likes"
+msgstr[0] "%(shown)s like"
+msgstr[1] "%(shown)s likes"
+
+#, python-format
+msgid "%(shown)s Download"
+msgid_plural "%(shown)s Downloads"
+msgstr[0] "%(shown)s download"
+msgstr[1] "%(shown)s downloads"
