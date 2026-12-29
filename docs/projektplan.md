@@ -33,4 +33,4 @@ The MVP is a controlled demonstration. Private drafts, secure sign-in, isolated 
 
 ## Decisions
 
-[ADR-0001](adr/0001-verteilung.md) is accepted: one shared GitHub source for independent installations and updates. All technical ADRs are proposals. The [technical design](../openspec/changes/add-fedistage-mvp/design.md) describes the MVP. The [operations documents](betrieb.md) and the [further views](ux/README.md) serve later expansion. The [click model](ux/index.html) remains an earlier draft. Further visuals wait until after the text trial.
+[ADR-0001](adr/0001-verteilung.md) is accepted: one shared GitHub source for independent installations and updates. [ADR-0014](adr/0014-speicher-backends.md) (store for files) is accepted too. The other technical ADRs are proposals. The [technical design](../openspec/changes/add-fedistage-mvp/design.md) describes the MVP. The [operations documents](betrieb.md) and the [further views](ux/README.md) serve later expansion. The [click model](ux/index.html) remains an earlier draft. Further visuals wait until after the text trial.

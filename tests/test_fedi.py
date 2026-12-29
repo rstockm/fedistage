@@ -365,10 +365,9 @@ def test_actions_across_servers(fedi, tmp_path):
     api.boost(home.base, grant.token, local, False)
     assert not fedi.posts[talk].favourites and not fedi.posts[talk].boosts
 
-    image = tmp_path / "slide.png"
-    image.write_bytes(b"\x89PNG\r\n\x1a\nfake")
+    image = b"\x89PNG\r\n\x1a\nfake"
     home.async_media = True
-    media = api.upload_image(home.base, grant.token, image, "Folie 1")
+    media = api.upload_image(home.base, grant.token, "slide.png", image, "Folie 1")
     args = {"reply_to": local, "media_ids": [media], "language": "de", "idempotency_key": "k1"}
     post = api.post(home.base, grant.token, "Hi <b>", **args)
     assert api.post(home.base, grant.token, "Hi <b>", **args).uri == post.uri

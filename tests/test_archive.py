@@ -1,6 +1,7 @@
 """Import of a prepared archive with an invented set of talks."""
 
 import hashlib
+import io
 import json
 from io import StringIO
 
@@ -12,7 +13,7 @@ from PIL import Image
 from apps.talks import importer, publishing, storage
 from apps.talks.models import Origin, Slide, Talk, Version
 
-from .test_pages import files, html, make_version, owner  # noqa: F401
+from .test_pages import html, make_version, owner  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 LEA = "lea@social.example"
@@ -62,10 +63,12 @@ def processed(monkeypatch):
 
     def process(version):
         seen.append(version.source_name)
-        broken = storage.source_path(version).read_bytes() == b"%PDF-666"
+        broken = storage.incoming_path(version).read_bytes() == b"%PDF-666"
         if not broken:
             Slide.objects.create(version=version, position=1, text="Titel")
-            Image.new("RGB", (1200, 630)).save(storage.card_path(version, 1))
+            card = io.BytesIO()
+            Image.new("RGB", (1200, 630)).save(card, "PNG")
+            storage.save(storage.card_name(version, 1), card.getvalue())
         version.state = Version.State.FAILED if broken else Version.State.READY
         version.error = "Kaputt." if broken else ""
         version.save()

@@ -5,12 +5,12 @@ Format and use: docs/betrieb.md. Do not run it twice at the same time.
 
 import hashlib
 import json
-import shutil
 import time
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.dateparse import parse_datetime
@@ -105,8 +105,8 @@ class Command(BaseCommand):
         if version.state != Version.State.READY:
             # New, failed, or left behind by an interrupted run.
             Version.objects.filter(pk=version.pk).update(state=Version.State.PROCESSING, error="")
-            storage.version_dir(version).mkdir(parents=True, exist_ok=True, mode=0o700)
-            shutil.copyfile(values["pdf"], storage.source_path(version))
+            with values["pdf"].open("rb") as pdf:
+                storage.accept(version, File(pdf).chunks())
             importer.process_version(version)
             if version.state != Version.State.READY:
                 raise Rejected(version.error)

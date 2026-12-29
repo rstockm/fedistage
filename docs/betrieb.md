@@ -49,7 +49,8 @@ For an update, repeat in the original clone from `git fetch` onwards with the ne
 |---|---|
 | `APP_ENV` | `development`, `test` or `production`, set explicitly. Production enforces `DEBUG=False` and disables demo login and test data seeding. |
 | `PUBLIC_ORIGIN` | Own permanent HTTPS origin without path, query or credentials. Source for links, cards, allowed hosts, CSRF and OAuth callbacks. |
-| `STATE_DIR` | Protected local directory with `db.sqlite3` and `files/` for originals, PDFs, images and cards. Delivery always via the app's permission check. |
+| `STATE_DIR` | Protected local directory with `db.sqlite3`, uploads waiting for the import and, with the local store, `files/` for originals and images. Delivery always via the app's permission check. |
+| `FILES_STORAGE` | Store for presentation files: `local` (default) or `s3`, see [below](#store-for-presentation-files). |
 | `TMPDIR` | Private working area, separated per job. Move only checked results to `files/` via a private intermediate step on the target file system. |
 | `ACTION_TOKEN_DIR` | Exclusively for the web workers: shared, protected volatile directory outside `STATE_DIR`, parser area and backups. Required for direct home actions. |
 | `DJANGO_SECRET_KEY_FILE` | Django key readable only by authorised processes. In the MVP the OAuth client data is stored unencrypted in SQLite; protect database and backups accordingly. Generate once per installation, keep on update and back up protected. |
@@ -61,6 +62,33 @@ Mandatory values are validated at startup. If a key is missing for an existing d
 
 Until acceptance, use only synthetic data and approved test targets. `APP_ENV=test` allows the disposable sample data set. Demo authentication must not be active on any publicly accessible service.
 
+### Store for presentation files
+
+By default the files are in `STATE_DIR/files/`. Alternatively they go to a service with an S3-compatible API ([ADR-0014](adr/0014-speicher-backends.md)). Database, keys and waiting uploads always stay local. **Tested so far only against imitations; the trial with [Garage](https://garagehq.deuxfleurs.fr/) is pending.**
+
+| Key | Meaning |
+|---|---|
+| `S3_ENDPOINT_URL` | Address of the service without bucket; `https` mandatory in production. |
+| `S3_REGION` | Region as configured at the service, often `garage` for Garage. |
+| `S3_BUCKET`, `S3_PREFIX` | Existing private bucket, optional prefix for all names. |
+| `S3_ADDRESSING_STYLE` | `path` (default) or `virtual`. |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY_FILE` | Credentials; the secret is in a file readable only by the service. |
+
+The packages for this are optional: build with `uv sync --frozen --no-dev --extra s3`. The app does not start with incomplete settings.
+
+- **At the service:** one bucket and one key per instance, with the right to read, write, delete and list, not more. No public access. Garage publishes buckets through a separate website address, which `check_storage` cannot see; make sure that it is off. Where possible, let the service remove incomplete multipart uploads.
+- **Privacy:** whoever operates the store can read all files, including drafts and originals. Name this in the privacy notice.
+- **Outage:** text pages and conversation stay available, images answer `503`. New uploads are accepted, their import ends as failed. Monitor the store separately; `/health/` does not check it.
+
+**Move an existing installation** without stopping it:
+
+1. Back up. Set the `S3_…` values, leave `FILES_STORAGE=local`, restart. Run `check_storage --store s3`.
+2. Run `copy_files --from local --to s3` until it reports nothing missing.
+3. Set `FILES_STORAGE=s3`, restart, run the same `copy_files` command once more. It fetches what was imported since step 2; until then these images are missing.
+4. Check a published slide, a draft and a new upload. Keep the local files until the backup of the bucket has been tried.
+
+The way back is the same with `--from s3 --to local`.
+
 ## 4. Processes and interfaces
 
 Commands use Python and Gunicorn from the built virtual environment in the release directory. The operating system injects the settings. There is no platform switch in the business code.
@@ -69,8 +97,10 @@ Commands use Python and Gunicorn from the built virtual environment in the relea
 |---|---|---|
 | Pre-check | `python manage.py check --deploy` and `python manage.py check_import` | Check settings, runtime, FTS5, fonts and parser isolation. Assess warnings individually. |
 | Migration | `python manage.py migrate --noinput` | Exactly once before releasing the new processes, repeatable. |
-| Web | `gunicorn config.wsgi:application --workers 2 --bind HOST:PORT` | Reachable only behind one's own proxy; the operator sets the bind address. |
+| Web | `gunicorn config.wsgi:application --workers 2 --threads 4 --timeout 300 --bind HOST:PORT` | Reachable only behind one's own proxy; the operator sets the bind address. Threads keep text pages available while images or uploads are slow. |
 | Import | `python manage.py run_imports` | One serial process, global lock. Start budget per isolated parser group: 1 GiB RAM and 180 seconds. Mark interrupted imports and restart deliberately. |
+| Check of the store | `python manage.py check_storage [--store s3]` | Writes, reads and deletes a test file; for S3 also checks that it cannot be read without credentials. |
+| Move of the store | `python manage.py copy_files --from local --to s3` | Copies and compares; deletes nothing at the source; repeatable, also while the app is running. |
 | Cleanup | `python manage.py cleanup` | Hourly, exclusive, except during the backup window; clean up expired procedures and temporary data. |
 | Roles | `python manage.py set_moderator ACCOUNT_ID` | Explicit logged operating job, only for strongly confirmed local accounts. |
 | Check | `GET /health/` | `200` after a successful start with a readable migrated database and accessible file directory, otherwise `503`; without sensitive details or network calls. Monitor import and space separately. |
@@ -118,7 +148,7 @@ Other fields, such as generated descriptions in `ai_description`, are ignored.
 
 **Target values:** at most 24 hours of data loss, restart within four hours. Define retention and deletion before the pilot. Back up at least daily, encrypted and independent of the app server. Check a restore quarterly and before risky migrations.
 
-1. Pause write access, import and cleanup. Back up SQLite, `files/`, configuration and keys together. Exclude working copies and time-limited action permissions.
+1. Pause write access, import and cleanup. Back up SQLite, `files/`, configuration and keys together. Exclude working copies and time-limited action permissions. With an S3 store, back up the database first and the bucket afterwards, as the bucket is not part of a server or platform backup.
 2. Isolate the copy from the network before the first start. Restore with the matching version. Check database, files, quote v1/17 and search hit v2/18. The database contains the references to the conversation; the posts themselves stay with their home services.
 3. Discard old sessions, reconcile later blocks, withdrawals and deletions before reopening. Document duration and result. A test copy must not contact real services.
 

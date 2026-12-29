@@ -6,9 +6,19 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 ## Import (`apps/talks/importer.py`)
 
 - `run_pending() -> bool`: set the oldest job `queued` to `processing` via conditional update and process it; `False` if none is waiting.
-- `process_version(version)`: reads `storage.source_path(version)`, creates `Slide` rows, `image_path` and `card_path` per slide; state `ready` or `failed` with a German, user-understandable `error`.
-- `storage.import_progress(version) -> (done, total) | None`: progress from the file `total` and the link cards written so far; `None` while the number of slides is unknown (queue, office conversion). `draft-status` returns it as `done` and `total` during `processing`.
+- `process_version(version)`: reads the original, creates `Slide` rows, image, card and thumbnail per slide; state `ready` or `failed` with a German, user-understandable `error`.
+- `storage.import_progress(version) -> (done, total) | None`: written by the worker to a local file; `None` while the number of slides is unknown (queue, office conversion). `draft-status` returns it as `done` and `total` during `processing`.
 - Commands: `run_imports [--once]`, `demo`, `import_archive` ([archive of earlier talks](betrieb.md#import-an-archive-of-earlier-talks)).
+
+## Files (`apps/talks/storage.py`)
+
+The only module that talks to the store, local or S3. Failures raise `StorageUnavailable`, missing files `FileNotFoundError`.
+
+- `source_name`, `image_name`, `card_name`, `thumb_name`: names in the store, never paths on the disk.
+- `accept(version, chunks)`: keep an upload in `STATE_DIR/incoming/`. `fetch_source`, `store_source` and `finish_import` belong to the worker.
+- `read(name) -> bytes`, `thumbnail(version, position) -> bytes`: for web requests; refuse at once for a while if the store hangs or fails.
+- `save(name, content)`, `opened(name)`, `delete(names)`: for worker and commands.
+- Commands: `check_storage`, `copy_files`.
 
 ## Date and details of a talk
 
@@ -35,7 +45,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `tokens.revoke(key, keep=None)`: delete locally and revoke at the home server. `tokens.delete(key)`: local only, for rejected tokens (HTTP 401).
 - `api.resolve(base, token, uri) -> str` (local ID), `api.favourite(base, token, id, on: bool)`, `api.boost(base, token, id, on: bool)`,
   `api.post(base, token, text, *, reply_to=None, media_ids=(), language=None, idempotency_key=None) -> Post`,
-  `api.upload_image(base, token, path, description) -> media_id`. Visibility always `public`.
+  `api.upload_image(base, token, name, content, description) -> media_id`. Visibility always `public`.
 - `conversation.load(base, status_id) -> Conversation(root: Post, replies: list[Post])`: anonymous, only `visibility == "public"`,
   each URI once, `replies` in tree order with `depth` (direct reply = 1) and `parent_uri`/`parent_acct`.
   Likes and boosts of the replies are queried **from the server of the respective post** (check URI, 60 s cache,

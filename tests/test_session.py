@@ -12,7 +12,7 @@ from django.contrib.sessions.models import Session
 from django.utils import timezone
 
 from tests.fakemasto import FakeFediverse
-from tests.test_pages import files, owner, talk  # noqa: F401 - fixtures
+from tests.test_pages import owner, talk  # noqa: F401 - fixtures
 
 pytestmark = pytest.mark.django_db
 

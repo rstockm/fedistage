@@ -1,6 +1,7 @@
 """Settings come from the environment; defaults are for local development only."""
 
 import os
+from importlib.util import find_spec
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -101,6 +102,58 @@ DATABASES = {
         },
     }
 }
+
+# Presentation files (ADR-0014). FILES_STORAGE names the store in use. The S3 store is also set up
+# while the local one is still in use, so that `check_storage` and `copy_files` can prepare a move.
+FILES_STORAGE = os.environ.get("FILES_STORAGE", "local")
+if FILES_STORAGE not in ("local", "s3"):
+    raise ImproperlyConfigured("FILES_STORAGE must be local or s3")
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "local": {
+        "BACKEND": "apps.talks.stores.LocalStore",
+        "OPTIONS": {"location": FILES_DIR, "allow_overwrite": True},
+    },
+}
+
+
+def _s3_store() -> dict:
+    names = "S3_ENDPOINT_URL S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY_FILE".split()
+    values = {name: os.environ.get(name, "").strip() for name in names}
+    if missing := [name for name, value in values.items() if not value]:
+        raise ImproperlyConfigured("Missing for the S3 store: " + ", ".join(missing))
+    endpoint = urlparse(values["S3_ENDPOINT_URL"])
+    if endpoint.scheme not in (("https",) if PRODUCTION else ("https", "http")) or not endpoint.hostname:
+        raise ImproperlyConfigured("S3_ENDPOINT_URL must be an https address")
+    style = os.environ.get("S3_ADDRESSING_STYLE", "path")
+    if style not in ("path", "virtual"):
+        raise ImproperlyConfigured("S3_ADDRESSING_STYLE must be path or virtual")
+    try:
+        secret = Path(values["S3_SECRET_ACCESS_KEY_FILE"]).read_text().strip()
+    except OSError as error:
+        raise ImproperlyConfigured("S3_SECRET_ACCESS_KEY_FILE cannot be read") from error
+    if not secret:
+        raise ImproperlyConfigured("S3_SECRET_ACCESS_KEY_FILE is empty")
+    if not (find_spec("storages") and find_spec("boto3")):
+        raise ImproperlyConfigured("The S3 store needs the optional packages: uv sync --extra s3")
+    return {
+        "BACKEND": "apps.talks.s3_store.S3Store",
+        "OPTIONS": {
+            "endpoint_url": values["S3_ENDPOINT_URL"],
+            "region_name": values["S3_REGION"],
+            "bucket_name": values["S3_BUCKET"],
+            "location": os.environ.get("S3_PREFIX", "").strip("/"),
+            "addressing_style": style,
+            "access_key": values["S3_ACCESS_KEY_ID"],
+            "secret_key": secret,
+        },
+    }
+
+
+if FILES_STORAGE == "s3" or os.environ.get("S3_BUCKET"):
+    STORAGES["s3"] = _s3_store()
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "de"
 LANGUAGES = [("de", "Deutsch"), ("en", "English")]

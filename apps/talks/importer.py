@@ -8,7 +8,6 @@ import io
 import logging
 import os
 import re
-import shutil
 import stat
 import tempfile
 import time
@@ -33,7 +32,8 @@ MAX_IMAGE_BYTES = 30 * sandbox.MiB
 MAX_TEXT_BYTES = 100 * 1024
 CONVERT_TIMEOUT = 180
 PAGE_TIMEOUT = 60
-TOTAL_TIMEOUT = 900
+TOTAL_TIMEOUT = 900  # without the time spent on the store
+STORE_RETRY_DELAYS = (2, 10, 30)  # seconds; nobody waits for the worker as for a web page
 PDF_EXPORT = (
     "pdf:impress_pdf_Export:{"
     '"ExportHiddenSlides":{"type":"boolean","value":"false"},'
@@ -54,10 +54,7 @@ def _damaged() -> ImportFailed:
 
 def _check_source(source: Path) -> str:
     """Return the suffix if size and content fit the file name."""
-    try:
-        size = source.stat().st_size
-    except OSError as error:
-        raise ImportFailed(_("Die hochgeladene Datei wurde nicht gefunden.")) from error
+    size = source.stat().st_size
     if size > settings.MAX_UPLOAD_BYTES:
         limit = settings.MAX_UPLOAD_BYTES // sandbox.MiB
         raise ImportFailed(_("Die Datei ist größer als %(limit)d MB.") % {"limit": limit})
@@ -167,37 +164,58 @@ def _link_card(image: Image.Image) -> Image.Image:
     return card
 
 
+def _png(image: Image.Image) -> bytes:
+    output = io.BytesIO()
+    image.save(output, "PNG")
+    return output.getvalue()
+
+
+def _patiently(action, *args) -> None:
+    """Call a function of the store again after a short outage."""
+    for delay in STORE_RETRY_DELAYS:
+        try:
+            return action(*args)
+        except storage.StorageUnavailable:
+            time.sleep(delay)
+    return action(*args)
+
+
+def _store_slide(version: Version, position: int, image: Image.Image) -> None:
+    _patiently(storage.save, storage.image_name(version, position), _png(image))
+    _patiently(storage.save, storage.card_name(version, position), _png(_link_card(image)))
+    _patiently(storage.save, storage.thumb_name(version, position), storage.make_thumbnail(image))
+
+
 def _extract(version: Version) -> list[str]:
     """Write images and cards of all slides and return their texts in order."""
-    source = storage.source_path(version)
-    suffix = _check_source(source)
-    deadline = time.monotonic() + TOTAL_TIMEOUT
     with tempfile.TemporaryDirectory(prefix="fedistage-import-", ignore_cleanup_errors=True) as directory:
         work = Path(directory)
+        source = work / ("source" + Path(version.source_name).suffix.lower())
+        try:
+            _patiently(storage.fetch_source, version, source)
+        except FileNotFoundError as error:
+            raise ImportFailed(_("Die hochgeladene Datei wurde nicht gefunden.")) from error
+        suffix = _check_source(source)
         sandbox.check(work)
-        shutil.copyfile(source, work / f"source{suffix}")
+        _patiently(storage.store_source, version)
+        deadline = time.monotonic() + TOTAL_TIMEOUT
         if suffix != ".pdf":
             _convert_to_pdf(work, f"source{suffix}")
             if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
                 raise _damaged()
         texts = []
         total = _page_count(work)
-        storage.total_path(version).write_text(str(total))
+        storage.write_progress(version, 0, total)
         for page in range(1, total + 1):
             if time.monotonic() > deadline:
                 raise sandbox.SandboxTimeout("total")
             image, text = _render_page(work, page)
-            image.save(storage.image_path(version, page), "PNG")
-            _link_card(image).save(storage.card_path(version, page), "PNG")
+            started = time.monotonic()
+            _store_slide(version, page, image)
+            deadline += time.monotonic() - started
+            storage.write_progress(version, page, total)
             texts.append(text)
     return texts
-
-
-def _remove_outputs(version: Version) -> None:
-    storage.total_path(version).unlink(missing_ok=True)
-    for pattern in ("slide-*.png", "card-*.png"):
-        for path in storage.version_dir(version).glob(pattern):
-            path.unlink(missing_ok=True)
 
 
 def process_version(version: Version) -> None:
@@ -206,7 +224,6 @@ def process_version(version: Version) -> None:
     if not unpublished.exists():
         return
     try:
-        _remove_outputs(version)
         texts = _extract(version)
         with transaction.atomic():
             Slide.objects.filter(version=version).delete()
@@ -217,6 +234,9 @@ def process_version(version: Version) -> None:
             unpublished.update(state=Version.State.READY, error="")
     except ImportFailed as error:
         _fail(version, str(error))
+    except storage.StorageUnavailable:
+        log.warning("Import of version %s stopped: store unavailable", version.pk)
+        _fail(version, _("Der Dateispeicher ist zurzeit nicht erreichbar. Bitte später erneut hochladen."))
     except sandbox.SandboxUnavailable:
         log.exception("Sandbox unavailable, import of version %s rejected", version.pk)
         _fail(version, _("Der Import ist zurzeit nicht möglich: Die geschützte Verarbeitung fehlt."))
@@ -229,15 +249,26 @@ def process_version(version: Version) -> None:
     except Exception:
         log.exception("Unexpected error while importing version %s", version.pk)
         _fail(version, _("Beim Import ist ein unerwarteter Fehler aufgetreten."))
+    else:
+        storage.finish_import(version)
     version.refresh_from_db(fields=["state", "error"])
 
 
 def _fail(version: Version, message: str) -> None:
-    _remove_outputs(version)
-    Slide.objects.filter(version=version).exclude(version__state=Version.State.PUBLISHED).delete()
-    Version.objects.filter(pk=version.pk).exclude(state=Version.State.PUBLISHED).update(
-        state=Version.State.FAILED, error=message[:300]
+    # The state first: if the store is down, cleaning up fails too and must not repeat the import.
+    failed = (
+        Version.objects.filter(pk=version.pk)
+        .exclude(state=Version.State.PUBLISHED)
+        .update(state=Version.State.FAILED, error=message[:300])
     )
+    if not failed:
+        return
+    Slide.objects.filter(version=version).delete()
+    try:
+        storage.remove_outputs(version)
+    except storage.StorageUnavailable:
+        log.warning("Files of failed version %s remain in the store", version.pk)
+    storage.finish_import(version)
 
 
 def run_pending() -> bool:

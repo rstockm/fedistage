@@ -31,6 +31,7 @@ The app is then reachable at <http://localhost:8000>.
 | --- | --- | --- |
 | `APP_ENV` | `development` | `production` enables production mode. |
 | `STATE_DIR` | `./var` | Storage for database and files (`FILES_DIR` = `STATE_DIR/files`). |
+| `FILES_STORAGE` | `local` | Store for presentation files; `s3` needs the extra `s3` and the `S3_…` values from the [operating guide](betrieb.md#store-for-presentation-files). |
 | `ACTION_TOKEN_DIR` | `/tmp/fedistage-tokens-<uid>` | Write tokens (until logout), deliberately volatile and outside `STATE_DIR`. |
 | `PUBLIC_ORIGIN` | `http://localhost:8000` | Public base URL; `https` mandatory in production. |
 | `DJANGO_SECRET_KEY` | empty | Required in production. |

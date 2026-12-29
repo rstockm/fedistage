@@ -5,7 +5,7 @@
 - Responsible: data storage and operations
 - Affected guideline: GUIDELINES.md §§2, 5, 8; DATA-GUIDELINES.md §§5, 6, 10; OPERATIONS-GUIDELINES.md §§6–8
 - Supersedes: none
-- Superseded by: none
+- Superseded by: none; extended by [ADR-0014](0014-speicher-backends.md): the files may also be in an S3-compatible store
 
 ## Context
 

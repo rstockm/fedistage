@@ -22,6 +22,8 @@ DJANGO_SECRET_KEY_FILE=/etc/fedistage/django.key
 TRUSTED_PROXIES=127.0.0.1
 ```
 
+To keep the presentation files in an S3-compatible store, see [the operating guide](betrieb.md#store-for-presentation-files). Put the secret next to the Django key, with the same permissions.
+
 ## 2. Processes and HTTPS
 
 Before the first start, run `manage.py check --deploy` and the migration from the release directory. Management commands must receive the same environment and UID as the service. This works, for instance, with a systemd oneshot unit with `EnvironmentFile`, `User` and `WorkingDirectory`. Never execute foreign configuration files as shell code.
@@ -40,7 +42,7 @@ WorkingDirectory=/opt/fedistage/current
 EnvironmentFile=/etc/fedistage/app.env
 RuntimeDirectory=fedistage-web
 RuntimeDirectoryMode=0700
-ExecStart=/opt/fedistage/current/.venv/bin/gunicorn config.wsgi:application --workers 2 --bind 127.0.0.1:8000
+ExecStart=/opt/fedistage/current/.venv/bin/gunicorn config.wsgi:application --workers 2 --threads 4 --timeout 300 --bind 127.0.0.1:8000
 Restart=on-failure
 NoNewPrivileges=true
 PrivateTmp=true

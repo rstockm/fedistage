@@ -6,17 +6,7 @@ mkdir -p /app/data /run/fedistage/tokens
 chown -R fedistage:fedistage /app/data /run/fedistage
 chmod 700 /app/data /run/fedistage/tokens
 
-export APP_ENV=production
-export SANDBOX=landlock  # Cloudron forbids user namespaces, so bubblewrap cannot run
-export PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-$CLOUDRON_APP_ORIGIN}"
-export STATE_DIR=/app/data
-export ACTION_TOKEN_DIR=/run/fedistage/tokens
-export DJANGO_SECRET_KEY_FILE=/app/data/.secret_key
-export HOME=/tmp
-
-app=(setpriv --reuid=fedistage --regid=fedistage --clear-groups --inh-caps=-all)
-python=/app/.venv/bin/python
-cd /app/code
+. /app/code/deploy/env.sh
 
 if [ ! -s "$DJANGO_SECRET_KEY_FILE" ]; then
     "${app[@]}" $python -c 'import os, secrets

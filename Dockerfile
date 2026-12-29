@@ -14,7 +14,7 @@ ENV UV_PROJECT_ENVIRONMENT=/app/.venv UV_COMPILE_BYTECODE=1 PYTHONUNBUFFERED=1
 
 RUN python -m pip install --no-cache-dir "uv==0.8.22"
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-dev --extra s3 --no-install-project
 
 COPY manage.py LICENSE ./
 COPY apps ./apps

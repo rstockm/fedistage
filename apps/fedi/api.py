@@ -2,7 +2,6 @@
 
 import mimetypes
 import time
-from pathlib import Path
 from urllib.parse import urlencode
 
 from django.utils.translation import gettext as _
@@ -74,14 +73,9 @@ def post(
     return result
 
 
-def upload_image(base: str, token: str, path, description: str) -> str:
-    path = Path(path)
-    content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+def upload_image(base: str, token: str, name: str, content: bytes, description: str) -> str:
+    content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
     suffix = mimetypes.guess_extension(content_type) or ""
-    try:
-        content = path.read_bytes()
-    except OSError:
-        raise FediError(_("Das Bild konnte nicht gelesen werden.")) from None
     response = http.request(
         "POST",
         _url(base, "/api/v2/media"),
