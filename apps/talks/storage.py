@@ -200,11 +200,14 @@ def incoming_path(version) -> Path:
 
 
 def accept(version, chunks) -> None:
-    """Keep an upload on the local disk. Raises OSError and leaves nothing if that fails."""
+    """Keep an upload on the local disk, replacing an earlier attempt of the same version.
+
+    Raises OSError and leaves nothing if that fails.
+    """
     path = incoming_path(version)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
-        with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as target:
+        with open(path, "wb", opener=lambda name, flags: os.open(name, flags, 0o600)) as target:
             for chunk in chunks:
                 target.write(chunk)
     except OSError:

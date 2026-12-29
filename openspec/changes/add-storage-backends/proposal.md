@@ -40,4 +40,4 @@ None. `openspec/specs/` holds no main specs yet. The sentence "in its own local 
 - Web workers run with threads on Linux too, as already on Cloudron.
 - No change to `models.py`, no migration, no new addresses.
 - Documentation: `docs/betrieb.md`, `docs/linux.md`, `docs/cloudron.md`, `docs/entwicklung.md`, `docs/schnittstellen.md`.
-- The open task `import_archive` of `talk-dates-and-archive` stores files too and must use the same interface.
+- `import_archive` of `talk-dates-and-archive` stores files too and now uses the same interface.
