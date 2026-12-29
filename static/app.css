@@ -175,6 +175,15 @@ input[type="file"] { padding: 6px }
 .drop:hover, .drop:focus-within, .drop.over { border-color: var(--accent) }
 .drop:focus-within { outline: 2px solid var(--focus); outline-offset: 3px }
 .drop.over { background: var(--accent-soft) }
+/* Touch and phones have nothing to drag: a small pile of slides above one large button. */
+.drop .drop-pick { display: none }
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  .drop { justify-items: center; text-align: center }
+  .drop strong, .drop-or { display: none }
+  .drop-mark { width: 128px; height: 72px; padding: 16px; margin-block: 14px 28px; border-radius: var(--r-s); background: var(--raised); box-shadow: 0 0 0 1px var(--line-strong), 7px -7px 0 var(--control), 14px -14px 0 var(--accent-soft); translate: -7px 7px }
+  .drop .drop-pick { display: inline-flex; justify-self: stretch; min-height: 56px; font-size: 1.05rem }
+  .drop-meta { justify-content: center; margin-top: 24px }
+}
 .drop-note { max-width: 34em; margin-top: 14px; color: var(--muted); font-size: .88rem; line-height: 1.55; text-wrap: pretty }
 /* While slides are processed: the newest one on a small pile, the count beside it. */
 .making { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(20px, 4vw, 40px); align-items: center }

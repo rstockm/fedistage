@@ -1226,6 +1226,14 @@ msgid "Folien hierher ziehen"
 msgstr "Drop your slides here"
 
 #: templates/talks/_uploadform.html
+msgid "PDF-Export auswählen"
+msgstr "Choose your PDF export"
+
+#: templates/talks/_uploadform.html
+msgid "Folien auswählen"
+msgstr "Choose your slides"
+
+#: templates/talks/_uploadform.html
 msgid "oder klicken und eine Datei wählen"
 msgstr "or click to choose a file"
 
