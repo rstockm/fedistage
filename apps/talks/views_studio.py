@@ -77,9 +77,14 @@ def _details(request, talk) -> dict:
     """Values for the details form: what is stored, or what was just entered."""
     form = {"months": MONTHS.items(), "error": ""} | _known(request.user)
     if request.method == "POST":
-        names = ("day", "month", "year", "event", "description", "tags")
+        names = ("day", "month", "year", "event", "event_was", "description", "tags")
         return form | {name: request.POST.get(name, "") for name in names}
-    stored = {"event": talk.event, "description": talk.description, "tags": talk.tags}
+    stored = {
+        "event": talk.event,
+        "event_was": talk.event,
+        "description": talk.description,
+        "tags": talk.tags,
+    }
     return form | dates.fields(talk.date) | stored
 
 
@@ -89,7 +94,9 @@ def _save_details(form: dict, talk) -> bool:
     except dates.InvalidDate as error:
         form["error"] = str(error)
         return False
-    publishing.save_details(talk, date, form["event"], form["description"], form["tags"])
+    # Left as it was shown: keep the event, even if someone renamed it in the meantime.
+    event = talk.event if form["event"] == form["event_was"] else form["event"]
+    publishing.save_details(talk, date, event, form["description"], form["tags"])
     return True
 
 

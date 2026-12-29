@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Veranstaltung bearbeiten" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p><a class="back" href="{% url 'event' event.pk %}">← {{ event.name }}</a></p>
+  <p class="kicker">{% trans "Bearbeiten" %}</p>
+  <h1>{{ event.name }}</h1>
+  <p class="hint">{% trans "Diese Angaben gelten für alle Vorträge der Veranstaltung." %}</p>
+  {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+  <section class="card">
+    <h2>{% trans "In Wikidata suchen" %}</h2>
+    <form method="get" action="{% url 'event-edit' event.pk %}">
+      <label for="suche">{% trans "Suchbegriff" %}</label>
+      <input id="suche" type="search" name="suche" value="{{ query }}" maxlength="150">
+      <button class="btn light" type="submit">{% trans "Suchen" %}</button>
+    </form>
+    <p class="hint">{% trans "Erst beim Suchen wird der Begriff an wikidata.org gesendet." %}</p>
+    {% if found %}
+      <ul class="links">
+        {% for item in found %}
+          <li>
+            <a href="{% url 'event-edit' event.pk %}?wikidata={{ item.id }}">{{ item.name }}</a>
+            <p class="meta">{% if item.start %}<span>{{ item.start }}</span>{% endif %}{% if item.place %}<span>{{ item.place }}</span>{% endif %}{% if item.hashtag %}<span>#{{ item.hashtag }}</span>{% endif %}{% if item.description %}<span>{{ item.description }}</span>{% endif %}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif searched %}
+      <p>{% trans "Nichts gefunden. Trage die Angaben unten selbst ein." %}</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <form method="post" action="{% url 'event-edit' event.pk %}">
+      {% csrf_token %}
+      <label for="name">{% trans "Name" %}</label>
+      <input id="name" type="text" name="name" value="{{ form.name }}" maxlength="200" required>
+      <label for="start">{% trans "Beginn" %}</label>
+      <input id="start" type="text" name="start" value="{{ form.start }}" maxlength="30">
+      <label for="end">{% trans "Ende" %}</label>
+      <input id="end" type="text" name="end" value="{{ form.end }}" maxlength="30">
+      <p class="hint">{% trans "So genau, wie du es weißt: 2025, 2025-03 oder 25.3.2025." %}</p>
+      <label for="place">{% trans "Ort" %}</label>
+      <input id="place" type="text" name="place" value="{{ form.place }}" maxlength="200">
+      <label for="website">{% trans "Website" %}</label>
+      <input id="website" type="url" name="website" value="{{ form.website }}" maxlength="500">
+      <label for="hashtag">{% trans "Hashtag" %}</label>
+      <input id="hashtag" type="text" name="hashtag" value="{{ form.hashtag }}" maxlength="101">
+      <input type="hidden" name="wikidata_id" value="{{ form.wikidata_id }}">
+      <button class="btn" type="submit">{% trans "Speichern" %}</button>
+    </form>
+  </section>
+</section>
+{% endblock %}

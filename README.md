@@ -86,6 +86,10 @@ Designed after the ["Graphit" style guide](docs/styleguide.md). All images come 
 
 </details>
 
+## Events
+
+Talks of one event share a page with dates, place, website and hashtag. Everyone with a published talk there can edit it, and can take the values from Wikidata.
+
 ## Limits
 
 - One sign-in method is proven (Mastodon API). A [real run across three servers](docs/proben/gespraech.md) succeeded; the consent page in the browser on real services is not yet proven. Friendica, Pixelfed and PeerTube are untested as sign-in services.

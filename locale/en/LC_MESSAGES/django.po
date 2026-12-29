@@ -1463,6 +1463,72 @@ msgstr "Public"
 msgid "Kein Vortrag gefunden."
 msgstr "No talk found."
 
+msgid "Website"
+msgstr "Website"
+
+msgid "Bearbeiten"
+msgstr "Edit"
+
+msgid "Veranstaltung bearbeiten"
+msgstr "Edit event"
+
+msgid "Diese Angaben gelten für alle Vorträge der Veranstaltung."
+msgstr "These details apply to all talks of the event."
+
+msgid "In Wikidata suchen"
+msgstr "Search Wikidata"
+
+msgid "Suchbegriff"
+msgstr "Search term"
+
+msgid "Erst beim Suchen wird der Begriff an wikidata.org gesendet."
+msgstr "The term is only sent to wikidata.org when you search."
+
+msgid "Nichts gefunden. Trage die Angaben unten selbst ein."
+msgstr "Nothing found. Enter the details yourself below."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Beginn"
+msgstr "Start"
+
+msgid "Ende"
+msgstr "End"
+
+msgid "So genau, wie du es weißt: 2025, 2025-03 oder 25.3.2025."
+msgstr "As precise as you know it: 2025, 2025-03 or 25.3.2025."
+
+msgid "Ort"
+msgstr "Place"
+
+msgid "Hashtag"
+msgstr "Hashtag"
+
+msgid "Ein Hashtag besteht aus Buchstaben, Ziffern und „_“, nicht nur aus Ziffern."
+msgstr "A hashtag consists of letters, digits and “_”, not of digits only."
+
+msgid "Eine Veranstaltung mit diesem Namen gibt es schon."
+msgstr "An event with this name already exists."
+
+msgid "Dieses Datum wurde nicht erkannt. Zum Beispiel 2025 oder 25.3.2025."
+msgstr "This date was not recognised. For example 2025 or 25.3.2025."
+
+msgid "Bitte gib einen Namen an."
+msgstr "Please enter a name."
+
+msgid "Das Ende liegt vor dem Beginn."
+msgstr "The end is before the start."
+
+msgid "Die Website braucht eine Adresse mit https."
+msgstr "The website needs an https address."
+
+msgid "Veranstaltung gespeichert."
+msgstr "Event saved."
+
+msgid "Angaben aus Wikidata eingesetzt. Bitte prüfen und speichern."
+msgstr "Details filled in from Wikidata. Please check and save."
+
 msgid "Vorherige Folie"
 msgstr "Previous slide"
 

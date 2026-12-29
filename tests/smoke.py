@@ -301,6 +301,22 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     expect(page.locator(".drawer")).to_have_count(0)
     run.narrow_ok(page, "stats")
 
+    # The event: Lea gives it a hashtag.
+    page.goto(talk_url)
+    page.locator(".event-link").click()
+    page.get_by_role("link", name="Bearbeiten").click()
+    page.locator("#hashtag").fill("#Kolloquium25")
+    run.shot(page, "veranstaltung-bearbeiten", full=True)
+    run.narrow_ok(page, "event form")
+    page.get_by_role("button", name="Speichern").click()
+    expect(page.get_by_text("#Kolloquium25")).to_be_visible()
+    run.shot(page, "veranstaltung")
+    run.narrow_ok(page, "event")
+    page.goto(f"{ORIGIN}/?gruppe=veranstaltung")
+    expect(page.locator(".group .hashtag")).to_have_text("#Kolloquium25")
+    run.shot(page, "gruppen-hashtag")
+    run.narrow_ok(page, "event groups")
+
     # A correction: the search moves to slide 18, the old quote stays.
     page.goto(f"{talk_url}verwalten/")
     run.shot(page, "verwalten", full=True)
