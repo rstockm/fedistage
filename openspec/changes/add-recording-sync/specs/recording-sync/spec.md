@@ -43,10 +43,29 @@ The system SHALL suggest times to the owner from the existing preview pictures o
 - **WHEN** the recording hardly ever shows slides of this version
 - **THEN** no times are suggested and Lea is told why
 
+#### Scenario: Other layouts
+
+- **WHEN** the recording shows the slides only as picture-in-picture or on the filmed screen
+- **THEN** Lea is told that no suggestion is possible and can enter or paste times
+
 #### Scenario: No preview pictures
 
 - **WHEN** the recording has no preview pictures or media.ccc.de does not answer
 - **THEN** Lea gets a clear message and can enter times by hand
+
+### Requirement: Times as a list
+
+The system SHALL accept times as a text list with one line per change of slide, for recordings on media.ccc.de and PeerTube alike. It MUST NOT release a pasted list by itself.
+
+#### Scenario: Paste a list
+
+- **WHEN** Lea pastes `12:43 18` and `31:20 18` for her PeerTube recording and releases the times
+- **THEN** slide 18 offers both times and the links open the PeerTube page there
+
+#### Scenario: Faulty line
+
+- **WHEN** a line has no valid time or names a slide that this version does not have
+- **THEN** the line is named in the message, nothing is saved and her text is kept
 
 ### Requirement: Owner decides
 

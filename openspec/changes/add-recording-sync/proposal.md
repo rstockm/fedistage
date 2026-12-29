@@ -7,17 +7,17 @@ Lea's talk "Licht über dem Hackspace" was recorded and is on media.ccc.de. Robi
 ## What Changes
 
 - Lea asks for a suggestion under "Verwalten". FediStage compares her slides with the preview thumbnails that media.ccc.de already offers and suggests a start time for each slide.
-- She checks the suggestion, corrects it and releases it. She can also enter all times by hand.
+- She checks the suggestion, corrects it and releases it. She can also enter all times by hand or paste a list, for example from a tool on her own computer.
 - Each slide then shows "Ansehen ab 12:43", a link to that spot in the recording.
 - Optional last step, to be decided separately: listen to the recording next to the slides, which turn by themselves.
 
-Non-goals: hosting or converting video, downloading videos to the server, subtitles and transcripts, talks filmed only with the screen in the background, automatic times for PeerTube, live synchronisation.
+Non-goals: hosting or converting video, downloading videos to the server, subtitles and transcripts, automatic times on the server for PeerTube or for recordings that never show the slides full screen (a pasted list works for both), live synchronisation.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `recording-sync`: start times of slides in a linked recording, suggested automatically and released by the owner.
+- `recording-sync`: start times of slides in a linked recording, entered, pasted or suggested automatically, and released by the owner.
 
 ### Modified Capabilities
 

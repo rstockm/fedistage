@@ -8,10 +8,10 @@ Order matters: each step can be checked and merged on its own. Only one open pul
 - [ ] 1.2 Answer the open questions in `design.md` – Evidence: comment by the maintainer in this pull request
 - [ ] 1.3 Probe with at least five further recordings, with Pillow alone and with NumPy – Evidence: hits, time and memory in `docs/proben/`
 
-## 2. Times by hand
+## 2. Times by hand or as a list
 
-- [ ] 2.1 `Cue` with migration, enter, change and release; label `migration` – Evidence: tests for owner, foreign account, invalid times, new version, withdrawal
-- [ ] 2.2 "Ansehen ab …" in the player – Evidence: `make smoke` with and without JavaScript, screenshot in the pull request
+- [ ] 2.1 `Cue` with migration, enter, paste, change and release; label `migration` – Evidence: tests for owner, foreign account, faulty lines, new version, withdrawal
+- [ ] 2.2 "Ansehen ab …" in the player for media.ccc.de and PeerTube – Evidence: `make smoke` with and without JavaScript, screenshot in the pull request
 
 ## 3. Suggestion
 

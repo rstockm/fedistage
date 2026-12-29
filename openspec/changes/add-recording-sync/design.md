@@ -4,9 +4,9 @@ Affected ADRs: [ADR-0002](../../../docs/adr/0002-service-app.md) (services and d
 
 media.ccc.de publishes, for recordings that have them, small preview images: a WebVTT list with times and JPEG sheets with many images each. Its public API names the list (`thumbnails_url`), the duration and the media files.
 
-### Probe on 29 December 2026
+### Probe 1: full-screen slides, media.ccc.de
 
-One real talk: [recording of 42:56 min](https://media.ccc.de/v/eh20-14-ids-warum-integer-eine-schlechte-idee-sind), PDF with 40 pages, throwaway script outside this repository.
+29 December 2026, one real talk: [recording of 42:56 min](https://media.ccc.de/v/eh20-14-ids-warum-integer-eine-schlechte-idee-sind), PDF with 40 pages, throwaway script outside this repository.
 
 | Source | Images | Distance | Download |
 |---|---|---|---|
@@ -21,7 +21,22 @@ One real talk: [recording of 42:56 min](https://media.ccc.de/v/eh20-14-ids-warum
 - About 29 % of the recording shows no full-screen slide, almost always the camera. A change of slide during that time is not visible.
 - Slides 1 and 3 are identical. Only the order tells them apart, and slide 1 was not assigned.
 
-This is one talk in one layout. It does not show how well other recordings work.
+### Probe 2: mixed layouts, PeerTube
+
+Same day, [recording of 28:53 min](https://fair.tube/w/f9a72f73-77be-4006-aed1-a060bc14ffc5), 44 slides. The slides appear full screen, as picture-in-picture and on the filmed screen; in between there is only the camera. PeerTube offers one storyboard sheet with a picture every 15 s.
+
+| | Storyboard | 360p video, one image per second |
+|---|---|---|
+| Download | one picture | 70 MB |
+| Slides found | 26 of 44 | 37 of 44 |
+
+- The method of probe 1 assumes full-screen slides. Here the slide area had to be found first. Matching image features (SIFT, with OpenCV) found all three areas; we then entered them by hand for the comparison.
+- Where the video showed a slide, the storyboard agreed for about 90 % of its pictures. Compared with the video, start times were off by 5.5 s in the median, usually up to 14 s and in one case by 82 s. Slides shown for less than 15 s can be missing altogether.
+- The video result is not perfect either: two slides that differ only in small details were taken for a third one for about 25 s. Feature matching told them apart.
+- 44 % of the recording was assigned to no slide, mostly the camera.
+- Loading the whole video is not necessary: looking closer only where neighbouring storyboard pictures show different slides would cover 34 of the 37 slides with roughly 20 MB. This is calculated from the video result, not built. The server of this recording allows partial downloads and access from other websites.
+
+Two talks do not show how well other recordings work.
 
 ## Decisions
 
@@ -31,7 +46,22 @@ This is one talk in one layout. It does not show how well other recordings work.
 - Also stored per recording and version: state of the suggestion (`queued`, `processing`, `ready`, `failed`) and time of release. Where exactly depends on the final model from #36.
 - Cues belong to one version. A new version starts without cues, because its slides may differ.
 
+### List of times
+
+Entering by hand and pasting use the same text field, one line per change of slide: time, space, slide number.
+
+```text
+12:43 18
+14:05 19
+31:20 18
+```
+
+This keeps FediStage independent of how the times were found. A tool on the speaker's own computer can handle PeerTube, picture-in-picture and filmed screens without adding video decoding or OpenCV to the server. Such a tool is not part of this change.
+
 ### Matching
+
+The suggestion on the server covers only media.ccc.de recordings that show the slides full screen for a good part of the talk. Parts in picture-in-picture count as "no slide".
+
 
 1. Fetch the event from the API, then the thumbnail list and its sheets.
 2. Reduce slides to the size of the thumbnails. Compare only what differs from the background, otherwise mostly white slides all look alike. Measure in both directions: how much of the slide is in the frame (low during animations) and how much of the frame is on the slide (low with drawings).
@@ -52,7 +82,7 @@ Pillow is already in use. NumPy would be a new dependency and needs agreement; t
 
 ### Showing the time
 
-"Ansehen ab 12:43" is an ordinary link to the page of the recording with `#t=763`. It works without JavaScript and loads nothing from other servers before the click. With several cues, all times are listed.
+"Ansehen ab 12:43" is an ordinary link to the page of the recording, with `#t=763` on media.ccc.de and `?start=12m43s` on PeerTube. It works without JavaScript and loads nothing from other servers before the click. With several cues, all times are listed.
 
 ### Optional: listen next to the slides
 
@@ -72,6 +102,7 @@ Only if approved separately. The browser would load the audio directly from the 
 ## Alternatives
 
 - **Download and decode the video on the server:** more precise, but needs `ffmpeg`, 183 MB instead of 4 MB and opens a complex format from outside. Not needed for jumping to a spot.
+- **Storyboard plus parts of the video, for PeerTube:** technically possible, see probe 2, also in the browser of the owner instead of on the server. Needs recognition of the slide area and tests with other instances. Can follow later; the pasted list does not depend on it.
 - **Only by hand:** simplest and always available, but 40 slides are tedious. Remains the fallback and the first step.
 - **Subtitles instead of pictures:** often missing. For the probe talk, media.ccc.de lists a subtitle file that answers 404.
 - **Record times while presenting:** exact, and possible later with the stage mode ([ADR-0012, draft](https://github.com/rstockm/fedistage/pull/31)). Does not help with existing recordings.
@@ -84,4 +115,4 @@ Only if approved separately. The browser would load the audio directly from the 
 
 ## Verification
 
-Tests with generated slides and thumbnails, no real recordings and no network: animation, drawing, camera, jump back, identical slides, foreign host, oversized pictures. `make check`, `make smoke` for checking and releasing. Before release, a probe with at least five further recordings in different layouts.
+Tests with generated slides and thumbnails, no real recordings and no network: animation, drawing, camera, jump back, identical slides, picture-in-picture, foreign host, oversized pictures, faulty lists. `make check`, `make smoke` for checking and releasing. Before release, a probe with at least five further recordings in different layouts.
