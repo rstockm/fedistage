@@ -86,9 +86,9 @@ Designed after the ["Graphit" style guide](docs/styleguide.md). All images come 
 
 </details>
 
-## Events
+## Events and hashtags
 
-Talks of one event share a page with dates, place, website and hashtag. Everyone with a published talk there can edit it, and can take the values from Wikidata.
+Talks of one event share a page with dates, place, website and hashtag. Everyone with a published talk there can edit it, and can take the values from Wikidata. A talk can have its own hashtag, with suggestions from its title; the announcement is prefilled with it. Public posts under that hashtag appear below the conversation, and the speaker can hide posts or accounts.
 
 ## Limits
 

@@ -50,6 +50,15 @@
 <label for="event">{% trans "Veranstaltung (optional)" %}</label>
 <input type="hidden" name="event_was" value="{{ details.event_was }}">
 <input id="event" type="text" name="event" value="{{ details.event }}" maxlength="200">
+<label for="hashtag">{% trans "Hashtag des Vortrags (optional)" %}</label>
+<input id="hashtag" type="text" name="hashtag" value="{{ details.hashtag }}" maxlength="101" aria-describedby="hashtag-hint">
+{% if details.suggestions %}
+  <p class="suggestions">
+    <span class="hint">{% trans "Vorschläge:" %}</span>
+    {% for tag in details.suggestions %}<button class="btn light" type="button" data-fill="hashtag" value="#{{ tag }}" hidden>#{{ tag }}</button><noscript><span>#{{ tag }}</span></noscript>{% endfor %}
+  </p>
+{% endif %}
+<p class="hint" id="hashtag-hint">{% trans "Beiträge unter diesem Hashtag erscheinen beim Vortrag. Wähle einen, den sonst niemand benutzt." %}</p>
 <label for="description">{% trans "Beschreibung (optional)" %}</label>
 <textarea id="description" name="description" rows="5" maxlength="5000">{{ details.description }}</textarea>
 <label for="tags">{% trans "Schlagwörter, mit Komma getrennt (optional)" %}</label>

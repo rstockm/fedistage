@@ -139,7 +139,7 @@
 
     <section class="discussion card" aria-labelledby="gespraech-titel">
       <h2 id="gespraech-titel">{% trans "Gespräch" %}</h2>
-      {% if talk.status_id %}
+      {% if talk.status_id or collects %}
         {% url 'conversation' talk.pk version.number slide.position as conversation_url %}
         <div id="gespraech" aria-live="polite" data-error="{% trans 'Das Gespräch ließ sich nicht laden.' %}"
              data-src="{{ conversation_url }}{% if request.GET.an %}?an={{ request.GET.an|urlencode:'' }}{% endif %}">

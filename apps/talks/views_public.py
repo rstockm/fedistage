@@ -9,7 +9,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.translation import gettext
 
-from . import access, conversations, grouping, hashtags, search, storage
+from . import access, conversations, events, grouping, hashtags, search, storage
 from .filters import Filters
 from .models import MaterialOffer, Slide, SlidePost, Talk
 
@@ -140,11 +140,13 @@ def player(request, talk_id, number=None, position=1):
     offers = MaterialOffer.objects.filter(talk=talk, state=MaterialOffer.State.ACCEPTED)
     base = (request.session.get("identity") or {}).get("base", "")
     event_tag = talk.occasion.hashtag if talk.occasion else ""
+    names = {tag.casefold(): tag for tag in (talk.hashtag, event_tag) if tag}
     context = {
         "talk": talk,
         "version": version,
         "slide": slide,
-        "hashtags": [(event_tag, hashtags.page_url(event_tag, base, talk.status_base))] if event_tag else [],
+        "collects": bool(talk.hashtag and (talk.status_base or settings.HASHTAG_SERVERS)),
+        "hashtags": [(tag, hashtags.page_url(tag, base, talk.status_base)) for tag in names.values()],
         "total": total,
         "reel": reel,
         "current": reel[slide.position - 1],
@@ -208,6 +210,9 @@ def conversation(request, talk_id, number, position):
         "thread": thread,
         "failed": failed,
         "items": items,
+        "collected": conversations.collected(talk, thread),
+        "owner": access.is_owner(request, talk),
+        "moderator": access.is_owner(request, talk) or events.is_admin(request),
         "comments": conversations.comment_count(items),
         "target": target,
         "prefill": prefill,

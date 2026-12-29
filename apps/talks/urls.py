@@ -42,6 +42,7 @@ urlpatterns = [
     path("p/<uuid:talk_id>/loeschen/", admin.delete, name="delete"),
     path("verwaltung/", admin.overview, name="administration"),
     path("p/<uuid:talk_id>/ankuendigen/", actions.announce, name="announce"),
+    path("p/<uuid:talk_id>/ausblenden/", actions.hide, name="hide"),
     path("p/<uuid:talk_id>/reaktion/", actions.react, name="react"),
     path(slide + "als-bild/", actions.post_image, name="post-image"),
     path(slide + "antworten/", actions.reply, name="reply"),

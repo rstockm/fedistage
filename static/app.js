@@ -1,5 +1,15 @@
 "use strict";
 
+// Suggestions, e.g. for the hashtag: a click puts the value into the field.
+for (const button of document.querySelectorAll("[data-fill]")) {
+  const field = document.getElementById(button.dataset.fill);
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    field.value = button.value;
+    field.focus();
+  });
+}
+
 // One idempotency key per rendered form, so a double submit posts once.
 const setKeys = (root) => {
   for (const input of root.querySelectorAll('input[name="key"]')) {
@@ -59,7 +69,7 @@ if (player) {
   const outside = (selector) => [...document.querySelectorAll(selector)].filter((el) => !el.closest(".side"));
   const retarget = () => {
     for (const form of outside('.viewer form[action*="/s/"]')) form.action = address(form.getAttribute("action"), current);
-    for (const input of outside('.viewer input[name="next"], .language input[name="next"]')) input.value = address(here, current);
+    for (const input of outside('.viewer input[name="next"], .language input[name="next"]')) input.value = address(here, current) + (input.value.match(/#.*/)?.[0] ?? "");
     for (const link of outside(".viewer a.answer, .viewer .replyform .hint a")) link.href = address(link.getAttribute("href"), current);
   };
   player.retarget = retarget;
