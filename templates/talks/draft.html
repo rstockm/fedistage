@@ -71,7 +71,7 @@
       <div class="card">
         <h2>{% trans "Was wird öffentlich?" %}</h2>
         <p>{% trans "Die Folienbilder, Bildbeschreibungen und Lesetexte erscheinen unter deinem Namen. Die Originaldatei bleibt privat." %}</p>
-        <p>{% trans "Die Folien erscheinen als Vektorgrafik, damit Schrift in jeder Größe scharf ist. Verdeckte oder abgeschnittene Teile lassen sich daraus herauslösen." %}</p>
+        <p>{% trans "Die Folien erscheinen als Vektorgrafik, damit Schrift in jeder Größe scharf ist." %}</p>
         {% if vectors_failed %}<p class="notice">{% trans "Aus dieser Datei ließen sich keine Vektorgrafiken erstellen. Die Bilder bleiben." %}</p>{% endif %}
         <label class="check"><input type="checkbox" name="pictures_only" value="1"{% if pictures_only %} checked{% endif %}> {% trans "Folien nur als Bilder zeigen." %}</label>
         <label class="check"><input type="checkbox" name="rights" value="1"> {% trans "Ich darf diese Inhalte veröffentlichen." %}</label>
