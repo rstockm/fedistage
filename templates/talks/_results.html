@@ -1,10 +1,10 @@
 {% load i18n %}
 <input type="hidden" name="gruppe" value="{{ group_by }}" form="search" data-field="gruppe"{% if group_by == "jahr" %} disabled{% endif %}>
 {% if query %}<input type="hidden" name="ansicht" value="{{ view }}" form="search" data-field="ansicht"{% if view == "vortraege" %} disabled{% endif %}>{% endif %}
-  {% if query %}<p><a class="back" href="{% url 'home' %}">{% trans "← Alle Vorträge" %}</a></p>{% endif %}
-  <div class="heading">
-    <div>
+  <div class="heading results">
+    <div class="title">
       <h1>{% if query %}{% blocktrans %}„{{ query }}“{% endblocktrans %}{% else %}{% trans "Vorträge" %}{% endif %}</h1>
+      {% if query %}<a class="clear" href="{{ clear_url }}" title="{% trans 'Suche aufheben' %}" data-search-clear><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">{% trans "Suche aufheben" %}</span></a>{% endif %}
       {% if slides %}
         <p data-count>{% if total > shown %}{% blocktrans %}Die {{ shown }} besten von {{ total }} Folien{% endblocktrans %}{% else %}{% blocktrans count n=shown %}{{ n }} Folie gefunden{% plural %}{{ n }} Folien gefunden{% endblocktrans %}{% endif %}</p>
       {% elif query or filters.values %}
@@ -12,10 +12,8 @@
       {% endif %}
     </div>
     {% if found %}
-      <div class="switches">
-        {% if query %}{% trans "Treffer zeigen als" as label %}{% include "talks/_switch.html" with switch=switches.ansicht %}{% endif %}
-        {% trans "Vorträge gruppieren" as label %}{% include "talks/_switch.html" with switch=switches.gruppe %}
-      </div>
+      {% if query %}{% trans "Treffer zeigen als" as label %}{% include "talks/_switch.html" with switch=switches.ansicht icons=True %}{% endif %}
+      {% trans "Vorträge gruppieren" as label %}{% include "talks/_switch.html" with switch=switches.gruppe %}
     {% endif %}
   </div>
   {% if slides and found %}

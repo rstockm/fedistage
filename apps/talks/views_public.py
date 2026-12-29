@@ -6,6 +6,7 @@ from django.http import FileResponse, HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
+from django.utils.http import urlencode
 
 from . import access, conversations, grouping, search, storage
 from .filters import Filters
@@ -84,8 +85,10 @@ def home(request):
     slides = bool(query) and view == "folien"
     fragment = request.headers.get("X-Fragment")
     kept = filters.values | ({"filter": "1"} if filters.open else {}) | ({"q": query} if query else {})
+    rest = {k: v for k, v in kept.items() if k != "q"} | ({"gruppe": by} if by != grouping.DEFAULT else {})
     context = {
         "query": query,
+        "clear_url": reverse("home") + (f"?{urlencode(rest)}" if rest else ""),
         "talks": talks,
         "found": found,
         "slides": slides,

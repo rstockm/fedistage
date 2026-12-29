@@ -1199,3 +1199,6 @@ msgid "%(n)s Folie passt"
 msgid_plural "%(n)s Folien passen"
 msgstr[0] "%(n)s slide matches"
 msgstr[1] "%(n)s slides match"
+
+msgid "Suche aufheben"
+msgstr "Clear search"
