@@ -12,9 +12,10 @@ from django.urls import reverse
 from django.utils.dates import MONTHS
 from django.utils.translation import gettext as _
 
-from . import dates, publishing, storage, suggest
+from . import dates, publishing, storage, suggest, vectors
 from .access import known_talks
 from .models import MaterialOffer, Talk, Version
+from .views_public import vector_response
 
 SUFFIXES = (".pdf", ".pptx", ".odp", ".key")
 LANGUAGES = ("de", "en")
@@ -126,6 +127,11 @@ def draft(request, version_id):
             if alt != slide.alt_text:
                 slide.alt_text = alt
                 slide.save(update_fields=["alt_text"])
+        # Before publishing, so that nothing unwanted is public even for a moment.
+        if request.POST.get("pictures_only"):
+            vectors.remove(version)
+        elif not vectors.exist(version):
+            vectors.request(version)
         if details and not _save_details(details, version.talk):
             return render(request, "talks/draft.html", _draft_context(version, details), status=400)
         if "publish" in request.POST:
@@ -143,7 +149,17 @@ def draft(request, version_id):
 
 def _draft_context(version, details) -> dict:
     keynote = version.source_name.lower().endswith(".key")
-    return {"version": version, "slides": version.slides.all(), "details": details, "keynote": keynote}
+    slides, sharp = list(version.slides.all()), vectors.positions(version)
+    for slide in slides:
+        slide.vector = slide.position in sharp
+    return {
+        "version": version,
+        "slides": slides,
+        "details": details,
+        "keynote": keynote,
+        "vectors_failed": vectors.failed(version),
+        "pictures_only": not sharp and not vectors.requested(version),
+    }
 
 
 @login_required
@@ -164,6 +180,22 @@ def draft_image(request, version_id, position):
     response = FileResponse(path.open("rb"), content_type="image/png")
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+@login_required
+def draft_vector(request, version_id, position):
+    response = vector_response(storage.vector_path(_own_version(request, version_id), position))
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def _sharpness(versions) -> str:
+    """How the published slides are shown: making, vector, failed or pictures."""
+    if any(vectors.requested(version) for version in versions):
+        return "making"
+    if any(vectors.exist(version) for version in versions):
+        return "vector"
+    return "failed" if any(vectors.failed(version) for version in versions) else "pictures"
 
 
 @login_required
@@ -195,6 +227,14 @@ def manage(request, talk_id):
     if talk.withdrawn_at:
         return render(request, "talks/gone.html", status=410)
     details = _details(request, talk) if talk.current else None
+    published = talk.versions.filter(state=Version.State.PUBLISHED)
+    if request.method == "POST" and "sharpness" in request.POST:
+        for version in published:
+            if request.POST["sharpness"] == "pictures":
+                vectors.remove(version)
+            elif not vectors.exist(version):
+                vectors.request(version)
+        return redirect(f"{reverse('manage', args=[talk.pk])}#darstellung")
     if request.method == "POST" and "details" in request.POST and details:
         if _save_details(details, talk):
             messages.success(request, _("Angaben gespeichert."))
@@ -214,6 +254,7 @@ def manage(request, talk_id):
     context = {
         "talk": talk,
         "details": details,
+        "sharpness": _sharpness(published),
         "versions": talk.versions.order_by("-number", "-created_at"),
         "offers": talk.offers.select_related("slide__version").order_by("state", "-created_at"),
         "announcement": request.session.get("drafts", {}).get(f"announce:{talk.pk}")

@@ -62,6 +62,24 @@
     </details>
   </section>
 
+  {% if talk.current %}
+    <section class="card" id="darstellung">
+      <h2>{% trans "Darstellung der Folien" %}</h2>
+      <form method="post" action="{% url 'manage' talk.pk %}">
+        {% csrf_token %}
+        {% if sharpness == "vector" or sharpness == "making" %}
+          <p>{% if sharpness == "making" %}{% trans "Die Vektorgrafiken entstehen gerade. Bis dahin erscheinen Bilder." %}{% else %}{% trans "Die Folien erscheinen als Vektorgrafik und sind in jeder Größe scharf." %}{% endif %}</p>
+          <button class="btn light" type="submit" name="sharpness" value="pictures">{% trans "Nur als Bilder zeigen" %}</button>
+        {% else %}
+          {% if sharpness == "failed" %}<p class="notice">{% trans "Aus dieser Datei ließen sich keine Vektorgrafiken erstellen. Die Bilder bleiben." %}</p>{% endif %}
+          <p>{% trans "Als Vektorgrafik ist Schrift in jeder Größe scharf. Verdeckte oder abgeschnittene Teile der Folien lassen sich daraus herauslösen." %}</p>
+          <button class="btn light" type="submit" name="sharpness" value="vector">{% trans "Als Vektorgrafik zeigen" %}</button>
+        {% endif %}
+      </form>
+      <p class="hint">{% trans "Gilt für alle veröffentlichten Fassungen. Links und Vorschaubilder bleiben gleich." %}</p>
+    </section>
+  {% endif %}
+
   <section class="card">
     <h2>{% trans "Material und Anfragen" %}</h2>
     {% if offers %}{% include "talks/_requests.html" with own=True %}{% else %}<p>{% trans "Keine Anfragen." %}</p>{% endif %}

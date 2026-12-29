@@ -1350,3 +1350,43 @@ msgstr "Press Enter or comma to add “{name}” as a new tag."
 #: templates/talks/_details.html
 msgid "Mehr Schlagwörter passen nicht."
 msgstr "No room for more tags."
+
+#: templates/talks/draft.html
+msgid "Die Folien erscheinen als Vektorgrafik, damit Schrift in jeder Größe scharf ist. Verdeckte oder abgeschnittene Teile lassen sich daraus herauslösen."
+msgstr "Slides appear as vector graphics, so that text is sharp at any size. Covered or cropped parts can be extracted from them."
+
+#: templates/talks/draft.html
+msgid "Folien nur als Bilder zeigen."
+msgstr "Show slides as pictures only."
+
+#: templates/talks/manage.html
+msgid "Darstellung der Folien"
+msgstr "How slides are shown"
+
+#: templates/talks/manage.html
+msgid "Die Vektorgrafiken entstehen gerade. Bis dahin erscheinen Bilder."
+msgstr "The vector graphics are being made. Until then, pictures are shown."
+
+#: templates/talks/manage.html
+msgid "Die Folien erscheinen als Vektorgrafik und sind in jeder Größe scharf."
+msgstr "The slides appear as vector graphics and are sharp at any size."
+
+#: templates/talks/manage.html
+msgid "Nur als Bilder zeigen"
+msgstr "Show as pictures only"
+
+#: templates/talks/manage.html
+msgid "Aus dieser Datei ließen sich keine Vektorgrafiken erstellen. Die Bilder bleiben."
+msgstr "No vector graphics could be made from this file. The pictures stay."
+
+#: templates/talks/manage.html
+msgid "Als Vektorgrafik ist Schrift in jeder Größe scharf. Verdeckte oder abgeschnittene Teile der Folien lassen sich daraus herauslösen."
+msgstr "As vector graphics, text is sharp at any size. Covered or cropped parts of the slides can be extracted from them."
+
+#: templates/talks/manage.html
+msgid "Als Vektorgrafik zeigen"
+msgstr "Show as vector graphics"
+
+#: templates/talks/manage.html
+msgid "Gilt für alle veröffentlichten Fassungen. Links und Vorschaubilder bleiben gleich."
+msgstr "Applies to all published versions. Links and preview images stay the same."

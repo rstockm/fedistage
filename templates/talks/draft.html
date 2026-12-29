@@ -54,7 +54,7 @@
         {% for slide in slides %}
           <li class="card">
             <h2>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h2>
-            <img src="{% url 'draft-image' version.pk slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
+            <img src="{% if slide.vector %}{% url 'draft-vector' version.pk slide.position %}{% else %}{% url 'draft-image' version.pk slide.position %}{% endif %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
             <details>
               <summary>{% trans "Lesetext prüfen" %}</summary>
               {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|linebreaks }}</div>{% else %}<p>{% trans "Diese Folie enthält keinen Lesetext." %}</p>{% endif %}
@@ -67,6 +67,9 @@
       <div class="card">
         <h2>{% trans "Was wird öffentlich?" %}</h2>
         <p>{% trans "Die Folienbilder, Bildbeschreibungen und Lesetexte erscheinen unter deinem Namen. Die Originaldatei bleibt privat." %}</p>
+        <p>{% trans "Die Folien erscheinen als Vektorgrafik, damit Schrift in jeder Größe scharf ist. Verdeckte oder abgeschnittene Teile lassen sich daraus herauslösen." %}</p>
+        {% if vectors_failed %}<p class="notice">{% trans "Aus dieser Datei ließen sich keine Vektorgrafiken erstellen. Die Bilder bleiben." %}</p>{% endif %}
+        <label class="check"><input type="checkbox" name="pictures_only" value="1"{% if pictures_only %} checked{% endif %}> {% trans "Folien nur als Bilder zeigen." %}</label>
         <label class="check"><input type="checkbox" name="rights" value="1"> {% trans "Ich darf diese Inhalte veröffentlichen." %}</label>
         <div class="actions">
           <button class="btn light" type="submit">{% trans "Speichern" %}</button>

@@ -9,7 +9,6 @@ import logging
 import os
 import re
 import shutil
-import stat
 import sys
 import sysconfig
 import tempfile
@@ -22,7 +21,7 @@ from django.db import transaction
 from django.utils.translation import gettext as _
 from PIL import Image, ImageOps
 
-from . import publishing, sandbox, storage, suggest
+from . import publishing, sandbox, storage, suggest, vectors
 from .access import known_talks
 from .models import Origin, Slide, Talk, Version
 
@@ -95,18 +94,10 @@ def _is_presentation(source: Path, suffix: str) -> bool:
 
 
 def _read_output(path: Path, limit: int) -> bytes:
-    """Read a file written by the sandbox: no symlinks, regular files only, bounded."""
     try:
-        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    except OSError as error:
+        return storage.read_output(path, limit)
+    except (OSError, ValueError) as error:
         raise _damaged() from error
-    with os.fdopen(descriptor, "rb") as handle:
-        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-            raise _damaged()
-        data = handle.read(limit + 1)
-    if len(data) > limit:
-        raise _damaged()
-    return data
 
 
 def _convert_to_pdf(work: Path, name: str) -> None:
@@ -187,7 +178,7 @@ def _page_count(output: str) -> int:
 def _render_page(work: Path, page: int) -> tuple[Image.Image, str]:
     select = ["-f", str(page), "-l", str(page)]
     sandbox.run(
-        ["/usr/bin/pdftoppm", *select, "-singlefile", "-png", "-scale-to", str(SLIDE_SIZE),
+        ["/usr/bin/pdftoppm", *select, "-singlefile", "-png", "-cropbox", "-scale-to", str(SLIDE_SIZE),
          "source.pdf", "page"],
         work,
         timeout=PAGE_TIMEOUT,
@@ -231,28 +222,34 @@ def _title_of_first_page(work: Path) -> str:
         return ""
 
 
+def open_pdf(version: Version, work: Path) -> tuple[int, str]:
+    """Put the stored file as source.pdf into `work`; return its page count and `pdfinfo` output."""
+    source = storage.source_path(version)
+    suffix = _check_source(source)
+    sandbox.check(work)
+    shutil.copyfile(source, work / f"source{suffix}")
+    presented = _prepare_keynote(work) if suffix == ".key" else None
+    if suffix != ".pdf":
+        _convert_to_pdf(work, f"source{suffix}")
+        if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
+            raise _damaged()
+    info = sandbox.run(["/usr/bin/pdfinfo", "source.pdf"], work, timeout=PAGE_TIMEOUT)
+    total = _page_count(info)
+    if presented not in (None, total):
+        raise _keynote_unclear()
+    return total, info
+
+
 def _extract(version: Version) -> tuple[list[str], str, str]:
-    """Write images and cards of all slides.
+    """Write images, vector graphics and cards of all slides.
 
     Returns their texts in order, the output of `pdfinfo` and the title on the first page.
     """
-    source = storage.source_path(version)
-    suffix = _check_source(source)
     deadline = time.monotonic() + TOTAL_TIMEOUT
     with tempfile.TemporaryDirectory(prefix="fedistage-import-", ignore_cleanup_errors=True) as directory:
         work = Path(directory)
-        sandbox.check(work)
-        shutil.copyfile(source, work / f"source{suffix}")
-        presented = _prepare_keynote(work) if suffix == ".key" else None
-        if suffix != ".pdf":
-            _convert_to_pdf(work, f"source{suffix}")
-            if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
-                raise _damaged()
         texts = []
-        info = sandbox.run(["/usr/bin/pdfinfo", "source.pdf"], work, timeout=PAGE_TIMEOUT)
-        total = _page_count(info)
-        if presented not in (None, total):
-            raise _keynote_unclear()
+        total, info = open_pdf(version, work)
         storage.total_path(version).write_text(str(total))
         for page in range(1, total + 1):
             if time.monotonic() > deadline:
@@ -262,6 +259,12 @@ def _extract(version: Version) -> tuple[list[str], str, str]:
             _link_card(image).save(storage.card_path(version, page), "PNG")
             texts.append(text)
         heading = _title_of_first_page(work)
+        # Last and optional: whatever the remaining time allows.
+        for page in range(1, total + 1):
+            if time.monotonic() > deadline:
+                break
+            if vector := vectors.make(work, page):
+                storage.write(storage.vector_path(version, page), vector)
     return texts, info, heading
 
 
@@ -297,7 +300,7 @@ def _suggest_details(version: Version, texts: list[str], info: str, heading: str
 
 def _remove_outputs(version: Version) -> None:
     storage.total_path(version).unlink(missing_ok=True)
-    for pattern in ("slide-*.png", "card-*.png"):
+    for pattern in ("slide-*.png", "slide-*.svgz", "card-*.png"):
         for path in storage.version_dir(version).glob(pattern):
             path.unlink(missing_ok=True)
 
