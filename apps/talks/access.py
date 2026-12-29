@@ -35,7 +35,9 @@ def gone_response(request):
 
 
 def public_version(talk_id, number=None) -> tuple[Talk, Version]:
-    talk = get_object_or_404(Talk.objects.select_related("owner", "current", "origin"), pk=talk_id)
+    talk = get_object_or_404(
+        Talk.objects.select_related("owner", "current", "origin", "occasion"), pk=talk_id
+    )
     if talk.current is None:
         raise Http404
     if talk.withdrawn_at:

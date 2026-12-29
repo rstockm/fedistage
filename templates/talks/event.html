@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ event.name }} · FediStage{% endblock %}
+{% block content %}
+<div class="heading">
+  <div>
+    <p class="kicker">{% trans "Veranstaltung" %}</p>
+    <h1>{{ event.name }}</h1>
+    <p class="meta">
+      {% if start %}<span>{{ start }}{% if end %} – {{ end }}{% endif %}</span>{% endif %}
+      {% if event.place %}<span>{{ event.place }}</span>{% endif %}
+      {% if event.website %}<a href="{{ event.website }}" rel="noopener noreferrer">{% trans "Website" %}</a>{% endif %}
+      {% if hashtag_url %}<a href="{{ hashtag_url }}" rel="noopener noreferrer">#{{ event.hashtag }}</a>{% elif event.hashtag %}<span>#{{ event.hashtag }}</span>{% endif %}
+    </p>
+  </div>
+  {% if editable %}<a class="btn light" href="{% url 'event-edit' event.pk %}">{% trans "Bearbeiten" %}</a>{% endif %}
+</div>
+{% if talks %}
+  {% include "talks/_grid.html" %}
+{% else %}
+  <p>{% trans "Hier gibt es keine veröffentlichten Vorträge." %}</p>
+{% endif %}
+{% endblock %}

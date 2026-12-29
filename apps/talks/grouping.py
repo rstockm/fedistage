@@ -7,6 +7,8 @@ from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from . import hashtags
+
 DEFAULT = "jahr"
 CHOICES = {
     "jahr": gettext_lazy("Jahre"),
@@ -18,8 +20,10 @@ CHOICES = {
 
 class Group(NamedTuple):
     label: str
-    url: str  # profile of a person, otherwise empty
+    url: str  # profile of a person or page of an event, otherwise empty
     talks: list
+    hashtag: str = ""  # of an event, without "#"
+    hashtag_url: str = ""
 
 
 # A search shows its hits as talks or as single slides.
@@ -64,7 +68,7 @@ def _names(talk, by: str) -> list[str]:
     return talk.tag_list
 
 
-def group(items, by: str, talk_of=lambda item: item) -> list[Group]:
+def group(items, by: str, talk_of=lambda item: item, server: str = "") -> list[Group]:
     """Groups talks, or hits through `talk_of`; keeps their order inside each group."""
     found: dict[str, tuple[str, list]] = {}
     rest = []
@@ -81,6 +85,10 @@ def group(items, by: str, talk_of=lambda item: item) -> list[Group]:
         name, members = found[key]
         if by == "person":
             groups.append(Group(f"@{name}", reverse("profile", args=[name]), members))
+        elif by == "veranstaltung" and (event := talk_of(members[0]).occasion):
+            speakers = (talk_of(member).status_base for member in members)
+            url = hashtags.page_url(event.hashtag, server, *speakers)
+            groups.append(Group(name, reverse("event", args=[event.pk]), members, event.hashtag, url))
         else:
             groups.append(Group(name, "", members))
     if rest:

@@ -7,6 +7,26 @@ from django.utils import timezone
 from . import dates
 
 
+class Event(models.Model):
+    """A conference or meeting, shared by all talks given there."""
+
+    name = models.CharField(max_length=200)
+    key = models.CharField(max_length=400, unique=True)  # name without case, see events.key
+    start = models.CharField(max_length=10, blank=True)  # like Talk.date
+    end = models.CharField(max_length=10, blank=True)
+    place = models.CharField(max_length=200, blank=True)
+    website = models.URLField(max_length=500, blank=True)
+    hashtag = models.CharField(max_length=100, blank=True)  # without '#'
+    wikidata_id = models.CharField(max_length=16, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    def __str__(self):
+        return self.name
+
+
 class Talk(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="talks")
@@ -15,7 +35,10 @@ class Talk(models.Model):
     current = models.ForeignKey("Version", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     # These apply to all versions and can be corrected after publication.
     date = models.CharField(max_length=10, blank=True)  # 2009, 2009-03 or 2009-03-25, see dates.py
-    event = models.CharField(max_length=200, blank=True)
+    event = models.CharField(max_length=200, blank=True)  # always the name of `occasion`
+    occasion = models.ForeignKey(
+        Event, null=True, blank=True, on_delete=models.SET_NULL, related_name="talks"
+    )
     description = models.TextField(max_length=5000, blank=True)
     tags = models.CharField(max_length=500, blank=True)  # separated by commas
     # Public announcement post of the presenter; empty until announced.

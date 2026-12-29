@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 
-from . import access, conversations, grouping, search, storage
+from . import access, conversations, grouping, hashtags, search, storage
 from .filters import Filters
 from .models import MaterialOffer, Slide, SlidePost, Talk
 
@@ -18,7 +18,7 @@ def _published():
     uploaded = TruncDate(Coalesce("origin__published_at", "current__published_at"))
     return (
         Talk.objects.filter(withdrawn_at__isnull=True, current__isnull=False)
-        .select_related("current", "owner", "origin")
+        .select_related("current", "owner", "origin", "occasion")
         .annotate(
             slide_count=Count("current__slides"),
             day=Case(When(date__gt="", then="date"), default=Cast(uploaded, CharField())),
@@ -98,7 +98,12 @@ def home(request):
         "view": view,
         "group_by": by,
         "switches": grouping.switches(by, view if query else grouping.DEFAULT_VIEW, kept),
-        "groups": grouping.group(found, by, (lambda hit: hit.talk) if slides else (lambda talk: talk)),
+        "groups": grouping.group(
+            found,
+            by,
+            (lambda hit: hit.talk) if slides else (lambda talk: talk),
+            server=(request.session.get("identity") or {}).get("base", ""),
+        ),
     }
     response = render(request, "talks/_results.html" if fragment else "talks/home.html", context)
     # Both answers share one address; the back button must not show the bare fragment.
@@ -124,10 +129,13 @@ def player(request, talk_id, number=None, position=1):
     args = [talk.pk, version.number]
     drafts = request.session.get("drafts", {})
     offers = MaterialOffer.objects.filter(talk=talk, state=MaterialOffer.State.ACCEPTED)
+    base = (request.session.get("identity") or {}).get("base", "")
+    event_tag = talk.occasion.hashtag if talk.occasion else ""
     context = {
         "talk": talk,
         "version": version,
         "slide": slide,
+        "hashtags": [(event_tag, hashtags.page_url(event_tag, base, talk.status_base))] if event_tag else [],
         "total": total,
         "vector": storage.vector_path(version, slide.position).exists(),
         "previous": reverse("slide", args=[*args, position - 1]) if position > 1 else None,

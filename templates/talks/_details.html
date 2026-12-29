@@ -48,6 +48,7 @@
 </fieldset>
 <p class="hint" id="date-hint">{% trans "So genau, wie du es weißt: Das Jahr allein genügt." %}</p>
 <label for="event">{% trans "Veranstaltung (optional)" %}</label>
+<input type="hidden" name="event_was" value="{{ details.event_was }}">
 <input id="event" type="text" name="event" value="{{ details.event }}" maxlength="200">
 <label for="description">{% trans "Beschreibung (optional)" %}</label>
 <textarea id="description" name="description" rows="5" maxlength="5000">{{ details.description }}</textarea>
