@@ -41,6 +41,13 @@ IMPRINT_URL = os.environ.get("IMPRINT_URL", "")
 PRIVACY_URL = os.environ.get("PRIVACY_URL", "")
 ACCESSIBILITY_URL = os.environ.get("ACCESSIBILITY_URL", "")
 
+# How long posts under a talk hashtag are reused; deleted ones disappear after this at the latest.
+HASHTAG_CACHE_SECONDS = int(os.environ.get("HASHTAG_CACHE_SECONDS", "300"))
+# Further servers that are asked for posts under the hashtag of a talk, as https origins separated by commas.
+HASHTAG_SERVERS = [
+    s.strip().rstrip("/") for s in os.environ.get("HASHTAG_SERVERS", "").split(",") if s.strip()
+]
+
 # Test servers on loopback. Never possible in production.
 FEDI_ALLOW_LOOPBACK = not PRODUCTION and os.environ.get("FEDI_ALLOW_LOOPBACK") == "1"
 # Isolation of the document import: "bwrap", or "landlock" where user namespaces are forbidden.

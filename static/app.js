@@ -46,6 +46,16 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   });
 }
 
+// Suggestions, e.g. for the hashtag: a click puts the value into the field.
+for (const button of document.querySelectorAll("[data-fill]")) {
+  const field = document.getElementById(button.dataset.fill);
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    field.value = button.value;
+    field.focus();
+  });
+}
+
 // One idempotency key per rendered form, so a double submit posts once.
 const setKeys = (root) => {
   for (const input of root.querySelectorAll('input[name="key"]')) {
