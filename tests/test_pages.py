@@ -165,7 +165,10 @@ def test_english_interface(client, talk):
     assert '<html lang="en">' in page
     assert "Slide 2 of 2 · Version 1" in page
     assert "Suggest material" in page
-    assert "Upload" in html(client.get("/", headers=english))
+    home = html(client.get("/", headers=english))
+    assert "Sign in" in home and "Upload" not in home
+    client.force_login(talk.owner)
+    assert "Upload new talk" in html(client.get("/", headers=english))
 
 
 def test_footer_links(client, settings):

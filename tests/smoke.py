@@ -79,10 +79,14 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     # Lea uploads the demo deck through the web form.
     page = lea_page
     page.goto(ORIGIN)
-    page.get_by_role("link", name="Hochladen").first.click()
+    expect(page.get_by_role("link", name="Hochladen")).to_have_count(0)
+    page.get_by_role("link", name="Anmelden").click()
     run.shot(page, "anmelden")
     connect(page, lea.handle("lea"))
+    page.wait_for_url(f"{ORIGIN}/")
+    page.get_by_role("banner").get_by_role("link", name="Neuen Vortrag hochladen").click()
     page.wait_for_url("**/hochladen/")
+    run.narrow_ok(page, "upload")
     page.locator("#file").set_input_files(DECK)
     page.locator("#title").fill("Licht über dem Hackspace")
     run.shot(page, "hochladen")

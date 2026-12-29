@@ -24,6 +24,7 @@ The talk brings these free services together. Every community should be able to 
 | Material | Suggest a PeerTube or Pixelfed link; visible only after approval. |
 | Date and details | A talk can carry its date as day, month or only the year, plus event, description and tags. The overview follows this date, so old talks stand in their own time. |
 | Earlier talks | An operator command imports a prepared archive, for example from Slideshare, with dates, texts and the numbers from there. |
+| Upload | Once signed in, “My talks” has a “+” that leads straight to the upload. |
 | Overview | Click a cover for the talk, or the slide pile below it to unroll thumbnails of all slides. |
 | Interface | Dark, for phone and desktop, German and English. Reading without signing in. |
 
