@@ -36,6 +36,7 @@ class Talk(models.Model):
     # These apply to all versions and can be corrected after publication.
     date = models.CharField(max_length=10, blank=True)  # 2009, 2009-03 or 2009-03-25, see dates.py
     event = models.CharField(max_length=200, blank=True)  # always the name of `occasion`
+    hashtag = models.CharField(max_length=100, blank=True)  # of this talk, without "#"
     occasion = models.ForeignKey(
         Event, null=True, blank=True, on_delete=models.SET_NULL, related_name="talks"
     )
@@ -130,6 +131,23 @@ class SlidePost(models.Model):
     kind = models.CharField(max_length=10, choices=Kind.choices)
     uri = models.URLField(max_length=500, unique=True)
     url = models.URLField(max_length=500, blank=True)
+
+
+class Hidden(models.Model):
+    """A post or account that must not appear under the hashtag of this talk."""
+
+    class Kind(models.TextChoices):
+        POST = "post"  # value: URI of the post
+        ACCOUNT = "account"  # value: name@domain without case
+
+    talk = models.ForeignKey(Talk, on_delete=models.CASCADE, related_name="hidden")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    value = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [models.UniqueConstraint(fields=["talk", "kind", "value"], name="unique_hidden")]
 
 
 class MaterialOffer(models.Model):

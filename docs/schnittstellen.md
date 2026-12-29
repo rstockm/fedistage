@@ -13,7 +13,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 ## Date and details of a talk
 
 - `dates.parse(year, month, day) -> str`: check the form fields, return `2009`, `2009-03`, `2009-03-25` or empty; `InvalidDate` with a German message. `dates.label(value)` writes it out in the page language.
-- `publishing.save_details(talk, date, event, description, tags)`: the only place that changes them; valid for all versions.
+- `publishing.save_details(talk, date, event, description, tags, hashtag=None)`: the only place that changes them; valid for all versions.
 - `Talk.when`: shown date; `uploaded` is true if only the upload is known (`Origin.published_at`, otherwise publication).
 
 ## Deletion and administration
@@ -21,11 +21,13 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `publishing.delete_talk` is the only way to delete a talk: search rows, database rows, files and vector requests. It keeps the address of an imported talk in `DeletedOrigin`.
 - `/p/<uuid>/loeschen/`: author or `is_staff`. `/verwaltung/`: `is_staff` only, 404 for others. The role is set by `manage.py set_admin` ([ADR 0015](adr/0015-administration-and-deletion.md)).
 
-## Events (`apps/talks/events.py`, `hashtags.py`, `wikidata.py`)
+## Events and hashtags (`apps/talks/events.py`, `hashtags.py`, `wikidata.py`)
 
 - `Talk.occasion` is the shared event; `Talk.event` is always its name. Change events only through `events.update`.
 - Events are edited by those with a published talk there and by `is_staff`.
 - `GET /veranstaltung/<id>/`, `GET|POST /veranstaltung/<id>/bearbeiten/` (`?suche=`, `?wikidata=` ask Wikidata).
+- `POST /p/<uuid>/ausblenden/`: `kind` (`post` with `uri`, `account` with `acct`), `show=1` to bring back; owner of the talk or `is_staff`.
+- `apps.fedi.hashtags.load(servers, tag, since)`: public posts under a hashtag, anonymous, not stored.
 
 ## Overview, search and filters
 

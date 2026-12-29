@@ -5,6 +5,7 @@ from urllib.parse import urlencode, urlparse
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -14,8 +15,8 @@ from django.views.decorators.http import require_POST
 from apps.fedi import api, oauth, tokens
 from apps.fedi.errors import FediError
 
-from . import access, conversations, storage
-from .models import MaterialOffer, SlidePost
+from . import access, conversations, events, storage
+from .models import Hidden, MaterialOffer, SlidePost
 from .views_auth import begin, safe_next
 
 
@@ -260,3 +261,28 @@ def decide_offer(request, offer_id):
     elif action == "remove":
         item.delete()
     return redirect(safe_next(request, request.POST.get("next", "")))
+
+
+@require_POST
+def hide(request, talk_id):
+    """Keep a post or account away from the hashtag of a talk, or bring it back."""
+    try:
+        talk, _version = access.public_version(talk_id)
+    except access.Gone:
+        return access.gone_response(request)
+    if not (access.is_owner(request, talk) or events.is_admin(request)):
+        raise PermissionDenied
+    kind = request.POST.get("kind")
+    value = (
+        request.POST.get("uri", "") if kind == Hidden.Kind.POST else request.POST.get("acct", "").casefold()
+    )
+    back = safe_next(request, request.POST.get("next", "") or reverse("talk", args=[talk.pk]))
+    if kind not in Hidden.Kind.values or not value or len(value) > 500:
+        return redirect(back)
+    if "show" in request.POST:
+        Hidden.objects.filter(talk=talk, kind=kind, value=value).delete()
+        messages.success(request, _("Wird wieder gezeigt."))
+    else:
+        Hidden.objects.get_or_create(talk=talk, kind=kind, value=value)
+        messages.success(request, _("Ausgeblendet. Beim Hashtag kannst du das zurücknehmen."))
+    return redirect(back)

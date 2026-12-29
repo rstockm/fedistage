@@ -1505,6 +1505,47 @@ msgstr "Place"
 msgid "Hashtag"
 msgstr "Hashtag"
 
+#, python-format
+msgid "Auch unter #%(tag)s"
+msgstr "Also under #%(tag)s"
+
+msgid "Die Beiträge zum Hashtag sind gerade nicht erreichbar."
+msgstr "The posts for this hashtag cannot be reached right now."
+
+msgid "Beitrag ausblenden"
+msgstr "Hide post"
+
+#, python-format
+msgid "@%(acct)s ausblenden"
+msgstr "Hide @%(acct)s"
+
+msgid "Noch keine Beiträge unter diesem Hashtag."
+msgstr "No posts under this hashtag yet."
+
+msgid "Hashtag des Vortrags (optional)"
+msgstr "Hashtag of the talk (optional)"
+
+msgid "Vorschläge:"
+msgstr "Suggestions:"
+
+msgid "Beiträge unter diesem Hashtag erscheinen beim Vortrag. Wähle einen, den sonst niemand benutzt."
+msgstr "Posts with this hashtag appear with the talk. Choose one that nobody else uses."
+
+msgid "Wieder zeigen"
+msgstr "Show again"
+
+msgid "Dieser Hashtag ist nicht zulässig."
+msgstr "This hashtag is not allowed."
+
+msgid "Die Beiträge zum Hashtag sind derzeit nicht verfügbar."
+msgstr "The posts for this hashtag are currently unavailable."
+
+msgid "Wird wieder gezeigt."
+msgstr "Will be shown again."
+
+msgid "Ausgeblendet. Beim Hashtag kannst du das zurücknehmen."
+msgstr "Hidden. You can undo this next to the hashtag."
+
 msgid "Ein Hashtag besteht aus Buchstaben, Ziffern und „_“, nicht nur aus Ziffern."
 msgstr "A hashtag consists of letters, digits and “_”, not of digits only."
 
@@ -1539,3 +1580,10 @@ msgid "%(n)s Interaktion"
 msgid_plural "%(n)s Interaktionen"
 msgstr[0] "%(n)s interaction"
 msgstr[1] "%(n)s interactions"
+
+#, python-format
+msgid "Ausgeblendet (%(number)s)"
+msgstr "Hidden (%(number)s)"
+
+msgid "Gerade viel los. Bitte lade die Seite gleich noch einmal."
+msgstr "Busy right now. Please reload the page in a moment."

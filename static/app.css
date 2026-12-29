@@ -315,6 +315,11 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .group h2 { font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em }
 .group::after { content: ""; flex: 1; order: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), var(--line)) }
 .group .kicker { flex: none; order: 3 }
+.collected > h3 { margin-top: 24px }
+form.hide { display: flex; flex-wrap: wrap; gap: 8px }
+form.hide > .btn { margin: 0 }
+.suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.suggestions > .btn { margin: 0 }
 .group .hashtag { order: 2; display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem }
 /* Selection window: a tab below the chosen grouping (static/app.js places it) flows into a dark window
    with one capsule per group. --concave joins the edges like the neck of the slide carpet. */

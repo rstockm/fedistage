@@ -2,6 +2,8 @@
 {% if standalone %}{% url 'conversation' talk.pk version.number slide.position as base_url %}{% else %}{% url 'slide' talk.pk version.number slide.position as base_url %}{% endif %}
 {% if not talk.status_id %}
   <p>{% trans "Dieser Vortrag ist noch nicht im Fediverse angekündigt. Gespräch und Reaktionen beginnen mit der Ankündigung." %}</p>
+  {% if owner %}<p><a class="btn" href="{% url 'manage' talk.pk %}#ankuendigen">{% trans "Unter „Verwalten“ ankündigen" %}</a></p>{% endif %}
+  {% include "talks/_hashtag.html" %}
 {% else %}
   {% if failed %}
     <p class="notice" role="alert">{% trans "Das Gespräch ist gerade nicht erreichbar." %} <a href="{{ talk.status_url }}" rel="noopener noreferrer">{% trans "Originalbeitrag öffnen" %}</a></p>
@@ -42,6 +44,7 @@
       {% endfor %}
     </ol>
   {% endif %}
+  {% include "talks/_hashtag.html" %}
 
   <form class="replyform" method="post" action="{% url 'reply' talk.pk version.number slide.position %}">
     {% csrf_token %}

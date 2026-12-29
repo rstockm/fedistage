@@ -262,7 +262,11 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     expect(page.locator(".drawer")).to_have_count(0)
     run.narrow_ok(page, "stats")
 
-    # The event: Lea gives it a hashtag.
+    # Hashtags: Lea takes a suggestion for the talk and gives the event one.
+    page.goto(f"{talk_url}verwalten/")
+    page.get_by_role("button", name="#LichtHackspace", exact=True).click()
+    page.get_by_role("button", name="Speichern").click()
+    expect(page.locator("#hashtag")).to_have_value("#LichtHackspace".lstrip("#"))
     page.goto(talk_url)
     page.locator(".event-link").click()
     page.get_by_role("link", name="Bearbeiten").click()
@@ -277,6 +281,16 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     expect(page.locator(".group .hashtag")).to_have_text("#Kolloquium25")
     run.shot(page, "gruppen-hashtag")
     run.narrow_ok(page, "event groups")
+    # A post under the hashtag appears below the talk, until Lea hides it.
+    sam.post("sam", "Gesehen und für gut befunden #LichtHackspace")
+    open_conversation(page, slide17)
+    below = page.locator("#gespraech .collected")
+    expect(below).to_contain_text("für gut befunden", timeout=15000)
+    run.shot(page, "hashtag", full=True)
+    run.narrow_ok(page, "hashtag posts")
+    below.get_by_role("button", name="Beitrag ausblenden").click()
+    open_conversation(page, slide17)
+    expect(page.locator("#gespraech .collected")).to_contain_text("Noch keine Beiträge", timeout=15000)
 
     # A correction: the search moves to slide 18, the old quote stays.
     page.goto(f"{talk_url}verwalten/")
@@ -481,6 +495,7 @@ def main() -> int:
             "PUBLIC_ORIGIN": ORIGIN,
             "FEDI_ALLOW_LOOPBACK": "1",
             "COMMENT_COUNT_CACHE_SECONDS": "0",
+            "HASHTAG_CACHE_SECONDS": "0",
         }
         manage = [sys.executable, str(ROOT / "manage.py")]
         for command in (["migrate", "-v0"], ["collectstatic", "--noinput", "-v0"]):
