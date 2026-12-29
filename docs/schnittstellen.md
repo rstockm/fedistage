@@ -8,7 +8,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `run_pending() -> bool`: set the oldest job `queued` to `processing` via conditional update and process it; `False` if none is waiting.
 - `process_version(version)`: reads `storage.source_path(version)`, creates `Slide` rows, `image_path` and `card_path` per slide; state `ready` or `failed` with a German, user-understandable `error`.
 - `storage.import_progress(version) -> (done, total) | None`: progress from the file `total` and the link cards written so far; `None` while the number of slides is unknown (queue, office conversion). `draft-status` returns it as `done` and `total` during `processing`.
-- Commands: `run_imports [--once]`, `demo`.
+- Commands: `run_imports [--once]`, `demo`, `import_archive` ([archive of earlier talks](betrieb.md#import-an-archive-of-earlier-talks)).
 
 ## Date and details of a talk
 

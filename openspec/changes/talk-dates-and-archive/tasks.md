@@ -23,12 +23,12 @@ Three pull requests, each usable on its own: groups 1–2, group 3, group 4. Gro
 
 ## 4. Import
 
-- [ ] 4.1 Cover the interplay with `run_imports`, which requeues versions in `processing` when it starts. Evidence: test that a version finished by the worker is found by the next run and not created twice.
-- [ ] 4.2 Write `import_archive` with `--owner`, `--only`, `--publish` and `--dry-run`. Evidence: tests with a small invented archive for each scenario in the spec, including repetition, damage and withdrawal.
-- [ ] 4.3 Show the origin with its numbers on the talk page. Evidence: tests for zero values and separation from Fediverse numbers.
-- [ ] 4.4 Describe the archive format and the command in `docs/betrieb.md`. Evidence: the described calls work as written.
-- [ ] 4.5 Import all 37 talks locally; record disk space, duration and failures. Evidence: numbers in the pull request, second run creates nothing.
-- [ ] 4.6 The owner checks the four likely dates and the four talks with upload date only. Evidence: confirmation or corrected values.
+- [x] 4.1 Cover the interplay with `run_imports`, which requeues versions in `processing` when it starts. Evidence: test that a version finished by the worker is found by the next run and not created twice.
+- [x] 4.2 Write `import_archive` with `--owner`, `--only`, `--publish` and `--dry-run`. Evidence: tests with a small invented archive for each scenario in the spec, including repetition, damage and withdrawal.
+- [x] 4.3 Show the origin with its numbers on the talk page. Evidence: tests for zero values and separation from Fediverse numbers.
+- [x] 4.4 Describe the archive format and the command in `docs/betrieb.md`. Evidence: the described calls work as written.
+- [x] 4.5 Import all 37 talks locally; record disk space, duration and failures. Evidence: 1,403 slides in about 23 minutes (4 CPUs), about 1.4 GB of files including originals, no failures, second run creates nothing.
+- [x] 4.6 The owner checks the four likely dates and the four talks with upload date only. Evidence: the owner accepts the remaining uncertainty (29 December 2026).
 
 ## 5. Operation (only after explicit approval)
 
