@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
 
-from . import access, conversations, search, storage
+from . import access, conversations, grouping, search, storage
 from .filters import Filters
 from .models import MaterialOffer, Slide, SlidePost, Talk
 
@@ -39,7 +39,17 @@ def home(request):
         found = Slide.objects.select_related("version__talk__current", "version__talk__origin").in_bulk(ids)
         hits = [found[pk] for pk in ids if pk in found and not found[pk].version.talk.withdrawn_at]
     fragment = request.headers.get("X-Fragment")
-    context = {"query": query, "hits": hits, "talks": talks, "filters": filters}
+    by = grouping.chosen(request.GET)
+    kept = filters.values | ({"filter": "1"} if filters.open else {})
+    context = {
+        "query": query,
+        "hits": hits,
+        "talks": talks,
+        "filters": filters,
+        "group_by": by,
+        "groupings": grouping.choices(by, kept),
+        "groups": [] if query else grouping.group(talks, by),
+    }
     response = render(request, "talks/_results.html" if fragment else "talks/home.html", context)
     # Both answers share one address; the back button must not show the bare fragment.
     patch_vary_headers(response, ["X-Fragment"])

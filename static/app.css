@@ -260,6 +260,16 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .grid small { margin: 4px 8px 0 }
 .deck { display: block; color: var(--ink) }
 .deck:hover { text-decoration: none }
+/* Grouping: a switch beside the heading, and a strip across the grid before each group. */
+.segments { display: flex; gap: 2px; padding: 3px; border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink), 0 0 0 1px var(--line) }
+.segments a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 16px; border: 1px solid transparent; border-radius: var(--r-s); color: var(--muted); font-size: .88rem; font-weight: 600 }
+.segments a:hover { background: var(--raised); color: var(--ink); text-decoration: none }
+.segments a[aria-current] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink) }
+.grid > .group { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; min-height: 44px }
+.grid > .group:not(:first-child) { margin-top: 18px }
+.group h2 { font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em }
+.group::after { content: ""; flex: 1; order: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), var(--line)) }
+.group .kicker { flex: none; order: 2 }
 /* 16:9 crops the dark edges of the link card (1200 × 630). */
 .deck img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-s); background: var(--well) }
 .deck strong { display: block; margin: 12px 8px 0; font: 650 1.02rem/1.32 var(--font-display) }
@@ -333,6 +343,9 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
   .split > .btn:first-child { border-radius: var(--r-m) }
 }
 @media (max-width: 560px) {
+  .segments { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
+  .segments a { padding-inline: 8px }
+  .group { flex-wrap: wrap }
   .hit { grid-template-columns: minmax(0, 1fr) }
   .pager { grid-template-columns: 1fr 1fr }
   .pager strong { grid-column: 1 / -1; grid-row: 1 }
@@ -340,7 +353,7 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
   .avatar { display: none }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn, button, .grid > .talk, .pile { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
+  .btn, button, .grid > .talk, .pile, .segments a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
   .filters { transition: grid-template-rows .32s cubic-bezier(.22, .8, .24, 1), visibility .32s }
   .talk::before { transition: opacity .3s ease }
   .pile svg, .deck img, .carpet img { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s ease, box-shadow .18s ease }

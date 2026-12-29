@@ -237,6 +237,26 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.get_by_text("Kein Vortrag passt zu diesen Filtern.").wait_for()
     page.locator("[data-results] [data-filter-reset]").click()
     expect(page.locator(".grid > .talk")).to_have_count(2)
+
+    # Grouping: years at first, then by person, without a reload.
+    expect(page.locator(".segments [aria-current]")).to_have_text("Jahre")
+    page.locator(".segments").get_by_role("link", name="Personen").click()
+    expect(page.locator(".segments [aria-current]")).to_have_text("Personen")
+    expect(page.locator(".grid > .group h2").first).to_contain_text("@")
+    expect(page.locator(".grid > .group")).to_have_count(2)
+    assert "gruppe=person" in page.url, page.url
+    assert page.evaluate("window.samepage"), "the page was reloaded"
+    page.locator("[data-pile]").first.click()
+    expect(page.locator(".drawer")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator(".drawer")).to_have_count(0)
+    run.shot(page, "gruppen")
+    run.narrow_ok(page, "groups")
+    # A filter adds to the grouping.
+    page.get_by_label("Bis Jahr").select_option("2025")
+    expect(page.locator(".grid > .group")).to_have_count(1)
+    expect(page.locator(".segments [aria-current]")).to_have_text("Personen")
+    assert "bis=2025" in page.url and "gruppe=person" in page.url, page.url
     page.locator(".filter-toggle").click()
     expect(page.get_by_label("Bis Jahr")).to_be_hidden()
     assert page.evaluate("window.samepage"), "the page was reloaded"

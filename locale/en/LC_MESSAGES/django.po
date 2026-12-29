@@ -1153,3 +1153,38 @@ msgid "%(shown)s Download"
 msgid_plural "%(shown)s Downloads"
 msgstr[0] "%(shown)s download"
 msgstr[1] "%(shown)s downloads"
+
+#: apps/talks/grouping.py
+msgid "Jahre"
+msgstr "Years"
+
+#: apps/talks/grouping.py
+msgid "Personen"
+msgstr "People"
+
+#: apps/talks/grouping.py
+msgid "Veranstaltungen"
+msgstr "Events"
+
+#: apps/talks/grouping.py
+msgid "Schlagworte"
+msgstr "Tags"
+
+#: apps/talks/grouping.py
+msgid "Ohne Veranstaltung"
+msgstr "No event"
+
+#: apps/talks/grouping.py
+msgid "Ohne Schlagwort"
+msgstr "No tag"
+
+#: templates/talks/_results.html
+msgid "Vorträge gruppieren"
+msgstr "Group talks"
+
+#: templates/talks/_grid.html
+#, python-format
+msgid "%(n)s Vortrag"
+msgid_plural "%(n)s Vorträge"
+msgstr[0] "%(n)s talk"
+msgstr[1] "%(n)s talks"

@@ -343,7 +343,9 @@ if (filters) {
       const known = new Map([...results.querySelectorAll("img")].map((img) => [img.getAttribute("src"), img]));
       for (const img of next.content.querySelectorAll("img")) {
         const old = known.get(img.getAttribute("src"));
-        if (old) img.replaceWith(old);
+        if (!old) continue;
+        img.replaceWith(old);
+        known.delete(old.getAttribute("src")); // grouped by tag, a picture can appear twice
       }
       results.replaceChildren(next.content);
       setupGrid(results.querySelector("[data-grid]"));
@@ -363,6 +365,17 @@ if (filters) {
     remember();
   });
   for (const field of fields) field.addEventListener("change", update);
+  results.addEventListener("click", async (event) => {
+    const choice = event.target.closest("[data-group]");
+    if (!choice || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const { group } = choice.dataset;
+    const field = results.querySelector("[data-group-field]");
+    field.value = group;
+    field.disabled = group === "jahr"; // the default stays out of the address
+    await update();
+    results.querySelector(`[data-group="${group}"]`)?.focus({ preventScroll: true });
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     update();
