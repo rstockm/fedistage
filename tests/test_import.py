@@ -497,3 +497,34 @@ def test_cropped_pages_look_the_same_in_both_forms(talk):
     with Image.open(storage.image_path(version, 1)) as image:
         assert image.size == (1600, 800)
     assert b'viewBox="0 0 400 200"' in svg(version, 1)
+
+
+def test_cancelled_while_processing(talk, monkeypatch):
+    version = queue(talk, f"{NAME}.pdf")
+    render = importer._render_page
+    pages = []
+
+    def cancel_after_first_page(work, page):
+        pages.append(page)
+        result = render(work, page)
+        publishing.discard(version)
+        return result
+
+    monkeypatch.setattr(importer, "_render_page", cancel_after_first_page)
+    assert importer.run_pending()
+    assert pages == [1]
+    assert not Version.objects.filter(pk=version.pk).exists()
+    assert not storage.version_dir(version).exists()
+
+
+def test_cancelling_while_vector_graphics_are_made(talk, monkeypatch):
+    version = queue(talk, f"{NAME}.pdf")
+    make = vectors.make
+
+    def cancel(work, page):
+        publishing.discard(version)
+        return make(work, page)
+
+    monkeypatch.setattr(vectors, "make", cancel)
+    assert importer.run_pending()
+    assert not Version.objects.exists() and not storage.version_dir(version).exists()

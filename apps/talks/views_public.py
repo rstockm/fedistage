@@ -169,8 +169,6 @@ def conversation(request, talk_id, number, position):
         return access.gone_response(request)
     thread, failed = conversations.load(talk)
     items = conversations.annotate(talk, thread) if thread else []
-    show_all = request.GET.get("alle") == "1"
-    visible = items if show_all else [i for i in items if i["slide"] and i["slide"].pk == slide.pk]
     drafts = request.session.get("drafts", {})
     reply_to = request.GET.get("an", "")
     target = next((i["post"] for i in items if i["post"].uri == reply_to), None)
@@ -181,7 +179,7 @@ def conversation(request, talk_id, number, position):
     if presenter and presenter.acct not in mentions:
         mentions.append(presenter.acct)
     me = (request.session.get("identity") or {}).get("acct")
-    prefill = drafts.get(f"reply:{slide.pk}:{reply_to}") or "".join(f"@{m} " for m in mentions if m != me)
+    prefill = drafts.get(f"reply:{talk.pk}:{reply_to}") or "".join(f"@{m} " for m in mentions if m != me)
     template = "talks/_conversation.html" if request.headers.get("X-Fragment") else "talks/conversation.html"
     context = {
         "talk": talk,
@@ -189,14 +187,11 @@ def conversation(request, talk_id, number, position):
         "slide": slide,
         "thread": thread,
         "failed": failed,
-        "items": visible,
-        "show_all": show_all,
+        "items": items,
         "comments": conversations.comment_count(items),
-        "slide_comments": conversations.comment_count(visible),
         "target": target,
         "prefill": prefill,
         "reacted": request.session.get("reacted", {}).get(str(talk.pk), {}),
-        "has_image_post": slide.posts.filter(kind=SlidePost.Kind.IMAGE).exists(),
     }
     return render(request, template, context)
 

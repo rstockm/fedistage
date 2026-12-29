@@ -23,7 +23,7 @@ Sam follows Lea and opens the conversation in their own app. The slide image is 
 
 Sam asks about the aurora below the image. When opening the slide, Lea sees the question next to the image. She chooses **Reply**, inserts the matching spot of the recording and sends. Sam gets a reply from Lea in their own app. Shortly afterwards, the conversation in the player looks like this:
 
-> **Sam · v1, slide 17** · Was that really visible to the naked eye?
+> **Sam · Reply to Lea** · Was that really visible to the naked eye?
 >
 > > **Lea · Reply to Sam** · Yes, but much fainter. Have a look from 12:43.
 > >
@@ -31,9 +31,9 @@ Sam asks about the aurora below the image. When opening the slide, Lea sees the 
 >
 > > **Jo · Reply to Sam** · It worked from the yard too!
 
-Every reply leads to the original. The indentation and **“Reply to …”** show the connection on the phone too. The reactions provided by the service are shown with each comment. A public question from the player goes to the same image post. If Lea has never posted the slide in question as an image, the player replies to the announcement and inserts the permanent slide link.
+Every reply leads to the original. The indentation and **“Reply to …”** show the connection on the phone too. The reactions provided by the service are shown with each comment. A new comment from the player replies to Lea's announcement.
 
-**On this slide** shows the associated branches. **Whole talk** also shows general questions. On opening and after sending, the public thread is reloaded. Private messages stay private. In case of an outage, the slides remain readable and the link to the original reachable. An arbitrary post that merely contains the same web address belongs to its own conversation.
+There is one conversation per talk: every slide shows the same thread. On opening and after sending, the public thread is reloaded. Private messages stay private. In case of an outage, the slides remain readable and the link to the original reachable. An arbitrary post that merely contains the same web address belongs to its own conversation.
 
 ## 4. Sam: “I only wanted to give a heart.”
 

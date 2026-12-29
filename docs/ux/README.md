@@ -83,11 +83,11 @@ Lea chooses the existing talk and inserts a slide before the spot. During the ch
 
 Recording, transcript, source code or further links belong to the talk. Lea checks the target domain. The recording also appears alongside older versions. “Watch from 12:43” belongs to the explicitly linked slide. An invalid URL stays in the form with an error message. [This is how Robin and Jo offer a recording and photos.](fediverse.md)
 
-### 5. “I have a question about exactly this slide.”
+### 5. “I have a question about this talk.”
 
-**Jo, via Sam's link.** [Slide 17](index.html#folie17) → **Question on slide 17** → connect home account if needed → **Reply publicly**.
+**Jo, via Sam's link.** [Slide 17](index.html#folie17) → **Question on the talk** → connect home account if needed → **Reply publicly**.
 
-Jo can also reply to the image post directly in their own service. While writing in the player, the spot, the post being replied to and the text are kept. Only the deliberate click on “Reply publicly” sends the reply via the home service. The permitted replies appear indented and with a link to the respective original. Jo needs no talk management of their own. The reference to v1/17 is kept even after a correction. If the discussion is closed, the page explains the reason and leaves the text for copying.
+Jo can also reply to the image post directly in their own service. While writing in the player, the post being replied to and the text are kept. Only the deliberate click on “Reply publicly” sends the reply via the home service. The permitted replies appear indented and with a link to the respective original. Jo needs no talk management of their own. All slides show the same conversation. If the discussion is closed, the page explains the reason and leaves the text for copying.
 
 ### 6. Later: “I look after the conference programme.”
 
@@ -112,7 +112,7 @@ After the withdrawal, the local addresses deliver [“Talk withdrawn”](index.h
 **One set of numbers per talk.** The player shows the likes and boosts on the talk post as provided by the origin server, as well as the number of visible comments in the shared conversation.
 
 - A copied link, a share dialogue and a mere sign-in confirmation change no number.
-- “On this slide” shows the branches concerned. The counters and the target of the heart stay with the whole talk. Reactions to individual comments can appear there as context.
+- Every slide shows the whole conversation. The counters and the target of the heart stay with the whole talk. Reactions to individual comments can appear there as context.
 - Every visible post counts once. On reload, the current public state of the source applies. A missing source is marked.
 - The numbers in the earlier model are invented. The [counting rules](../adr/0007-statistik.md) and the [user paths](fediverse.md) describe the planned version.
 

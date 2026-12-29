@@ -46,6 +46,10 @@ PDF_EXPORT = (
 )
 
 
+class ImportCancelled(Exception):
+    """The owner discarded the version while it was being processed."""
+
+
 class ImportFailed(Exception):
     """Carries a German message that is shown to the owner."""
 
@@ -222,6 +226,11 @@ def _title_of_first_page(work: Path) -> str:
         return ""
 
 
+def _check_wanted(version: Version) -> None:
+    if not Version.objects.filter(pk=version.pk).exists():
+        raise ImportCancelled
+
+
 def open_pdf(version: Version, work: Path) -> tuple[int, str]:
     """Put the stored file as source.pdf into `work`; return its page count and `pdfinfo` output."""
     source = storage.source_path(version)
@@ -231,6 +240,7 @@ def open_pdf(version: Version, work: Path) -> tuple[int, str]:
     presented = _prepare_keynote(work) if suffix == ".key" else None
     if suffix != ".pdf":
         _convert_to_pdf(work, f"source{suffix}")
+        _check_wanted(version)
         if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
             raise _damaged()
     info = sandbox.run(["/usr/bin/pdfinfo", "source.pdf"], work, timeout=PAGE_TIMEOUT)
@@ -252,9 +262,11 @@ def _extract(version: Version) -> tuple[list[str], str, str]:
         total, info = open_pdf(version, work)
         storage.total_path(version).write_text(str(total))
         for page in range(1, total + 1):
+            _check_wanted(version)
             if time.monotonic() > deadline:
                 raise sandbox.SandboxTimeout("total")
             image, text = _render_page(work, page)
+            _check_wanted(version)  # its folder is gone, do not write into it
             image.save(storage.image_path(version, page), "PNG")
             _link_card(image).save(storage.card_path(version, page), "PNG")
             texts.append(text)
@@ -263,7 +275,9 @@ def _extract(version: Version) -> tuple[list[str], str, str]:
         for page in range(1, total + 1):
             if time.monotonic() > deadline:
                 break
-            if vector := vectors.make(work, page):
+            vector = vectors.make(work, page)
+            _check_wanted(version)
+            if vector:
                 storage.write(storage.vector_path(version, page), vector)
     return texts, info, heading
 
@@ -309,11 +323,14 @@ def process_version(version: Version) -> None:
     """Import the stored source file. Ends in state `ready` or `failed`."""
     unpublished = Version.objects.filter(pk=version.pk).exclude(state=Version.State.PUBLISHED)
     if not unpublished.exists():
+        if not Version.objects.filter(pk=version.pk).exists():
+            _remove_cancelled(version)
         return
     try:
         _remove_outputs(version)
         texts, info, heading = _extract(version)
         with transaction.atomic():
+            _check_wanted(version)
             Slide.objects.filter(version=version).delete()
             Slide.objects.bulk_create(
                 Slide(version=version, position=position, text=text)
@@ -325,6 +342,8 @@ def process_version(version: Version) -> None:
             except Exception as error:  # the message could quote the document
                 log.warning("No suggestions for version %s: %s", version.pk, type(error).__name__)
             unpublished.update(state=Version.State.READY, error="")
+    except ImportCancelled:
+        pass
     except ImportFailed as error:
         _fail(version, str(error))
     except sandbox.SandboxUnavailable:
@@ -339,7 +358,18 @@ def process_version(version: Version) -> None:
     except Exception:
         log.exception("Unexpected error while importing version %s", version.pk)
         _fail(version, _("Beim Import ist ein unerwarteter Fehler aufgetreten."))
-    version.refresh_from_db(fields=["state", "error", "title", "language"])
+    if Version.objects.filter(pk=version.pk).exists():
+        version.refresh_from_db(fields=["state", "error", "title", "language"])
+    else:
+        _remove_cancelled(version)
+
+
+def _remove_cancelled(version: Version) -> None:
+    """A step that was still running during the cancellation may have written files again."""
+    directory = storage.version_dir(version)
+    shutil.rmtree(directory, ignore_errors=True)
+    if not Talk.objects.filter(pk=version.talk_id).exists():
+        shutil.rmtree(directory.parent, ignore_errors=True)
 
 
 def _fail(version: Version, message: str) -> None:

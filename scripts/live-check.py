@@ -115,7 +115,7 @@ def story(people):
         return False
 
     def thread(client):
-        return client.get(slide + "gespraech/?alle=1", headers={"x-fragment": "1"})
+        return client.get(slide + "gespraech/", headers={"x-fragment": "1"})
 
     def find(needle):
         for _ in range(20):
@@ -138,10 +138,10 @@ def story(people):
     )
     followup = find("Unterschied")
     ok = check(
-        "Frage, Antwort und Rückfrage mit richtigen Vorgängern an Folie 17",
-        answer.parent_uri == question.uri
-        and followup["post"].parent_uri == answer.uri
-        and followup["slide"].position == 17,
+        "Frage, Antwort und Rückfrage mit richtigen Vorgängern unter der Ankündigung",
+        question.parent_uri == talk.status_uri
+        and answer.parent_uri == question.uri
+        and followup["post"].parent_uri == answer.uri,
     )
 
     jo_web.post(f"/p/{talk.pk}/reaktion/", {"action": "like"})

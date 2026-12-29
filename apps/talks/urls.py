@@ -29,6 +29,7 @@ urlpatterns = [
     path("meine/", studio.mine, name="mine"),
     path("hochladen/", studio.upload, name="upload"),
     path("entwurf/<uuid:version_id>/", studio.draft, name="draft"),
+    path("entwurf/<uuid:version_id>/abbrechen/", studio.draft_cancel, name="draft-cancel"),
     path("entwurf/<uuid:version_id>/status/", studio.draft_status, name="draft-status"),
     path("entwurf/<uuid:version_id>/bild/<int:position>.png", studio.draft_image, name="draft-image"),
     path("entwurf/<uuid:version_id>/bild/<int:position>.svg", studio.draft_vector, name="draft-vector"),

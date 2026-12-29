@@ -142,19 +142,22 @@ def test_conversation(client, talk, monkeypatch):
     thread = SimpleNamespace(root=root, replies=[reply])
     monkeypatch.setattr(conversations, "load", lambda talk: (thread, False))
 
-    player = html(client.get(f"/p/{talk.pk}/v/1/s/1/?alle=1&an={reply.uri}"))
-    assert "gespraech/?alle=1&amp;an=https%3A%2F%2Fother.example%2Fs%2F2" in player
+    player = html(client.get(f"/p/{talk.pk}/v/1/s/1/?an={reply.uri}"))
+    assert "gespraech/?an=https%3A%2F%2Fother.example%2Fs%2F2" in player
     assert 'value="like"' in player and 'value="boost"' in player
 
     path = f"/p/{talk.pk}/v/1/s/1/gespraech/"
-    fragment = html(client.get(path, {"alle": "1", "an": reply.uri}, headers={"X-Fragment": "1"}))
+    fragment = html(client.get(path, {"an": reply.uri}, headers={"X-Fragment": "1"}))
     assert "<html" not in fragment
     assert '<img src="/avatar/?ref=' in fragment and "other.example/sam.png" not in fragment
     assert "Antwort an @lea@social.example" in fragment
     assert "&lt;b&gt;x&lt;/b&gt;" in fragment
     assert f'name="parent" value="{reply.uri}"' in fragment
     assert "@sam@other.example" in fragment
-    assert "Noch keine Beiträge zu dieser Folie." in html(client.get(path))
+    # Every slide and old links with ?alle=1 show the same, whole conversation.
+    for position, query in ((1, {}), (2, {}), (2, {"alle": "1"})):
+        page = html(client.get(f"/p/{talk.pk}/v/1/s/{position}/gespraech/", query))
+        assert "other.example/@sam/2" in page and 'class="toggle"' not in page
 
     monkeypatch.setattr(conversations, "load", lambda talk: (None, True))
     failed = html(client.get(path, headers={"X-Fragment": "1"}))
@@ -351,3 +354,42 @@ def test_draft_with_pictures_only(client, owner):
     version.refresh_from_db()
     assert version.state == Version.State.PUBLISHED and not vectors.exist(version)
     assert not vectors.requested(version)
+
+
+def test_cancel_processing_discards_the_upload(client, owner, talk):
+    client.force_login(owner)
+    client.post(reverse("upload"), {"file": SimpleUploadedFile("a.pdf", b"%PDF-")})
+    new = Version.objects.get(state=Version.State.QUEUED)
+    url = reverse("draft-cancel", args=[new.pk])
+    assert f'action="{url}"' in html(client.get(reverse("draft", args=[new.pk])))
+    assert client.get(url).status_code == 405
+
+    client.force_login(get_user_model().objects.create(username="sam@other.example"))
+    assert client.post(url).status_code == 404
+    client.force_login(owner)
+    assert client.post(url).url == reverse("mine")
+    assert not Talk.objects.filter(pk=new.talk_id).exists()
+    assert not storage.version_dir(new).parent.exists()
+
+    # A new version of a public talk: only the draft goes.
+    draft = make_version(talk, publish=False)
+    assert client.post(reverse("draft-cancel", args=[draft.pk])).url == reverse("manage", args=[talk.pk])
+    assert not Version.objects.filter(pk=draft.pk).exists()
+    assert not storage.version_dir(draft).exists()
+    public = reverse("draft-cancel", args=[talk.current_id])
+    assert client.post(public).url == reverse("manage", args=[talk.pk])
+    assert storage.image_path(talk.current, 1).exists()
+
+
+def test_cancel_while_the_file_is_still_being_stored(client, owner, monkeypatch):
+    path = storage.source_path
+
+    def cancel_first(version):
+        target = path(version)
+        Version.objects.filter(pk=version.pk).delete()
+        return target
+
+    monkeypatch.setattr(storage, "source_path", cancel_first)
+    client.force_login(owner)
+    response = client.post(reverse("upload"), {"file": SimpleUploadedFile("a.pdf", b"%PDF-")})
+    assert response.status_code == 200 and not Version.objects.exists()

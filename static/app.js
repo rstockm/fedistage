@@ -212,6 +212,10 @@ if (poll) {
   const check = async () => {
     try {
       const response = await fetch(poll.dataset.poll);
+      if (response.status === 404) {
+        window.location.reload(); // cancelled in another tab
+        return;
+      }
       const { state, done, total } = await response.json();
       if (state !== "queued" && state !== "processing") {
         window.location.reload();
@@ -225,7 +229,7 @@ if (poll) {
         if (done) show(done);
       }
     } catch {
-      // Try again; the manual refresh link stays available.
+      // Try again.
     }
     window.setTimeout(check, 1000);
   };
