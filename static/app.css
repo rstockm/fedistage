@@ -165,7 +165,30 @@ input, textarea, select {
 }
 textarea { resize: vertical }
 input[type="file"] { padding: 6px }
-input::file-selector-button { min-height: 32px; margin-right: 10px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--control); color: var(--ink); font: inherit; cursor: pointer }
+/* Drop area: one recessed surface, set flush left; the whole of it takes a click or a file. */
+.drop { display: grid; justify-items: start; margin: 24px 0 0; padding: clamp(24px, 6vw, 56px) clamp(20px, 5vw, 48px) 0; border: 1px solid var(--line-field); border-radius: var(--r-stage); background: var(--well); box-shadow: var(--sink); color: var(--muted); font-weight: 400; cursor: pointer }
+.drop-mark { margin-bottom: 24px; color: var(--accent) }
+.drop strong { color: var(--ink); font: 700 clamp(1.6rem, 5vw, 2.3rem)/1.1 var(--font-display); letter-spacing: -.02em; text-wrap: balance }
+.drop-or { margin-top: 8px; font-size: 1.05rem; line-height: 1.5 }
+.drop input:not(.sr) { max-width: 24rem; margin-top: 24px }
+.drop-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; justify-self: stretch; margin-top: clamp(32px, 6vw, 56px); padding-block: 14px 16px; border-top: 1px solid var(--line); font: 600 .72rem/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase }
+.drop:hover, .drop:focus-within, .drop.over { border-color: var(--accent) }
+.drop:focus-within { outline: 2px solid var(--focus); outline-offset: 3px }
+.drop.over { background: var(--accent-soft) }
+.drop-note { max-width: 34em; margin-top: 14px; color: var(--muted); font-size: .88rem; line-height: 1.55; text-wrap: pretty }
+/* While slides are processed: the newest one on a small pile, the count beside it. */
+.making { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(20px, 4vw, 40px); align-items: center }
+.pile-view { position: relative; aspect-ratio: 16 / 9; margin: 14px 14px 0 0 }
+.pile-view > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-s); object-fit: contain; background: var(--well); box-shadow: 0 0 0 1px var(--line-strong), 0 18px 30px -20px #000 }
+.pile-view > i:nth-child(1) { transform: translate(14px, -14px); opacity: .35 }
+.pile-view > i:nth-child(2) { transform: translate(7px, -7px); opacity: .65 }
+.making .count { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--muted); font: 500 1.1rem var(--font-display); font-variant-numeric: tabular-nums }
+.making .count b { color: var(--ink); font-size: clamp(3rem, 9vw, 4.5rem); font-weight: 750; line-height: 1; letter-spacing: -.03em }
+.making progress { display: block; margin-block: 16px }
+.making h2 { text-wrap: balance }
+@media (max-width: 640px) {
+  .making { grid-template-columns: minmax(0, 1fr) }
+}
 label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; color: var(--ink) }
 label.check input { flex: none; width: 22px; min-height: 22px; height: 22px; margin: 0; accent-color: var(--accent); box-shadow: none }
 /* Day, month and year side by side; each may stay empty. */

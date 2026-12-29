@@ -4,6 +4,7 @@ Usage: uv run python tests/smoke.py [--screenshots docs/screenshots]
 """
 
 import argparse
+import base64
 import os
 import shutil
 import subprocess
@@ -73,6 +74,23 @@ def send_reply(page, text: str):
     page.get_by_role("button", name="Öffentlich senden").click()
 
 
+def drop_files(page, contents: list[bytes]):
+    """Drag and drop PDF files onto the drop area, as a browser would hand them over."""
+    transfer = page.evaluate_handle(
+        """(files) => {
+          const transfer = new DataTransfer();
+          files.forEach((data, index) => {
+            const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+            transfer.items.add(new File([bytes], `talk-${index}.pdf`, { type: "application/pdf" }));
+          });
+          return transfer;
+        }""",
+        [base64.b64encode(content).decode() for content in contents],
+    )
+    for event in ("dragover", "drop"):
+        page.dispatch_event("[data-drop]", event, {"dataTransfer": transfer})
+
+
 def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     lea, sam, jo = (servers[name] for name in ("lea", "sam", "jo"))
     lea_page, sam_page, jo_page = (run.new_page(browser) for _ in range(3))
@@ -88,19 +106,46 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.get_by_role("banner").get_by_role("link", name="Neuen Vortrag hochladen").click()
     page.wait_for_url("**/hochladen/")
     run.narrow_ok(page, "upload")
-    page.locator("#file").set_input_files(DECK)
-    page.locator("#title").fill("Licht über dem Hackspace")
     run.shot(page, "hochladen")
-    page.get_by_role("button", name="Private Vorschau erstellen").click()
-    page.wait_for_url("**/entwurf/**")
-    expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
-    page.locator("#alt-17").fill("Ein grüner Polarlichtbogen über den Dächern")
-    page.get_by_label("Monat").select_option(label="Dezember")
-    page.get_by_label("Jahr").fill("2025")
-    page.get_by_label("Veranstaltung").fill(
-        "Kolloquium der Bibliotheks-, Buch- und Mediengeschichte in Wolfenbüttel"
+    # A click anywhere in the drop area opens the file picker: corners, texts and middle.
+    box = page.locator("[data-drop]").bounding_box()
+    spots = [(8, 8), (box["width"] - 8, 8), (8, box["height"] - 8), (box["width"] / 2, box["height"] - 8)]
+    for x, y in spots:
+        with page.expect_file_chooser(timeout=3000):
+            page.locator("[data-drop]").click(position={"x": x, "y": y})
+    for text in (".drop strong", ".drop-or", ".drop-meta"):
+        with page.expect_file_chooser(timeout=3000):
+            page.locator(text).click()
+    run.narrow_ok(page, "upload")
+    # Several files at once are refused; a single dropped one starts the transfer.
+    drop_files(page, [b"x", b"x"])
+    expect(page.get_by_role("alert")).to_have_text("Bitte nur eine Datei ablegen.")
+    # The status is answered by hand, so that the processing view stays long enough to look at.
+    page.route(
+        "**/status/", lambda route: route.fulfill(json={"state": "processing", "done": 1, "total": 20})
     )
-    page.get_by_label("Schlagwörter").fill(", ".join(f"Schlagwort {n}" for n in range(1, 17)))
+    drop_files(page, [DECK.read_bytes()])
+    page.wait_for_url("**/entwurf/**")
+    if page.locator(".making").count():
+        expect(page.locator(".pile-view img")).to_be_visible(timeout=120000)
+        expect(page.locator(".making [data-done]")).to_have_text("1")
+        run.shot(page, "verarbeitung")
+        run.narrow_ok(page, "processing")
+    page.unroute("**/status/")
+    page.reload()
+    expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
+    expect(page.locator("#title")).to_have_value("Licht über dem Hackspace")
+    expect(page.locator("#language")).to_have_value("de")
+    page.locator("#alt-17").fill("Ein grüner Polarlichtbogen über den Dächern")
+    # Pick the date level by level and stop at the month.
+    page.locator("#date-trigger").click()
+    page.locator(".pk-typed").fill("Dezember 2025")
+    page.locator(".pk-typed").press("Enter")
+    expect(page.locator("#date-trigger")).to_contain_text("Dezember 2025")
+    event = "Kolloquium der Bibliotheks-, Buch- und Mediengeschichte in Wolfenbüttel"
+    page.locator("#event").fill(event)
+    page.locator("#event").press("Enter")
+    page.locator("#tags-search").fill(", ".join(f"Schlagwort {n}" for n in range(1, 17)))
     run.shot(page, "vorschau")
     run.narrow_ok(page, "draft")
     draft_url = page.url
@@ -183,7 +228,6 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     run.narrow_ok(page, "manage")
     page.get_by_text("Neue Fassung hochladen").click()
     page.locator("#file").set_input_files(DECK_V2)
-    page.get_by_role("button", name="Private Vorschau erstellen").click()
     expect(page.locator("#alt-21")).to_be_attached(timeout=180000)
     page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
     page.get_by_role("button", name="Veröffentlichen").click()
@@ -299,7 +343,6 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     # A Keynote file is an approximation: the preview says so and takes a PDF for the same talk.
     page.goto(f"{ORIGIN}/hochladen/")
     page.locator("#file").set_input_files(KEYNOTE)
-    page.get_by_role("button", name="Private Vorschau erstellen").click()
     expect(page.locator("#alt-2")).to_be_attached(timeout=180000)
     expect(page.locator("#alt-3")).to_have_count(0)  # skipped slide
     page.get_by_text("Stattdessen ein PDF hochladen").click()
@@ -307,9 +350,25 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     run.narrow_ok(page, "keynote draft")
     keynote_draft = page.url
     page.locator("#file").set_input_files(DECK)
-    page.get_by_role("button", name="Private Vorschau erstellen").click()
     expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
     assert page.url != keynote_draft
+
+    # Without JavaScript: an ordinary file field and a button.
+    context = browser.new_context(java_script_enabled=False, locale="de-DE")
+    context.add_cookies(page.context.cookies())
+    plain = context.new_page()
+    plain.goto(f"{ORIGIN}/hochladen/")
+    plain.locator("#file").set_input_files(DECK)
+    plain.get_by_role("button", name="Private Vorschau erstellen").click()
+    plain.wait_for_url("**/entwurf/**")
+    for _attempt in range(180):
+        if plain.locator("#year").count():
+            break
+        time.sleep(1)
+        plain.reload()
+    expect(plain.get_by_label("Jahr")).to_be_visible()
+    expect(plain.locator("#event")).to_be_visible()
+    context.close()
 
 
 def main() -> int:

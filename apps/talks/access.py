@@ -1,5 +1,6 @@
 """Visibility rules and the session-bound Fediverse identity."""
 
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
@@ -18,6 +19,11 @@ NEEDS = {
     "announce": ["profile", "write:statuses"],
     "image": ["profile", "write:statuses", "write:media"],
 }
+
+
+def known_talks(user_id):
+    """Talks whose event and tags may be offered to this person: published ones and their own."""
+    return Talk.objects.filter(Q(current__isnull=False, withdrawn_at__isnull=True) | Q(owner=user_id))
 
 
 class Gone(Exception):

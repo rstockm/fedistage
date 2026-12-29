@@ -1,0 +1,69 @@
+/* Date picker, event combobox and tag chips of the talk details (static/pickers.js).
+   Values only from the variables in app.css, see docs/styleguide.md. */
+
+.pk { position: relative }
+.pk button:disabled { opacity: .35; cursor: default }
+
+/* The date field looks like a field and opens like one. */
+.pk-field { display: flex; gap: 4px; margin-bottom: 4px }
+.pk-field > .pk-trigger { flex: 1; justify-content: flex-start; gap: 10px; padding: 9px 12px; background: var(--well); border-color: var(--line-field); box-shadow: var(--sink); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; text-align: left }
+.pk-field > .pk-trigger:hover, .pk-field > .pk-trigger[aria-expanded="true"] { background: var(--well); border-color: var(--focus) }
+.pk-trigger svg { flex: none; color: var(--muted) }
+.pk-value.pk-empty { color: var(--muted) }
+
+/* Quiet buttons: icons and text without a surface. */
+.pk .pk-icon, .pk .pk-text, .pk .pk-title, .pk .pk-cell { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink) }
+.pk .pk-icon { flex: none; width: 44px; padding: 0; color: var(--muted) }
+.pk .pk-icon:hover:not(:disabled), .pk .pk-text:hover:not(:disabled), .pk .pk-title:hover:not(:disabled), .pk .pk-cell:hover:not(:disabled) { background: var(--control-hover); color: var(--ink) }
+
+.pk-pop { position: absolute; top: calc(100% + 2px); left: 0; z-index: 6; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--r-l); box-shadow: var(--lift) }
+
+/* Calendar */
+.pk-calendar { width: 22rem; max-width: 100%; padding: 14px }
+.pk .pk-typed { margin: 0; font-variant-numeric: tabular-nums }
+.pk-typed[aria-invalid="true"] { border-color: var(--danger) }
+.pk-feedback { margin: 6px 2px 0; color: var(--muted); font-size: .84rem; line-height: 1.45 }
+.pk-feedback:empty { display: none }
+.pk-typed[aria-invalid="true"] + .pk-feedback { color: var(--danger) }
+.pk-nav { display: flex; align-items: center; gap: 4px; margin-top: 10px; padding-block: 4px; border-top: 1px solid var(--line) }
+.pk .pk-title { flex: 1; font: 650 1.02rem/1.32 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.005em }
+.pk .pk-title:disabled { opacity: 1 }
+.pk-title:not(:disabled)::after { content: ""; width: 6px; height: 6px; margin-top: 3px; border: solid var(--muted); border-width: 2px 0 0 2px; transform: rotate(45deg) }
+.pk-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums }
+.pk-grid th { height: 28px; padding: 0; color: var(--muted); font: 600 .7rem/1.6 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; text-align: center }
+.pk-grid td { height: 44px; padding: 0; text-align: center }
+.pk .pk-cell { width: 100%; min-width: 0; padding: 0; border-radius: var(--r-s); font-weight: 500; font-size: .92rem }
+.pk .pk-cell:focus-visible { outline-offset: -3px }
+.pk .pk-cell[aria-current="date"] { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px }
+.pk [aria-selected="true"] > .pk-cell, .pk [aria-selected="true"] > .pk-cell:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 700 }
+.pk-grid[data-view="years"] td, .pk-grid[data-view="months"] td { height: 56px; padding: 2px }
+.pk-chosen { min-height: 1.6em; margin: 8px 0; text-align: center; font: 650 1.02rem/1.6 var(--font-display) }
+.pk-foot { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
+.pk .pk-text { padding-inline: 10px; color: var(--muted) }
+
+/* Combobox */
+.pk-list { right: 0; max-height: 17.5rem; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; list-style: none }
+.pk-option { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 6px 12px; border-radius: var(--r-s); line-height: 1.35; cursor: pointer }
+.pk-option:hover { background: var(--control) }
+.pk-option.pk-active { background: var(--control-hover); box-shadow: inset 2px 0 0 var(--accent) }
+.pk-option[aria-selected="true"] .pk-name { color: var(--accent); font-weight: 650 }
+.pk-count { flex: none; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums }
+.pk-new { margin: 2px 0 0 }
+
+/* Tags: chips and the search share one field. */
+.pk-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; padding: 3px; background: var(--well); border: 1px solid var(--line-field); border-radius: var(--r-m); box-shadow: var(--sink); cursor: text }
+.pk-tags:focus-within { border-color: var(--focus); box-shadow: var(--sink), 0 0 0 1px var(--focus) }
+.pk-chips { display: contents; list-style: none }
+.pk-chip { display: flex; align-items: center; max-width: 100%; padding-left: 12px; border-radius: var(--r-s); background: var(--control); box-shadow: var(--edge); font-size: .9rem; font-weight: 550; line-height: 1.35; cursor: default }
+.pk-tags > .pk-search { flex: 1 1 6rem; width: auto; min-height: 44px; margin: 0; padding: 8px 9px; background: transparent; border: 0; box-shadow: none }
+.pk-tags > .pk-search:focus-visible { outline: 0 }
+
+/* Phones: seven columns of 44px need the whole width, so the calendar rises from the bottom. */
+@media (max-width: 480px) {
+  .pk-date .pk-calendar { position: fixed; inset: auto 0 0 0; width: auto; max-width: none; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 12px 5px; border-width: 1px 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--stage-shadow) }
+  .pk-calendar > .pk-typed { width: calc(100% - 14px); margin-inline: 7px }
+  .pk-calendar > .pk-foot { margin-inline: 7px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pk-cell, .pk-option { transition: background-color .18s ease, color .18s ease }
+}

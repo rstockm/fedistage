@@ -91,7 +91,15 @@ for (const form of document.querySelectorAll("form[data-upload]")) {
   const text = box.querySelector("[data-upload-text]");
   const error = form.querySelector("[data-upload-error]");
   const button = form.querySelector("button[type=submit]");
+  const drop = form.querySelector("[data-drop]");
+  const input = drop.querySelector("input[type=file]");
+  let busy = false;
+  const refuse = (message) => {
+    error.textContent = message;
+    error.hidden = false;
+  };
   const show = (active) => {
+    busy = active;
     box.hidden = !active;
     button.disabled = active;
     bar.removeAttribute("value");
@@ -102,8 +110,8 @@ for (const form of document.querySelectorAll("form[data-upload]")) {
     const request = new XMLHttpRequest();
     const fail = (message) => {
       show(false);
-      error.textContent = message || error.dataset.uploadError;
-      error.hidden = false;
+      input.value = ""; // so that choosing the same file again starts again
+      refuse(message || error.dataset.uploadError);
     };
     request.upload.addEventListener("progress", ({ lengthComputable, loaded, total }) => {
       if (!lengthComputable) return;
@@ -127,16 +135,80 @@ for (const form of document.querySelectorAll("form[data-upload]")) {
     show(true);
     request.send(new FormData(form));
   });
+  // Choosing or dropping a file is enough: the button is only needed without JavaScript.
+  button.hidden = true;
+  input.classList.add("sr"); // the whole area is the button now; the field keeps the keyboard
+  const auto = form.querySelector("[data-upload-auto]");
+  auto.hidden = false;
+  input.setAttribute("aria-describedby", auto.id); // said only where it is true
+  input.addEventListener("change", () => {
+    if (input.files.length && !busy) form.requestSubmit();
+  });
+  drop.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    drop.classList.add("over");
+  });
+  drop.addEventListener("dragleave", (event) => {
+    if (!drop.contains(event.relatedTarget)) drop.classList.remove("over");
+  });
+  drop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    drop.classList.remove("over");
+    const { files } = event.dataTransfer;
+    if (busy || !files.length) return;
+    if (files.length > 1) return refuse(drop.dataset.one);
+    // Dropping ignores `accept`, which matters where only a PDF is offered.
+    const name = files[0].name.toLowerCase();
+    if (!input.accept.split(",").some((suffix) => name.endsWith(suffix))) return refuse(drop.dataset.type);
+    input.files = files;
+    form.requestSubmit();
+  });
   // Coming back with the browser's back button restores the page as it was left.
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) show(false);
+    if (!event.persisted) return;
+    input.value = "";
+    show(false);
   });
+}
+
+// A file dropped beside the area must not be opened by the browser instead of the page.
+if (document.querySelector("[data-drop]")) {
+  for (const type of ["dragover", "drop"]) {
+    document.addEventListener(type, (event) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    });
+  }
 }
 
 const poll = document.querySelector("[data-poll]");
 if (poll) {
   const bar = poll.querySelector("progress");
-  const text = poll.querySelector("[data-poll-text]");
+  const count = poll.querySelector("[data-count]");
+  const total_ = count.querySelector("[data-total]");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let shown = 0;
+  let loading = false;
+  // The newest finished slide is laid on top of the pile; one picture is fetched at a time.
+  const show = (position) => {
+    if (loading || position <= shown) return;
+    loading = true;
+    const image = new Image();
+    image.alt = "";
+    image.addEventListener("load", () => {
+      const pile = poll.querySelector(".pile-view");
+      pile.append(image);
+      image.animate(
+        [{ opacity: 0, transform: "translate(-18px, 18px) scale(.97)" }, { opacity: 1, transform: "none" }],
+        { duration: still.matches ? 0 : 420, easing: "cubic-bezier(.22, .8, .24, 1)" },
+      ).finished.then(() => {
+        for (const old of pile.querySelectorAll("img, [data-empty]")) if (old !== image) old.remove();
+      });
+      shown = position;
+      loading = false;
+    });
+    image.addEventListener("error", () => { loading = false; });
+    image.src = poll.dataset.image.replace(/0\.png$/, `${position}.png`);
+  };
   const check = async () => {
     try {
       const response = await fetch(poll.dataset.poll);
@@ -147,8 +219,10 @@ if (poll) {
       }
       if (total) {
         bar.value = done / total;
-        const count = text.dataset.pollText.replace("{done}", done).replace("{total}", total);
-        text.textContent = `${count} · ${percent(done, total)}`;
+        count.hidden = false;
+        count.querySelector("[data-done]").textContent = done;
+        total_.textContent = total_.dataset.of.replace("{total}", total);
+        if (done) show(done);
       }
     } catch {
       // Try again; the manual refresh link stays available.

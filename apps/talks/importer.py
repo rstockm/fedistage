@@ -22,8 +22,9 @@ from django.db import transaction
 from django.utils.translation import gettext as _
 from PIL import Image, ImageOps
 
-from . import sandbox, storage
-from .models import Slide, Version
+from . import publishing, sandbox, storage, suggest
+from .access import known_talks
+from .models import Origin, Slide, Talk, Version
 
 log = logging.getLogger(__name__)
 
@@ -33,6 +34,7 @@ CARD_BACKGROUND = (16, 18, 28)
 MAX_PIXELS = SLIDE_SIZE * SLIDE_SIZE
 MAX_IMAGE_BYTES = 30 * sandbox.MiB
 MAX_TEXT_BYTES = 100 * 1024
+MAX_LAYOUT_BYTES = 1024 * 1024
 CONVERT_TIMEOUT = 180
 KEYNOTE_SCRIPT = Path(__file__).with_name("keynote.py")
 PAGE_TIMEOUT = 60
@@ -170,8 +172,8 @@ def _keynote_unclear() -> ImportFailed:
     )
 
 
-def _page_count(work: Path) -> int:
-    output = sandbox.run(["/usr/bin/pdfinfo", "source.pdf"], work, timeout=PAGE_TIMEOUT)
+def _page_count(output: str) -> int:
+    """Number of pages in the output of `pdfinfo`."""
     # The last match: document metadata is printed before the real page count.
     matches = re.findall(r"^Pages:\s+(\d+)\s*$", output, re.MULTILINE)
     if not matches or int(matches[-1]) < 1:
@@ -214,8 +216,26 @@ def _link_card(image: Image.Image) -> Image.Image:
     return card
 
 
-def _extract(version: Version) -> list[str]:
-    """Write images and cards of all slides and return their texts in order."""
+def _title_of_first_page(work: Path) -> str:
+    """Never fails the import: without a usable answer there is just no suggestion."""
+    try:
+        sandbox.run(
+            ["/usr/bin/pdftotext", "-f", "1", "-l", "1", "-bbox-layout", "source.pdf", "first.html"],
+            work,
+            timeout=PAGE_TIMEOUT,
+            file_size=MAX_LAYOUT_BYTES,
+        )
+        return suggest.title(_read_output(work / "first.html", MAX_LAYOUT_BYTES).decode("utf-8", "replace"))
+    except Exception:  # no content in the log
+        log.warning("No title suggestion", exc_info=False)
+        return ""
+
+
+def _extract(version: Version) -> tuple[list[str], str, str]:
+    """Write images and cards of all slides.
+
+    Returns their texts in order, the output of `pdfinfo` and the title on the first page.
+    """
     source = storage.source_path(version)
     suffix = _check_source(source)
     deadline = time.monotonic() + TOTAL_TIMEOUT
@@ -229,7 +249,8 @@ def _extract(version: Version) -> list[str]:
             if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
                 raise _damaged()
         texts = []
-        total = _page_count(work)
+        info = sandbox.run(["/usr/bin/pdfinfo", "source.pdf"], work, timeout=PAGE_TIMEOUT)
+        total = _page_count(info)
         if presented not in (None, total):
             raise _keynote_unclear()
         storage.total_path(version).write_text(str(total))
@@ -240,7 +261,38 @@ def _extract(version: Version) -> list[str]:
             image.save(storage.image_path(version, page), "PNG")
             _link_card(image).save(storage.card_path(version, page), "PNG")
             texts.append(text)
-    return texts
+        heading = _title_of_first_page(work)
+    return texts, info, heading
+
+
+def _suggest_details(version: Version, texts: list[str], info: str, heading: str) -> None:
+    """Fill the draft of a new talk from its file. Existing values stay.
+
+    A talk that was published or imported from elsewhere, or a version that was
+    given a title, already has its values.
+    """
+    talk = Talk.objects.get(pk=version.talk_id)
+    current = Version.objects.get(pk=version.pk)
+    if (
+        talk.current_id
+        or Origin.objects.filter(talk=talk).exists()
+        or current.title != suggest.file_title(current.source_name)
+        # An earlier draft of this talk was already checked or filled.
+        or talk.versions.filter(state=Version.State.READY).exclude(pk=version.pk).exists()
+    ):
+        return
+    Version.objects.filter(pk=version.pk).update(
+        title=heading or current.title, language=suggest.language(texts) or current.language
+    )
+    known = known_talks(talk.owner_id).exclude(event="")
+    description, tags = suggest.keywords(info)
+    publishing.save_details(
+        talk,
+        talk.date or suggest.date(texts[0]),
+        talk.event or suggest.event(texts[0], list(known.values_list("event", flat=True).distinct())),
+        talk.description or description,
+        talk.tags or tags,
+    )
 
 
 def _remove_outputs(version: Version) -> None:
@@ -257,13 +309,18 @@ def process_version(version: Version) -> None:
         return
     try:
         _remove_outputs(version)
-        texts = _extract(version)
+        texts, info, heading = _extract(version)
         with transaction.atomic():
             Slide.objects.filter(version=version).delete()
             Slide.objects.bulk_create(
                 Slide(version=version, position=position, text=text)
                 for position, text in enumerate(texts, start=1)
             )
+            try:
+                with transaction.atomic():
+                    _suggest_details(version, texts, info, heading)
+            except Exception as error:  # the message could quote the document
+                log.warning("No suggestions for version %s: %s", version.pk, type(error).__name__)
             unpublished.update(state=Version.State.READY, error="")
     except ImportFailed as error:
         _fail(version, str(error))
@@ -279,7 +336,7 @@ def process_version(version: Version) -> None:
     except Exception:
         log.exception("Unexpected error while importing version %s", version.pk)
         _fail(version, _("Beim Import ist ein unerwarteter Fehler aufgetreten."))
-    version.refresh_from_db(fields=["state", "error"])
+    version.refresh_from_db(fields=["state", "error", "title", "language"])
 
 
 def _fail(version: Version, message: str) -> None:

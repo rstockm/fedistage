@@ -8,12 +8,16 @@
   <p><span class="badge">{% trans "Nur für dich" %}</span></p>
 
   {% if version.state == "queued" or version.state == "processing" %}
-    <div class="card" role="status" data-poll="{% url 'draft-status' version.pk %}">
-      <progress aria-label="{% trans 'Verarbeitung' %}"></progress>
-      <p class="hint" aria-hidden="true" data-poll-text="{% trans '{done} von {total} Folien' %}"></p>
-      <h2>{% trans "Datei gesichert. Die Folien werden verarbeitet." %}</h2>
-      <p>{% trans "Du kannst später unter „Meine Vorträge“ weitermachen." %}</p>
-      <p><a class="btn light" href="{% url 'draft' version.pk %}">{% trans "Aktualisieren" %}</a></p>
+    <div class="card making" data-poll="{% url 'draft-status' version.pk %}" data-image="{% url 'draft-image' version.pk 0 %}">
+      <div class="pile-view" aria-hidden="true"><i></i><i></i><i data-empty></i></div>
+      <div role="status">
+        <p class="kicker">{% trans "Folien entstehen" %}</p>
+        <p class="count" aria-hidden="true" data-count hidden><b data-done></b> <span data-total data-of="{% trans 'von {total}' %}"></span></p>
+        <progress aria-label="{% trans 'Verarbeitung' %}"></progress>
+        <h2>{% trans "Datei gesichert. Die Folien werden verarbeitet." %}</h2>
+        <p class="hint">{% trans "Du kannst später unter „Meine Vorträge“ weitermachen." %}</p>
+        <p><a class="btn light" href="{% url 'draft' version.pk %}">{% trans "Aktualisieren" %}</a></p>
+      </div>
     </div>
   {% elif version.state == "failed" %}
     <div class="card">
@@ -29,15 +33,21 @@
         <details>
           <summary>{% trans "Stattdessen ein PDF hochladen" %}</summary>
           <p>{% trans "Exportiere den Vortrag in Keynote als PDF. Die neue Vorschau gehört zum selben Vortrag." %}</p>
-          {% url 'manage' version.talk_id as action %}{% include "talks/_uploadform.html" with pdf_only=True title=version.title language=version.language %}
+          {% url 'manage' version.talk_id as action %}{% include "talks/_uploadform.html" with pdf_only=True %}
         </details>
       </div>
     {% endif %}
     <form method="post" action="{% url 'draft' version.pk %}">
       {% csrf_token %}
       <div class="card">
+        {% if not version.talk.current_id %}<p class="hint">{% trans "Was in deiner Datei stand, ist schon ausgefüllt. Bitte prüfe es und ergänze den Rest." %}</p>{% endif %}
         <label for="title">{% trans "Titel" %}</label>
         <input id="title" type="text" name="title" value="{{ version.title }}" maxlength="200" required>
+        <label for="language">{% trans "Sprache der Folien" %}</label>
+        <select id="language" name="language">
+          <option value="de"{% if version.language != "en" %} selected{% endif %}>Deutsch</option>
+          <option value="en"{% if version.language == "en" %} selected{% endif %}>English</option>
+        </select>
         {% if details %}{% include "talks/_details.html" %}{% endif %}
       </div>
       <ol class="proof">
