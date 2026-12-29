@@ -1,0 +1,1 @@
+{% load i18n %}<time datetime="{{ when.iso }}">{% if when.uploaded %}{% blocktrans with date=when.text %}hochgeladen am {{ date }}{% endblocktrans %}{% else %}{{ when.text }}{% endif %}</time>

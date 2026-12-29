@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import connection
-from django.db.models import Count
+from django.db.models import Case, CharField, Count, When
+from django.db.models.functions import Cast, Coalesce, TruncDate
 from django.http import FileResponse, HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -10,11 +11,16 @@ from .models import MaterialOffer, Slide, SlidePost, Talk
 
 
 def _published():
+    # Same rule as Talk.when. Compared as text, "2009" comes before "2009-03".
+    uploaded = TruncDate(Coalesce("origin__published_at", "current__published_at"))
     return (
         Talk.objects.filter(withdrawn_at__isnull=True, current__isnull=False)
-        .select_related("current", "owner")
-        .annotate(slide_count=Count("current__slides"))
-        .order_by("-current__published_at")
+        .select_related("current", "owner", "origin")
+        .annotate(
+            slide_count=Count("current__slides"),
+            day=Case(When(date__gt="", then="date"), default=Cast(uploaded, CharField())),
+        )
+        .order_by("-day", "-current__published_at")
     )
 
 

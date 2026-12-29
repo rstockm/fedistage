@@ -1,0 +1,27 @@
+{% load i18n %}
+{% if details.error %}<p class="notice" role="alert" id="date-error">{{ details.error }}</p>{% endif %}
+<fieldset class="dates" aria-describedby="date-hint{% if details.error %} date-error{% endif %}">
+  <legend>{% trans "Wann wurde der Vortrag gehalten? (optional)" %}</legend>
+  <div>
+    <label for="day">{% trans "Tag" %}</label>
+    <input id="day" type="text" inputmode="numeric" name="day" value="{{ details.day }}" maxlength="2">
+  </div>
+  <div>
+    <label for="month">{% trans "Monat" %}</label>
+    <select id="month" name="month">
+      <option value="">–</option>
+      {% for number, name in details.months %}<option value="{{ number }}"{% if number|stringformat:"d" == details.month %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="year">{% trans "Jahr" %}</label>
+    <input id="year" type="text" inputmode="numeric" name="year" value="{{ details.year }}" maxlength="4">
+  </div>
+</fieldset>
+<p class="hint" id="date-hint">{% trans "So genau, wie du es weißt: Das Jahr allein genügt." %}</p>
+<label for="event">{% trans "Veranstaltung (optional)" %}</label>
+<input id="event" type="text" name="event" value="{{ details.event }}" maxlength="200">
+<label for="description">{% trans "Beschreibung (optional)" %}</label>
+<textarea id="description" name="description" rows="5" maxlength="5000">{{ details.description }}</textarea>
+<label for="tags">{% trans "Schlagwörter, mit Komma getrennt (optional)" %}</label>
+<input id="tags" type="text" name="tags" value="{{ details.tags }}" maxlength="500">

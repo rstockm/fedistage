@@ -2,6 +2,9 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
+
+from . import dates
 
 
 class Talk(models.Model):
@@ -10,11 +13,44 @@ class Talk(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     withdrawn_at = models.DateTimeField(null=True, blank=True)
     current = models.ForeignKey("Version", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    # These apply to all versions and can be corrected after publication.
+    date = models.CharField(max_length=10, blank=True)  # 2009, 2009-03 or 2009-03-25, see dates.py
+    event = models.CharField(max_length=200, blank=True)
+    description = models.TextField(max_length=5000, blank=True)
+    tags = models.CharField(max_length=500, blank=True)  # separated by commas
     # Public announcement post of the presenter; empty until announced.
     status_base = models.URLField(blank=True)  # e.g. https://social.example
     status_id = models.CharField(max_length=64, blank=True)
     status_uri = models.URLField(max_length=500, blank=True)
     status_url = models.URLField(max_length=500, blank=True)
+
+    @property
+    def tag_list(self) -> list[str]:
+        return [tag for tag in self.tags.split(", ") if tag]
+
+    @property
+    def when(self) -> dates.Shown | None:
+        """Day of the talk, otherwise of its upload. The order in views_public follows the same rule."""
+        if self.date:
+            return dates.Shown(self.date, dates.label(self.date), uploaded=False)
+        source = getattr(self, "origin", None) or self.current
+        if source is None:
+            return None
+        day = timezone.localdate(source.published_at).isoformat()
+        return dates.Shown(day, dates.label(day), uploaded=True)
+
+
+class Origin(models.Model):
+    """Where an imported talk was published before, with the final numbers from there."""
+
+    talk = models.OneToOneField(Talk, on_delete=models.CASCADE, related_name="origin")
+    service = models.CharField(max_length=50)
+    url = models.URLField(max_length=500, unique=True)
+    published_at = models.DateTimeField()
+    views = models.PositiveIntegerField(default=0)
+    likes = models.PositiveIntegerField(default=0)
+    downloads = models.PositiveIntegerField(default=0)
+    counted_at = models.DateTimeField()
 
 
 class Version(models.Model):

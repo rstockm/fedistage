@@ -21,6 +21,7 @@ The talk brings these free services together. Every community should be able to 
 | Full-text search and permalinks | Every slide has an address with an image card. “licht” also finds “Polarlicht”. Old links keep showing the same slide after a correction. |
 | One conversation per talk | Announce, post a slide as an image, reply from your own app or in the player. Comments show profile pictures, likes and boosts. |
 | Material | Suggest a PeerTube or Pixelfed link; visible only after approval. |
+| Date and details | A talk can carry its date as day, month or only the year, plus event, description and tags. The overview follows this date, so old talks stand in their own time. |
 | Overview | Click a cover for the talk, or the slide pile below it to unroll thumbnails of all slides. |
 | Interface | Dark, for phone and desktop, German and English. Reading without signing in. |
 

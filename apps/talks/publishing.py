@@ -29,6 +29,16 @@ def publish(version: Version) -> Version:
     return version
 
 
+def save_details(talk: Talk, date: str, event: str, description: str, tags: str) -> None:
+    """Store the details of all versions. `date` comes from `dates.parse`."""
+    talk.date = date
+    talk.event = " ".join(event.split())[:200]
+    talk.description = description.replace("\r\n", "\n").strip()[:5000]
+    names = dict.fromkeys(" ".join(tag.split()) for tag in tags[:500].split(","))
+    talk.tags = ", ".join(name for name in names if name)[:500]
+    talk.save(update_fields=["date", "event", "description", "tags"])
+
+
 @transaction.atomic
 def withdraw(talk: Talk) -> None:
     Talk.objects.filter(pk=talk.pk, withdrawn_at__isnull=True).update(withdrawn_at=timezone.now())

@@ -42,9 +42,10 @@ class Run:
         page.set_viewport_size(DESKTOP)
 
     def narrow_ok(self, page, where: str):
-        page.set_viewport_size({"width": 320, "height": 700})
-        width = page.evaluate("document.documentElement.scrollWidth")
-        assert width <= 320, f"{where}: {width}px wide at 320px"
+        for size in (320, 768):
+            page.set_viewport_size({"width": size, "height": 1024})
+            width = page.evaluate("document.documentElement.scrollWidth")
+            assert width <= size, f"{where}: {width}px wide at {size}px"
         page.set_viewport_size(DESKTOP)
 
     def new_page(self, browser):
@@ -89,6 +90,12 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict):
     page.wait_for_url("**/entwurf/**")
     expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
     page.locator("#alt-17").fill("Ein grüner Polarlichtbogen über den Dächern")
+    page.get_by_label("Monat").select_option(label="Dezember")
+    page.get_by_label("Jahr").fill("2025")
+    page.get_by_label("Veranstaltung").fill(
+        "Kolloquium der Bibliotheks-, Buch- und Mediengeschichte in Wolfenbüttel"
+    )
+    page.get_by_label("Schlagwörter").fill(", ".join(f"Schlagwort {n}" for n in range(1, 17)))
     run.shot(page, "vorschau")
     run.narrow_ok(page, "draft")
     draft_url = page.url
@@ -168,6 +175,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict):
     # A correction: the search moves to slide 18, the old quote stays.
     page.goto(f"{talk_url}verwalten/")
     run.shot(page, "verwalten", full=True)
+    run.narrow_ok(page, "manage")
     page.get_by_text("Neue Fassung hochladen").click()
     page.locator("#file").set_input_files(DECK_V2)
     page.get_by_role("button", name="Private Vorschau erstellen").click()
@@ -180,6 +188,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict):
     assert page.locator("a[href*='/v/1/']").count() == 0
     run.shot(page, "suche")
     page.goto(ORIGIN)
+    expect(page.locator(".talk time")).to_have_text("Dezember 2025")
+    run.narrow_ok(page, "overview")
     run.shot(page, "start")
     page.goto(f"{ORIGIN}/u/{lea.handle('lea')}/")
     run.shot(page, "profil")

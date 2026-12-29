@@ -8,9 +8,10 @@ from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.dates import MONTHS
 from django.utils.translation import gettext as _
 
-from . import publishing, storage
+from . import dates, publishing, storage
 from .models import MaterialOffer, Talk, Version
 
 SUFFIXES = (".pdf", ".pptx", ".odp")
@@ -47,6 +48,26 @@ def _accept_upload(request, talk=None) -> Version | None:
     return version
 
 
+def _details(request, talk) -> dict:
+    """Values for the details form: what is stored, or what was just entered."""
+    form = {"months": MONTHS.items(), "error": ""}
+    if request.method == "POST":
+        names = ("day", "month", "year", "event", "description", "tags")
+        return form | {name: request.POST.get(name, "") for name in names}
+    stored = {"event": talk.event, "description": talk.description, "tags": talk.tags}
+    return form | dates.fields(talk.date) | stored
+
+
+def _save_details(form: dict, talk) -> bool:
+    try:
+        date = dates.parse(form["year"], form["month"], form["day"])
+    except dates.InvalidDate as error:
+        form["error"] = str(error)
+        return False
+    publishing.save_details(talk, date, form["event"], form["description"], form["tags"])
+    return True
+
+
 def _is_script(request) -> bool:
     return request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
@@ -76,6 +97,8 @@ def draft(request, version_id):
     version = _own_version(request, version_id)
     if version.state == Version.State.PUBLISHED:
         return redirect("manage", version.talk_id)
+    # Details apply to all versions: once the talk is public, they are only edited there.
+    details = None if version.talk.current_id else _details(request, version.talk)
     if request.method == "POST" and version.state == Version.State.READY:
         version.title = request.POST.get("title", "").strip()[:200] or version.title
         version.save(update_fields=["title"])
@@ -84,6 +107,8 @@ def draft(request, version_id):
             if alt != slide.alt_text:
                 slide.alt_text = alt
                 slide.save(update_fields=["alt_text"])
+        if details and not _save_details(details, version.talk):
+            return render(request, "talks/draft.html", _draft_context(version, details), status=400)
         if "publish" in request.POST:
             if not request.POST.get("rights"):
                 messages.error(request, _("Bitte bestätige, dass du die Inhalte veröffentlichen darfst."))
@@ -94,7 +119,11 @@ def draft(request, version_id):
         else:
             messages.success(request, _("Entwurf gespeichert."))
         return redirect("draft", version.pk)
-    return render(request, "talks/draft.html", {"version": version, "slides": version.slides.all()})
+    return render(request, "talks/draft.html", _draft_context(version, details))
+
+
+def _draft_context(version, details) -> dict:
+    return {"version": version, "slides": version.slides.all(), "details": details}
 
 
 @login_required
@@ -145,7 +174,12 @@ def manage(request, talk_id):
     talk = get_object_or_404(Talk.objects.select_related("current"), pk=talk_id, owner=request.user)
     if talk.withdrawn_at:
         return render(request, "talks/gone.html", status=410)
-    if request.method == "POST":
+    details = _details(request, talk) if talk.current else None
+    if request.method == "POST" and "details" in request.POST and details:
+        if _save_details(details, talk):
+            messages.success(request, _("Angaben gespeichert."))
+            return redirect("manage", talk.pk)
+    elif request.method == "POST":
         if "withdraw" in request.POST:
             if not request.POST.get("confirm"):
                 messages.error(request, _("Bitte bestätige den Rückzug."))
@@ -159,9 +193,11 @@ def manage(request, talk_id):
         return redirect("draft", version.pk) if version else redirect("manage", talk.pk)
     context = {
         "talk": talk,
+        "details": details,
         "versions": talk.versions.order_by("-number", "-created_at"),
         "offers": talk.offers.select_related("slide__version").order_by("state", "-created_at"),
         "announcement": request.session.get("drafts", {}).get(f"announce:{talk.pk}")
         or (f"{talk.current.title}\n{settings.PUBLIC_ORIGIN}/p/{talk.pk}/" if talk.current else ""),
     }
-    return render(request, "talks/manage.html", context)
+    status = 400 if details and details["error"] else 200
+    return render(request, "talks/manage.html", context, status=status)
