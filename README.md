@@ -28,7 +28,7 @@ The talk brings these free services together. Every community should be able to 
 | Date and details | A talk can carry its date as day, month or only the year, plus event, description and tags. The overview follows this date, so old talks stand in their own time. |
 | Delete and administer | Speakers delete their talks for good, including withdrawn ones. Operators grant an administrator role by command; administrators see all talks and can delete them. Posts in the Fediverse stay. |
 | Earlier talks | An operator command imports a prepared archive, for example from Slideshare, with dates, texts and the numbers from there. |
-| Grouping | The overview is grouped by year; a switch beside the heading groups by person, event or tag instead. The address keeps the choice. |
+| Grouping | The overview is grouped by year; a switch beside the heading groups by person, event or tag instead. The address keeps the choice. A tab below the chosen grouping (or a second click on it) unrolls a selection window with one capsule per shown group: name, interactions, number of talks and the first slide of the latest talk; people with their picture. A capsule jumps to its group. |
 | Upload | Once signed in, “My talks” has a “+” that leads straight to the upload. Drop or choose the file; nothing else is asked first. While it is processed, the newest slide appears beside the progress; “Cancel” stops the import and deletes the file. |
 | Easy details | A date picker that accepts a year, a month or a day; events and tags already in use can be searched and picked. |
 | Details from the file | Title, language, date, known event, description and keywords are filled into the private preview as far as the file says them. You check them there. |

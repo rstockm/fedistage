@@ -1570,6 +1570,17 @@ msgstr "Event saved."
 msgid "Angaben aus Wikidata eingesetzt. Bitte prüfen und speichern."
 msgstr "Details filled in from Wikidata. Please check and save."
 
+#: templates/talks/_results.html
+msgid "Auswahlfenster zum Springen"
+msgstr "Selection window for jumping"
+
+#: templates/talks/_facets.html
+#, python-format
+msgid "%(n)s Interaktion"
+msgid_plural "%(n)s Interaktionen"
+msgstr[0] "%(n)s interaction"
+msgstr[1] "%(n)s interactions"
+
 #, python-format
 msgid "Ausgeblendet (%(number)s)"
 msgstr "Hidden (%(number)s)"

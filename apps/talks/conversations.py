@@ -55,7 +55,7 @@ def _fetch_stats(talk) -> dict:
         thread = conversation.load(talk.status_base, talk.status_id, brief=True)
     except FediError:
         return {}  # remembered too, so that an unreachable server is not asked for every visitor
-    pictures = _pictures(talk)
+    pictures = slide_pictures(talk)
     return {
         "likes": thread.root.favourites,
         "boosts": thread.root.boosts,
@@ -63,7 +63,7 @@ def _fetch_stats(talk) -> dict:
     }
 
 
-def _pictures(talk) -> dict:
+def slide_pictures(talk) -> dict:
     """The speaker's slide pictures: post address to slide."""
     posts = SlidePost.objects.filter(slide__version__talk=talk, kind=SlidePost.Kind.IMAGE)
     return {post.uri: post.slide for post in posts.select_related("slide__version")}
@@ -71,7 +71,7 @@ def _pictures(talk) -> dict:
 
 def annotate(talk, thread) -> list[dict]:
     """Each reply; the speaker's slide pictures carry their slide."""
-    pictures = _pictures(talk)
+    pictures = slide_pictures(talk)
     return [
         {
             "post": reply,
@@ -121,7 +121,7 @@ def collected(talk, thread) -> dict | None:
         cache.set(key, posts, settings.HASHTAG_CACHE_SECONDS)
     if posts is False:
         return {"items": [], "failed": True}
-    shown = {talk.status_uri, *_pictures(talk)}
+    shown = {talk.status_uri, *slide_pictures(talk)}
     if thread:
         shown.update(reply.uri for reply in thread.replies)
     hidden = set(talk.hidden.values_list("kind", "value"))

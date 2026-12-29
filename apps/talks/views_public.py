@@ -9,7 +9,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.translation import gettext
 
-from . import access, conversations, events, grouping, hashtags, search, storage
+from . import access, conversations, events, facets, grouping, hashtags, search, storage
 from .filters import Filters
 from .models import MaterialOffer, Slide, SlidePost, Talk
 
@@ -87,6 +87,9 @@ def home(request):
     fragment = request.headers.get("X-Fragment")
     kept = filters.values | ({"filter": "1"} if filters.open else {}) | ({"q": query} if query else {})
     rest = {k: v for k, v in kept.items() if k != "q"} | ({"gruppe": by} if by != grouping.DEFAULT else {})
+    talk_of = (lambda hit: hit.talk) if slides else (lambda talk: talk)
+    server = (request.session.get("identity") or {}).get("base", "")
+    groups = grouping.group(found, by, talk_of, server=server)
     context = {
         "query": query,
         "clear_url": reverse("home") + (f"?{urlencode(rest)}" if rest else ""),
@@ -99,12 +102,8 @@ def home(request):
         "view": view,
         "group_by": by,
         "switches": grouping.switches(by, view if query else grouping.DEFAULT_VIEW, kept),
-        "groups": grouping.group(
-            found,
-            by,
-            (lambda hit: hit.talk) if slides else (lambda talk: talk),
-            server=(request.session.get("identity") or {}).get("base", ""),
-        ),
+        "groups": groups,
+        "facets": facets.build(groups, by, talk_of),
     }
     response = render(request, "talks/_results.html" if fragment else "talks/home.html", context)
     # Both answers share one address; the back button must not show the bare fragment.

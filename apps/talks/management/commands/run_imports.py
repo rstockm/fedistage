@@ -7,7 +7,7 @@ import time
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
-from apps.talks import importer, vectors
+from apps.talks import importer, interactions, vectors
 from apps.talks.models import Version
 
 IDLE_SECONDS = 1
@@ -31,7 +31,7 @@ class Command(BaseCommand):
         try:
             while True:
                 close_old_connections()
-                if not (importer.run_pending() or vectors.run_pending()):
+                if not (importer.run_pending() or vectors.run_pending() or interactions.refresh_one()):
                     time.sleep(IDLE_SECONDS)
         except KeyboardInterrupt:
             pass

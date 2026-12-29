@@ -266,6 +266,11 @@ class FakeServer:
         if path == "/api/v1/accounts/verify_credentials":
             name = self.user(headers, "profile", "read:accounts")
             return self.account_json(self, name, self)
+        if (method, path) == ("GET", "/api/v1/accounts/lookup"):
+            name = query.get("acct")
+            if name not in self.accounts:
+                raise Reply(404, {"error": "Record not found"})
+            return self.account_json(self, name, self)
         if (method, path) == ("GET", "/api/v2/search"):
             self.user(headers, "read:search")
             posts = [p for p in self.fediverse.posts.values() if query.get("q") in (p.uri, p.url)]
