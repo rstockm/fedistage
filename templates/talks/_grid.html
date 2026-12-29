@@ -6,6 +6,7 @@
         <img src="{% url 'slide-card' talk.pk talk.current.number 1 %}" alt="" width="1200" height="630" loading="lazy">
         <strong>{{ talk.current.title }}</strong>
       </a>
+      <small>{% include "talks/_date.html" with when=talk.when %}</small>
       <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
       <a class="pile" href="{% url 'slides' talk.pk talk.current.number %}" data-pile>
         <span>{% blocktrans count n=talk.slide_count %}{{ n }} Folie{% plural %}{{ n }} Folien{% endblocktrans %}</span>

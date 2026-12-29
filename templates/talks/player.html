@@ -18,6 +18,7 @@
     <div>
       <h1 lang="{{ version.language }}">{{ version.title }}</h1>
       <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
+      <p class="hint">{% include "talks/_date.html" with when=talk.when %}{% if talk.event %} · {{ talk.event }}{% endif %}</p>
     </div>
     {% if owner %}<a class="btn light" href="{% url 'manage' talk.pk %}">{% trans "Verwalten" %}</a>{% endif %}
   </div>
@@ -62,6 +63,14 @@
         {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|linebreaks }}</div>
         {% else %}<p>{% trans "Diese Folie enthält keinen Lesetext." %}</p>{% endif %}
       </section>
+
+      {% if talk.description or talk.tags %}
+        <section class="card">
+          <h2>{% trans "Über den Vortrag" %}</h2>
+          {% if talk.description %}<div class="reading">{{ talk.description|linebreaks }}</div>{% endif %}
+          {% if talk.tags %}<p class="hint">{% trans "Schlagwörter:" %} {{ talk.tag_list|join:" · " }}</p>{% endif %}
+        </section>
+      {% endif %}
 
       <section class="card">
         <h2>{% trans "Diese Folie teilen" %}</h2>

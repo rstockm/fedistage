@@ -10,6 +10,12 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `storage.import_progress(version) -> (done, total) | None`: progress from the file `total` and the link cards written so far; `None` while the number of slides is unknown (queue, office conversion). `draft-status` returns it as `done` and `total` during `processing`.
 - Commands: `run_imports [--once]`, `demo`.
 
+## Date and details of a talk
+
+- `dates.parse(year, month, day) -> str`: check the form fields, return `2009`, `2009-03`, `2009-03-25` or empty; `InvalidDate` with a German message. `dates.label(value)` writes it out in the page language.
+- `publishing.save_details(talk, date, event, description, tags)`: the only place that changes them; valid for all versions.
+- `Talk.when`: shown date; `uploaded` is true if only the upload is known (`Origin.published_at`, otherwise publication).
+
 ## Fediverse (`apps/fedi/`)
 
 `api.py`, `oauth.py`, `tokens.py`, `conversation.py`, `http.py`. All network errors as `apps.fedi.errors.FediError(message)`.

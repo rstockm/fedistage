@@ -151,6 +151,10 @@ input[type="file"] { padding: 6px }
 input::file-selector-button { min-height: 32px; margin-right: 10px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--control); color: var(--ink); font: inherit; cursor: pointer }
 label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; color: var(--ink) }
 label.check input { flex: none; width: 22px; min-height: 22px; height: 22px; margin: 0; accent-color: var(--accent); box-shadow: none }
+/* Day, month and year side by side; each may stay empty. */
+.dates { display: grid; grid-template-columns: 1fr 2fr 1.4fr; gap: 0 12px; margin: 14px 0 0; padding: 0; border: 0 }
+.dates select { min-height: calc(1.6em + 22px) } /* as tall as the fields beside it */
+.dates legend { padding: 0; font-size: .84rem; font-weight: 600; color: var(--muted) }
 progress { width: 100%; accent-color: var(--accent) }
 
 /* Cards and notices */
@@ -236,6 +240,7 @@ body:has(.grid) { --width: var(--width-gallery) }
 .grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--raised); box-shadow: var(--lift) }
 .grid .owner-link { align-self: flex-start }
 .grid .owner-link { padding-inline: 8px; font-size: .84rem }
+.grid small { margin: 4px 8px 0 }
 .deck { display: block; color: var(--ink) }
 .deck:hover { text-decoration: none }
 /* 16:9 crops the dark edges of the link card (1200 × 630). */

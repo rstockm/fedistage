@@ -1027,3 +1027,58 @@ msgstr "– preview of “%(title)s”"
 #, python-format
 msgid "Alle Folien von „%(title)s“"
 msgstr "All slides of “%(title)s”"
+
+#, python-format
+msgid "hochgeladen am %(date)s"
+msgstr "uploaded %(date)s"
+
+msgid "Wann wurde der Vortrag gehalten? (optional)"
+msgstr "When was the talk given? (optional)"
+
+msgid "Tag"
+msgstr "Day"
+
+msgid "Monat"
+msgstr "Month"
+
+msgid "Jahr"
+msgstr "Year"
+
+msgid "So genau, wie du es weißt: Das Jahr allein genügt."
+msgstr "As precise as you know it: the year alone is enough."
+
+msgid "Veranstaltung (optional)"
+msgstr "Event (optional)"
+
+msgid "Beschreibung (optional)"
+msgstr "Description (optional)"
+
+msgid "Schlagwörter, mit Komma getrennt (optional)"
+msgstr "Tags, separated by commas (optional)"
+
+msgid "Angaben zum Vortrag"
+msgstr "Details of the talk"
+
+msgid "Über den Vortrag"
+msgstr "About the talk"
+
+msgid "Schlagwörter:"
+msgstr "Tags:"
+
+msgid "Angaben gespeichert."
+msgstr "Details saved."
+
+msgid "Bitte Tag, Monat und Jahr als Zahlen angeben."
+msgstr "Please enter day, month and year as numbers."
+
+msgid "Zum Tag fehlt der Monat."
+msgstr "The day needs a month."
+
+msgid "Zum Monat fehlt das Jahr."
+msgstr "The month needs a year."
+
+msgid "Dieses Datum gibt es nicht."
+msgstr "This date does not exist."
+
+msgid "Das Datum muss zwischen 1900 und höchstens einem Jahr in der Zukunft liegen."
+msgstr "The date must be between 1900 and at most one year ahead."

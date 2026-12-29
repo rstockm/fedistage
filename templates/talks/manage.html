@@ -29,6 +29,17 @@
     </section>
   {% endif %}
 
+  {% if details %}
+    <section class="card">
+      <h2>{% trans "Angaben zum Vortrag" %}</h2>
+      <form method="post" action="{% url 'manage' talk.pk %}">
+        {% csrf_token %}
+        {% include "talks/_details.html" %}
+        <button class="btn light" type="submit" name="details" value="1">{% trans "Speichern" %}</button>
+      </form>
+    </section>
+  {% endif %}
+
   <section class="card">
     <h2>{% trans "Fassungen" %}</h2>
     <ul class="links">

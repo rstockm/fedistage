@@ -1,0 +1,35 @@
+# Tasks
+
+Three pull requests, each usable on its own: groups 1–2, group 3, group 4. Group 1 needs the `migration` label.
+
+## 1. Data and dates
+
+- [x] 1.1 Add `date`, `event`, `description`, `tags` to `Talk`, add `Origin`, create migration 0003. Evidence: migration runs forwards and backwards on a copy of the demo database.
+- [x] 1.2 Add `apps/talks/dates.py`: parse, validate and format all three precisions in German and English. Evidence: unit tests including 29 February, missing month, year 1899 and more than one year ahead.
+- [x] 1.3 Order overview and profile by the displayed date. Evidence: test with mixed precision, origin only, and no date.
+
+## 2. Enter and show
+
+- [x] 2.1 Partial form for details on the manage page and the first draft. Evidence: tests for saving, errors with kept input, foreign account (404), and no fields in the draft of a later version.
+- [x] 2.2 Show date or labelled upload date on gallery card and talk page, plus event, description and tags on the talk page. Evidence: tests for all display cases and escaped HTML.
+- [x] 2.3 Add English texts for the new lines only in `django.po`; update README. Evidence: `make check`.
+- [x] 2.4 Check layout at desktop, tablet and phone width with long event names and 16 tags. Evidence: `make smoke` and a screenshot in the pull request.
+
+## 3. Search
+
+- [ ] 3.1 Index event, description and tags with the first slide, renew the index when details change, and turn the tags on the talk page into search links. Evidence: tests for a hit, a removed tag, a draft and a withdrawn talk.
+
+## 4. Import
+
+- [ ] 4.1 Cover the interplay with `run_imports`, which requeues versions in `processing` when it starts. Evidence: test that a version finished by the worker is found by the next run and not created twice.
+- [ ] 4.2 Write `import_archive` with `--owner`, `--only`, `--publish` and `--dry-run`. Evidence: tests with a small invented archive for each scenario in the spec, including repetition, damage and withdrawal.
+- [ ] 4.3 Show the origin with its numbers on the talk page. Evidence: tests for zero values and separation from Fediverse numbers.
+- [ ] 4.4 Describe the archive format and the command in `docs/betrieb.md`. Evidence: the described calls work as written.
+- [ ] 4.5 Import all 37 talks locally; record disk space, duration and failures. Evidence: numbers in the pull request, second run creates nothing.
+- [ ] 4.6 The owner checks the four likely dates and the four talks with upload date only. Evidence: confirmation or corrected values.
+
+## 5. Operation (only after explicit approval)
+
+- [ ] 5.1 Compare the measured need with free space on the server, make a backup, transfer the archive.
+- [ ] 5.2 Import as private drafts, check samples, then publish with the owner's consent. Evidence: number and order of the talks in the profile.
+- [ ] 5.3 Delete the transferred archive from the server.
