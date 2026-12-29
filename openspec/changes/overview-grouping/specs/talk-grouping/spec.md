@@ -31,3 +31,7 @@ The overview SHALL offer all groupings in the same switch beside the heading. Th
 #### Scenario: Unknown value
 - **WHEN** the address holds an unknown grouping
 - **THEN** the overview groups by year
+
+#### Scenario: Switching
+- **WHEN** a visitor chooses another grouping with script and motion allowed
+- **THEN** the mark of the selection slides to the new choice, and a click leaves no focus ring

@@ -324,7 +324,8 @@ if (filters) {
     document.querySelector(".language [name=next]").value = window.location.pathname + window.location.search;
   };
 
-  const update = async () => {
+  // `ready` holds the new results back until a running animation has ended.
+  const update = async (ready) => {
     window.clearTimeout(timer);
     request.abort(); // only the last change counts
     request = new AbortController();
@@ -338,6 +339,7 @@ if (filters) {
       if (!response.ok) throw new Error(response.status);
       const next = document.createElement("template");
       next.innerHTML = await response.text(); // our own, server-escaped fragment
+      await ready;
       if (signal.aborted) return;
       // Pictures that stay are moved over, so they do not flicker.
       const known = new Map([...results.querySelectorAll("img")].map((img) => [img.getAttribute("src"), img]));
@@ -364,7 +366,23 @@ if (filters) {
     opened.disabled = !open;
     remember();
   });
-  for (const field of fields) field.addEventListener("change", update);
+  for (const field of fields) field.addEventListener("change", () => update());
+
+  // Move the mark from the old grouping to the chosen one.
+  const slide = (choice) => {
+    const current = choice.parentElement.querySelector("[aria-current]");
+    if (current === choice) return null;
+    const from = current.getBoundingClientRect();
+    const to = choice.getBoundingClientRect();
+    current.removeAttribute("aria-current");
+    choice.setAttribute("aria-current", "true");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+    const box = (left, top, width) => ({ left: `${left - 1}px`, top: `${top - 1}px`, width: `${width + 2}px`, right: "auto" });
+    return choice.animate(
+      [box(from.left - to.left, from.top - to.top, from.width), box(0, 0, to.width)],
+      { duration: 280, easing: "cubic-bezier(.22, .8, .24, 1)", pseudoElement: "::before" },
+    ).finished.catch(() => {}); // cancelled when another change replaces the switch
+  };
   results.addEventListener("click", async (event) => {
     const choice = event.target.closest("[data-group]");
     if (!choice || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -373,8 +391,9 @@ if (filters) {
     const field = results.querySelector("[data-group-field]");
     field.value = group;
     field.disabled = group === "jahr"; // the default stays out of the address
-    await update();
-    results.querySelector(`[data-group="${group}"]`)?.focus({ preventScroll: true });
+    await update(slide(choice));
+    // Only after the keyboard: Safari would draw a focus ring around a clicked link.
+    if (!event.detail) results.querySelector(`[data-group="${group}"]`)?.focus({ preventScroll: true });
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
