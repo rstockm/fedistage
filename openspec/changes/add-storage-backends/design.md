@@ -49,7 +49,14 @@ With `s3`, a missing or unknown value stops the start. The app does not fall bac
 
 **`copy_files --from local --to s3`** (and back). It takes the names from the database, skips files that exist with the same size, reads back each copy and compares SHA-256. It deletes nothing at the source and ends with an error status if a file is missing. Procedure: stop web and import, back up, copy, change the setting, `check_storage`, start. Way back: the same in reverse.
 
-**Permissions at the store.** Read, write and delete objects below the prefix, plus listing the bucket. Without listing, services following AWS answer `403` instead of `404` for missing files, which would look like an outage.
+**Garage as the first service.** According to its [compatibility list](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/), Garage offers path-style addresses, signature version 4, multipart uploads and `ListObjectsV2`. It has no ACLs, no bucket policies and no object versions. Consequences:
+
+- The app sends no ACL. Region is the value configured on the server, usually `garage`.
+- Keys get read and write per bucket; the documentation names no limit to a prefix. So each instance gets its own bucket and its own key, without the `owner` right.
+- Garage publishes a bucket as a website through a separate address. `check_storage` cannot see that, so the operator confirms that website access is off.
+- The documentation does not mention the checksums that `boto3` adds by default. `when_required` avoids the question; the trial confirms it.
+
+**Permissions at the store.** Read, write and delete objects, limited to the prefix where the service allows it, plus listing the bucket. Without listing, services following AWS answer `403` instead of `404` for missing files, which would look like an outage.
 
 ## Risks / Trade-offs
 
@@ -57,7 +64,7 @@ With `s3`, a missing or unknown value stops the start. The app does not fall bac
 - Memory: a slide image may have up to 30 MB, read completely → at most eight at once, within the 2 GiB budget; measure.
 - `django-storages` does not yet name our Django and Python versions → covered by tests; `uv.lock` pins the version.
 - S3-compatible services differ → name only services that were actually tried as supported.
-- Credentials lie on the app server → own key per instance, limited to bucket and prefix.
+- Credentials lie on the app server → own key per instance, limited to the own bucket.
 - Database and bucket can drift apart on restore → back up the database first, then the bucket.
 
 ## Verification

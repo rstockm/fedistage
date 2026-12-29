@@ -46,6 +46,7 @@ Proposed: the operator chooses **one** store for the presentation files of an in
 - Image traffic keeps passing through the web workers, with S3 also from store to app. Browsers that already have an image get `304` without access to the store.
 - The bucket is not part of a platform backup. Operators back up the database first and the bucket afterwards. Published files are not changed, so the bucket then contains at least what the database needs.
 - With S3 the import worker needs network access to the endpoint. This limits the idea of an import container without network in [#11](https://github.com/rstockm/fedistage/issues/11). It remains possible with `local`.
+- Garage keeps no old object versions. A deleted or overwritten file can only come from the backup.
 - The store operator can read all files, including drafts and originals. This belongs in the privacy notice of the instance.
 
 ## Verification
@@ -55,13 +56,12 @@ Tried on 29 December 2026 outside the app, with Django 5.2.20, Python 3.13.1, `d
 Before acceptance:
 
 - The same tests pass against both stores.
-- With a real S3-compatible service: import PDF, PPTX and ODP, publish, withdraw, interrupt the connection, restore database and bucket together.
+- With a bucket on [Garage](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/), the first service we test: import PDF, PPTX and ODP, publish, withdraw, interrupt the connection, restore database and bucket together.
 - Measure response times of images with two web workers during an import.
 
-Questions for the review:
+Question for the review:
 
 - Are `django-storages` and `boto3` acceptable as dependencies?
-- Which service do we use for the acceptance test?
 
 The OpenSpec change [`add-storage-backends`](../../openspec/changes/add-storage-backends/proposal.md) describes the behaviour.
 

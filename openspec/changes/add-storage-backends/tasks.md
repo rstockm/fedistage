@@ -5,7 +5,8 @@ Groups 2 to 4 are one pull request each and usable on their own. No group needs 
 ## 1. Agreement
 
 - [ ] 1.1 Agree on ADR-0014 and the dependencies in #10. Evidence: decision in the issue, status of the ADR updated, note in ADR-0009.
-- [ ] 1.2 Name the S3-compatible service for the acceptance test. Evidence: name in the issue, without credentials.
+- [x] 1.2 Name the S3-compatible service for the acceptance test: Garage.
+- [ ] 1.3 Try `django-storages` with the planned connection settings against the Garage bucket, outside the app and with synthetic files, after approval. Evidence: result and Garage version in ADR-0014, without credentials; test files deleted.
 
 ## 2. Storage interface, local only
 
@@ -28,6 +29,6 @@ Groups 2 to 4 are one pull request each and usable on their own. No group needs 
 
 ## 5. Acceptance (only after explicit approval)
 
-- [ ] 5.1 With synthetic data and a real service: import PDF, PPTX and ODP, publish, post an image to a test account, withdraw, interrupt the connection. Evidence: log without credentials in the pull request.
+- [ ] 5.1 With synthetic data and the Garage bucket: import PDF, PPTX and ODP, publish, post an image to a test account, withdraw, interrupt the connection. Evidence: log without credentials in the pull request.
 - [ ] 5.2 Measure response times and memory with two web workers during an import. Evidence: numbers for `local` and `s3`.
 - [ ] 5.3 Restore database and bucket together in isolation. Evidence: duration, known slide and search hit checked.
