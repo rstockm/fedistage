@@ -377,6 +377,17 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
     assert page.url != keynote_draft
 
+    # Deletion: the withdrawn talk is still in "Meine Vorträge" and goes for good.
+    page.goto(f"{ORIGIN}/meine/")
+    page.locator(".hit", has_text="Zurückgezogen").get_by_role("link", name="Löschen …").click()
+    run.shot(page, "loeschen")
+    run.narrow_ok(page, "delete")
+    page.get_by_label("Ja, diesen Vortrag endgültig löschen.").check()
+    page.get_by_role("button", name="Endgültig löschen").click()
+    page.wait_for_url("**/meine/")
+    expect(page.get_by_text("Zurückgezogen", exact=True)).to_have_count(0)
+    assert sam_page.request.get(talk_url).status == 404
+
     # Without JavaScript: an ordinary file field and a button.
     context = browser.new_context(java_script_enabled=False, locale="de-DE")
     context.add_cookies(page.context.cookies())

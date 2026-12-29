@@ -56,6 +56,7 @@
             <div class="menu">
               <strong>{{ identity.name }}</strong>
               <span class="acct">@{{ identity.acct }}</span>
+              {% if user.is_staff %}<a class="btn light" href="{% url 'administration' %}">{% trans "Verwaltung" %}</a>{% endif %}
               <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
                 <button class="btn light" type="submit">{% trans "Trennen" %}</button>

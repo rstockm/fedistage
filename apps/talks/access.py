@@ -54,6 +54,10 @@ def is_owner(request, talk) -> bool:
     return request.user.is_authenticated and talk.owner_id == request.user.pk
 
 
+def may_delete(request, talk) -> bool:
+    return is_owner(request, talk) or (request.user.is_authenticated and request.user.is_staff)
+
+
 def action_token(request, need: str) -> str | None:
     """Return a live token that covers the need and belongs to the current identity."""
     identity = request.session.get("identity")

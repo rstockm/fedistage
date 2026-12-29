@@ -16,7 +16,7 @@ from django.db import transaction
 from django.utils.dateparse import parse_datetime
 
 from apps.talks import dates, importer, publishing, storage
-from apps.talks.models import Origin, Talk, Version
+from apps.talks.models import DeletedOrigin, Origin, Talk, Version
 
 SERVICES = {"slideshare-archive/1": "Slideshare"}
 
@@ -92,6 +92,8 @@ class Command(BaseCommand):
             if talk.current_id:
                 return "exists"
             version = talk.versions.earliest("created_at")
+        elif DeletedOrigin.objects.filter(url=values["origin"]["url"]).exists():
+            return "deleted"
         if dry_run:
             return "draft" if origin else "new"
         if not origin:

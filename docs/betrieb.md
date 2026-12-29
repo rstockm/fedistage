@@ -2,7 +2,7 @@
 
 **For the later public pilot.** This guide for experienced server admins describes the target state. The MVP app runs locally ([development](entwicklung.md)), there is no released release yet.
 
-> **Not yet present in the MVP:** `check_import`, `cleanup`, `set_moderator`, `TRUSTED_PROXIES`, `SITE_NAME`, `DEFAULT_LANGUAGE`, contact, privacy and rules pages, moderation, `deploy/`, Cloudron build files, CI. The app clears expired tokens itself on the next save. These points must be resolved before public operation. For the [MVP demonstration](projektplan.md), local start and approved test peers are enough.
+> **Not yet present in the MVP:** `check_import`, `cleanup`, `TRUSTED_PROXIES`, `SITE_NAME`, `DEFAULT_LANGUAGE`, contact, privacy and rules pages, moderation, `deploy/`, Cloudron build files, CI. The app clears expired tokens itself on the next save. These points must be resolved before public operation. For the [MVP demonstration](projektplan.md), local start and approved test peers are enough.
 
 The source state is the same for all operators. This document describes what any environment must provide. The first two guides show the mapping to [Linux with systemd and nginx](linux.md) and [Cloudron with CLI](cloudron.md). Anyone using a different process manager can take over the same commands, settings and test cases.
 
@@ -72,12 +72,16 @@ Commands use Python and Gunicorn from the built virtual environment in the relea
 | Web | `gunicorn config.wsgi:application --workers 2 --bind HOST:PORT` | Reachable only behind one's own proxy; the operator sets the bind address. |
 | Import | `python manage.py run_imports` | One serial process, global lock. Start budget per isolated parser group: 1 GiB RAM and 180 seconds. Mark interrupted imports and restart deliberately. |
 | Cleanup | `python manage.py cleanup` | Hourly, exclusive, except during the backup window; clean up expired procedures and temporary data. |
-| Roles | `python manage.py set_moderator ACCOUNT_ID` | Explicit logged operating job, only for strongly confirmed local accounts. |
+| Roles | `python manage.py set_admin name@domain` (`--remove` to revoke) | Administrators see all talks under `/verwaltung/` and can delete them ([ADR 0015](adr/0015-administration-and-deletion.md)). The account has to have signed in once. Grant sparingly. |
 | Check | `GET /health/` | `200` after a successful start with a readable migrated database and accessible file directory, otherwise `503`; without sensitive details or network calls. Monitor import and space separately. |
 
 All long-running processes run unprivileged. `SIGTERM` stops accepting new work and leaves a job that is clearly resumable or failed. Logs on stdout/stderr contain time, correlation ID, status, duration and relevant quantities. Keep file contents, suggestions, search texts, sessions, tokens, codes, signatures and OAuth parameters out, also out of proxy logs. Report errors in jobs, locks, backups and process restarts visibly.
 
 Enforce HTTPS at the upstream proxy, control host and forwarded headers, no direct public connection to the app port. Secure cookies and HSTS. Initial values: at most 105 MiB request size for a 100 MiB file and form part, 300 visible slides. The app checks the limits as well. Measure storage for originals, derivatives, working copies and backups before release.
+
+### Deleting talks
+
+Authors and administrators delete talks permanently in the app. Backups made earlier and caches elsewhere may still hold copies until they expire. After a restore, delete such talks again.
 
 ### Import an archive of earlier talks
 
@@ -90,7 +94,7 @@ python manage.py import_archive ARCHIVE --owner name@domain --publish   # publis
 ```
 
 - `--publish` replaces the owner's confirmation of rights. Use it only with their explicit consent.
-- `--only ID …` limits the run. Running the command again is safe: finished talks are skipped, changes by the owner stay, failed ones are tried again.
+- `--only ID …` limits the run. Running the command again is safe: finished talks are skipped, deleted ones stay deleted, changes by the owner stay, failed ones are tried again.
 - With the consent of the owner, `manage.py vector_slides --owner name@domain` requests vector graphics for published talks from before 0.2.30. The import worker makes them.
 - Do not run it twice at the same time, and do not restart `run_imports` meanwhile. Check the free space first: every slide is stored as image, vector graphic and link card.
 

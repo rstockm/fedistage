@@ -16,6 +16,11 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `publishing.save_details(talk, date, event, description, tags)`: the only place that changes them; valid for all versions.
 - `Talk.when`: shown date; `uploaded` is true if only the upload is known (`Origin.published_at`, otherwise publication).
 
+## Deletion and administration
+
+- `publishing.delete_talk` is the only way to delete a talk: search rows, database rows, files and vector requests. It keeps the address of an imported talk in `DeletedOrigin`.
+- `/p/<uuid>/loeschen/`: author or `is_staff`. `/verwaltung/`: `is_staff` only, 404 for others. The role is set by `manage.py set_admin` ([ADR 0015](adr/0015-administration-and-deletion.md)).
+
 ## Overview, search and filters
 
 - `GET /`: `q`, `von`, `bis`, `person`, `veranstaltung`, `schlagwort`, `sprache`, `gespraech=1`, `material=1`; `filter=1` opens the area. All apply together, unknown values are ignored. `gruppe=person|veranstaltung|schlagwort` groups the talks (`apps/talks/grouping.py`), without it by year; search results are grouped the same way. With `q`, `ansicht=folien` lists single slides (the best 50) instead of the matching talks. With the header `X-Fragment` only the results.

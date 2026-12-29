@@ -95,5 +95,6 @@
       <button class="btn warn" type="submit" name="withdraw" value="1">{% trans "Zurückziehen" %}</button>
     </form>
   </details>
+  <p class="danger-zone"><a class="btn light" href="{% url 'delete' talk.pk %}">{% trans "Vortrag löschen …" %}</a></p>
 </section>
 {% endblock %}

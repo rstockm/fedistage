@@ -1406,3 +1406,59 @@ msgid "%(n)s Kommentar"
 msgid_plural "%(n)s Kommentare"
 msgstr[0] "%(n)s comment"
 msgstr[1] "%(n)s comments"
+
+msgid "Bitte bestätige das Löschen."
+msgstr "Please confirm the deletion."
+
+#, python-format
+msgid "„%(title)s“ ist gelöscht."
+msgstr "“%(title)s” is deleted."
+
+msgid "Der Vortrag ist gelöscht, aber nicht alle Dateien. Bitte melde das dem Betreiber."
+msgstr "The talk is deleted, but not all of its files. Please tell the operator."
+
+msgid "Zurückgezogen"
+msgstr "Withdrawn"
+
+msgid "Löschen …"
+msgstr "Delete …"
+
+msgid "Vortrag löschen …"
+msgstr "Delete talk …"
+
+msgid "Vortrag löschen"
+msgstr "Delete talk"
+
+msgid "← Verwaltung"
+msgstr "← Administration"
+
+#, python-format
+msgid "Dieser Vortrag gehört @%(acct)s."
+msgstr "This talk belongs to @%(acct)s."
+
+msgid "Alle Fassungen, Folien, Dateien und Materialvorschläge werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr "All versions, slides, files and material suggestions are deleted permanently. This cannot be undone."
+
+msgid "Beiträge im Fediverse bleiben bestehen. Du verwaltest sie bei deinem Dienst."
+msgstr "Posts in the Fediverse remain. You manage them at your service."
+
+msgid "Ja, diesen Vortrag endgültig löschen."
+msgstr "Yes, delete this talk permanently."
+
+msgid "Endgültig löschen"
+msgstr "Delete permanently"
+
+msgid "Verwaltung"
+msgstr "Administration"
+
+msgid "Alle Vorträge"
+msgstr "All talks"
+
+msgid "Titel oder Konto"
+msgstr "Title or account"
+
+msgid "Öffentlich"
+msgstr "Public"
+
+msgid "Kein Vortrag gefunden."
+msgstr "No talk found."

@@ -1,13 +1,17 @@
-"""Publishing and withdrawal. The only places that change what the public can see."""
+"""Publishing, withdrawal and deletion. The only places that change what the public can see."""
 
+import logging
 import shutil
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
-from . import search, storage
-from .models import Talk, Version
+from . import search, storage, vectors
+from .models import DeletedOrigin, Origin, Talk, Version
+
+log = logging.getLogger(__name__)
 
 
 class NotPublishable(Exception):
@@ -52,6 +56,37 @@ def withdraw(talk: Talk) -> None:
     search.remove_talk(talk.pk)
 
 
+def _remember_origin(talk_id) -> None:
+    for url in Origin.objects.filter(talk_id=talk_id).values_list("url", flat=True):
+        DeletedOrigin.objects.get_or_create(url=url)
+
+
+def delete_talk(talk: Talk) -> bool:
+    """Delete a talk with everything that belongs to it. False if files could not be removed.
+
+    The import worker notices that the versions are gone and stops.
+    """
+    with transaction.atomic():
+        search.remove_talk(talk.pk)
+        _remember_origin(talk.pk)
+        versions = list(Version.objects.filter(talk_id=talk.pk))
+        Talk.objects.filter(pk=talk.pk).delete()
+    try:
+        for version in versions:
+            vectors.remove(version)
+        directory = settings.FILES_DIR / str(talk.pk)
+        try:
+            shutil.rmtree(directory)
+        except OSError:  # a worker or a request may just have written into it
+            shutil.rmtree(directory)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        log.error("Files of deleted talk %s remain", talk.pk)
+        return False
+    return True
+
+
 def discard(version: Version) -> bool:
     """Delete an unpublished version and its files. False if the talk went with it.
 
@@ -62,6 +97,7 @@ def discard(version: Version) -> bool:
         Version.objects.filter(pk=version.pk).exclude(state=Version.State.PUBLISHED).delete()
         remains = Version.objects.filter(talk_id=version.talk_id).exists()
         if not remains:
+            _remember_origin(version.talk_id)
             Talk.objects.filter(pk=version.talk_id).delete()
     if not Version.objects.filter(pk=version.pk).exists():
         shutil.rmtree(directory, ignore_errors=True)

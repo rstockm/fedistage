@@ -25,6 +25,7 @@ The talk brings these free services together. Every community should be able to 
 | One conversation per talk | Announce, post a slide as an image, reply from your own app or in the player. Every slide shows the same thread. Comments show profile pictures, likes and boosts. |
 | Material | Suggest a PeerTube or Pixelfed link; visible only after approval. |
 | Date and details | A talk can carry its date as day, month or only the year, plus event, description and tags. The overview follows this date, so old talks stand in their own time. |
+| Delete and administer | Speakers delete their talks for good, including withdrawn ones. Operators grant an administrator role by command; administrators see all talks and can delete them. Posts in the Fediverse stay. |
 | Earlier talks | An operator command imports a prepared archive, for example from Slideshare, with dates, texts and the numbers from there. |
 | Grouping | The overview is grouped by year; a switch beside the heading groups by person, event or tag instead. The address keeps the choice. |
 | Upload | Once signed in, “My talks” has a “+” that leads straight to the upload. Drop or choose the file; nothing else is asked first. While it is processed, the newest slide appears beside the progress; “Cancel” stops the import and deletes the file. |
