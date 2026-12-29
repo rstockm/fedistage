@@ -1,6 +1,6 @@
 # ADR-0014: Presentation files on local disk or in an S3-compatible store
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-29
 - Responsible: data storage and operations
 - Affected guideline: GUIDELINES.md §§2, 5, 8; DATA-GUIDELINES.md §§5, 6, 10; OPERATIONS-GUIDELINES.md §§6–8
@@ -19,7 +19,7 @@ Constraints:
 
 ## Decision
 
-Proposed: the operator chooses **one** store for the presentation files of an installation.
+The operator chooses **one** store for the presentation files of an installation.
 
 - **`local`** stays the default. Paths and file names do not change, so existing installations need no action.
 - **`s3`** uses any service with an S3-compatible API: endpoint, region, bucket, key prefix and addressing style are settings.
@@ -30,7 +30,7 @@ Proposed: the operator chooses **one** store for the presentation files of an in
 
 **What stays local.** Database, keys, tokens, import progress, working copies and uploads until their import ends. A web request never waits for the store to accept an upload; the import worker transfers it. The document parsers keep running in the [sandbox](0004-dokumentimport.md) without network and never see the credentials. Only the import worker around them talks to the store.
 
-**No silent fallback.** If the chosen store is not reachable, uploads and images fail visibly. The app never switches to the other store by itself. A slow or hanging store must not take the text pages with it: each web process limits concurrent requests to the store and refuses further ones at once for a while after a failure.
+**No silent fallback.** If the chosen store is not reachable, uploads and images fail visibly. The app never switches to the other store by itself. A slow or hanging store must not take the text pages with it: each web process limits concurrent requests to the store and refuses further ones at once for a while after several failures in a row.
 
 ## Alternatives
 
@@ -42,7 +42,7 @@ Proposed: the operator chooses **one** store for the presentation files of an in
 
 ## Consequences
 
-- Two new direct dependencies, `django-storages` (BSD-3-Clause) and `boto3` (Apache-2.0). `botocore` takes about 27 MB. The [review](https://github.com/rstockm/fedistage/pull/40) suggests accepting them as an optional extra. Version 1.14.6 of `django-storages` does not yet name Django 5.2 and Python 3.13 as supported; the changelog lists this as unreleased.
+- Two new direct dependencies, `django-storages` (BSD-3-Clause) and `boto3` (Apache-2.0). `botocore` takes about 27 MB. They are [agreed](https://github.com/rstockm/fedistage/issues/10) as an optional extra. Version 1.14.6 of `django-storages` does not yet name Django 5.2 and Python 3.13 as supported; the changelog lists this as unreleased.
 - Image traffic keeps passing through the web workers, with S3 also from store to app. Browsers that already have an image get `304` without access to the store.
 - The bucket is not part of a platform backup. Operators back up the database first and the bucket afterwards. Published files are not changed, so the bucket then contains at least what the database needs.
 - With S3 the import worker needs network access to the endpoint. This limits the idea of an import container without network in [#11](https://github.com/rstockm/fedistage/issues/11). It remains possible with `local`.
@@ -53,7 +53,7 @@ Proposed: the operator chooses **one** store for the presentation files of an in
 
 Tried on 29 December 2026 outside the app, with Django 5.2.20, Python 3.13.1, `django-storages` 1.14.6, `boto3` 1.45.9 and the S3 imitation `moto`: write, overwrite, read, delete and a 30 MB upload worked; a missing file raises `FileNotFoundError`. The implementation passes its tests against a small imitation of our own, including a store that fails or hangs. By default `boto3` adds CRC32 checksums to uploads; `when_required` switches them off. We set this because S3-compatible services may not support them. **No real service has been tried.**
 
-Before acceptance:
+S3 counts as untried until the test with a real service has passed. Still to do:
 
 - With a bucket on [Garage](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/), the first service we test: import PDF, PPTX and ODP, publish, withdraw, interrupt the connection, restore database and bucket together.
 - Measure response times of images with two web workers during an import.

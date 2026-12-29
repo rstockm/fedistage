@@ -20,13 +20,13 @@ Affected ADRs: [0014](../../../docs/adr/0014-speicher-backends.md) (this decisio
 
 **Connection.** Checksums `when_required`, signature version 4, connect timeout 5 s, read timeout 20 s, `total_max_attempts=2`. Reading needs one request per file instead of the three of `django-storages`. Files above 16 MB go to a temporary file instead of memory. All failures become one `StorageUnavailable`; other modules do not know the library.
 
-**A hanging store.** One request may take about 50 s. A thumbnail carpet would occupy all threads. Therefore each web process lets at most two requests wait for the store. Whoever gets no slot within 2 s, or sees a failure, starts a pause of 15 s in which all further images answer `503` at once. This needs threads: `docs/linux.md` now starts four per worker, as on Cloudron. With `local` the limit does not apply.
+**A hanging store.** One request may take about 50 s. A thumbnail carpet would occupy all threads. Therefore each web process lets at most two requests wait for the store. Whoever gets no slot within 2 s receives `503`. After three failures in a row, including missing slots, all further images answer `503` at once for 15 s. Any answer from the store resets the count; after a pause, one failure starts the next. The values are provisional until the measurement with Garage. This needs threads: `docs/linux.md` now starts four per worker, as on Cloudron. With `local` the limit does not apply.
 
-**Upload.** The web request writes the file to `STATE_DIR/incoming/` and only then creates talk and version, already `queued`. If writing fails or the process is killed, no draft exists. The worker removes files without a version after one day. The upload never waits for S3.
+**Upload.** The web request writes the file to `STATE_DIR/incoming/` and only then creates talk and version, already `queued`. If writing fails or the process is killed, no draft exists. The worker looks every hour and removes files without a version once they are a day old. The upload never waits for S3.
 
 **Import.** The worker checks its own copy, hands the original to the store and renders. Each finished slide is stored as image, card and thumbnail. The local original stays until the import has ended, so a restarted worker can repeat it at any point, even after a change of the store. A repeated import overwrites the same names.
 
-**Failure during import.** `failed` is saved first, then the worker deletes what it has stored, up to the known number of slides. If the store refuses that too, files remain there and the log names the version. The worker continues, and the import is not repeated.
+**Failure during import.** The worker repeats a failed call to the store up to three times, after 2, 10 and 30 s. Time spent on storing slides does not count towards the 15 minutes for an import. If the store stays away, `failed` is saved first, then the worker deletes what it has stored, up to the known number of slides. If the store refuses that too, files remain there and the log names the version. The worker continues, and the import is not repeated.
 
 **Progress.** Counting cards would mean one listing of the bucket per status request. Instead the worker writes finished and expected slides to `STATE_DIR/progress/`. No database field, therefore no migration.
 
@@ -38,7 +38,7 @@ Affected ADRs: [0014](../../../docs/adr/0014-speicher-backends.md) (this decisio
 
 **Health.** `/health/` keeps checking only database and local directory. The [contract](../../../docs/betrieb.md) excludes network calls, and restarting the app does not repair a store.
 
-**`check_storage`.** Writes, reads and deletes a random test file and checks that missing files are recognised. With `s3` it also requests the file without credentials and fails if it is readable. It never prints the secret.
+**`check_storage`.** Writes, reads and deletes a random test file and checks that missing files are recognised. With `s3` it also requests the file without credentials and fails if it is readable. Only 401 or 403 counts as private; any other answer ends the check with an error. It never prints the secret.
 
 **`copy_files --from local --to s3`** (and back). It takes the names of finished versions from the database and compares SHA-256, also for files that already exist at the target. A copy that differs is replaced; if it still differs, it is removed and the command stops. Missing thumbnails are fine. Unfinished imports are counted and left out, failed drafts are ignored. It deletes nothing at the source.
 
@@ -57,7 +57,7 @@ Affected ADRs: [0014](../../../docs/adr/0014-speicher-backends.md) (this decisio
 
 ## Risks / Trade-offs
 
-- A short outage fails an import, and the presenter has to upload again → accepted for now; automatic repetition only if it happens in practice.
+- An outage longer than the repetitions of the worker fails an import, and the presenter has to upload again → accepted for now.
 - The pause also refuses images that would have worked → at most 15 s, browsers keep what they have.
 - Memory: a stored slide has at most 1600 × 1600 pixels, about 8 MB, and at most two are read at once per process.
 - A second run of `copy_files` reads all files at both ends → slow, but the only proof that copies are complete.

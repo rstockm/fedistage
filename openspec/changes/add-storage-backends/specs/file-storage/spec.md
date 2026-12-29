@@ -39,8 +39,12 @@ The app SHALL report a failure of the store clearly. It MUST NOT switch to anoth
 - **WHEN** the local disk is full or the web process is killed during an upload
 - **THEN** no draft is left behind, and Lea can try again; if the process is still running, she receives a message
 
+#### Scenario: Short outage during import
+- **WHEN** the store refuses a few requests and then works again
+- **THEN** the import continues and ends as usual
+
 #### Scenario: Store fails during import
-- **WHEN** the store becomes unreachable while slides are being processed
+- **WHEN** the store stays unreachable while slides are being processed
 - **THEN** the import ends as failed with a message that names the storage and not the document as the cause
 - **AND** the worker continues with other imports and does not repeat this one by itself
 
@@ -66,6 +70,10 @@ An operator command SHALL test writing, reading and deleting with the current se
 #### Scenario: Bucket is public
 - **WHEN** the bucket allows anonymous reading
 - **THEN** the command ends with an error status and explains the risk
+
+#### Scenario: Privacy cannot be determined
+- **WHEN** the request without credentials is neither answered nor refused, for example because of an outage
+- **THEN** the command ends with an error status and does not report the bucket as private
 
 #### Scenario: Wrong credentials
 - **WHEN** the store refuses the credentials
