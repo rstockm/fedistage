@@ -33,7 +33,7 @@
   {% else %}
     <div class="card">
       <p>{% trans "Noch ist kein Vortrag veröffentlicht." %}</p>
-      <p><a class="btn" href="{% url 'upload' %}">{% trans "Ersten Vortrag hochladen" %}</a></p>
+      {% if user.is_authenticated %}<p><a class="btn" href="{% url 'upload' %}">{% trans "Ersten Vortrag hochladen" %}</a></p>{% endif %}
     </div>
   {% endif %}
 {% endif %}

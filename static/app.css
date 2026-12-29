@@ -114,6 +114,10 @@ header.site { background: var(--well); border-bottom: 1px solid var(--line) }
 .filters label.check { margin: 0 }
 .account { display: flex; justify-self: end; align-items: center; gap: 14px }
 .compact { display: none }
+/* One button in two parts: own talks, and straight on to the upload. */
+.split { display: flex }
+.split > .btn:first-child { border-radius: var(--r-m) 0 0 var(--r-m) }
+.split > .add { padding-inline: 11px; border-radius: 0 var(--r-m) var(--r-m) 0; border-left-color: var(--line-field) }
 
 /* Account: round picture, initials as fallback; hover shows the account, click opens the menu */
 .usermenu { position: relative; border: 0 }
@@ -322,6 +326,11 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
   .brand { flex: none; min-width: 32px }
   .search { flex: 1; max-width: 24rem; margin-inline: auto }
   .account { flex: none }
+}
+/* Smallest phones: the search needs the room; "My talks" offers the upload too. */
+@media (max-width: 359px) {
+  .split > .add { display: none }
+  .split > .btn:first-child { border-radius: var(--r-m) }
 }
 @media (max-width: 560px) {
   .hit { grid-template-columns: minmax(0, 1fr) }
