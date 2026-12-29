@@ -241,3 +241,57 @@ def test_keynote_draft_offers_a_pdf_for_the_same_talk(client, owner):
     pdf = SimpleUploadedFile("talk.pdf", b"%PDF-")
     client.post(reverse("manage", args=[version.talk_id]), {"file": pdf, "title": "Licht"})
     assert list(Version.objects.values_list("talk_id", flat=True)) == [version.talk_id] * 2
+
+
+def test_first_step_asks_only_for_the_file(client, owner):
+    client.force_login(owner)
+    page = html(client.get("/hochladen/"))
+    assert 'name="file"' in page and 'name="title"' not in page and 'id="language"' not in page
+    client.post("/hochladen/", {"file": SimpleUploadedFile("licht-im-hof.pdf", b"%PDF-")})
+    version = Version.objects.get()
+    assert (version.title, version.language) == ("licht im hof", "de")
+
+
+def test_new_version_keeps_title_language_and_details(client, talk, owner):
+    Version.objects.filter(pk=talk.current_id).update(language="en")
+    Talk.objects.filter(pk=talk.pk).update(event="Chaos Camp")
+    client.force_login(owner)
+    client.post(f"/p/{talk.pk}/verwalten/", {"file": SimpleUploadedFile("neu.pdf", b"%PDF-")})
+    version = Version.objects.get(state=Version.State.QUEUED)
+    assert (version.title, version.language) == (talk.current.title, "en")
+    assert Talk.objects.get(pk=talk.pk).event == "Chaos Camp"
+
+
+@pytest.mark.parametrize("language", ["en", "de"])
+def test_language_is_chosen_in_the_preview(client, owner, language):
+    talk = Talk.objects.create(owner=owner)
+    version = make_version(talk, publish=False)
+    client.force_login(owner)
+    url = f"/entwurf/{version.pk}/"
+    assert 'id="language"' in html(client.get(url))
+    post = {"title": "Licht", "language": language, "publish": "1", "rights": "1"}
+    post |= dict.fromkeys(("day", "month", "year", "event", "description", "tags"), "")
+    assert client.post(url, post).status_code == 302
+    version.refresh_from_db()
+    assert (version.language, version.state) == (language, Version.State.PUBLISHED)
+
+
+def test_events_and_tags_are_offered_without_other_peoples_drafts(client, talk, owner):
+    Talk.objects.filter(pk=talk.pk).update(event="Chaos Camp", tags="Licht, Nacht")
+    other = get_user_model().objects.create(username="sam@social.example")
+    Talk.objects.create(owner=other, event="Geheimtreffen", tags="geheim")
+    viewer = get_user_model().objects.create(username="jo@social.example")
+    version = make_version(Talk.objects.create(owner=viewer, tags="Nacht"), publish=False)
+    client.force_login(viewer)
+    page = client.get(f"/entwurf/{version.pk}/")
+    assert page.context["details"]["events"] == [("Chaos Camp", 1)]
+    assert page.context["details"]["tag_options"] == [("Nacht", 2), ("Licht", 1)]
+    assert "Geheimtreffen" not in html(page)
+
+
+def test_processing_draft_has_a_place_for_the_newest_slide(client, owner):
+    version = make_version(Talk.objects.create(owner=owner), publish=False)
+    Version.objects.filter(pk=version.pk).update(state=Version.State.PROCESSING)
+    client.force_login(owner)
+    page = html(client.get(f"/entwurf/{version.pk}/"))
+    assert f'data-image="/entwurf/{version.pk}/bild/0.png"' in page and "pile-view" in page

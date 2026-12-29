@@ -1,5 +1,6 @@
 """Upload, private preview and management for the owner."""
 
+from collections import Counter
 from pathlib import Path
 
 from django.conf import settings
@@ -11,10 +12,12 @@ from django.urls import reverse
 from django.utils.dates import MONTHS
 from django.utils.translation import gettext as _
 
-from . import dates, publishing, storage
+from . import dates, publishing, storage, suggest
+from .access import known_talks
 from .models import MaterialOffer, Talk, Version
 
 SUFFIXES = (".pdf", ".pptx", ".odp", ".key")
+LANGUAGES = ("de", "en")
 
 
 def _own_version(request, version_id) -> Version:
@@ -29,13 +32,18 @@ def _accept_upload(request, talk=None) -> Version | None:
     if upload.size > settings.MAX_UPLOAD_BYTES:
         messages.error(request, _("Die Datei ist größer als 100 MiB."))
         return None
-    title = request.POST.get("title", "").strip() or Path(upload.name).stem.replace("-", " ").strip()
-    language = request.POST.get("language", "de")
+    # A new version keeps what is known; a new talk gets suggestions from the file, see importer.
+    previous = None
+    if talk:
+        ready = talk.versions.filter(state=Version.State.READY).order_by("-created_at")
+        previous = talk.current or ready.first()
+    source_name = upload.name[-255:]
+    language = request.LANGUAGE_CODE[:2]
     version = Version(
         talk=talk or Talk.objects.create(owner=request.user),
-        title=title[:200],
-        language=language if language in ("de", "en") else "de",
-        source_name=upload.name[-255:],
+        title=previous.title if previous else suggest.file_title(source_name),
+        language=previous.language if previous else language if language in LANGUAGES else "de",
+        source_name=source_name,
         state=Version.State.PROCESSING,  # hidden from the worker until the file is stored
     )
     version.save()
@@ -48,9 +56,19 @@ def _accept_upload(request, talk=None) -> Version | None:
     return version
 
 
+def _known(user) -> dict:
+    """Events and tags to choose from, most used first. Other people's drafts stay private."""
+    events, tags = Counter(), Counter()
+    for event, names in known_talks(user.pk).values_list("event", "tags"):
+        events.update([event] if event else [])
+        tags.update(name for name in names.split(", ") if name)
+    order = lambda item: (-item[1], item[0].casefold())  # noqa: E731
+    return {"events": sorted(events.items(), key=order), "tag_options": sorted(tags.items(), key=order)}
+
+
 def _details(request, talk) -> dict:
     """Values for the details form: what is stored, or what was just entered."""
-    form = {"months": MONTHS.items(), "error": ""}
+    form = {"months": MONTHS.items(), "error": ""} | _known(request.user)
     if request.method == "POST":
         names = ("day", "month", "year", "event", "description", "tags")
         return form | {name: request.POST.get(name, "") for name in names}
@@ -88,8 +106,7 @@ def upload(request):
             return _upload_result(request, version)
         if version:
             return redirect("draft", version.pk)
-    context = {"title": request.POST.get("title", ""), "language": request.POST.get("language", "de")}
-    return render(request, "talks/upload.html", context)
+    return render(request, "talks/upload.html")
 
 
 @login_required
@@ -101,7 +118,9 @@ def draft(request, version_id):
     details = None if version.talk.current_id else _details(request, version.talk)
     if request.method == "POST" and version.state == Version.State.READY:
         version.title = request.POST.get("title", "").strip()[:200] or version.title
-        version.save(update_fields=["title"])
+        language = request.POST.get("language")
+        version.language = language if language in LANGUAGES else version.language
+        version.save(update_fields=["title", "language"])
         for slide in version.slides.all():
             alt = request.POST.get(f"alt-{slide.position}", "").strip()[:1000]
             if alt != slide.alt_text:

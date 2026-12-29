@@ -58,7 +58,7 @@
     <details>
       <summary>{% trans "Neue Fassung hochladen" %}</summary>
       <p>{% trans "Frühere Folienlinks bleiben bei ihrer Fassung." %}</p>
-      {% url 'manage' talk.pk as action %}{% include "talks/_uploadform.html" with title=talk.current.title language=talk.current.language %}
+      {% url 'manage' talk.pk as action %}{% include "talks/_uploadform.html" %}
     </details>
   </section>
 

@@ -427,14 +427,6 @@ msgstr "Decline"
 msgid "Zurücknehmen"
 msgstr "Take back"
 
-#: templates/talks/_uploadform.html:4
-msgid "Datei (PDF, PPTX, ODP oder Keynote, bis 100 MiB)"
-msgstr "File (PDF, PPTX, ODP or Keynote, up to 100 MiB)"
-
-#: templates/talks/_uploadform.html:6
-msgid "Titel (optional)"
-msgstr "Title (optional)"
-
 #: templates/talks/_uploadform.html:8
 msgid "Sprache der Folien"
 msgstr "Language of the slides"
@@ -987,10 +979,6 @@ msgstr "There are no published talks here."
 msgid "Schritt 1 von 2"
 msgstr "Step 1 of 2"
 
-#: templates/talks/upload.html:6
-msgid "Datei und Angaben"
-msgstr "File and details"
-
 #: templates/base.html
 msgid "Rechtliches und Quelltext"
 msgstr "Legal information and source code"
@@ -1211,10 +1199,6 @@ msgstr "This Keynote format is not supported. Save the file again with a current
 msgid "Aus dieser Keynote-Datei lässt sich nicht sicher erkennen, welche Folien sichtbar sind. Bitte exportiere sie in Keynote als PDF und lade das PDF hoch."
 msgstr "This Keynote file does not show reliably which slides are visible. Please export it as PDF in Keynote and upload the PDF."
 
-#: templates/talks/_uploadform.html
-msgid "PDF-Export (bis 100 MiB)"
-msgstr "PDF export (up to 100 MiB)"
-
 #: templates/talks/draft.html
 msgid "Die Keynote-Datei ist nur angenähert dargestellt. Prüfe jede Folie: Schrift, Umbrüche und Bildausschnitte können abweichen."
 msgstr "The Keynote file is only shown approximately. Check every slide: fonts, line breaks and image crops can differ."
@@ -1226,3 +1210,143 @@ msgstr "Upload a PDF instead"
 #: templates/talks/draft.html
 msgid "Exportiere den Vortrag in Keynote als PDF. Die neue Vorschau gehört zum selben Vortrag."
 msgstr "Export the talk as PDF in Keynote. The new preview belongs to the same talk."
+
+#: templates/talks/upload.html
+msgid "Deine Folien"
+msgstr "Your slides"
+
+#: templates/talks/_uploadform.html
+msgid "Bitte nur eine Datei ablegen."
+msgstr "Please drop only one file."
+
+#: templates/talks/draft.html
+msgid "Was in deiner Datei stand, ist schon ausgefüllt. Bitte prüfe es und ergänze den Rest."
+msgstr "What your file contained is already filled in. Please check it and add the rest."
+
+#: templates/talks/_uploadform.html
+msgid "Dieser Dateityp passt hier nicht."
+msgstr "This file type does not fit here."
+
+#: templates/talks/_uploadform.html
+msgid "PDF-Export hierher ziehen"
+msgstr "Drop your PDF export here"
+
+#: templates/talks/_uploadform.html
+msgid "Folien hierher ziehen"
+msgstr "Drop your slides here"
+
+#: templates/talks/_uploadform.html
+msgid "oder klicken und eine Datei wählen"
+msgstr "or click to choose a file"
+
+#: templates/talks/_uploadform.html
+msgid "bis 100 MiB"
+msgstr "up to 100 MiB"
+
+#: templates/talks/_uploadform.html
+msgid "Die Übertragung startet sofort."
+msgstr "The transfer starts at once."
+
+#: templates/talks/_uploadform.html
+msgid "Lass den Tab so lange offen. Die Vorschau siehst nur du."
+msgstr "Keep this tab open meanwhile. Only you see the preview."
+
+#: templates/talks/draft.html
+msgid "Folien entstehen"
+msgstr "Making slides"
+
+#: templates/talks/draft.html
+msgid "von {total}"
+msgstr "of {total}"
+
+#: templates/talks/_details.html
+msgid "Datum des Vortrags (optional)"
+msgstr "Date of the talk (optional)"
+
+#: templates/talks/_details.html
+msgid "Datum wählen"
+msgstr "Choose date"
+
+#: templates/talks/_details.html
+msgid "Datum eintippen"
+msgstr "Type a date"
+
+#: templates/talks/_details.html
+msgid "z. B. 2025, März 2025 oder 25.3.2025"
+msgstr "e.g. 2025, March 2025 or 25.3.2025"
+
+#: templates/talks/_details.html
+msgid "Nicht erkannt. Zum Beispiel 2025, März 2025 oder 25.3.2025."
+msgstr "Not recognised. For example 2025, March 2025 or 25.3.2025."
+
+#: templates/talks/_details.html
+msgid "Datum löschen"
+msgstr "Clear date"
+
+#: templates/talks/_details.html
+msgid "Fertig"
+msgstr "Done"
+
+#: templates/talks/_details.html
+msgid "Zurück blättern"
+msgstr "Previous page"
+
+#: templates/talks/_details.html
+msgid "Weiter blättern"
+msgstr "Next page"
+
+#: templates/talks/_details.html
+msgid "Zur Jahresauswahl"
+msgstr "Choose a year"
+
+#: templates/talks/_details.html
+msgid "Zur Monatsauswahl"
+msgstr "Choose a month"
+
+#: templates/talks/_details.html
+msgid "Jahr wählen"
+msgstr "Select year"
+
+#: templates/talks/_details.html
+msgid "Monat wählen"
+msgstr "Select month"
+
+#: templates/talks/_details.html
+msgid "Tag wählen"
+msgstr "Select day"
+
+#: templates/talks/_details.html
+msgid "Vorschläge für Veranstaltungen"
+msgstr "Event suggestions"
+
+#: templates/talks/_details.html
+msgid "Neu: Diese Veranstaltung wird so angelegt."
+msgstr "New: this event will be added as written."
+
+#: templates/talks/_details.html
+msgid "Schlagwörter (optional)"
+msgstr "Tags (optional)"
+
+#: templates/talks/_details.html
+msgid "Suchen oder neu eingeben"
+msgstr "Search or add new"
+
+#: templates/talks/_details.html
+msgid "Vorschläge für Schlagwörter"
+msgstr "Tag suggestions"
+
+#: templates/talks/_details.html
+msgid "Ausgewählte Schlagwörter"
+msgstr "Selected tags"
+
+#: templates/talks/_details.html
+msgid "{name} entfernen"
+msgstr "Remove {name}"
+
+#: templates/talks/_details.html
+msgid "Enter oder Komma legt „{name}“ als neues Schlagwort an."
+msgstr "Press Enter or comma to add “{name}” as a new tag."
+
+#: templates/talks/_details.html
+msgid "Mehr Schlagwörter passen nicht."
+msgstr "No room for more tags."

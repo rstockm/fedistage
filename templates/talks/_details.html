@@ -1,4 +1,32 @@
-{% load i18n %}
+{% load i18n static %}
+<link rel="stylesheet" href="{% static 'pickers.css' %}">
+<script src="{% static 'pickers.js' %}" defer></script>
+{{ details.events|json_script:"event-options" }}
+{{ details.tag_options|json_script:"tag-options" }}
+<span hidden id="picker-texts"
+  data-date="{% trans 'Datum des Vortrags (optional)' %}"
+  data-date-empty="{% trans 'Datum wählen' %}"
+  data-date-type="{% trans 'Datum eintippen' %}"
+  data-date-example="{% trans 'z. B. 2025, März 2025 oder 25.3.2025' %}"
+  data-date-unknown="{% trans 'Nicht erkannt. Zum Beispiel 2025, März 2025 oder 25.3.2025.' %}"
+  data-date-clear="{% trans 'Datum löschen' %}"
+  data-done="{% trans 'Fertig' %}"
+  data-previous="{% trans 'Zurück blättern' %}"
+  data-next="{% trans 'Weiter blättern' %}"
+  data-to-years="{% trans 'Zur Jahresauswahl' %}"
+  data-to-months="{% trans 'Zur Monatsauswahl' %}"
+  data-pick-year="{% trans 'Jahr wählen' %}"
+  data-pick-month="{% trans 'Monat wählen' %}"
+  data-pick-day="{% trans 'Tag wählen' %}"
+  data-event-list="{% trans 'Vorschläge für Veranstaltungen' %}"
+  data-event-new="{% trans 'Neu: Diese Veranstaltung wird so angelegt.' %}"
+  data-tags="{% trans 'Schlagwörter (optional)' %}"
+  data-tags-search="{% trans 'Suchen oder neu eingeben' %}"
+  data-tags-list="{% trans 'Vorschläge für Schlagwörter' %}"
+  data-tags-chosen="{% trans 'Ausgewählte Schlagwörter' %}"
+  data-tags-remove="{% trans '{name} entfernen' %}"
+  data-tags-new="{% trans 'Enter oder Komma legt „{name}“ als neues Schlagwort an.' %}"
+  data-tags-full="{% trans 'Mehr Schlagwörter passen nicht.' %}"></span>
 {% if details.error %}<p class="notice" role="alert" id="date-error">{{ details.error }}</p>{% endif %}
 <fieldset class="dates" aria-describedby="date-hint{% if details.error %} date-error{% endif %}">
   <legend>{% trans "Wann wurde der Vortrag gehalten? (optional)" %}</legend>

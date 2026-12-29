@@ -24,13 +24,15 @@ In the same browser, Lea is already signed in at social.example. She confirms th
 
 This is the empty view of **My talks**. There is exactly one primary action. Those who already have talks see their own gallery here. Those who came from a question or a material suggestion return directly to that task.
 
-## 3. File and details
+## 3. Only the file
 
-Lea selects her file. PDF, PPTX and ODP lead through the same wizard. The file name becomes **“Licht über dem Hackspace”**, the language is pre-set to **German**. Lea can change both. Event, date and license are optional and collapsed. A free license Lea has to choose herself.
+Lea drops her file on the page or chooses it. PDF, PPTX, ODP and Keynote lead the same way. Nothing else is asked, and the transfer starts at once; the tab stays open meanwhile.
 
-Lea taps **Create private preview**. During the transfer the tab stays open. As soon as the file is permanently stored with the draft, it says **“File saved. You can continue later under ‘My talks’.”** The slides are processed on this installation. There is no public link yet.
+As soon as the file is permanently stored with the draft, it says **“File saved. The slides are being processed.”** Lea can continue later under **My talks**. There is no public link yet.
 
 ## 4. Check and publish
+
+The details are already filled in as far as the file says them: title **“Licht über dem Hackspace”**, language **German**, date, event. Lea corrects them and fills the gaps.
 
 Lea pages through the 20 slides. The preview shows the same images and reading texts that will later become public. On slide 17, Lea adds a description of the green arc in the sky. If a font is missing or a text is illegible, she can replace the file with her own PDF export. The original stays private.
 

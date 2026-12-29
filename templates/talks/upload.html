@@ -3,7 +3,7 @@
 {% block content %}
 <section class="narrow">
   <p class="kicker">{% trans "Schritt 1 von 2" %}</p>
-  <h1>{% trans "Datei und Angaben" %}</h1>
-  <div class="card">{% url 'upload' as action %}{% include "talks/_uploadform.html" %}</div>
+  <h1>{% trans "Deine Folien" %}</h1>
+  {% url 'upload' as action %}{% include "talks/_uploadform.html" %}
 </section>
 {% endblock %}

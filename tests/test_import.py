@@ -15,7 +15,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from PIL import Image
 
-from apps.talks import importer, sandbox, search, storage
+from apps.talks import importer, sandbox, search, storage, suggest
 from apps.talks.models import Talk, Version
 
 DEMO = django_settings.BASE_DIR / "demo"
@@ -299,3 +299,100 @@ def test_demo_command_refuses_production(db, settings):
     with pytest.raises(CommandError):
         call_command("demo")
     assert not Talk.objects.exists()
+
+
+def upload(talk, source_name, content, language="de"):
+    """A version as the upload form creates it: titled by the file name."""
+    version = queue(talk, source_name, content)
+    version.title = suggest.file_title(source_name)
+    version.language = language
+    version.save()
+    return version
+
+
+def make_demo_module(monkeypatch):
+    spec = importlib.util.spec_from_file_location("make_demo", DEMO / "make_demo.py")
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)  # keep demo/ clean
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("target", ["pdf", "pptx", "odp"])
+def test_details_are_suggested_from_the_file(talk, tmp_path, monkeypatch, target):
+    make_demo = make_demo_module(monkeypatch)
+    deck = make_demo.Deck()
+    deck.page(
+        [
+            deck.text(2, 2, 24, 3, ["Licht im Hackspace"], 40),
+            deck.text(2, 8, 24, 2, ["Chaos Camp, 25. März 2025"], 16),
+            deck.text(2, 11, 24, 2, ["Wie wir das Licht in der Nacht sehen und nicht verlieren"], 16),
+        ]
+    )
+    meta = (
+        '<office:meta xmlns:dc="http://purl.org/dc/elements/1.1/" '
+        'xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0">'
+        "<dc:subject>Über Licht</dc:subject><meta:keyword>Licht</meta:keyword>"
+        "<meta:keyword>Nacht</meta:keyword></office:meta>"
+    )
+    xml = deck.xml().replace("<office:automatic-styles", f"{meta}<office:automatic-styles", 1)
+    source = tmp_path / "talk.fodp"
+    source.write_text(xml, encoding="utf-8")
+    converted = make_demo.convert(source, target, tmp_path)
+    Talk.objects.create(owner=talk.owner, event="Chaos Camp")
+
+    version = imported(upload(talk, f"talk.{target}", converted.read_bytes(), language="en"))
+    talk.refresh_from_db()
+    assert (version.title, version.language) == ("Licht im Hackspace", "de")
+    assert (talk.date, talk.event) == ("2025-03-25", "Chaos Camp")
+    if target != "pdf":  # the demo converter does not carry document properties into its PDF
+        assert (talk.description, talk.tags) == ("Über Licht", "Licht, Nacht")
+
+
+def test_keywords_of_a_pdf_become_tags(talk, monkeypatch):
+    run = sandbox.run
+
+    def with_metadata(argv, *args, **kwargs):
+        output = run(argv, *args, **kwargs)
+        return f"Subject: Über Licht\nKeywords: Licht, Nacht\n{output}" if "pdfinfo" in argv[0] else output
+
+    monkeypatch.setattr(sandbox, "run", with_metadata)
+    version = imported(upload(talk, "talk.pdf", (DEMO / f"{NAME}.pdf").read_bytes()))
+    talk.refresh_from_db()
+    assert version.title == "Licht über dem Hackspace"
+    assert (talk.description, talk.tags) == ("Über Licht", "Licht, Nacht")
+
+
+def test_event_of_someone_elses_draft_is_not_suggested(talk, monkeypatch):
+    other = get_user_model().objects.create(username="sam")
+    Talk.objects.create(owner=other, event="Hackspace")
+    imported(upload(talk, "talk.pdf", (DEMO / f"{NAME}.pdf").read_bytes()))
+    talk.refresh_from_db()
+    assert talk.event == ""
+
+
+def test_existing_values_stay(talk):
+    talk.event, talk.date = "Eigene Angabe", "2001"
+    talk.save()
+    imported(upload(talk, "talk.pdf", (DEMO / f"{NAME}.pdf").read_bytes()))
+    talk.refresh_from_db()
+    assert (talk.event, talk.date) == ("Eigene Angabe", "2001")
+
+
+def test_a_second_draft_keeps_what_was_checked(talk):
+    content = (DEMO / f"{NAME}.pdf").read_bytes()
+    imported(upload(talk, "talk.pdf", content))
+    Talk.objects.filter(pk=talk.pk).update(event="")
+    version = imported(upload(talk, "talk.pdf", content, language="en"))
+    assert (version.title, version.language) == ("talk", "en")
+
+
+@pytest.mark.parametrize("broken", ["title", "date"])
+def test_failing_suggestions_do_not_fail_the_import(talk, monkeypatch, broken):
+    def fail(*args):
+        raise ValueError("broken")
+
+    monkeypatch.setattr(suggest, broken, fail)
+    version = imported(upload(talk, "talk.pdf", (DEMO / f"{NAME}.pdf").read_bytes()))
+    assert (version.state, version.error) == (Version.State.READY, "")
+    assert version.slides.count() == 20
