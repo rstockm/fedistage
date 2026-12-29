@@ -24,8 +24,8 @@ Link cards, image posts and thumbnails SHALL continue to use pixel images.
 - **WHEN** Lea posts a slide as an image
 - **THEN** her home server receives a PNG
 
-### Requirement: The presenter decides about covered content
-The preview SHALL say that covered or cropped parts can be extracted from vector graphics and SHALL offer to show pictures only. Existing talks MUST NOT be changed without their owner.
+### Requirement: The presenter can choose pictures
+The preview and Manage SHALL offer to show pictures only. Existing talks MUST NOT be changed without their owner.
 
 #### Scenario: Pictures only
 - **WHEN** Lea chooses "Show slides as pictures only"

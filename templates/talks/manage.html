@@ -72,7 +72,7 @@
           <button class="btn light" type="submit" name="sharpness" value="pictures">{% trans "Nur als Bilder zeigen" %}</button>
         {% else %}
           {% if sharpness == "failed" %}<p class="notice">{% trans "Aus dieser Datei ließen sich keine Vektorgrafiken erstellen. Die Bilder bleiben." %}</p>{% endif %}
-          <p>{% trans "Als Vektorgrafik ist Schrift in jeder Größe scharf. Verdeckte oder abgeschnittene Teile der Folien lassen sich daraus herauslösen." %}</p>
+          <p>{% trans "Als Vektorgrafik ist Schrift in jeder Größe scharf." %}</p>
           <button class="btn light" type="submit" name="sharpness" value="vector">{% trans "Als Vektorgrafik zeigen" %}</button>
         {% endif %}
       </form>

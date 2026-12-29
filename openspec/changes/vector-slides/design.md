@@ -29,7 +29,7 @@ Rejected: larger PNGs (more data and still blurry when zooming), pdf.js (needs J
 
 ## Covered content
 
-Covered text already appears in the reading text below the slide today. New is that covered or cropped images can be extracted from the SVG. The preview says so and offers "Show slides as pictures only", which deletes the SVG files. For existing talks the owner starts the upgrade under Manage; nothing is upgraded silently. With the owner's consent, an operator can start it for all talks of an account: `manage.py vector_slides --owner name@domain`.
+Covered text already appears in the reading text below the slide today. New is that covered or cropped images can be extracted from the SVG. Talks are published documents, so this is accepted without a note in the interface (decided on 29 December 2026). "Show slides as pictures only" deletes the SVG files, for example when a slide looks wrong. For existing talks the owner starts the upgrade under Manage; nothing is upgraded silently. With the owner's consent, an operator can start it for all talks of an account: `manage.py vector_slides --owner name@domain`.
 
 A request is an empty file in `files/vector-requests/`, which the import worker works off after waiting imports. This avoids a migration. Page count and pictures are compared by number only; pictures, texts and addresses are never touched.
 
