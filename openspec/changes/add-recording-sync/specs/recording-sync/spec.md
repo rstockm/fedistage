@@ -21,7 +21,7 @@ The system SHALL show, on each slide with released times, a link to that spot in
 
 ### Requirement: Suggest times
 
-The system SHALL suggest times to the owner from the existing preview pictures of a linked media.ccc.de recording. It SHALL mark places it cannot decide reliably. It MUST NOT publish a suggestion by itself.
+The system SHALL suggest times to the owner from the existing preview pictures of a linked recording on PeerTube or media.ccc.de. It SHALL mark places it cannot decide reliably. It MUST NOT publish a suggestion by itself.
 
 #### Scenario: Suggestion ready
 
@@ -43,14 +43,19 @@ The system SHALL suggest times to the owner from the existing preview pictures o
 - **WHEN** the recording hardly ever shows slides of this version
 - **THEN** no times are suggested and Lea is told why
 
-#### Scenario: Other layouts
+#### Scenario: Slides only in part of the picture
 
-- **WHEN** the recording shows the slides only as picture-in-picture or on the filmed screen
-- **THEN** Lea is told that no suggestion is possible and can enter or paste times
+- **WHEN** the recording shows the slides as picture-in-picture or on the filmed screen and Lea marks this area
+- **THEN** slides shown there are recognised too
+
+#### Scenario: Pictures far apart
+
+- **WHEN** the PeerTube recording has a preview picture only every 30 seconds
+- **THEN** each suggested time is at or before the first picture of the slide, the possible range is shown, and slides not found are listed
 
 #### Scenario: No preview pictures
 
-- **WHEN** the recording has no preview pictures or media.ccc.de does not answer
+- **WHEN** the recording has no preview pictures or its server does not answer
 - **THEN** Lea gets a clear message and can enter times by hand
 
 ### Requirement: Times as a list
@@ -98,11 +103,11 @@ The system SHALL let only the owner request, enter, correct, release and remove 
 
 ### Requirement: Limited access to other servers
 
-The system SHALL contact only the fixed addresses of media.ccc.de for a suggestion and SHALL limit amount and duration. Slides and drafts MUST NOT be sent there.
+The system SHALL contact, for a suggestion, only the server of the linked PeerTube recording or the voctoweb servers set by the admin, and SHALL limit amount and duration. Slides and drafts MUST NOT be sent there.
 
 #### Scenario: Foreign address in the answer
 
-- **WHEN** an answer refers to a server that is not on the list
+- **WHEN** an answer refers to another server, or the recording to an address that is not public
 - **THEN** that server is not contacted and the suggestion fails with a message
 
 #### Scenario: Oversized pictures
