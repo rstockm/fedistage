@@ -1,4 +1,5 @@
 {% load i18n %}
+<input type="hidden" name="gruppe" value="{{ group_by }}" form="search" data-group-field{% if group_by == "jahr" %} disabled{% endif %}>
 {% if query %}
   <p><a class="back" href="{% url 'home' %}">{% trans "← Alle Vorträge" %}</a></p>
   <h1>{% blocktrans %}„{{ query }}“{% endblocktrans %}</h1>
@@ -21,8 +22,17 @@
     {% endfor %}
   </ul>
 {% else %}
-  <h1>{% trans "Vorträge" %}</h1>
-  {% if filters.values %}<p data-count>{% blocktrans count n=talks|length %}{{ n }} Vortrag gefunden{% plural %}{{ n }} Vorträge gefunden{% endblocktrans %}</p>{% endif %}
+  <div class="heading">
+    <div>
+      <h1>{% trans "Vorträge" %}</h1>
+      {% if filters.values %}<p data-count>{% blocktrans count n=talks|length %}{{ n }} Vortrag gefunden{% plural %}{{ n }} Vorträge gefunden{% endblocktrans %}</p>{% endif %}
+    </div>
+    {% if talks %}
+      <nav class="segments" aria-label="{% trans 'Vorträge gruppieren' %}">
+        {% for choice in groupings %}<a href="{{ choice.url }}" data-group="{{ choice.name }}"{% if choice.current %} aria-current="true"{% endif %}>{{ choice.label }}</a>{% endfor %}
+      </nav>
+    {% endif %}
+  </div>
   {% if talks %}
     {% include "talks/_grid.html" %}
   {% elif filters.values %}

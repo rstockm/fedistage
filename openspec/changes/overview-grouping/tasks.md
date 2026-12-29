@@ -1,0 +1,2 @@
+- [x] Grouping, switch and strips; evidence: `tests/test_grouping.py`
+- [x] Browser run at 320 and 1440 px; evidence: `make smoke`
