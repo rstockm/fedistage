@@ -232,6 +232,15 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     run.shot(page, "player", full=True)
     run.narrow_ok(page, "player")
 
+    # The overview shows the same numbers on the card; they arrive after the page.
+    page.goto(f"{ORIGIN}/")
+    expect(page.locator(".grid > .talk .stats").first).to_contain_text("3 Kommentare", timeout=15000)
+    pile = page.locator(".grid > .talk .pile").first.bounding_box()
+    arrow = page.locator(".grid > .talk .pile svg").first.bounding_box()
+    assert abs(arrow["x"] + arrow["width"] / 2 - (pile["x"] + pile["width"] / 2)) < 1.5, "arrow not centred"
+    run.shot(page, "zahlen")
+    run.narrow_ok(page, "stats")
+
     # A correction: the search moves to slide 18, the old quote stays.
     page.goto(f"{talk_url}verwalten/")
     run.shot(page, "verwalten", full=True)

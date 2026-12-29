@@ -1348,3 +1348,21 @@ msgstr "Press Enter or comma to add “{name}” as a new tag."
 #: templates/talks/_details.html
 msgid "Mehr Schlagwörter passen nicht."
 msgstr "No room for more tags."
+
+#, python-format
+msgid "%(n)s Like"
+msgid_plural "%(n)s Likes"
+msgstr[0] "%(n)s like"
+msgstr[1] "%(n)s likes"
+
+#, python-format
+msgid "%(n)s Boost"
+msgid_plural "%(n)s Boosts"
+msgstr[0] "%(n)s boost"
+msgstr[1] "%(n)s boosts"
+
+#, python-format
+msgid "%(n)s Kommentar"
+msgid_plural "%(n)s Kommentare"
+msgstr[0] "%(n)s comment"
+msgstr[1] "%(n)s comments"
