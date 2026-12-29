@@ -15,8 +15,9 @@ Each step can be checked and merged on its own. Only one open pull request with 
 ## 3. Linking
 
 - [ ] 3.1 `Publication` with migration, saving, replacing and removing in `publishing.py`; label `migration` – Evidence: tests for one link per role, foreign account, withdrawal
-- [ ] 3.2 Paste and confirm under "Verwalten" – Evidence: tests for altered, expired and foreign confirmation; `make smoke` with and without JavaScript
-- [ ] 3.3 Links on the talk page – Evidence: `make smoke`, screenshot at 390 px and on the desktop in the pull request
+- [ ] 3.2 Field on the upload form and section in the private preview – Evidence: tests for empty, failed and slow lookup, new address when publishing, new version; `make smoke` with and without JavaScript, screenshot
+- [ ] 3.3 Paste and confirm under "Verwalten" – Evidence: tests for altered, expired and foreign confirmation; `make smoke` with and without JavaScript
+- [ ] 3.4 Links on the talk page – Evidence: `make smoke`, screenshot at 390 px and on the desktop in the pull request
 
 ## 4. Finish
 

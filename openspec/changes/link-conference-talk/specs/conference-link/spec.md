@@ -7,10 +7,10 @@ Lead visitors from the slides of a talk to its programme page and its recording,
 ## ADDED Requirements
 
 ### Requirement: Recognise the pasted address
-The system SHALL recognise talk pages of pretalx, the Congress Hub and Fahrplan, media.ccc.de and PeerTube from the address the owner pastes, and SHALL show system, host, title and, where available, event and date for checking. It MUST NOT save anything before the owner confirms.
+The system SHALL recognise talk pages of pretalx, the Congress Hub and Fahrplan, media.ccc.de and PeerTube from the address the owner pastes, and SHALL show system, host, title and, where available, event and date for checking. It MUST NOT show a link to visitors before the owner has seen the result and then published the talk or, for a published talk, confirmed the link.
 
 #### Scenario: Recording on PeerTube
-- **WHEN** Lea pastes the address of her video on a PeerTube instance
+- **WHEN** Lea pastes the address of her video on a PeerTube instance for her published talk
 - **THEN** she sees its title, the host and the day of publication, and visitors see nothing yet
 
 #### Scenario: Programme page that redirects
@@ -25,15 +25,38 @@ The system SHALL recognise talk pages of pretalx, the Congress Hub and Fahrplan,
 - **WHEN** the server of the address cannot be reached or gives no usable data
 - **THEN** Lea gets a message naming the host, and existing links stay unchanged
 
+### Requirement: Link with the upload
+The form for uploading a new talk SHALL offer an optional field for the address of the programme page or recording. The private preview SHALL show the result and let the owner add, replace and remove links before publishing. A failed lookup MUST NOT affect the upload.
+
+#### Scenario: Upload with programme page
+- **WHEN** Lea chooses her file, pastes the address of her pretalx page and submits the form
+- **THEN** the private preview shows title, event and date from there, and after publishing the talk page shows the link
+
+#### Scenario: Without an address
+- **WHEN** Lea leaves the field empty
+- **THEN** the upload works as before and no other server is contacted
+
+#### Scenario: Lookup fails during the upload
+- **WHEN** the address is not recognised or its server does not answer
+- **THEN** the slides are uploaded and processed anyway, the preview gives the reason and keeps the address, and Lea can publish without it
+
+#### Scenario: New address when publishing
+- **WHEN** Lea enters another address in the preview and publishes at once
+- **THEN** the preview shows the result first and the talk is not published until she publishes again
+
+#### Scenario: New version
+- **WHEN** Lea uploads a new version of an existing talk
+- **THEN** the form has no such field and the links of the talk stay
+
 ### Requirement: One programme page and one recording
-A talk SHALL have at most one programme page and at most one recording. A confirmed new address SHALL replace the previous one of the same kind, and the confirmation MUST name the link that will be replaced.
+A talk SHALL have at most one programme page and at most one recording. A new address SHALL replace the previous one of the same kind. For a published talk, the confirmation MUST name the link that will be replaced.
 
 #### Scenario: Programme page and recording
 - **WHEN** Lea links a pretalx page and later a PeerTube video
 - **THEN** the talk page shows both
 
 #### Scenario: Recording on a second platform
-- **WHEN** the talk is linked to a recording on PeerTube and Lea pastes the same talk on media.ccc.de
+- **WHEN** the published talk is linked to a recording on PeerTube and Lea pastes the same talk on media.ccc.de
 - **THEN** the confirmation names the PeerTube link, and after confirming only media.ccc.de is shown
 
 #### Scenario: Talk given again

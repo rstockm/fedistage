@@ -40,9 +40,25 @@ Rejected: several recordings with one preferred. It needs an order, more interfa
 - The link belongs to the talk, not to a version, like `event` and `date`.
 - `Talk.event` and `Talk.date` are not changed by linking.
 
-### Paste, check, confirm
+### With the upload
 
-1. The owner pastes an address and submits it. FediStage fetches the page and then the data, within one request and without a job.
+The upload form of a new talk gets one optional field, "Programmseite oder Aufzeichnung (optional)". One field is enough, because the system decides the role; the second link can be added in the preview.
+
+1. The file is stored and queued first, as today. Only then does the same request look up the address. A wrong address or a slow server can therefore never cost the upload, at worst it delays the next page by the time limit below.
+2. If the lookup succeeds, the `Publication` is saved with the draft. The talk is not public yet, so nobody else sees it.
+3. The private preview shows the result next to the other details, also while the slides are still being processed. There the owner can remove it, replace it or add the second link.
+4. If the lookup fails, the preview says why and keeps the address in the field (in the session) for another try.
+5. Publishing the talk is the confirmation. If the owner enters a new address and presses "Veröffentlichen" at once, the preview is shown again with the result first, so that nothing unseen becomes public.
+
+The form for a new version of an existing talk does not have the field, because links belong to the talk.
+
+Rejected: look up before the upload with a button of its own. Without JavaScript the browser would forget the chosen file.
+
+### Later, for a published talk
+
+Under "Verwalten", changes are public at once and therefore need a confirmation:
+
+1. The owner pastes an address and submits it. FediStage fetches the page and then the data, within one request and without a job, exactly as for the upload.
 2. A confirmation shows system, host, title, event and date, and the link that would be replaced, if any.
 3. On confirmation, the result is saved. It travels through the form signed (`django.core.signing`, bound to the talk, valid for one hour), so it cannot be altered and nothing has to be fetched twice.
 
@@ -54,7 +70,7 @@ Works without JavaScript. Saving and removing go through `publishing.py`, the on
 
 ### Requests
 
-- Only the owner of the talk can trigger them, by POST.
+- Only signed-in people can trigger them, by POST, for a talk they upload or own.
 - `http.Response` gets the final `url`. Everything else in `http.py` stays as it is.
 - At most one page and one data file, three redirects each, 20 seconds in total. 8 MiB for `schedule.json`, because 4 MiB would soon be too small for a Congress; the existing limit for everything else.
 - Every redirect is checked again for https and a public address.
@@ -74,6 +90,8 @@ FediStage does not check whether the target page links back. Owners can already 
 
 ## Failure behaviour
 
+- **Lookup fails during the upload:** the draft exists without the link, see above. Publishing without a link is always possible.
+- **Slides cannot be processed:** uploading another file creates a new talk, as today, and the address has to be entered again.
 - **System not recognised:** message with the supported systems and a pointer to "Material". Nothing is saved, the address stays in the field.
 - **Server unreachable, data missing or too large:** message naming the host. An existing link stays.
 - **Target page disappears later:** stored title, event and date remain. The owner can remove or replace the link.
@@ -104,4 +122,4 @@ This draft assumes an answer to each. The maintainer confirms or objects with th
 
 ## Verification
 
-Tests with recorded, shortened answers and without network: all four systems, redirect from pretalx to the Fahrplan, unknown page, wrong or missing data, foreign host in the page, non-public address, oversized answer, altered or expired confirmation, foreign account, withdrawn talk. `make check`; `make smoke` for paste, confirm, replace and remove, with and without JavaScript.
+Tests with recorded, shortened answers and without network: all four systems, redirect from pretalx to the Fahrplan, unknown page, wrong or missing data, foreign host in the page, non-public address, oversized answer, altered or expired confirmation, foreign account, withdrawn talk. `make check`; `make smoke` for upload with an address, failed lookup during the upload, paste, confirm, replace and remove, with and without JavaScript.
