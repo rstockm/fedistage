@@ -16,12 +16,14 @@ def remove_talk(talk_id) -> None:
 def index_version(version) -> None:
     """Replace the index of the talk. Call inside the publishing transaction."""
     remove_talk(version.talk_id)
+    talk = version.talk
+    details = f"\n{talk.event}\n{talk.description}\n{talk.tags}"  # found on the first slide
     rows = [
         (
             version.talk_id.hex,
             slide.pk,
             version.title if slide.position == 1 else "",  # a title hit opens the first slide only
-            f"{slide.text}\n{slide.alt_text}",
+            f"{slide.text}\n{slide.alt_text}" + (details if slide.position == 1 else ""),
         )
         for slide in version.slides.all()
     ]
@@ -37,8 +39,11 @@ def _fold(word: str) -> str:
     return unicodedata.normalize("NFC", "".join(c for c in letters if not unicodedata.combining(c)))
 
 
-def search(query: str, limit: int = 50) -> list[int]:
-    """Return slide primary keys matching all words, each also as part of a longer word."""
+def search(query: str, limit: int = 50, talks=None) -> list[int]:
+    """Return slide primary keys matching all words, each also as part of a longer word.
+
+    `talks` limits the search to these talk IDs.
+    """
     words = re.findall(r"\w+", query)[:10]
     if not words:
         return []
@@ -57,8 +62,12 @@ def search(query: str, limit: int = 50) -> list[int]:
             )
             terms = [f'"{word}"*', *(f'"{term}"' for (term,) in cursor.fetchall())]
             groups.append(f"({' OR '.join(terms)})")
+        only, ids = "", []
+        if talks is not None:
+            ids = [talk_id.hex for talk_id in talks]
+            only = f"AND talk_id IN ({', '.join(['%s'] * len(ids))}) "
         cursor.execute(
-            "SELECT slide_id FROM slide_fts WHERE slide_fts MATCH %s ORDER BY rank LIMIT %s",
-            [" AND ".join(groups), limit],
+            f"SELECT slide_id FROM slide_fts WHERE slide_fts MATCH %s {only}ORDER BY rank LIMIT %s",
+            [" AND ".join(groups), *ids, limit],
         )
         return [row[0] for row in cursor.fetchall()]

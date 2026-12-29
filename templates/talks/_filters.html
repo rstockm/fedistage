@@ -1,0 +1,27 @@
+{% load i18n %}
+<div id="filter" class="filters{% if filters.open %} open{% endif %}" role="group" aria-label="{% trans 'Vorträge filtern' %}" data-filters>
+  <div>
+    <div class="wrap">
+      <input type="hidden" name="filter" value="1" form="search"{% if not filters.open %} disabled{% endif %} data-filter-open>
+      <div class="fields">
+        {% for field in filters.selects %}
+          <div>
+            <label for="f-{{ field.name }}">{{ field.label }}</label>
+            <select id="f-{{ field.name }}" name="{{ field.name }}" form="search">
+              <option value="">{% trans "Alle" %}</option>
+              {% for value, text in field.options %}<option value="{{ value }}"{% if value == field.value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="actions">
+        {% for check in filters.checks %}
+          <label class="check"><input type="checkbox" name="{{ check.name }}" value="1" form="search"{% if check.checked %} checked{% endif %}> {{ check.label }}</label>
+        {% endfor %}
+        <noscript><button class="btn light" type="submit" form="search">{% trans "Anwenden" %}</button></noscript>
+        <a class="plain" href="{% url 'home' %}?filter=1{% if query %}&amp;q={{ query|urlencode:'' }}{% endif %}" data-filter-reset{% if not filters.values %} hidden{% endif %}>{% trans "Filter zurücksetzen" %}</a>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="sr" role="status" data-filter-status></p>

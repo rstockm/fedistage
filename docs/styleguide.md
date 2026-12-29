@@ -128,6 +128,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Result list | `ul.hits` > `li.card.hit` | image left, text right, below it on phones |
 | Conversation | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | indentation up to 5, avatar shows the picture with the initial as fallback, no avatar on phones; `.image-post` recessed |
 | Search in the header bar | `form.search` | one field: the magnifier (inline SVG, submits, “Search” for screen readers) inside at the start, border and focus ring around the whole; at most 24 rem, centred between brand (left) and account (right). The header is always one row; up to 800 px the account buttons show icons, up to 640 px the brand shows its mark only and the search fills the space in between |
+| Filter area | `a.filter-toggle` in `form.search`, `div.filters` > `div.fields` + `div.actions` | second row of the header, unfolds and moves the page down; fields act at once; amber number on the button = active filters; “Apply” only without script |
 | Account in the header bar | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `div.menu` | round picture 44 px, otherwise initials; hover/focus shows the account, click opens name, account and “Disconnect”. Without sign-in `a.btn.light` “Sign in” |
 | List in card | `ul.links` | dividers, no sub-cards |
 | Date in varying precision | `fieldset.dates` > `legend`, three `div` with `label` and field | day, month (list) and year in one row; one hint and one error message for all three |
@@ -136,7 +137,7 @@ A `button` without a class looks like the primary action, so always choose delib
 
 ## 9. Layout and spacing
 
-- Width: `--width` 1120 px; pages with the gallery (header and footer too) `--width-gallery` 1440 px, at most four cards in a row; forms `section.narrow` 720 px (`.wide` 860 px).
+- Width: `--width` 1120 px; overview with its search results and other pages with the gallery (header and footer too) `--width-gallery` 1440 px, at most four cards in a row; forms `section.narrow` 720 px (`.wide` 860 px).
 - Spacing steps: 4, 8, 12, 14, 18, 24 px. 24 px between sections, 16–26 px within cards.
 - Two columns only in the player (conversation 2 : details 1); single column below 860 px.
 - No horizontal scrolling from 320 px width upwards.
