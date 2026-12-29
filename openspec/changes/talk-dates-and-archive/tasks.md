@@ -32,6 +32,6 @@ Three pull requests, each usable on its own: groups 1–2, group 3, group 4. Gro
 
 ## 5. Operation (only after explicit approval)
 
-- [ ] 5.1 Compare the measured need with free space on the server, make a backup, transfer the archive.
-- [ ] 5.2 Import as private drafts, check samples, then publish with the owner's consent. Evidence: number and order of the talks in the profile.
-- [ ] 5.3 Delete the transferred archive from the server.
+- [x] 5.1 Compare the measured need with free space on the server, transfer the archive. Evidence: 69 GB free after the import. No Cloudron backup, by the owner's decision (29 December 2026); only the database was copied.
+- [x] 5.2 Import and publish with the owner's consent; the owner chose to publish directly instead of drafts first. Evidence: trial run, then 37 of 37 talks published without errors, nothing announced.
+- [x] 5.3 Delete the transferred archive from the server.
