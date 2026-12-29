@@ -1,5 +1,6 @@
 """The pages render from ORM data and keep the public promises."""
 
+import gzip
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -9,7 +10,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from PIL import Image
 
-from apps.talks import conversations, publishing, storage
+from apps.talks import conversations, publishing, storage, vectors
 from apps.talks.models import MaterialOffer, Slide, Talk, Version
 
 pytestmark = pytest.mark.django_db
@@ -298,6 +299,61 @@ def test_processing_draft_has_a_place_for_the_newest_slide(client, owner):
     client.force_login(owner)
     page = html(client.get(f"/entwurf/{version.pk}/"))
     assert f'data-image="/entwurf/{version.pk}/bild/0.png"' in page and "pile-view" in page
+
+
+def add_vectors(version, positions=(1, 2)):
+    for position in positions:
+        storage.vector_path(version, position).write_bytes(gzip.compress(b"<svg/>"))
+
+
+def test_player_shows_vector_graphics_where_they_exist(client, talk):
+    add_vectors(talk.current, [2])
+    assert "/s/1/image.png" in html(client.get(f"/p/{talk.pk}/v/1/s/1/"))
+    page = html(client.get(f"/p/{talk.pk}/v/1/s/2/"))
+    assert "/s/2/image.svg" in page and "/s/2/card.png" in page
+    response = client.get(f"/p/{talk.pk}/v/1/s/2/image.svg")
+    assert (response["Content-Type"], response["Content-Encoding"]) == ("image/svg+xml", "gzip")
+    assert response["Content-Security-Policy"].startswith("sandbox; default-src 'none'")
+    assert response["X-Content-Type-Options"] == "nosniff"
+    assert gzip.decompress(b"".join(response.streaming_content)) == b"<svg/>"
+    cached = {"If-None-Match": response["ETag"]}
+    unchanged = client.get(f"/p/{talk.pk}/v/1/s/2/image.svg", headers=cached)
+    assert unchanged.status_code == 304
+    assert unchanged["Content-Security-Policy"] == response["Content-Security-Policy"]
+    vectors.remove(talk.current)
+    assert client.get(f"/p/{talk.pk}/v/1/s/2/image.svg", headers=cached).status_code == 404
+    publishing.withdraw(talk)
+    assert client.get(f"/p/{talk.pk}/v/1/s/2/image.svg").status_code == 410
+
+
+def test_owner_switches_between_vector_graphics_and_pictures(client, talk, owner):
+    url = f"/p/{talk.pk}/verwalten/"
+    client.force_login(get_user_model().objects.create(username="sam@social.example"))
+    assert client.post(url, {"sharpness": "vector"}).status_code == 404
+    client.force_login(owner)
+    assert "Als Vektorgrafik zeigen" in html(client.get(url))
+    client.post(url, {"sharpness": "vector"})
+    assert vectors.requested(talk.current)
+    assert "entstehen gerade" in html(client.get(url))
+    add_vectors(talk.current)
+    client.post(url, {"sharpness": "pictures"})
+    assert not vectors.requested(talk.current) and not vectors.exist(talk.current)
+
+
+def test_draft_with_pictures_only(client, owner):
+    version = make_version(Talk.objects.create(owner=owner), publish=False)
+    add_vectors(version)
+    address = f"/entwurf/{version.pk}/bild/1.svg"
+    assert client.get(address).status_code == 302
+    client.force_login(owner)
+    assert address in html(client.get(f"/entwurf/{version.pk}/"))
+    assert client.get(address)["Cache-Control"] == "private, no-store"
+    client.post(
+        f"/entwurf/{version.pk}/", {"title": "T", "pictures_only": "1", "rights": "1", "publish": "1"}
+    )
+    version.refresh_from_db()
+    assert version.state == Version.State.PUBLISHED and not vectors.exist(version)
+    assert not vectors.requested(version)
 
 
 def test_cancel_processing_discards_the_upload(client, owner, talk):

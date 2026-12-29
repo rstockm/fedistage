@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import connection
 from django.db.models import Case, CharField, Count, When
 from django.db.models.functions import Cast, Coalesce, Substr, TruncDate
-from django.http import FileResponse, HttpResponse, HttpResponseNotModified
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
@@ -129,6 +129,7 @@ def player(request, talk_id, number=None, position=1):
         "version": version,
         "slide": slide,
         "total": total,
+        "vector": storage.vector_path(version, slide.position).exists(),
         "previous": reverse("slide", args=[*args, position - 1]) if position > 1 else None,
         "next": reverse("slide", args=[*args, position + 1]) if position < total else None,
         "permalink": settings.PUBLIC_ORIGIN + reverse("slide", args=[*args, slide.position]),
@@ -224,6 +225,42 @@ def slide_image(request, talk_id, number, position, kind):
         response = FileResponse(path.open("rb"), content_type=content_type)
     response["ETag"] = etag
     response["Cache-Control"] = "no-cache"
+    return response
+
+
+def slide_vector(request, talk_id, number, position):
+    try:
+        _, version, slide = access.public_slide(talk_id, number, position)
+    except access.Gone:
+        return HttpResponse(status=410)
+    path = storage.vector_path(version, slide.position)
+    try:
+        etag = f'"{version.pk.hex}-{slide.position}-{path.stat().st_mtime_ns}"'
+    except FileNotFoundError as error:
+        raise Http404 from error
+    if request.headers.get("If-None-Match") == etag:
+        response = HttpResponseNotModified()
+    else:
+        response = vector_response(path)
+    response["Content-Security-Policy"] = VECTOR_POLICY  # a 304 renews the stored headers
+    response["ETag"] = etag
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+VECTOR_POLICY = (
+    "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'none'"
+)
+
+
+def vector_response(path):
+    """Browsers run nothing in an <img>; the policy covers opening the address directly."""
+    try:
+        response = FileResponse(path.open("rb"), content_type="image/svg+xml")
+    except FileNotFoundError as error:
+        raise Http404 from error
+    response["Content-Encoding"] = "gzip"
+    response["Content-Security-Policy"] = VECTOR_POLICY
     return response
 
 

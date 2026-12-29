@@ -7,7 +7,7 @@ import time
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
-from apps.talks import importer
+from apps.talks import importer, vectors
 from apps.talks.models import Version
 
 IDLE_SECONDS = 1
@@ -23,7 +23,7 @@ class Command(BaseCommand):
         # Jobs of an earlier worker that died are still marked as processing.
         Version.objects.filter(state=Version.State.PROCESSING).update(state=Version.State.QUEUED)
         if once:
-            while importer.run_pending():
+            while importer.run_pending() or vectors.run_pending():
                 pass
             return
         # Exit through Python on SIGTERM so that temporary directories are removed.
@@ -31,7 +31,7 @@ class Command(BaseCommand):
         try:
             while True:
                 close_old_connections()
-                if not importer.run_pending():
+                if not (importer.run_pending() or vectors.run_pending()):
                     time.sleep(IDLE_SECONDS)
         except KeyboardInterrupt:
             pass

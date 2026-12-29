@@ -29,7 +29,7 @@
 
   <div class="theater">
   <figure class="stage" data-stage>
-    <img src="{% url 'slide-image' talk.pk version.number slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{{ version.title }}, {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}">
+    <img src="{% if vector %}{% url 'slide-vector' talk.pk version.number slide.position %}{% else %}{% url 'slide-image' talk.pk version.number slide.position %}{% endif %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{{ version.title }}, {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}">
   </figure>
   <progress class="slide-progress" max="{{ total }}" value="{{ slide.position }}" aria-hidden="true"></progress>
   <nav class="pager" aria-label="{% trans 'Folien' %}">

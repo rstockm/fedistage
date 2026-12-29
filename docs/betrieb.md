@@ -91,7 +91,8 @@ python manage.py import_archive ARCHIVE --owner name@domain --publish   # publis
 
 - `--publish` replaces the owner's confirmation of rights. Use it only with their explicit consent.
 - `--only ID …` limits the run. Running the command again is safe: finished talks are skipped, changes by the owner stay, failed ones are tried again.
-- Do not run it twice at the same time, and do not restart `run_imports` meanwhile. Check the free space first: every slide is stored as image and link card.
+- With the consent of the owner, `manage.py vector_slides --owner name@domain` requests vector graphics for published talks from before 0.2.30. The import worker makes them.
+- Do not run it twice at the same time, and do not restart `run_imports` meanwhile. Check the free space first: every slide is stored as image, vector graphic and link card.
 
 The directory holds `manifest.json` and `pdf/<id>.pdf`. The manifest has `format` (`slideshare-archive/1`), `collected_at` and `talks`, each with:
 

@@ -1,5 +1,6 @@
 """Import pipeline with the real tools: both sandboxes, LibreOffice and poppler."""
 
+import gzip
 import importlib.util
 import os
 import socket
@@ -15,7 +16,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from PIL import Image
 
-from apps.talks import importer, publishing, sandbox, search, storage, suggest
+from apps.talks import importer, publishing, sandbox, search, storage, suggest, vectors
 from apps.talks.models import Talk, Version
 
 DEMO = django_settings.BASE_DIR / "demo"
@@ -398,6 +399,106 @@ def test_failing_suggestions_do_not_fail_the_import(talk, monkeypatch, broken):
     assert version.slides.count() == 20
 
 
+def svg(version, position):
+    return gzip.decompress(storage.vector_path(version, position).read_bytes())
+
+
+@pytest.mark.parametrize("source_name", [f"{NAME}.pdf", f"{NAME}.pptx", f"{NAME}.odp"])
+def test_slides_become_vector_graphics(talk, source_name):
+    version = imported(queue(talk, source_name))
+    assert vectors.positions(version) == set(range(1, 21))
+    page = svg(version, 17)
+    assert b'<rect width="100%" height="100%" fill="#fff"/>' in page
+    assert b"<script" not in page and b"<text" not in page
+
+
+@pytest.mark.parametrize("limit", ["MAX_SVG_BYTES", "MAX_STORED_BYTES"])
+def test_too_large_vector_graphics_fall_back_to_pictures(talk, monkeypatch, limit):
+    monkeypatch.setattr(vectors, limit, 1000)
+    version = imported(queue(talk, f"{NAME}.pdf"))
+    assert (version.state, version.slides.count()) == (Version.State.READY, 20)
+    assert not vectors.exist(version)
+
+
+def test_vector_graphics_on_request(talk):
+    version = imported(queue(talk, f"{NAME}.pptx"))
+    publishing.publish(version)
+    vectors.remove(version)
+    before = {path.name: path.read_bytes() for path in storage.version_dir(version).glob("*.png")}
+    texts = list(version.slides.values_list("text", flat=True))
+    call_command("vector_slides", owner="lea", stdout=StringIO())
+    assert vectors.requested(version)
+    call_command("run_imports", "--once")
+    assert vectors.positions(version) == set(range(1, 21)) and not vectors.requested(version)
+    assert before == {path.name: path.read_bytes() for path in storage.version_dir(version).glob("*.png")}
+    assert texts == list(version.slides.values_list("text", flat=True))
+
+
+def test_failed_request_keeps_the_pictures(talk):
+    version = imported(queue(talk, f"{NAME}.pdf"))
+    publishing.publish(version)
+    vectors.remove(version)
+    version.slides.last().delete()  # the file no longer fits
+    vectors.request(version)
+    assert vectors.run_pending() and not vectors.run_pending()
+    assert vectors.failed(version) and not vectors.exist(version)
+    version.refresh_from_db()
+    assert version.state == Version.State.PUBLISHED
+
+
+def test_changed_mind_during_the_work(talk, monkeypatch):
+    version = imported(queue(talk, f"{NAME}.pdf"))
+    vectors.remove(version)
+    vectors.request(version)
+    make = vectors.make
+
+    def cancel(work, page):
+        vectors.remove(version)
+        return make(work, page)
+
+    monkeypatch.setattr(vectors, "make", cancel)
+    assert vectors.run_pending()
+    assert not vectors.exist(version) and not vectors.failed(version)
+
+
+def test_links_planted_by_a_tool_are_not_followed(talk, tmp_path, monkeypatch):
+    version = imported(queue(talk, f"{NAME}.pdf"))
+    vectors.remove(version)
+    vectors.request(version)
+    victim = tmp_path / "secret"
+    victim.write_text("secret")
+    make = vectors.make
+
+    def plant(work, page):
+        for name in (str(page), f"{page}.svgz"):
+            (work / name).symlink_to(victim)
+        return make(work, page)
+
+    monkeypatch.setattr(vectors, "make", plant)
+    assert vectors.run_pending()
+    assert victim.read_text() == "secret"
+    assert b"</svg>" in svg(version, 1)
+
+
+def test_unusable_requests_do_not_stop_the_worker(talk, settings):
+    version = Version.objects.create(talk=talk, title="No files", source_name="x.pdf")
+    vectors.request(version)
+    (settings.FILES_DIR / "vector-requests" / "garbage").touch()
+    assert vectors.run_pending() and vectors.run_pending()
+    assert not vectors.run_pending()
+
+
+def test_cropped_pages_look_the_same_in_both_forms(talk):
+    page = b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 800 600]/CropBox[100 100 500 300]>>"
+    objects = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[3 0 R]/Count 1>>", page]
+    body = b"".join(b"%d 0 obj%bendobj\n" % (n, content) for n, content in enumerate(objects, start=1))
+    version = imported(queue(talk, "crop.pdf", b"%PDF-1.4\n" + body + b"trailer<</Root 1 0 R>>\n%%EOF"))
+    assert version.state == Version.State.READY, version.error
+    with Image.open(storage.image_path(version, 1)) as image:
+        assert image.size == (1600, 800)
+    assert b'viewBox="0 0 400 200"' in svg(version, 1)
+
+
 def test_cancelled_while_processing(talk, monkeypatch):
     version = queue(talk, f"{NAME}.pdf")
     render = importer._render_page
@@ -414,3 +515,16 @@ def test_cancelled_while_processing(talk, monkeypatch):
     assert pages == [1]
     assert not Version.objects.filter(pk=version.pk).exists()
     assert not storage.version_dir(version).exists()
+
+
+def test_cancelling_while_vector_graphics_are_made(talk, monkeypatch):
+    version = queue(talk, f"{NAME}.pdf")
+    make = vectors.make
+
+    def cancel(work, page):
+        publishing.discard(version)
+        return make(work, page)
+
+    monkeypatch.setattr(vectors, "make", cancel)
+    assert importer.run_pending()
+    assert not Version.objects.exists() and not storage.version_dir(version).exists()

@@ -6,6 +6,7 @@ Usage: uv run python tests/smoke.py [--screenshots docs/screenshots]
 import argparse
 import base64
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -163,6 +164,10 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.wait_for_url("**/p/**")
     talk_url = page.url
     slide17 = f"{talk_url}v/1/s/17/"
+    picture = page.locator(".stage img")
+    expect(picture).to_have_attribute("src", re.compile(r"image\.svg$"))
+    expect(picture).to_have_js_property("complete", True)
+    assert picture.evaluate("(img) => img.naturalWidth") > 0, "the vector graphic does not load"
 
     # Announce and post slide 17 as a picture; each asks for its own right first.
     page.goto(f"{talk_url}verwalten/")
