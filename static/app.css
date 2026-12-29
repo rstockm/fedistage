@@ -320,11 +320,12 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .deck strong { display: block; margin: 12px 8px 0; font: 650 1.02rem/1.32 var(--font-display) }
 /* Slide pile: the foot of a card is the second hit area (all slides). */
 .pile { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-inline: 12px; min-height: 44px; margin: auto -8px 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--r-xl) var(--r-xl); color: var(--muted); font-size: .8rem; font-weight: 500; font-variant-numeric: tabular-nums }
-.pile > span:first-child { justify-self: end }
-.stats { justify-self: start; display: flex; gap: 8px }
+.pile > span:first-child { justify-self: start }
+.stats { justify-self: end; display: flex; gap: 8px }
 .stats > span { display: inline-flex; align-items: center; gap: 3px }
 .pile:hover { background: var(--control); color: var(--ink); text-decoration: none }
 .talk.open .pile { color: var(--accent) }
+/* Every icon of the foot turns upside down, the statistics too: ADR 0016. */
 .talk.open .pile svg { transform: rotate(180deg) }
 
 /* Carpet: one recessed surface around the open card and the tray with every slide below its row,
