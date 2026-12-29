@@ -1153,3 +1153,9 @@ msgid "%(shown)s Download"
 msgid_plural "%(shown)s Downloads"
 msgstr[0] "%(shown)s download"
 msgstr[1] "%(shown)s downloads"
+
+msgid "Die Datei konnte nicht gespeichert werden. Bitte später erneut versuchen."
+msgstr "The file could not be saved. Please try again later."
+
+msgid "Der Dateispeicher ist zurzeit nicht erreichbar. Bitte später erneut hochladen."
+msgstr "The file storage cannot be reached at the moment. Please upload again later."

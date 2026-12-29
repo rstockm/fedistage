@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import connection
 from django.db.models import Case, CharField, Count, When
 from django.db.models.functions import Cast, Coalesce, Substr, TruncDate
-from django.http import FileResponse, HttpResponse, HttpResponseNotModified
+from django.http import HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
@@ -149,12 +149,17 @@ def slide_image(request, talk_id, number, position, kind):
     if request.headers.get("If-None-Match") == etag:
         response = HttpResponseNotModified()
     else:
-        if kind == "thumb":
-            path, content_type = storage.thumbnail(version, slide.position), "image/webp"
-        else:
-            path = (storage.card_path if kind == "card" else storage.image_path)(version, slide.position)
-            content_type = "image/png"
-        response = FileResponse(path.open("rb"), content_type=content_type)
+        try:
+            if kind == "thumb":
+                content, content_type = storage.thumbnail(version, slide.position), "image/webp"
+            else:
+                name = (storage.card_name if kind == "card" else storage.image_name)(version, slide.position)
+                content, content_type = storage.read(name), "image/png"
+        except FileNotFoundError:
+            return HttpResponse(status=404)
+        except storage.StorageUnavailable:
+            return access.unavailable_response()
+        response = HttpResponse(content, content_type=content_type)
     response["ETag"] = etag
     response["Cache-Control"] = "no-cache"
     return response

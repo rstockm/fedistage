@@ -7,7 +7,7 @@ import pytest
 from apps.fedi import http
 from apps.fedi.errors import FediError
 from apps.talks.avatar import initials
-from tests.test_pages import files, html  # noqa: F401 - fixtures
+from tests.test_pages import html  # noqa: F401 - fixtures
 from tests.test_session import connect, fedi, fedi_settings  # noqa: F401 - fixtures
 
 pytestmark = pytest.mark.django_db

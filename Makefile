@@ -1,7 +1,7 @@
 .PHONY: setup demo dev check smoke screenshots sbom
 
 setup:
-	uv sync
+	uv sync --extra s3
 	uv run python manage.py migrate
 	msgfmt -o locale/en/LC_MESSAGES/django.mo locale/en/LC_MESSAGES/django.po
 
@@ -27,5 +27,5 @@ check:
 
 sbom:
 	mkdir -p var
-	uv export --frozen --all-groups --no-hashes --no-emit-project -o var/requirements-sbom.txt
+	uv export --frozen --all-extras --all-groups --no-hashes --no-emit-project -o var/requirements-sbom.txt
 	uv run cyclonedx-py environment --of JSON -o docs/sbom.cdx.json .venv

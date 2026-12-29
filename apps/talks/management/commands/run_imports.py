@@ -7,7 +7,7 @@ import time
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
-from apps.talks import importer
+from apps.talks import importer, storage
 from apps.talks.models import Version
 
 IDLE_SECONDS = 1
@@ -22,6 +22,9 @@ class Command(BaseCommand):
     def handle(self, *args, once=False, **options):
         # Jobs of an earlier worker that died are still marked as processing.
         Version.objects.filter(state=Version.State.PROCESSING).update(state=Version.State.QUEUED)
+        storage.remove_stale_uploads(
+            Version.objects.filter(state=Version.State.QUEUED).values_list("pk", flat=True)
+        )
         if once:
             while importer.run_pending():
                 pass

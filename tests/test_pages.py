@@ -1,5 +1,6 @@
 """The pages render from ORM data and keep the public promises."""
 
+import io
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -14,11 +15,6 @@ from apps.talks.models import MaterialOffer, Slide, Talk, Version
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture(autouse=True)
-def files(settings, tmp_path):
-    settings.FILES_DIR = tmp_path / "files"
-
-
 @pytest.fixture
 def owner():
     return get_user_model().objects.create(username="lea@social.example")
@@ -26,11 +22,12 @@ def owner():
 
 def make_version(talk, title="Licht über dem Hackspace", texts=("Titel", "Polarlicht am Dach"), publish=True):
     version = Version.objects.create(talk=talk, title=title, source_name="a.pdf", state=Version.State.READY)
-    storage.version_dir(version).mkdir(parents=True)
     for position, text in enumerate(texts, start=1):
         Slide.objects.create(version=version, position=position, text=text)
-        Image.new("RGB", (16, 9)).save(storage.image_path(version, position))
-        Image.new("RGB", (1200, 630)).save(storage.card_path(version, position))
+        for name, size in [("image_name", (16, 9)), ("card_name", (1200, 630))]:
+            output = io.BytesIO()
+            Image.new("RGB", size).save(output, "PNG")
+            storage.save(getattr(storage, name)(version, position), output.getvalue())
     return publishing.publish(version) if publish else version
 
 
@@ -191,7 +188,7 @@ def test_overview_offers_all_slides(client, talk):
 
     thumb = client.get(f"/p/{talk.pk}/v/1/s/2/thumb.webp")
     assert thumb["Content-Type"] == "image/webp"
-    assert b"".join(thumb.streaming_content)[8:12] == b"WEBP"
+    assert thumb.content[8:12] == b"WEBP"
 
     talk.withdrawn_at = datetime.now(UTC)
     talk.save()
@@ -206,7 +203,7 @@ def test_draft_status_reports_import_progress(client, talk, owner):
     assert client.get(url).json() == {"state": "ready"}
     Version.objects.filter(pk=version.pk).update(state=Version.State.PROCESSING)
     assert client.get(url).json() == {"state": "processing"}
-    storage.total_path(version).write_text("8")
+    storage.write_progress(version, 2, 8)
     assert client.get(url).json() == {"state": "processing", "done": 2, "total": 8}
 
 

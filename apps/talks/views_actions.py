@@ -138,7 +138,12 @@ def post_image(request, talk_id, number, position):
     link = settings.PUBLIC_ORIGIN + back
     description = slide.alt_text or slide.text[:900] or f"{version.title}, {position}"
     try:
-        media = api.upload_image(base, token, storage.image_path(version, position), description)
+        content = storage.read(storage.image_name(version, position))
+    except (storage.StorageUnavailable, FileNotFoundError):
+        messages.error(request, _("Das Bild konnte nicht gelesen werden."))
+        return redirect(back)
+    try:
+        media = api.upload_image(base, token, f"slide-{position}.png", content, description)
         post = api.post(
             base,
             token,

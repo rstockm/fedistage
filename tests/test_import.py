@@ -1,6 +1,7 @@
 """Import pipeline with the real tools: both sandboxes, LibreOffice and poppler."""
 
 import importlib.util
+import io
 import os
 import socket
 import sys
@@ -28,11 +29,6 @@ def isolation(request, settings):
     return request.param
 
 
-@pytest.fixture(autouse=True)
-def files_dir(settings, tmp_path):
-    settings.FILES_DIR = tmp_path / "files"
-
-
 @pytest.fixture
 def talk(db):
     return Talk.objects.create(owner=get_user_model().objects.create(username="lea"))
@@ -40,10 +36,9 @@ def talk(db):
 
 def queue(talk, source_name, content=None):
     version = Version.objects.create(talk=talk, title="Test", source_name=source_name)
-    storage.version_dir(version).mkdir(parents=True)
     if content is None:
         content = (DEMO / source_name).read_bytes()
-    storage.source_path(version).write_bytes(content)
+    storage.accept(version, [content])
     return version
 
 
@@ -66,13 +61,16 @@ def test_demo_files(talk, source_name, count, polar):
     assert (version.state, version.error) == (Version.State.READY, "")
     assert [slide.position for slide in version.slides.all()] == list(range(1, count + 1))
     assert polar_pages(version) == [polar]
-    assert storage.import_progress(version) == (count, count)
+    assert storage.import_progress(version) is None
+    with storage.opened(storage.source_name(version)) as source:
+        assert source.read() == (DEMO / source_name).read_bytes()
+    assert storage.read(storage.thumb_name(version, count))[8:12] == b"WEBP"
     assert {slide.alt_text for slide in version.slides.all()} == {""}
-    with Image.open(storage.image_path(version, polar)) as image:
+    with Image.open(io.BytesIO(storage.read(storage.image_name(version, polar)))) as image:
         assert image.width == 1600 and abs(image.height - 900) <= 1  # PPTX rounds the page size
         colors = image.getcolors(image.width * image.height)
         assert sum(n for n, (r, g, b) in colors if g > 180 and r < 130 and b < 200) > 2000
-    with Image.open(storage.card_path(version, polar)) as card:
+    with Image.open(io.BytesIO(storage.read(storage.card_name(version, polar)))) as card:
         assert card.size == (1200, 630)
     assert not importer.run_pending()
 
@@ -114,7 +112,7 @@ def test_broken_files_fail(talk, source_name, content):
     assert version.state == Version.State.FAILED
     assert version.error
     assert not version.slides.exists()
-    assert not list(storage.version_dir(version).glob("*.png"))
+    assert not list(django_settings.STATE_DIR.rglob("*.png"))
 
 
 def test_limits(talk, settings):

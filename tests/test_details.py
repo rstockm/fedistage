@@ -9,7 +9,7 @@ from django.utils import timezone, translation
 from apps.talks import dates
 from apps.talks.models import Origin, Talk, Version
 
-from .test_pages import files, html, make_version, owner, talk  # noqa: F401
+from .test_pages import html, make_version, owner, talk  # noqa: F401
 
 EMPTY = {"day": "", "month": "", "year": "", "event": "", "description": "", "tags": ""}
 

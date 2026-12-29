@@ -1,6 +1,6 @@
 """Visibility rules and the session-bound Fediverse identity."""
 
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from apps.fedi import tokens
@@ -26,6 +26,11 @@ class Gone(Exception):
 
 def gone_response(request):
     return render(request, "talks/gone.html", status=410)
+
+
+def unavailable_response():
+    """An image that cannot be read right now. Must not be cached."""
+    return HttpResponse(status=503, headers={"Cache-Control": "no-store", "Retry-After": "15"})
 
 
 def public_version(talk_id, number=None) -> tuple[Talk, Version]:

@@ -1,18 +1,22 @@
 """Upload, private preview and management for the owner."""
 
+import logging
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse, Http404, JsonResponse
+from django.db import transaction
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.dates import MONTHS
 from django.utils.translation import gettext as _
 
-from . import dates, publishing, storage
+from . import access, dates, publishing, storage
 from .models import MaterialOffer, Talk, Version
+
+log = logging.getLogger(__name__)
 
 SUFFIXES = (".pdf", ".pptx", ".odp")
 
@@ -32,19 +36,24 @@ def _accept_upload(request, talk=None) -> Version | None:
     title = request.POST.get("title", "").strip() or Path(upload.name).stem.replace("-", " ").strip()
     language = request.POST.get("language", "de")
     version = Version(
-        talk=talk or Talk.objects.create(owner=request.user),
+        talk=talk or Talk(owner=request.user),
         title=title[:200],
         language=language if language in ("de", "en") else "de",
         source_name=upload.name[-255:],
-        state=Version.State.PROCESSING,  # hidden from the worker until the file is stored
     )
-    version.save()
-    storage.version_dir(version).mkdir(parents=True, mode=0o700)
-    with storage.source_path(version).open("xb") as target:
-        for chunk in upload.chunks():
-            target.write(chunk)
-    version.state = Version.State.QUEUED
-    version.save(update_fields=["state"])
+    # The file first: if this fails or the process is killed, no draft is left behind.
+    try:
+        storage.accept(version, upload.chunks())
+    except OSError:
+        log.exception("Upload could not be saved")
+        messages.error(
+            request, _("Die Datei konnte nicht gespeichert werden. Bitte später erneut versuchen.")
+        )
+        return None
+    with transaction.atomic():
+        if not talk:
+            version.talk.save()
+        version.save()
     return version
 
 
@@ -138,10 +147,13 @@ def draft_status(request, version_id):
 @login_required
 def draft_image(request, version_id, position):
     version = _own_version(request, version_id)
-    path = storage.image_path(version, position)
-    if not path.is_file():
-        raise Http404
-    response = FileResponse(path.open("rb"), content_type="image/png")
+    try:
+        content = storage.read(storage.image_name(version, position))
+    except FileNotFoundError:
+        raise Http404 from None
+    except storage.StorageUnavailable:
+        return access.unavailable_response()
+    response = HttpResponse(content, content_type="image/png")
     response["Cache-Control"] = "private, no-store"
     return response
 

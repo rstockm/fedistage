@@ -1,7 +1,5 @@
 """Create the invented demo talk through the real import pipeline. Local use only."""
 
-import shutil
-
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
@@ -36,7 +34,9 @@ class Command(BaseCommand):
         ) or Talk.objects.create(owner=user)
         # Remove leftovers of an interrupted or failed run.
         for draft in talk.versions.filter(number=None):
-            shutil.rmtree(storage.version_dir(draft), ignore_errors=True)
+            storage.remove_outputs(draft)
+            storage.delete([storage.source_name(draft)])
+            storage.finish_import(draft)
             draft.delete()
         for name in FILES[talk.versions.count() :]:
             self._add_version(talk, name)
@@ -46,8 +46,7 @@ class Command(BaseCommand):
         version = Version.objects.create(
             talk=talk, title=TITLE, source_name=name, state=Version.State.PROCESSING
         )
-        storage.version_dir(version).mkdir(parents=True, exist_ok=True, mode=0o700)
-        shutil.copyfile(settings.BASE_DIR / "demo" / name, storage.source_path(version))
+        storage.accept(version, [(settings.BASE_DIR / "demo" / name).read_bytes()])
         importer.process_version(version)
         if version.state != Version.State.READY:
             raise CommandError(version.error)
