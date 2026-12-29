@@ -24,4 +24,4 @@ One pull request for #44. All steps are local work; no migration.
 - [x] 4.1 Upload screen typography, one surface as the button – Evidence: screenshots at 390 and 1440 px
 - [x] 4.2 Newest slide beside the progress bar – Evidence: view test, screenshot
 - [x] 4.3 Date picker, event and tag search – Evidence: `make smoke` with and without JavaScript, view test for what is offered
-- [ ] 4.4 Version 0.2.26, merge and roll out to the test instance – Evidence: green CI, `/health/` after the update
+- [x] 4.4 Version 0.2.26, merge and roll out to the test instance – Evidence: green CI, `/health/` after the update
