@@ -178,6 +178,9 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     sam_page.get_by_role("button", name="Öffentlich senden").click()
     question = sam_page.locator("#gespraech li.post", has_text="bloßem Auge")
     expect(question).to_be_visible(timeout=15000)
+    # One conversation per talk: another slide shows the same thread.
+    open_conversation(sam_page, f"{talk_url}v/1/s/1/")
+    expect(sam_page.locator("#gespraech li.post", has_text="bloßem Auge")).to_be_visible()
 
     # Lea answers in the player, Sam follows up.
     open_conversation(page, slide17)

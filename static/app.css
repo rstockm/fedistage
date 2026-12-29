@@ -244,7 +244,7 @@ details { border-top: 1px solid var(--line) }
 .pager a:last-child { justify-self: end }
 .pager .btn { background: transparent; box-shadow: none }
 .pager .btn:hover { background: var(--raised) }
-.reactbar, .toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px }
+.reactbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px }
 .reactbar > span { color: var(--muted); font-size: .86rem }
 
 /* Player: conversation left, details right */

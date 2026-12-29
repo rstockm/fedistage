@@ -172,7 +172,7 @@ def reply(request, talk_id, number, position):
     parent_uri = request.POST.get("parent", "")
     if not talk.status_id or not text:
         return redirect(back)
-    draft_key = f"reply:{slide.pk}:{parent_uri}"
+    draft_key = f"reply:{talk.pk}:{parent_uri}"
     query = urlencode({"an": parent_uri}) if parent_uri else ""
     back_to_form = f"{back}?{query}#gespraech" if query else f"{back}#gespraech"
     token = access.action_token(request, "reply")
@@ -185,26 +185,15 @@ def reply(request, talk_id, number, position):
         _remember(request, draft_key, text)
         messages.error(request, _("Das Gespräch ist gerade nicht erreichbar. Dein Text bleibt erhalten."))
         return redirect(back_to_form)
-    image = slide.posts.filter(kind=SlidePost.Kind.IMAGE).first()
-    known = {post.uri for post in thread.replies}
-    new_question = False
     if parent_uri:
-        if parent_uri not in known:
-            _remember(request, f"reply:{slide.pk}:", text)  # keep the text for a new target
+        if parent_uri not in {post.uri for post in thread.replies}:
+            _remember(request, f"reply:{talk.pk}:", text)  # keep the text for a new target
             messages.error(request, _("Der beantwortete Beitrag ist nicht mehr öffentlich."))
             return redirect(back + "#gespraech")
-        target = parent_uri
-    elif image and image.uri in known:
-        target = image.uri
-    else:
-        target, new_question = talk.status_uri, True
-        link = settings.PUBLIC_ORIGIN + back
-        if link not in text:
-            text = f"{text}\n{link}"
     base = request.session["identity"]["base"]
     try:
-        local_id = api.resolve(base, token, target)
-        post = api.post(
+        local_id = api.resolve(base, token, parent_uri or talk.status_uri)
+        api.post(
             base,
             token,
             text,
@@ -218,10 +207,6 @@ def reply(request, talk_id, number, position):
             return _authorize(request, "reply", back_to_form)
         messages.error(request, str(error))
         return redirect(back_to_form)
-    if new_question:
-        SlidePost.objects.get_or_create(
-            uri=post.uri, defaults={"slide": slide, "kind": SlidePost.Kind.QUESTION, "url": post.url}
-        )
     _forget(request, draft_key)
     messages.success(request, _("Deine Antwort ist gesendet."))
     return redirect(back + "#gespraech")

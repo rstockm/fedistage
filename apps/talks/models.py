@@ -90,11 +90,11 @@ class Slide(models.Model):
 
 
 class SlidePost(models.Model):
-    """Fediverse post that ties a conversation branch to a fixed slide."""
+    """Fediverse post of a fixed slide."""
 
     class Kind(models.TextChoices):
         IMAGE = "image"  # presenter posted the slide as picture
-        QUESTION = "question"  # visitor asked about a slide without picture post
+        QUESTION = "question"  # no longer written; comments belong to the talk
 
     slide = models.ForeignKey(Slide, on_delete=models.CASCADE, related_name="posts")
     kind = models.CharField(max_length=10, choices=Kind.choices)
