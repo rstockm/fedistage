@@ -1,0 +1,33 @@
+# Tasks
+
+Groups 2 to 4 are one pull request each and usable on their own. No group needs the `migration` label.
+
+## 1. Agreement
+
+- [ ] 1.1 Agree on ADR-0014 and the dependencies in #10. Evidence: decision in the issue, status of the ADR updated, note in ADR-0009.
+- [ ] 1.2 Name the S3-compatible service for the acceptance test. Evidence: name in the issue, without credentials.
+
+## 2. Storage interface, local only
+
+- [ ] 2.1 Change `storage.py` to names and Django's storage API; adapt views, importer, `demo` and tests. Evidence: files of an existing `STATE_DIR` stay readable without a move.
+- [ ] 2.2 Keep import progress in `STATE_DIR/progress/` and create thumbnails during import. Evidence: tests for progress, restart of the worker and thumbnails of older versions.
+- [ ] 2.3 Remove the version if saving an upload fails. Evidence: test with a failing store for a new talk and for a new version of an existing talk.
+- [ ] 2.4 `api.upload_image` takes name and content; update `docs/schnittstellen.md`. Evidence: `make check`, `make smoke`.
+
+## 3. S3-compatible store
+
+- [ ] 3.1 Add dependencies and settings with checks at startup. Evidence: tests for every missing or invalid value; `local` starts without S3 settings.
+- [ ] 3.2 Run the storage tests against both stores, including outage, missing file, draft and withdrawal. Evidence: `make check` without network.
+- [ ] 3.3 Write `check_storage`. Evidence: tests for success, wrong credentials and a publicly readable bucket; no secret in the output.
+- [ ] 3.4 Describe the variables in `docs/entwicklung.md` and `docs/betrieb.md`, add English texts in `django.po`. Evidence: all new messages appear in both languages.
+
+## 4. Move and operation
+
+- [ ] 4.1 Write `copy_files`. Evidence: tests for both directions, repetition, interruption and a missing source file.
+- [ ] 4.2 Describe the move, permissions, backup and restore for Linux and Cloudron. Evidence: a second person follows the text on a test instance.
+
+## 5. Acceptance (only after explicit approval)
+
+- [ ] 5.1 With synthetic data and a real service: import PDF, PPTX and ODP, publish, post an image to a test account, withdraw, interrupt the connection. Evidence: log without credentials in the pull request.
+- [ ] 5.2 Measure response times and memory with two web workers during an import. Evidence: numbers for `local` and `s3`.
+- [ ] 5.3 Restore database and bucket together in isolation. Evidence: duration, known slide and search hit checked.
