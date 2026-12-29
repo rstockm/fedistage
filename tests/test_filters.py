@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from apps.talks import publishing, search
 from apps.talks.models import MaterialOffer, Talk
 
-from .test_pages import announce, files, html, make_version, owner, talk  # noqa: F401
+from .test_pages import announce, html, make_version, owner, talk  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 
