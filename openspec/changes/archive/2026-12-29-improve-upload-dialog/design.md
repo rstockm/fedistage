@@ -2,7 +2,7 @@
 
 ## Context
 
-Affected ADRs: [0004](../../../docs/adr/0004-dokumentimport.md) (isolated document processing), [0005](../../../docs/adr/0005-folienadressen.md) (published versions are immutable). No new ADR.
+Affected ADRs: [0004](../../../../docs/adr/0004-dokumentimport.md) (isolated document processing), [0005](../../../../docs/adr/0005-folienadressen.md) (published versions are immutable). No new ADR.
 
 Today `views_studio._accept_upload` takes title (or the file name) and language from the form. The worker renders the slides, and `draft.html` shows the details form only for a talk that has never been published.
 
