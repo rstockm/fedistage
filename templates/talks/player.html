@@ -130,8 +130,8 @@
       {% if talk.status_id %}
         {% url 'conversation' talk.pk version.number slide.position as conversation_url %}
         <div id="gespraech" aria-live="polite" data-error="{% trans 'Das Gespräch ließ sich nicht laden.' %}"
-             data-src="{{ conversation_url }}{% if request.GET.alle or request.GET.an %}?{% if request.GET.alle %}alle=1{% if request.GET.an %}&amp;{% endif %}{% endif %}{% if request.GET.an %}an={{ request.GET.an|urlencode:'' }}{% endif %}{% endif %}">
-          <p><a class="btn light" href="{{ conversation_url }}{% if request.GET.alle or request.GET.an %}?{% if request.GET.alle %}alle=1{% if request.GET.an %}&amp;{% endif %}{% endif %}{% if request.GET.an %}an={{ request.GET.an|urlencode:'' }}{% endif %}{% endif %}">{% trans "Gespräch öffnen" %}</a></p>
+             data-src="{{ conversation_url }}{% if request.GET.an %}?an={{ request.GET.an|urlencode:'' }}{% endif %}">
+          <p><a class="btn light" href="{{ conversation_url }}{% if request.GET.an %}?an={{ request.GET.an|urlencode:'' }}{% endif %}">{% trans "Gespräch öffnen" %}</a></p>
         </div>
       {% else %}
         <div id="gespraech">

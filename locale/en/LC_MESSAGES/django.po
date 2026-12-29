@@ -321,17 +321,9 @@ msgstr "Boosts"
 msgid "Kommentare"
 msgstr "Comments"
 
-#: templates/talks/_conversation.html:14
-msgid "Gesprächsausschnitt"
-msgstr "Conversation scope"
-
 #: templates/talks/_conversation.html:15 templates/talks/player.html:89
 msgid "Zu dieser Folie"
 msgstr "On this slide"
-
-#: templates/talks/_conversation.html:16
-msgid "Ganzer Vortrag"
-msgstr "Whole talk"
 
 #: templates/talks/_conversation.html:24 templates/talks/_conversation.html:52
 #, python-format
@@ -365,13 +357,9 @@ msgstr "Reply"
 msgid "Noch keine Beiträge."
 msgstr "No posts yet."
 
-#: templates/talks/_conversation.html:43
-msgid "Noch keine Beiträge zu dieser Folie."
-msgstr "No posts on this slide yet."
-
 #: templates/talks/_conversation.html:52
-msgid "Frage oder Kommentar zu dieser Folie"
-msgstr "Question or comment on this slide"
+msgid "Frage oder Kommentar zum Vortrag"
+msgstr "Question or comment on the talk"
 
 #: templates/talks/_conversation.html:53
 msgid "Stattdessen neuen Beitrag schreiben"
@@ -389,10 +377,6 @@ msgid ""
 msgstr ""
 "Will be sent publicly from your own Fediverse account. You connect it in the "
 "next step; your text is kept."
-
-#: templates/talks/_conversation.html:58
-msgid "Der Link zu dieser Folie wird angehängt."
-msgstr "The link to this slide will be appended."
 
 #: templates/talks/_conversation.html:60
 msgid "Öffentlich senden"

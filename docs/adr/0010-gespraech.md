@@ -18,9 +18,9 @@ For the first attempt we use the existing home server of the speaker. It handles
 | Item | Assignment |
 |---|---|
 | Talk | Lea deliberately announces it via their account. The post with the main address stays the same after a correction. It is the target for likes and boosts. |
-| Slide | Every slide has its own [web page with image card](0005-folienadressen.md). When Lea posts a slide as an image, FediStage stores the URI of this image reply with the fixed slide quote. |
-| Question | A public reply to the image post belongs to the slide. If the image post is missing, the player replies to the announcement with a slide link and stores the assignment of the question. |
-| Follow-up reply | It replies to the direct predecessor and takes over its slide reference. The reply field pre-fills the `@` mentions (person replied to, speaker) visibly and editably. The display links to the respective original. |
+| Slide | Every slide has its own [web page with image card](0005-folienadressen.md), but no conversation of its own: the Fediverse has no counterpart for it. When Lea posts a slide as an image, FediStage stores the URI of this image reply to mark it in the thread. |
+| Comment | A new comment from the player replies to the announcement, from whichever slide it is written. Every slide page shows the whole thread ([change](../../openspec/changes/talk-conversation/proposal.md)). |
+| Follow-up reply | It replies to the direct predecessor. The reply field pre-fills the `@` mentions (person replied to, speaker) visibly and editably. The display links to the respective original. |
 
 When opening and after actions, read the public main post and `GET /api/v1/statuses/:id/context` on its server. Build the tree from `descendants` with `in_reply_to_id`. Local IDs apply only on this server. For [actions on other servers](0006-beteiligung.md), resolve the global `uri`. Show only public, assignable posts and their [reactions](0007-statistik.md).
 

@@ -11,6 +11,7 @@ from django.conf import settings as django_settings
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 
+from apps.talks.models import SlidePost
 from tests.fakemasto import FakeFediverse
 from tests.test_pages import files, owner, talk  # noqa: F401 - fixtures
 
@@ -104,3 +105,16 @@ def test_use_renews_session_and_cookie(client, owner):
     assert response.cookies["sessionid"]["max-age"] == 400 * 24 * 3600
     assert Session.objects.get().expire_date > timezone.now() + timedelta(days=399)
     assert "sessionid" not in client.get("/").cookies  # only once a day
+
+
+def test_new_comment_goes_to_announcement_without_slide_link(client, scene, fedi):
+    talk, home, post = scene
+    picture = post.server.post("lea", "Slide", reply_to=talk.status_uri)
+    SlidePost.objects.create(slide=talk.current.slides.get(position=1), kind="image", uri=picture)
+    connect(client, home)
+    react(client, talk, home, "like")
+    client.post(f"/p/{talk.pk}/v/1/s/1/antworten/", {"text": "Frage"})
+    (sent,) = [p for p in fedi.posts.values() if p.author == "sam"]
+    assert sent.reply_to == post.uri
+    assert "/s/1/" not in sent.content
+    assert SlidePost.objects.count() == 1
