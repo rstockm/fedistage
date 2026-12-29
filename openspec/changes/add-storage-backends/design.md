@@ -14,40 +14,37 @@ Affected ADRs: [0014](../../../docs/adr/0014-speicher-backends.md) (this decisio
 
 ## Decisions
 
-**Django's storage API.** `STORAGES` gets an entry `presentations`; `apps/talks/storage.py` is the only module that uses it. It hands out names such as `<talk>/<version>/slide-001.png` instead of paths, plus functions to read, save and delete. `local` uses `FileSystemStorage` with `allow_overwrite` and the present modes (directories 0700, files 0600).
+**Django's storage API.** `STORAGES` has the entries `local` and, if configured, `s3`; `FILES_STORAGE` names the one in use. `apps/talks/storage.py` is the only module that talks to them. It hands out names such as `<talk>/<version>/slide-001.png` instead of paths. `LocalStore` is a small subclass of `FileSystemStorage`: Django truncates an existing file and then writes into it, we write a temporary file and rename it. All files now get mode 0600; so far only thumbnails had it, the rest followed the umask.
 
-**Settings.**
+**Settings.** `FILES_STORAGE` and the `S3_…` values in the [operating guide](../../../docs/betrieb.md). Missing or invalid values stop the start. S3 values are also checked while `local` is in use, so that a move can be prepared. AWS credentials on the host are ignored, including `AWS_SESSION_TOKEN`. Endpoint and credentials come only from the operator, so the SSRF protection for foreign addresses in `apps/fedi/http.py` does not apply here.
 
-| Key | Meaning |
-| --- | --- |
-| `FILES_STORAGE` | `local` (default) or `s3` |
-| `S3_ENDPOINT_URL` | Address of the service; `https` mandatory in production |
-| `S3_REGION`, `S3_BUCKET` | Region and existing private bucket |
-| `S3_PREFIX` | Optional key prefix, so that instances can share a bucket |
-| `S3_ADDRESSING_STYLE` | `path` (default) or `virtual` |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY_FILE` | Credentials; the secret comes from a protected file |
+**Connection.** Checksums `when_required`, signature version 4, connect timeout 5 s, read timeout 20 s, `total_max_attempts=2`. Reading needs one request per file instead of the three of `django-storages`. Files above 16 MB go to a temporary file instead of memory. All failures become one `StorageUnavailable`; other modules do not know the library.
 
-With `s3`, a missing or unknown value stops the start. The app does not fall back to other AWS credentials on the host. Endpoint and credentials come only from the operator, so the SSRF protection for foreign addresses in `apps/fedi/http.py` does not apply here.
+**A hanging store.** One request may take about 50 s. A thumbnail carpet would occupy all threads. Therefore each web process lets at most two requests wait for the store. Whoever gets no slot within 2 s, or sees a failure, starts a pause of 15 s in which all further images answer `503` at once. This needs threads: `docs/linux.md` now starts four per worker, as on Cloudron. With `local` the limit does not apply.
 
-**Connection.** Checksums `when_required`, signature version 4, connect timeout 5 s, read timeout 20 s, two attempts. The defaults of 60 s each would block a web thread for minutes. Errors of the S3 library are translated into one `StorageUnavailable` in `storage.py`; other modules do not know the library.
+**Upload.** The web request writes the file to `STATE_DIR/incoming/` and only then creates talk and version, already `queued`. If writing fails or the process is killed, no draft exists. The worker removes files without a version after one day. The upload never waits for S3.
 
-**Upload.** Django already holds large uploads in a temporary file. The version stays `processing` until the file is completely stored, then becomes `queued`. If saving fails, the version is deleted, and a talk created for it as well. Today such a version stays in `processing` until the worker restarts.
+**Import.** The worker checks its own copy, hands the original to the store and renders. Each finished slide is stored as image, card and thumbnail. The local original stays until the import has ended, so a restarted worker can repeat it at any point, even after a change of the store. A repeated import overwrites the same names.
 
-**Import.** The worker copies the original into the private working directory and checks and renders it there. Each finished slide is saved as image, card and thumbnail. A repeated import overwrites the same names. On failure the worker deletes the names up to the known number of slides, without listing the bucket. If the store is unreachable, the import ends as `failed` with its own message.
+**Failure during import.** `failed` is saved first, then the worker deletes what it has stored, up to the known number of slides. If the store refuses that too, files remain there and the log names the version. The worker continues, and the import is not repeated.
 
-**Progress.** Counting cards would mean one listing of the bucket per status request. Instead the worker writes finished and expected slides to a small file in `STATE_DIR/progress/` and removes it at the end. No database field, therefore no migration.
+**Progress.** Counting cards would mean one listing of the bucket per status request. Instead the worker writes finished and expected slides to `STATE_DIR/progress/`. No database field, therefore no migration.
 
-**Thumbnails.** They are created during import. For older versions they are still made on first request. The local store must keep replacing the file atomically, so that parallel requests never see half a file.
+**Thumbnails.** They are created during import. For older versions they are still made on first request.
 
 **Delivery.** Visibility check first, then `ETag`, then the store. The app reads the image completely before it starts the response; an outage therefore becomes a clean `503` with `Cache-Control: no-store` and not a truncated image. A missing file is `404`.
 
-**Image post.** `api.upload_image` takes file name and content instead of a path.
+**Image post.** `api.upload_image` takes file name and content instead of a path. If the image cannot be read, the presenter gets a message and nothing is posted.
 
 **Health.** `/health/` keeps checking only database and local directory. The [contract](../../../docs/betrieb.md) excludes network calls, and restarting the app does not repair a store.
 
-**`check_storage`.** Writes, reads and deletes a random test file. With `s3` it also requests the file without credentials and fails if it is readable. It never prints credentials.
+**`check_storage`.** Writes, reads and deletes a random test file and checks that missing files are recognised. With `s3` it also requests the file without credentials and fails if it is readable. It never prints the secret.
 
-**`copy_files --from local --to s3`** (and back). It takes the names from the database, skips files that exist with the same size, reads back each copy and compares SHA-256. It deletes nothing at the source and ends with an error status if a file is missing. Procedure: stop web and import, back up, copy, change the setting, `check_storage`, start. Way back: the same in reverse.
+**`copy_files --from local --to s3`** (and back). It takes the names of finished versions from the database and compares SHA-256, also for files that already exist at the target. A copy that differs is replaced; if it still differs, it is removed and the command stops. Missing thumbnails are fine. Unfinished imports are counted and left out, failed drafts are ignored. It deletes nothing at the source.
+
+**Move without stopping.** On Cloudron web and import cannot be stopped separately. Finished files do not change, so the copy runs while the app is in use: copy, switch, copy the rest. Images of talks imported in between are missing until the second run ends.
+
+**Commands on Cloudron.** `deploy/env.sh` holds the values that `start.sh` used to export itself; `deploy/manage.sh` runs a command with the same values and user. The secret lies in `/app/data` and is part of the platform backup, like the Django key.
 
 **Garage as the first service.** According to its [compatibility list](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/), Garage offers path-style addresses, signature version 4, multipart uploads and `ListObjectsV2`. It has no ACLs, no bucket policies and no object versions. Consequences:
 
@@ -60,13 +57,15 @@ With `s3`, a missing or unknown value stops the start. The app does not fall bac
 
 ## Risks / Trade-offs
 
-- Slow store blocks web threads (2 workers, 4 threads each) → short timeouts, `304` without access, measurement before acceptance.
-- Memory: a slide image may have up to 30 MB, read completely → at most eight at once, within the 2 GiB budget; measure.
-- `django-storages` does not yet name our Django and Python versions → covered by tests; `uv.lock` pins the version.
+- A short outage fails an import, and the presenter has to upload again → accepted for now; automatic repetition only if it happens in practice.
+- The pause also refuses images that would have worked → at most 15 s, browsers keep what they have.
+- Memory: a stored slide has at most 1600 × 1600 pixels, about 8 MB, and at most two are read at once per process.
+- A second run of `copy_files` reads all files at both ends → slow, but the only proof that copies are complete.
+- `django-storages` 1.14.6 does not yet name our Django and Python versions → covered by tests; `uv.lock` pins the version.
 - S3-compatible services differ → name only services that were actually tried as supported.
 - Credentials lie on the app server → own key per instance, limited to the own bucket.
 - Database and bucket can drift apart on restore → back up the database first, then the bucket.
 
 ## Verification
 
-The test suite runs storage tests against `local` and an S3 imitation in the test process, without network or containers. Whether `moto` becomes a development dependency for this or a small imitation like `tests/fakemasto.py` is enough is decided in #10 together with the other dependencies.
+`tests/test_storage.py` runs the way from upload to withdrawal against `local` and `tests/fakes3.py`, a small imitation in the test process. It can fail, hang, damage files and be public. The real import in `tests/test_import.py` uses the local store.

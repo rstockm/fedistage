@@ -36,16 +36,25 @@ Every retrieval SHALL pass the visibility check of the app. The app MUST NOT han
 The app SHALL report a failure of the store clearly. It MUST NOT switch to another store by itself, and MUST NOT release a version whose files are incomplete.
 
 #### Scenario: Upload cannot be saved
-- **WHEN** the store refuses the file or the local disk is full
-- **THEN** Lea receives a message and can try again, and no draft remains in processing
+- **WHEN** the local disk is full or the web process is killed during an upload
+- **THEN** no draft is left behind, and Lea can try again; if the process is still running, she receives a message
 
 #### Scenario: Store fails during import
 - **WHEN** the store becomes unreachable while slides are being processed
 - **THEN** the import ends as failed with a message that names the storage and not the document as the cause
+- **AND** the worker continues with other imports and does not repeat this one by itself
 
 #### Scenario: Store fails while visitors read
 - **WHEN** a visitor opens a published slide and the store is unreachable
 - **THEN** the page with text and conversation still appears, and the image answers 503 without being cached
+
+#### Scenario: Store hangs
+- **WHEN** the store accepts connections but does not answer, and a visitor unrolls many thumbnails
+- **THEN** text pages and health check keep answering, and further images are refused at once for a while
+
+#### Scenario: Outage while posting a slide
+- **WHEN** Lea posts a slide as an image and the store is unreachable
+- **THEN** Lea receives a message and nothing is posted
 
 #### Scenario: Health check during an outage
 - **WHEN** the S3 store is unreachable and database and local directory work
@@ -67,8 +76,12 @@ An operator command SHALL copy the files of all versions from one store to the o
 
 #### Scenario: Continue after an interruption
 - **WHEN** the command is interrupted and started again
-- **THEN** it skips complete copies and copies the rest
+- **THEN** it skips identical copies and copies the rest
+
+#### Scenario: Damaged copy
+- **WHEN** a file at the target has the same size but different content
+- **THEN** the command replaces it and does not report it as complete before the contents match
 
 #### Scenario: File missing at the source
-- **WHEN** a file belonging to a version is missing at the source
+- **WHEN** an original, slide image or card of a finished version is missing at the source
 - **THEN** the command copies the others, names the missing file and ends with an error status

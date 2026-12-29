@@ -2,7 +2,7 @@
 
 ## Why
 
-Presentation files can only lie on the disk of the app server. An archive of 37 talks with 1,403 slides quickly takes up the space there and in every backup. Operators who already have an S3-compatible store cannot use it ([#10](https://github.com/rstockm/fedistage/issues/10)).
+Presentation files can only lie on the disk of the app server. An archive of 37 talks with 1,403 slides quickly takes up the space there. Operators who already have an S3-compatible store cannot use it ([#10](https://github.com/rstockm/fedistage/issues/10)).
 
 Example: Lea's instance runs on a small server. The operator moves the files to a bucket of their hosting provider. Lea's addresses, previews and withdrawals work as before.
 
@@ -10,7 +10,7 @@ Example: Lea's instance runs on a small server. The operator moves the files to 
 
 - The operator chooses the store for presentation files: `local` (default, unchanged) or `s3` with any endpoint.
 - Uploads, import, slide images, cards, thumbnails and image posts work the same with both.
-- If saving an upload fails, the presenter gets a message and no stuck draft remains. This also helps with a full local disk.
+- If saving an upload fails, the presenter gets a message and no stuck draft remains. This also helps with a full local disk. A killed web process leaves no draft either.
 - Two operator commands: `check_storage` tests access and privacy, `copy_files` copies existing files between the stores.
 
 Non-goals:
@@ -35,7 +35,9 @@ None. `openspec/specs/` holds no main specs yet. The sentence "in its own local 
 ## Impact
 
 - `apps/talks/storage.py`, importer, studio and public views, `demo`, `api.upload_image`, `config/settings.py`.
-- New dependencies `django-storages` and `boto3`, **subject to agreement in #10**.
+- New optional dependencies `django-storages` and `boto3` (extra `s3`).
+- `deploy/env.sh` and `deploy/manage.sh`: management commands on Cloudron with the settings of the service.
+- Web workers run with threads on Linux too, as already on Cloudron.
 - No change to `models.py`, no migration, no new addresses.
 - Documentation: `docs/betrieb.md`, `docs/linux.md`, `docs/cloudron.md`, `docs/entwicklung.md`, `docs/schnittstellen.md`.
 - The open task `import_archive` of `talk-dates-and-archive` stores files too and must use the same interface.

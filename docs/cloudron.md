@@ -48,6 +48,17 @@ Configure operator details from the operating contract, for the page footer:
 cloudron env set --app slides.example.org IMPRINT_URL=https://example.org/impressum PRIVACY_URL=https://example.org/datenschutz
 ```
 
+Presentation files can go to an S3-compatible store instead of `/app/data/files/`; the [operating guide](betrieb.md#store-for-presentation-files) describes settings and move. **Not yet tried on Cloudron.** The secret goes to a file in `/app/data`, which is part of the platform backup like the Django key; the bucket is not. Setting values restarts the app. Management commands run through `deploy/manage.sh`, because an exec session does not know the values exported by `start.sh`:
+
+```sh
+cloudron push --app slides.example.org ./s3-secret /app/data/.s3_secret_key
+cloudron env set --app slides.example.org S3_ENDPOINT_URL=https://s3.example.org S3_REGION=garage S3_BUCKET=slides S3_ACCESS_KEY_ID=GK… S3_SECRET_ACCESS_KEY_FILE=/app/data/.s3_secret_key
+cloudron exec --app slides.example.org -- /app/code/deploy/manage.sh check_storage --store s3
+cloudron exec --app slides.example.org -- /app/code/deploy/manage.sh copy_files --from local --to s3
+cloudron env set --app slides.example.org FILES_STORAGE=s3
+cloudron exec --app slides.example.org -- /app/code/deploy/manage.sh copy_files --from local --to s3
+```
+
 Then check `200` without redirect, CSS and core functions. Only a successful backup run including SQLite, `/app/data/files/`, keys and associated configuration, plus an isolated restore probe, complete the operational check. If necessary settings are missing, fix the cause and check again.
 
 ## 3. Update and rollback
