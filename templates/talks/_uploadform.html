@@ -5,6 +5,10 @@
     <svg class="drop-mark" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 33v6a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-6"/><path d="M24 32V8m-9 9 9-9 9 9"/></svg>
     <strong>{% if pdf_only %}{% trans "PDF-Export hierher ziehen" %}{% else %}{% trans "Folien hierher ziehen" %}{% endif %}</strong>
     <span class="drop-or">{% trans "oder klicken und eine Datei wählen" %}</span>
+    <span class="btn drop-pick">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 15V3M7 8l5-5 5 5"/></svg>
+      {% if pdf_only %}{% trans "PDF-Export auswählen" %}{% else %}{% trans "Folien auswählen" %}{% endif %}
+    </span>
     <input id="file" type="file" name="file" accept="{% if pdf_only %}.pdf{% else %}.pdf,.pptx,.odp,.key{% endif %}" required>
     <span class="drop-meta"><span>{% if pdf_only %}PDF{% else %}PDF · PPTX · ODP · Keynote{% endif %}</span><span>{% trans "bis 100 MiB" %}</span></span>
   </label>

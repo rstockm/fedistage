@@ -117,6 +117,13 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
         with page.expect_file_chooser(timeout=3000):
             page.locator(text).click()
     run.narrow_ok(page, "upload")
+    # On a phone there is nothing to drag: one button replaces the headline.
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(page.locator(".drop strong")).to_be_hidden()
+    with page.expect_file_chooser(timeout=3000):
+        page.locator(".drop-pick").click()
+    page.set_viewport_size(DESKTOP)
+    expect(page.locator(".drop-pick")).to_be_hidden()
     # Several files at once are refused; a single dropped one starts the transfer.
     drop_files(page, [b"x", b"x"])
     expect(page.get_by_role("alert")).to_have_text("Bitte nur eine Datei ablegen.")
