@@ -10,6 +10,7 @@ Both pass an empty environment and apply resource limits with prlimit.
 """
 
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -50,7 +51,7 @@ def _limits(argv, cpu: int, memory: int, file_size: int) -> list[str]:
     ]
 
 
-def _bwrap(command, workdir: Path) -> list[str]:
+def _bwrap(command, workdir: Path, read: tuple[str, ...]) -> list[str]:
     return [
         BWRAP,
         "--unshare-all",
@@ -75,6 +76,7 @@ def _bwrap(command, workdir: Path) -> list[str]:
         "--proc", "/proc",
         "--dev", "/dev",
         "--size", str(256 * MiB), "--tmpfs", "/tmp",
+        *(argument for path in read for argument in ("--ro-bind", path, path)),
         "--bind", str(workdir), WORK,
         "--chdir", WORK,
         "--",
@@ -82,9 +84,10 @@ def _bwrap(command, workdir: Path) -> list[str]:
     ]  # fmt: skip
 
 
-def _landlock(command, workdir: Path) -> list[str]:
+def _landlock(command, workdir: Path, read: tuple[str, ...]) -> list[str]:
     # No mount namespace here: the work directory keeps its real path.
-    command = [part.replace(WORK, str(workdir)) for part in command]
+    # Only the sandbox path itself, not a "work" directory inside another path.
+    command = [re.sub(rf"(?<![\w.-]){WORK}(?=/|$)", lambda _: str(workdir), part) for part in command]
     environment = ["PATH=/usr/bin", f"HOME={workdir}", f"TMPDIR={workdir}", "LANG=C.UTF-8"]
     return [
         sys.executable,
@@ -92,6 +95,7 @@ def _landlock(command, workdir: Path) -> list[str]:
         "-S",
         JAIL,
         str(workdir),
+        *read,
         "--",
         "/usr/bin/env",
         "-i",
@@ -108,14 +112,18 @@ def run(
     cpu: int = 60,
     memory: int = 1024 * MiB,
     file_size: int = 200 * MiB,
+    read: tuple[str, ...] = (),
 ) -> str:
-    """Run argv in the sandbox and return the (truncated) standard output."""
+    """Run argv in the sandbox and return the (truncated) standard output.
+
+    `read` names further directories of program code the tool may read and execute.
+    """
     workdir = Path(workdir).resolve()
     command = _limits(argv, cpu, memory, file_size)
     if settings.SANDBOX == "bwrap" and os.access(BWRAP, os.X_OK):
-        command = _bwrap(command, workdir)
+        command = _bwrap(command, workdir, read)
     elif settings.SANDBOX == "landlock":
-        command = _landlock(command, workdir)
+        command = _landlock(command, workdir, read)
     else:
         raise SandboxUnavailable(f"sandbox {settings.SANDBOX!r} is not available")
     if not os.access(PRLIMIT, os.X_OK):

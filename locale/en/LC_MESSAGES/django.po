@@ -125,8 +125,8 @@ msgid "Die Datei ist größer als %(limit)d MB."
 msgstr "The file is larger than %(limit)d MB."
 
 #: apps/talks/importer.py:71
-msgid "Nur PDF-, PPTX- und ODP-Dateien können importiert werden."
-msgstr "Only PDF, PPTX and ODP files can be imported."
+msgid "Nur PDF-, PPTX-, ODP- und Keynote-Dateien können importiert werden."
+msgstr "Only PDF, PPTX, ODP and Keynote files can be imported."
 
 #: apps/talks/importer.py:73
 msgid "Der Inhalt der Datei passt nicht zur Dateiendung oder ist beschädigt."
@@ -204,8 +204,8 @@ msgid "Verbunden als @%(acct)s. Noch wurde nichts gesendet."
 msgstr "Connected as @%(acct)s. Nothing has been sent yet."
 
 #: apps/talks/views_studio.py:27
-msgid "Bitte eine PDF-, PPTX- oder ODP-Datei wählen."
-msgstr "Please choose a PDF, PPTX or ODP file."
+msgid "Bitte eine PDF-, PPTX-, ODP- oder Keynote-Datei wählen."
+msgstr "Please choose a PDF, PPTX, ODP or Keynote file."
 
 #: apps/talks/views_studio.py:30
 msgid "Die Datei ist größer als 100 MiB."
@@ -428,8 +428,8 @@ msgid "Zurücknehmen"
 msgstr "Take back"
 
 #: templates/talks/_uploadform.html:4
-msgid "Datei (PDF, PPTX oder ODP, bis 100 MiB)"
-msgstr "File (PDF, PPTX or ODP, up to 100 MiB)"
+msgid "Datei (PDF, PPTX, ODP oder Keynote, bis 100 MiB)"
+msgstr "File (PDF, PPTX, ODP or Keynote, up to 100 MiB)"
 
 #: templates/talks/_uploadform.html:6
 msgid "Titel (optional)"
@@ -827,8 +827,8 @@ msgid "Noch kein Vortrag."
 msgstr "No talk yet."
 
 #: templates/talks/mine.html:37
-msgid "PDF, PPTX oder ODP wählen, private Vorschau ansehen, veröffentlichen."
-msgstr "Choose PDF, PPTX or ODP, check the private preview, publish."
+msgid "PDF, PPTX, ODP oder Keynote wählen, private Vorschau ansehen, veröffentlichen."
+msgstr "Choose PDF, PPTX, ODP or Keynote, check the private preview, publish."
 
 #: templates/talks/mine.html:44
 msgid "Anfragen"
@@ -1202,3 +1202,27 @@ msgstr[1] "%(n)s slides match"
 
 msgid "Suche aufheben"
 msgstr "Clear search"
+
+#: apps/talks/importer.py
+msgid "Dieses Keynote-Format wird nicht unterstützt. Speichere die Datei mit einem aktuellen Keynote neu oder lade einen PDF-Export hoch."
+msgstr "This Keynote format is not supported. Save the file again with a current Keynote or upload a PDF export."
+
+#: apps/talks/importer.py
+msgid "Aus dieser Keynote-Datei lässt sich nicht sicher erkennen, welche Folien sichtbar sind. Bitte exportiere sie in Keynote als PDF und lade das PDF hoch."
+msgstr "This Keynote file does not show reliably which slides are visible. Please export it as PDF in Keynote and upload the PDF."
+
+#: templates/talks/_uploadform.html
+msgid "PDF-Export (bis 100 MiB)"
+msgstr "PDF export (up to 100 MiB)"
+
+#: templates/talks/draft.html
+msgid "Die Keynote-Datei ist nur angenähert dargestellt. Prüfe jede Folie: Schrift, Umbrüche und Bildausschnitte können abweichen."
+msgstr "The Keynote file is only shown approximately. Check every slide: fonts, line breaks and image crops can differ."
+
+#: templates/talks/draft.html
+msgid "Stattdessen ein PDF hochladen"
+msgstr "Upload a PDF instead"
+
+#: templates/talks/draft.html
+msgid "Exportiere den Vortrag in Keynote als PDF. Die neue Vorschau gehört zum selben Vortrag."
+msgstr "Export the talk as PDF in Keynote. The new preview belongs to the same talk."

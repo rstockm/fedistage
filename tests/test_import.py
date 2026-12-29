@@ -99,6 +99,41 @@ def test_hidden_slides_and_notes_stay_private(talk, tmp_path, monkeypatch, targe
     assert [slide.text for slide in version.slides.all()] == ["Sichtbar"]
 
 
+def keynote_file():
+    return (django_settings.BASE_DIR / "tests" / "data" / "fixture.key").read_bytes()
+
+
+def test_keynote_keeps_hidden_content_private(talk):
+    """The fixture has a skipped slide, a switched-off title, notes and a colon in an image name."""
+    version = imported(queue(talk, "talk.key", keynote_file()))
+    assert (version.state, version.error) == (Version.State.READY, "")
+    texts = [" ".join(slide.text.split()) for slide in version.slides.all()]
+    assert texts == ["Sichtbarer Titel Sichtbarer Text", "Letzte Folie"]
+    with Image.open(storage.image_path(version, 1)) as image:
+        colors = image.getcolors(image.width * image.height)
+        assert sum(n for n, (r, g, b) in colors if g > 160 and r < 80 and b < 130) > 500  # the image
+
+
+@pytest.mark.parametrize(
+    "entry, message",
+    [("index.apxl", "Keynote-Format"), ("Index.zip", "Keynote-Format"), ("Index/Document.iwa", "beschädigt")],
+)
+def test_unusable_keynote_files(talk, tmp_path, entry, message):
+    with zipfile.ZipFile(tmp_path / "x.key", "w") as archive:
+        archive.writestr(entry, b"garbage")
+    version = imported(queue(talk, "x.key", (tmp_path / "x.key").read_bytes()))
+    assert version.state == Version.State.FAILED and message in version.error
+    assert not version.slides.exists()
+
+
+def test_keynote_with_other_page_count_fails(talk, monkeypatch):
+    prepare = importer._prepare_keynote
+    monkeypatch.setattr(importer, "_prepare_keynote", lambda work: prepare(work) + 1)
+    version = imported(queue(talk, "talk.key", keynote_file()))
+    assert version.state == Version.State.FAILED and "als PDF" in version.error
+    assert not list(storage.version_dir(version).glob("*.png"))
+
+
 @pytest.mark.parametrize(
     "source_name, content",
     [

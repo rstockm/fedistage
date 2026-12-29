@@ -1,7 +1,7 @@
 """Confine this process with Landlock and seccomp, then exec the given command.
 
 For hosts that forbid user namespaces (so bubblewrap cannot run), such as Cloudron.
-Usage: python -I -S jail.py WORKDIR -- COMMAND [ARG...]
+Usage: python -I -S jail.py WORKDIR [CODEDIR...] -- COMMAND [ARG...]
 Any failure to confine exits non-zero before the command starts.
 """
 
@@ -75,14 +75,14 @@ def _checked(result: int) -> int:
     return result
 
 
-def restrict_files(workdir: str) -> None:
+def restrict_files(workdir: str, code: list[str]) -> None:
     libc = ctypes.CDLL(None, use_errno=True)
     libc.syscall.restype = ctypes.c_long
     handled = ctypes.c_uint64(ALL)
     ruleset = _checked(
         libc.syscall(CREATE_RULESET, ctypes.byref(handled), ctypes.c_size_t(8), ctypes.c_uint(0))
     )
-    for path, access in [*RULES, (workdir, WORKSPACE)]:
+    for path, access in [*RULES, *((path, READ | EXECUTE) for path in code), (workdir, WORKSPACE)]:
         try:
             descriptor = os.open(path, os.O_PATH)
         except FileNotFoundError:
@@ -126,10 +126,12 @@ def restrict_syscalls() -> None:
 
 
 def main(argv: list[str]) -> None:
-    workdir, separator, *command = argv
-    if separator != "--" or not command:
-        raise SystemExit("usage: jail.py WORKDIR -- COMMAND [ARG...]")
-    restrict_files(workdir)
+    split = argv.index("--") if "--" in argv else 0
+    command = argv[split + 1 :]
+    if split < 1 or not command:
+        raise SystemExit("usage: jail.py WORKDIR [CODEDIR...] -- COMMAND [ARG...]")
+    workdir, *code = argv[:split]
+    restrict_files(workdir, code)
     restrict_syscalls()
     os.execv(command[0], command)
 
