@@ -1388,3 +1388,21 @@ msgstr "Show as vector graphics"
 #: templates/talks/manage.html
 msgid "Gilt für alle veröffentlichten Fassungen. Links und Vorschaubilder bleiben gleich."
 msgstr "Applies to all published versions. Links and preview images stay the same."
+
+#, python-format
+msgid "%(n)s Like"
+msgid_plural "%(n)s Likes"
+msgstr[0] "%(n)s like"
+msgstr[1] "%(n)s likes"
+
+#, python-format
+msgid "%(n)s Boost"
+msgid_plural "%(n)s Boosts"
+msgstr[0] "%(n)s boost"
+msgstr[1] "%(n)s boosts"
+
+#, python-format
+msgid "%(n)s Kommentar"
+msgid_plural "%(n)s Kommentare"
+msgstr[0] "%(n)s comment"
+msgstr[1] "%(n)s comments"

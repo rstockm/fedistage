@@ -196,6 +196,18 @@ def conversation(request, talk_id, number, position):
     return render(request, template, context)
 
 
+def stats(request, talk_id):
+    """HTML fragment with the numbers for a card of the overview."""
+    try:
+        talk, _ = access.public_version(talk_id)
+    except access.Gone:
+        return HttpResponse(status=410)
+    found = conversations.stats(talk)
+    if found is None:
+        return HttpResponse(status=503, headers={"Retry-After": "1"})
+    return render(request, "talks/_stats.html", found)
+
+
 def slide_image(request, talk_id, number, position, kind):
     try:
         _, version, slide = access.public_slide(talk_id, number, position)

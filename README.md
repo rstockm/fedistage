@@ -30,7 +30,7 @@ The talk brings these free services together. Every community should be able to 
 | Upload | Once signed in, “My talks” has a “+” that leads straight to the upload. Drop or choose the file; nothing else is asked first. While it is processed, the newest slide appears beside the progress; “Cancel” stops the import and deletes the file. |
 | Easy details | A date picker that accepts a year, a month or a day; events and tags already in use can be searched and picked. |
 | Details from the file | Title, language, date, known event, description and keywords are filled into the private preview as far as the file says them. You check them there. |
-| Overview | Click a cover for the talk, or the slide pile below it to unroll thumbnails of all slides. |
+| Overview | Click a cover for the talk, or the slide pile below it to unroll thumbnails of all slides. Beside the slide count, icons show likes, boosts and comments from the Fediverse, if there are any. |
 | Interface | Dark, for phone and desktop, German and English. Reading without signing in. |
 
 ## Try it

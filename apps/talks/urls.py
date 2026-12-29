@@ -14,6 +14,7 @@ urlpatterns = [
     path("u/<str:acct>/", public.profile, name="profile"),
     path("p/<uuid:talk_id>/", public.player, name="talk"),
     path("p/<uuid:talk_id>/v/<int:number>/", public.player, name="version"),
+    path("p/<uuid:talk_id>/zahlen/", public.stats, name="stats"),
     path("p/<uuid:talk_id>/v/<int:number>/folien/", public.slides, name="slides"),
     path(slide, public.player, name="slide"),
     path(slide + "thumb.webp", public.slide_image, {"kind": "thumb"}, name="slide-thumb"),

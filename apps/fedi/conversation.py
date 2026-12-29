@@ -253,21 +253,24 @@ def _tree(root: Post, descendants: list, domain: str) -> list[Post]:
     return ordered
 
 
-def load(base: str, status_id: str) -> Conversation:
+def load(base: str, status_id: str, *, brief: bool = False) -> Conversation:
+    """`brief` is for mere numbers: short timeouts, no counts from the replies' own servers."""
+    limits = {"timeout": COUNT_TIMEOUT} if brief else {}
     base = http.origin(base)
     status_id = str(status_id)
     unavailable = FediError(_("Das Gespräch ist derzeit nicht verfügbar."))
     if not STATUS_ID.fullmatch(status_id):
         raise unavailable
     url = f"{base}/api/v1/statuses/{status_id}"
-    data = http.get_json(url)
+    data = http.get_json(url, **limits)
     domain = account_domain(base)
     root = parse_status(data, domain)
     if root is None or data.get("visibility") != "public":
         raise unavailable
-    context = http.get_json(url + "/context")
+    context = http.get_json(url + "/context", **limits)
     if not isinstance(context, dict) or not isinstance(context.get("descendants"), list):
         raise unavailable
     replies = _tree(root, context["descendants"], domain)
-    _update_counts(base, replies)
+    if not brief:
+        _update_counts(base, replies)
     return Conversation(root=root, replies=replies)
