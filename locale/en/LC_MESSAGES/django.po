@@ -1188,3 +1188,14 @@ msgid "%(n)s Vortrag"
 msgid_plural "%(n)s Vorträge"
 msgstr[0] "%(n)s talk"
 msgstr[1] "%(n)s talks"
+
+msgid "Treffer zeigen als"
+msgstr "Show hits as"
+
+msgid "Die %(shown)s besten von %(total)s Folien"
+msgstr "The best %(shown)s of %(total)s slides"
+
+msgid "%(n)s Folie passt"
+msgid_plural "%(n)s Folien passen"
+msgstr[0] "%(n)s slide matches"
+msgstr[1] "%(n)s slides match"

@@ -1,0 +1,3 @@
+<nav class="segments" aria-label="{{ label }}" data-default="{{ switch.default }}">
+  {% for choice in switch.choices %}<a href="{{ choice.url }}" data-name="{{ switch.key }}" data-value="{{ choice.name }}"{% if choice.current %} aria-current="true"{% endif %}>{{ choice.label }}</a>{% endfor %}
+</nav>

@@ -188,6 +188,11 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.get_by_role("button", name="Veröffentlichen").click()
     page.wait_for_url("**/p/**")
     page.goto(f"{ORIGIN}/?q=Polarlicht")
+    # Talks first; the cover is the best slide. Then the single slides, still grouped.
+    expect(page.locator(".grid > .talk")).to_have_count(1)
+    page.get_by_role("link", name="Folien", exact=True).click()
+    expect(page.locator(".hits > .group")).to_have_count(1)
+    assert "ansicht=folien" in page.url, page.url
     expect(page.locator("a[href*='/v/2/s/18/']").first).to_be_visible()
     assert page.locator("a[href*='/v/1/']").count() == 0
     run.shot(page, "suche")
@@ -224,7 +229,10 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.get_by_label("Schlagwort").select_option("Schlagwort 3")
     place = page.locator(".brand").bounding_box()
     page.locator("#q").press_sequentially("Polarlicht")
+    expect(page.locator("[data-results] h1")).to_contain_text("Polarlicht")
+    page.locator(".segments").get_by_role("link", name="Folien", exact=True).click()
     expect(page.locator(".hits > .hit").first).to_be_visible()
+    run.narrow_ok(page, "slide hits")
     assert page.locator(".brand").bounding_box() == place, "header jumps while typing"
     shared = page.url
     assert "bis=2025" in shared and "q=Polarlicht" in shared, shared

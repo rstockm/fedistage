@@ -1,0 +1,12 @@
+{% load i18n %}
+    <li class="card hit">
+      <a class="deck" href="{% url 'slide' hit.talk.pk hit.version.number hit.position %}">
+        <img src="{% url 'slide-card' hit.talk.pk hit.version.number hit.position %}" alt="{{ hit.alt_text }}" width="1200" height="630" loading="lazy">
+      </a>
+      <div>
+        <p class="kicker">{% blocktrans with position=hit.position number=hit.version.number %}Folie {{ position }} · Fassung {{ number }}{% endblocktrans %}</p>
+        <h2><a href="{% url 'slide' hit.talk.pk hit.version.number hit.position %}">{{ hit.version.title }}</a></h2>
+        <p class="hint">{% include "talks/_date.html" with when=hit.talk.when %}{% if hit.talk.event %} · {{ hit.talk.event }}{% endif %}</p>
+        <p>{{ hit.text|truncatewords:30 }}</p>
+      </div>
+    </li>

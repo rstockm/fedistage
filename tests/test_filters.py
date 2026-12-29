@@ -134,7 +134,7 @@ def test_details_are_searchable(client, talk):  # noqa: F811
     publishing.save_details(talk, "", "Bibliothekskongress", "Über Eisbären", "METS, Goobi")
     for word in ("kongress", "eisbär", "goobi"):
         assert search.search(word) == [first]
-    assert "1 Folie gefunden" in html(client.get("/", {"q": "Bibliothekskongress"}))
+    assert "1 Folie gefunden" in html(client.get("/", {"q": "Bibliothekskongress", "ansicht": "folien"}))
     publishing.save_details(talk, "", "Bibliothekskongress", "", "METS")
     assert search.search("goobi") == [] and search.search("mets") == [first]
     make_version(talk, texts=("Neu",))

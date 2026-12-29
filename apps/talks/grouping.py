@@ -22,19 +22,36 @@ class Group(NamedTuple):
     talks: list
 
 
+# A search shows its hits as talks or as single slides.
+VIEWS = {"vortraege": gettext_lazy("Vorträge"), "folien": gettext_lazy("Folien")}
+DEFAULT_VIEW = "vortraege"
+
+
+def view(params) -> str:
+    value = params.get("ansicht", "")
+    return value if value in VIEWS else DEFAULT_VIEW
+
+
 def chosen(params) -> str:
     value = params.get("gruppe", "")
     return value if value in CHOICES else DEFAULT
 
 
-def choices(by: str, params: dict) -> list[dict]:
-    """The switch: each address keeps search word and filters."""
-    found = []
-    for name, label in CHOICES.items():
-        query = urlencode(params if name == DEFAULT else {**params, "gruppe": name})
-        url = reverse("home") + (f"?{query}" if query else "")
-        found.append({"name": name, "label": label, "url": url, "current": name == by})
-    return found
+def switches(by: str, shown: str, params: dict) -> dict:
+    """Grouping and view switch: each address keeps search word, filters and the other choice."""
+    chosen_now = {"gruppe": by, "ansicht": shown}
+    defaults = {"gruppe": DEFAULT, "ansicht": DEFAULT_VIEW}
+
+    def switch(key, options):
+        found = []
+        for name, label in options.items():
+            wanted = chosen_now | {key: name}
+            query = params | {k: v for k, v in wanted.items() if v != defaults[k]}
+            url = reverse("home") + (f"?{urlencode(query)}" if query else "")
+            found.append({"name": name, "label": label, "url": url, "current": name == chosen_now[key]})
+        return {"key": key, "default": defaults[key], "choices": found}
+
+    return {"gruppe": switch("gruppe", CHOICES), "ansicht": switch("ansicht", VIEWS)}
 
 
 def _names(talk, by: str) -> list[str]:
@@ -47,16 +64,16 @@ def _names(talk, by: str) -> list[str]:
     return talk.tag_list
 
 
-def group(talks, by: str) -> list[Group]:
-    """Keeps the order of the talks inside each group."""
+def group(items, by: str, talk_of=lambda item: item) -> list[Group]:
+    """Groups talks, or hits through `talk_of`; keeps their order inside each group."""
     found: dict[str, tuple[str, list]] = {}
     rest = []
-    for talk in talks:
-        names = {name.casefold(): name for name in _names(talk, by)}
+    for item in items:
+        names = {name.casefold(): name for name in _names(talk_of(item), by)}
         for key, name in names.items():
-            found.setdefault(key, (name, []))[1].append(talk)
+            found.setdefault(key, (name, []))[1].append(item)
         if not names:
-            rest.append(talk)
+            rest.append(item)
     # Years and events follow the talks (newest first), people and tags the alphabet.
     keys = sorted(found) if by in ("person", "schlagwort") else list(found)
     groups = []

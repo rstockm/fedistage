@@ -19,6 +19,7 @@ The talk brings these free services together. Every community should be able to 
 | Existing Fediverse account (Mastodon API) | One account field, no passwords of our own. Write access only from the first action on; signed in until you log out. |
 | PDF, PPTX and ODP | Processed in isolation, checked privately, then published. Hidden slides and notes stay out. |
 | Full-text search and permalinks | Every slide has an address with an image card. “licht” also finds “Polarlicht”. Old links keep showing the same slide after a correction. |
+| Search results | Matching talks or single slides, both grouped by year, person, event or tag like the overview. |
 | Filters | The button in the search field opens filters by year, person, event, tag, language, conversation and material. They act at once, also together with a search word, and the address can be shared. |
 | One conversation per talk | Announce, post a slide as an image, reply from your own app or in the player. Comments show profile pictures, likes and boosts. |
 | Material | Suggest a PeerTube or Pixelfed link; visible only after approval. |
