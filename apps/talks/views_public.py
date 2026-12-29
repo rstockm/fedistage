@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
+from django.utils.translation import gettext
 
 from . import access, conversations, events, grouping, hashtags, search, storage
 from .filters import Filters
@@ -125,8 +126,16 @@ def player(request, talk_id, number=None, position=1):
         talk, version, slide = access.public_slide(talk_id, number, position) if number else _current(talk_id)
     except access.Gone:
         return access.gone_response(request)
-    total = version.slides.count()
     args = [talk.pk, version.number]
+    reel = []
+    for each in version.slides.all():
+        vector = storage.vector_path(version, each.position).exists()
+        name = "slide-vector" if vector else "slide-image"
+        number_of = gettext("Folie %(position)s") % {"position": each.position}
+        alt = each.alt_text or f"{version.title}, {number_of}"
+        reel.append({"src": reverse(name, args=[*args, each.position]), "alt": alt})
+    total = len(reel)
+    width, height = storage.slide_size(version, slide.position)
     drafts = request.session.get("drafts", {})
     offers = MaterialOffer.objects.filter(talk=talk, state=MaterialOffer.State.ACCEPTED)
     base = (request.session.get("identity") or {}).get("base", "")
@@ -139,7 +148,10 @@ def player(request, talk_id, number=None, position=1):
         "collects": bool(talk.hashtag and (talk.status_base or settings.HASHTAG_SERVERS)),
         "hashtags": [(tag, hashtags.page_url(tag, base, talk.status_base)) for tag in names.values()],
         "total": total,
-        "vector": storage.vector_path(version, slide.position).exists(),
+        "reel": reel,
+        "current": reel[slide.position - 1],
+        "width": width,
+        "height": height,
         "previous": reverse("slide", args=[*args, position - 1]) if position > 1 else None,
         "next": reverse("slide", args=[*args, position + 1]) if position < total else None,
         "permalink": settings.PUBLIC_ORIGIN + reverse("slide", args=[*args, slide.position]),

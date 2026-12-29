@@ -1576,3 +1576,22 @@ msgstr "Hidden (%(number)s)"
 
 msgid "Gerade viel los. Bitte lade die Seite gleich noch einmal."
 msgstr "Busy right now. Please reload the page in a moment."
+
+msgid "Vorherige Folie"
+msgstr "Previous slide"
+
+msgid "Nächste Folie"
+msgstr "Next slide"
+
+msgid "Folie wählen"
+msgstr "Choose slide"
+
+msgid "Vollbild"
+msgstr "Full screen"
+
+msgid "Vollbild beenden"
+msgstr "Leave full screen"
+
+#, python-format
+msgid "Folie %(position)s von %(total)s"
+msgstr "Slide %(position)s of %(total)s"

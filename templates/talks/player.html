@@ -14,11 +14,34 @@
 {% endblock %}
 {% block content %}
 <article class="viewer">
-  <div class="heading">
+  <div class="theater" data-player data-position="{{ slide.position }}">
+    <figure class="stage" data-stage>
+      <img src="{{ current.src }}" alt="{{ current.alt }}" width="{{ width }}" height="{{ height }}">
+    </figure>
+    <nav class="pager" aria-label="{% trans 'Folien' %}">
+      <a class="step"{% if previous %} href="{{ previous }}"{% else %} aria-disabled="true"{% endif %} rel="prev" data-prev title="{% trans 'Vorherige Folie' %}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        <span class="sr">{% trans "Vorherige Folie" %}</span>
+      </a>
+      <p class="folio" aria-live="polite"><span class="sr">{% blocktrans with position=slide.position total=total %}Folie {{ position }} von {{ total }}{% endblocktrans %}</span><span aria-hidden="true"><b data-folio>{{ slide.position }}</b> / {{ total }}</span></p>
+      <input class="scrub" type="range" min="1" max="{{ total }}" value="{{ slide.position }}" aria-label="{% trans 'Folie wählen' %}" data-scrub hidden>
+      <a class="step"{% if next %} href="{{ next }}"{% else %} aria-disabled="true"{% endif %} rel="next" data-next title="{% trans 'Nächste Folie' %}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        <span class="sr">{% trans "Nächste Folie" %}</span>
+      </a>
+      <button class="step" type="button" data-full data-enter="{% trans 'Vollbild' %}" data-leave="{% trans 'Vollbild beenden' %}" title="{% trans 'Vollbild' %}" aria-label="{% trans 'Vollbild' %}" hidden>
+        <svg class="enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        <svg class="leave" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+      </button>
+    </nav>
+  </div>
+  {{ reel|json_script:"reel" }}
+
+  <div class="caption">
     <div>
       <h1 lang="{{ version.language }}">{{ version.title }}</h1>
-      <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
-      <p class="hint">{% include "talks/_date.html" with when=talk.when %}{% if talk.occasion %} · <a class="event-link" href="{% url 'event' talk.occasion.pk %}">{{ talk.event }}</a>{% elif talk.event %} · {{ talk.event }}{% endif %}</p>
+      <p class="byline-talk"><a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
+        <span>{% include "talks/_date.html" with when=talk.when %}{% if talk.occasion %} · <a class="event-link" href="{% url 'event' talk.occasion.pk %}">{{ talk.event }}</a>{% elif talk.event %} · {{ talk.event }}{% endif %} · {% blocktrans with number=version.number %}Fassung {{ number }}{% endblocktrans %}</span></p>
       {% if hashtags %}<p class="meta">{% for tag, url in hashtags %}{% if url %}<a href="{{ url }}" rel="noopener noreferrer">#{{ tag }}</a>{% else %}<span>#{{ tag }}</span>{% endif %}{% endfor %}</p>{% endif %}
     </div>
     {% if owner %}<a class="btn light" href="{% url 'manage' talk.pk %}">{% trans "Verwalten" %}</a>{% endif %}
@@ -27,18 +50,6 @@
   {% if outdated %}
     <p class="notice">{% trans "Du siehst eine ältere Fassung." %} <a href="{% url 'talk' talk.pk %}">{% trans "Aktuelle Fassung öffnen" %}</a></p>
   {% endif %}
-
-  <div class="theater">
-  <figure class="stage" data-stage>
-    <img src="{% if vector %}{% url 'slide-vector' talk.pk version.number slide.position %}{% else %}{% url 'slide-image' talk.pk version.number slide.position %}{% endif %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{{ version.title }}, {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}">
-  </figure>
-  <progress class="slide-progress" max="{{ total }}" value="{{ slide.position }}" aria-hidden="true"></progress>
-  <nav class="pager" aria-label="{% trans 'Folien' %}">
-    {% if previous %}<a class="btn light" href="{{ previous }}" rel="prev" data-prev>{% trans "← Zurück" %}</a>{% else %}<span></span>{% endif %}
-    <strong>{% blocktrans with position=slide.position total=total number=version.number %}Folie {{ position }} von {{ total }} · Fassung {{ number }}{% endblocktrans %}</strong>
-    {% if next %}<a class="btn light" href="{{ next }}" rel="next" data-next>{% trans "Weiter →" %}</a>{% else %}<span></span>{% endif %}
-  </nav>
-  </div>
 
   {% if talk.status_uri %}
     <div class="reactbar">

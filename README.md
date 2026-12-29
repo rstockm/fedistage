@@ -19,6 +19,7 @@ The talk brings these free services together. Every community should be able to 
 | Existing Fediverse account (Mastodon API) | One account field, no passwords of our own. Write access only from the first action on; signed in until you log out. |
 | PDF, PPTX, ODP and Keynote | Processed in isolation, checked privately, then published. Hidden slides and notes stay out. Keynote is shown approximately; a PDF export is exact. |
 | Sharp slides | Slides are vector graphics while paging, so text stays sharp at any size. Link cards and posts use pictures. The presenter can choose pictures only. |
+| Presenting | The slide fills the window, its controls always in sight. Arrow buttons, arrow keys, a scrubber or a swipe change slides in place, without flicker. Full screen (`F`) works with presenter remotes. |
 | Full-text search and permalinks | Every slide has an address with an image card. “licht” also finds “Polarlicht”. Old links keep showing the same slide after a correction. |
 | Search results | Matching talks or single slides, both grouped by year, person, event or tag like the overview. |
 | Filters | The button in the search field opens filters by year, person, event, tag, language, conversation and material. They act at once, also together with a search word, and the address can be shared. |
