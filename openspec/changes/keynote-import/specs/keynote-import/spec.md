@@ -28,6 +28,17 @@ Skipped slides, switched-off title and text boxes and presenter notes MUST NOT a
 - **WHEN** the file structure does not say which slides are presented, or the result has another number of slides
 - **THEN** the import fails, nothing is shown and Lea is asked to upload a PDF export
 
+### Requirement: Cut-away parts of images stay private
+The system SHALL show a cropped or cut-out image only with its visible part. Where it cannot do that safely, it MUST replace the whole image with a grey area.
+
+#### Scenario: Cropped image
+- **WHEN** Lea cropped a name out of a screenshot in Keynote
+- **THEN** the name is not in any image of the preview
+
+#### Scenario: Rotated mask or unreadable format
+- **WHEN** a masked image cannot be cut safely
+- **THEN** its place is grey
+
 ### Requirement: Unsupported and damaged files are rejected
 The system MUST reject files it cannot process and SHALL tell the presenter what to do.
 

@@ -2,11 +2,13 @@
 
 LibreOffice (libetonyek) ignores "skip slide", draws hidden title and body boxes, repeats
 indented slides and cannot resolve Apple's font names. Instead of repairing its output, this
-rewrites the object graph of the file before the conversion. It also renames media files,
+rewrites the object graph of the file before the conversion. LibreOffice also stretches the whole
+picture into the frame of a cropped one, so cropped and cut-out images are cut for real with
+Pillow. It also renames media files,
 because one name with a colon or similar makes LibreOffice refuse the whole document.
 
-Runs in the sandbox as a script, standard library only:
-    python3 -I -S keynote.py SOURCE.key TARGET.key
+Runs in the sandbox as a script, with the standard library and Pillow from SITE_PACKAGES:
+    python3 -I -S keynote.py SOURCE.key TARGET.key SITE_PACKAGES
 Prints "ok <number of slides>", "old" (unsupported format) or "unclear" (cannot tell which
 slides are private). Any other failure means the file is damaged.
 
@@ -14,7 +16,10 @@ A .key file is a zip. Index/*.iwa holds snappy compressed chunks of protobuf obj
 numbers are those of the KN and TSWP archives, as documented by the keynote-parser project.
 """
 
+import hashlib
+import io
 import re
+import struct
 import sys
 import unicodedata
 import zipfile
@@ -25,7 +30,9 @@ MAX_TOTAL_BYTES = 250 * MiB
 CHUNK = 64 * 1024
 
 DOCUMENT, SHOW, SLIDE_NODE, SLIDE = 1, 2, 4, 5
-CHARACTER_STYLE, PARAGRAPH_STYLE, PACKAGE_METADATA = 2021, 2022, 11006
+CHARACTER_STYLE, PARAGRAPH_STYLE, IMAGE, PACKAGE_METADATA = 2021, 2022, 3005, 11006
+MAX_SOURCE_PIXELS = 60_000_000
+MAX_SIDE = 2400  # slides are rendered at 1600
 PLAIN_NAME = re.compile(r"Data/[A-Za-z0-9 ._()-]+")
 
 
@@ -338,6 +345,194 @@ def rename_media(archive, renamed):
     archive.replace(fields)
 
 
+# --- images ------------------------------------------------------------------------------
+
+
+class Unsupported(Exception):
+    """This picture cannot be cut safely; a grey area takes its place."""
+
+
+def number(fields, key):
+    value = get(fields, key)
+    return 0.0 if value is None else struct.unpack("<f", value)[0]
+
+
+def pair(value):
+    """A TSP point or size."""
+    if value is None:
+        raise Unsupported
+    fields = parse(value)
+    return number(fields, 1), number(fields, 2)
+
+
+def message(fields, key):
+    value = get(fields, key)
+    if value is None:
+        raise Unsupported
+    return parse(value)
+
+
+def path_elements(value):
+    """(kind, points) of a TSP path: move 1, line 2, quadratic 3, cubic 4, close 5."""
+    return [
+        (get(element, 1), [pair(point) for n, _, point in element if n == 2])
+        for element in (parse(part) for n, _, part in parse(value) if n == 1)
+    ]
+
+
+def outlines(value, scale_x, scale_y):
+    """The closed outlines of a cut-out path as polygons in pixels."""
+    polygons, points = [], []
+    for kind, controls in path_elements(value):
+        if kind == 1:
+            polygons.append(points)
+            points = list(controls)
+        elif kind == 2:
+            points += controls
+        elif kind in (3, 4) and points and len(controls) == kind - 1:
+            curve = [points[-1], *controls]
+            for step in range(1, 9):
+                t, level = step / 8, curve
+                while len(level) > 1:
+                    level = [
+                        (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                        for a, b in zip(level, level[1:], strict=False)
+                    ]
+                points.append(level[0])
+        elif kind != 5:
+            raise Unsupported
+    polygons.append(points)
+    return [[(x * scale_x, y * scale_y) for x, y in polygon] for polygon in polygons if len(polygon) > 2]
+
+
+def crop_fractions(image, mask):
+    """The visible rectangle of a masked image as fractions of its width and height."""
+    frame = message(message(image, 1), 1)
+    cut = message(message(mask, 1), 1)
+    if (get(frame, 3) or 0) & ~3 or number(cut, 4) % 360:  # mirrored, or a rotated mask
+        raise Unsupported
+    bezier = message(message(mask, 2), 5)
+    points = {point for _, controls in path_elements(get(bezier, 3) or b"") for point in controls}
+    right = max((x for x, _ in points), default=0)
+    bottom = max((y for _, y in points), default=0)
+    if points != {(0, 0), (right, 0), (0, bottom), (right, bottom)} or len(points) != 4:
+        raise Unsupported  # not a plain rectangle
+    width, height = pair(get(frame, 2))
+    left, top = pair(get(cut, 1))
+    mask_width, mask_height = pair(get(cut, 2))
+    if min(width, height, mask_width, mask_height) <= 0:
+        raise Unsupported
+    return left / width, top / height, (left + mask_width) / width, (top + mask_height) / height
+
+
+def cut_picture(data, fractions, cutout, natural_size):
+    """Apply the cut-out path and the crop. Return (bytes, suffix)."""
+    from PIL import Image, ImageChops, ImageDraw, ImageOps
+
+    with Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "TIFF", "GIF", "BMP", "WEBP"]) as source:
+        if source.width * source.height > MAX_SOURCE_PIXELS:
+            raise Unsupported
+        picture = ImageOps.exif_transpose(source).convert("RGBA")
+    if cutout is not None:
+        natural_width, natural_height = pair(natural_size)
+        if min(natural_width, natural_height) <= 0:
+            raise Unsupported
+        visible = Image.new("1", picture.size, 0)
+        for polygon in outlines(cutout, picture.width / natural_width, picture.height / natural_height):
+            layer = Image.new("1", picture.size, 0)
+            ImageDraw.Draw(layer).polygon(polygon, fill=1)
+            visible = ImageChops.logical_xor(visible, layer)  # an inner outline is a hole
+        alpha = ImageChops.multiply(picture.getchannel("A"), visible.convert("L"))
+        picture = Image.composite(picture, Image.new("RGBA", picture.size), alpha)
+        picture.putalpha(alpha)
+    if fractions is not None:
+        width, height = picture.size
+        box = [round(value * size) for value, size in zip(fractions, (width, height) * 2, strict=True)]
+        if not (-width <= box[0] < box[2] <= 2 * width and -height <= box[1] < box[3] <= 2 * height):
+            raise Unsupported
+        picture = picture.crop(box)  # outside the picture stays transparent
+    picture.thumbnail((MAX_SIDE, MAX_SIDE))
+    result = io.BytesIO()
+    if picture.getextrema()[3][0] == 255:
+        picture.convert("RGB").save(result, "JPEG", quality=90)
+        return result.getvalue(), ".jpg"
+    picture.save(result, "PNG")
+    return result.getvalue(), ".png"
+
+
+def grey_area():
+    from PIL import Image
+
+    result = io.BytesIO()
+    Image.new("RGB", (8, 8), (128, 128, 128)).save(result, "PNG")
+    return result.getvalue(), ".png"
+
+
+def data_names(metadata):
+    """Data identifier -> the zip entries that may hold it, the preferred one first."""
+    names = {}
+    for n, _, value in metadata.fields():
+        if n == 4:
+            entry = parse(value)
+            names[get(entry, 1)] = [
+                unicodedata.normalize("NFC", "Data/" + name.decode("utf-8", "replace"))
+                for name in (get(entry, 4), get(entry, 3))
+                if name is not None
+            ]
+    return names
+
+
+def cut_images(objects, read):
+    """Let every image show only what Keynote shows. Return the new media files.
+
+    LibreOffice takes the unedited original if there is one, and ignores crop and cut-out.
+    `read(names)` returns the content of the first existing entry, or None.
+    """
+    metadata = next((item for item in objects.values() if item.kind == PACKAGE_METADATA), None)
+    images = [item for item in objects.values() if item.kind == IMAGE]
+    if not images:
+        return {}
+    if metadata is None:
+        raise Unclear
+    names = data_names(metadata)
+    next_identifier = max(names, default=0) + 1
+    files, done, entries = {}, {}, []
+    for item in images:
+        fields = item.fields()
+        shown = get(fields, 15) or get(fields, 11)  # adjusted, else the plain data
+        masked = get(fields, 5) is not None
+        cutout = get(fields, 10)
+        if masked or cutout is not None:
+            try:
+                mask = objects.get(reference(get(fields, 5)))
+                fractions = crop_fractions(fields, mask.fields()) if masked else None
+                key = (shown, cutout, fractions, get(fields, 9))
+            except Exception:  # a missing or unusual mask hides the whole picture
+                fractions, key = None, "grey"
+            if key not in done:
+                try:
+                    content = key != "grey" and shown is not None and read(names.get(reference(shown), []))
+                    if not content:
+                        raise Unsupported
+                    picture, suffix = cut_picture(content, fractions, cutout, get(fields, 9))
+                except Exception:  # fail closed: any doubt hides the whole picture
+                    picture, suffix = grey_area()
+                name = f"cut-{next_identifier}{suffix}"
+                files[f"Data/{name}"] = picture
+                digest = hashlib.sha1(picture).digest()
+                entry = [[1, 0, next_identifier], [2, 2, digest], [3, 2, name.encode()]]
+                entries.append([4, 2, serialize([*entry, [4, 2, name.encode()]])])
+                done[key] = serialize([[1, 0, next_identifier]])
+                next_identifier += 1
+            shown = done[key]
+        # One source only: no original, thumbnail or unadjusted version that LibreOffice could prefer.
+        replaced = without(fields, 10, 11, 12, 13, 15, 16, 17, 23)
+        item.replace(replaced + ([[11, 2, shown]] if shown is not None else []))
+    if entries:
+        metadata.replace(metadata.fields() + entries)
+    return files
+
+
 # --- file --------------------------------------------------------------------------------
 
 
@@ -358,11 +553,20 @@ def prepare(source, target):
                     raise ValueError("index too large")
                 files[name] = list(archives(data))
                 objects.update((item.identifier, item) for item in files[name])
+        renamed = plain_names(wanted)
+        by_name = {unicodedata.normalize("NFC", name): name for name in wanted}
+
+        def read(names):
+            for name in names:
+                if name in by_name:
+                    return archive.read(entries[by_name[name]])
+            return None
+
         try:
             count = clean(objects)
+            media = cut_images(objects, read)
         except Unclear:
             return "unclear"
-        renamed = plain_names(wanted)
         for item in objects.values():
             if item.kind == PACKAGE_METADATA and renamed:
                 rename_media(item, renamed)
@@ -372,8 +576,11 @@ def prepare(source, target):
                     result.writestr(name, compress(b"".join(item.dump() for item in files[name])))
                 else:
                     result.writestr(renamed.get(name, name), archive.read(entries[name]))
+            for name, content in media.items():
+                result.writestr(name, content)
     return f"ok {count}"
 
 
 if __name__ == "__main__":
+    sys.path.append(sys.argv[3])
     print(prepare(sys.argv[1], sys.argv[2]))

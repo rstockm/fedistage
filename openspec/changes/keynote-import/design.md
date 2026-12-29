@@ -13,6 +13,8 @@ LibreOffice reads Keynote through libetonyek. Measured on 29 December 2026 with 
 | 4 files had far too many pages | indented slides are listed and nested |
 | 3 files did not open at all | a media file name with a colon |
 | Letters spaced apart | Apple's PostScript font names are unknown |
+| Cropped-away parts reappear, squeezed into the frame (319 visible crops in 29 files) | the mask only sets the frame |
+| Removed backgrounds and unedited originals reappear | cut-out path ignored, `originalData` preferred |
 
 ## Decisions
 
@@ -24,9 +26,15 @@ The visibility rule errs on the private side: in doubt a title is missing from t
 
 Rejected: cleaning a flat ODF export (needs a second conversion and a mapping of pages to slides). Previews embedded in the file (only thumbnails). A Mac service running Keynote (exact, but a second machine that sees private files). Publishing `.key` as an unfiltered approximation (leaks).
 
+### Cut images for real
+
+Every image keeps exactly one data source, the one Keynote shows. A rectangular mask is cropped and a cut-out path becomes transparency; the result is a new media file. Mirrored images, rotated masks, other mask shapes and formats Pillow does not read (for example PDF) become a grey area. In all 32 files every mask is a rectangle; 5 are rotated.
+
+Rejected: a warning only, and rejecting files with crops (29 of 32 files).
+
 ### Run it as a script in the sandbox
 
-It parses a foreign file, so it runs in the same sandbox with the same limits. It uses only the standard library and is copied into the work directory, so the sandbox needs no access to the application. It runs with the system interpreter under `/usr`.
+It parses a foreign file, so it runs in the same sandbox with the same limits and is copied into the work directory. To cut images it needs Pillow: the sandbox may additionally read the interpreter and the installed packages of the app. That is program code; application code, data and secrets stay out of reach.
 
 ## Failure behaviour
 
@@ -46,4 +54,5 @@ Import tests with real tools in both sandboxes against a small Keynote file made
 
 - A future Keynote version may change the structure. The unclear cases fail; a changed way of hiding content would not be noticed, so the preview stays mandatory.
 - Layout can differ: cropping, line breaks, charts.
+- Image fills (slide backgrounds, filled shapes and cells) are not cut: edges that Keynote trims to fit the shape appear, squeezed. Cropped and cut-out images are not affected.
 - The second draft stays in "My talks" after the PDF version is published.

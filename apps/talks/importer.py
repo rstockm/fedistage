@@ -10,6 +10,8 @@ import os
 import re
 import shutil
 import stat
+import sys
+import sysconfig
 import tempfile
 import time
 import zipfile
@@ -127,25 +129,23 @@ def _convert_to_pdf(work: Path, name: str) -> None:
     )
 
 
-def _system_python() -> str:
-    """An interpreter the sandbox can see: it only has the system directories."""
-    for path in ("/usr/local/bin/python3", "/usr/bin/python3"):
-        if os.access(path, os.X_OK) and os.path.realpath(path).startswith("/usr/"):
-            return path
-    raise sandbox.SandboxUnavailable("no system python")
-
-
 def _prepare_keynote(work: Path) -> int:
     """Rewrite source.key so that hidden content is gone; return the number of slides."""
     shutil.copyfile(KEYNOTE_SCRIPT, work / "keynote.py")
     (work / "source.key").rename(work / "upload.key")
+    # The app's interpreter and libraries (Pillow) are program code, readable in the sandbox.
+    python = os.path.realpath(sys.executable)
+    packages = sysconfig.get_path("purelib")
+    code = tuple(path for path in (sys.base_prefix, packages) if not path.startswith("/usr/"))
     output = sandbox.run(
-        [_system_python(), "-I", "-S", f"{sandbox.WORK}/keynote.py",
-         f"{sandbox.WORK}/upload.key", f"{sandbox.WORK}/source.key"],
+        [python, "-I", "-S", f"{sandbox.WORK}/keynote.py",
+         f"{sandbox.WORK}/upload.key", f"{sandbox.WORK}/source.key", packages],
         work,
         timeout=CONVERT_TIMEOUT,
         cpu=CONVERT_TIMEOUT,
+        memory=2048 * sandbox.MiB,
         file_size=300 * sandbox.MiB,
+        read=code,
     ).split()  # fmt: skip
     if output == ["old"]:
         raise ImportFailed(
