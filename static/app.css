@@ -240,19 +240,49 @@ summary { padding-block: 10px; color: var(--accent); font-weight: 550; cursor: p
 details { border-top: 1px solid var(--line) }
 .danger-zone summary { color: var(--danger) }
 
-/* Stage: slide, progress and paging as one recessed element */
-.theater { margin-top: 18px; background: var(--well); border-radius: var(--r-stage); padding: clamp(6px, 1.4vw, 12px); box-shadow: var(--stage-shadow) }
-.stage { touch-action: pan-y pinch-zoom }
-.stage img { display: block; width: 100%; height: auto; max-height: 76vh; object-fit: contain; border-radius: var(--r-s) }
-.slide-progress { display: block; appearance: none; width: 100%; height: 2px; margin-top: 10px; border: 0; background: var(--line) }
-.slide-progress::-webkit-progress-bar { background: var(--line) }
-.slide-progress::-webkit-progress-value { background: var(--accent) }
-.slide-progress::-moz-progress-bar { background: var(--accent) }
-.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-top: clamp(6px, 1.4vw, 12px); color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; text-align: center }
-.pager a:first-child { justify-self: start }
-.pager a:last-child { justify-self: end }
-.pager .btn { background: transparent; box-shadow: none }
-.pager .btn:hover { background: var(--raised) }
+/* Player: the slide is the page. It fits the window together with its controls; title and the rest
+   follow below on the same left and right edge. */
+body:has(.viewer) { --width: var(--width-gallery) }
+body:has(.viewer) main { padding-top: 12px }
+.viewer { --ratio: 1.7778; --chrome: 13rem; --stage-width: max(20rem, (100svh - var(--chrome)) * var(--ratio)); width: min(100%, max(48rem, var(--stage-width))); margin-inline: auto }
+.theater { width: min(100%, var(--stage-width)); margin-inline: auto; background: var(--well); border-radius: var(--r-stage); padding: 8px; box-shadow: var(--stage-shadow) }
+.stage img { display: block; width: 100%; height: auto; max-height: calc(100svh - var(--chrome)); object-fit: contain; border-radius: var(--r-s) }
+.stage.reel { display: flex; aspect-ratio: var(--ratio); overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none }
+.stage.reel::-webkit-scrollbar { display: none }
+.reel > div { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always }
+.reel img { height: 100%; max-height: none }
+.pager { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums }
+.pager .step { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--r-m); background: transparent; box-shadow: none; color: var(--ink); touch-action: manipulation }
+.pager .step:hover { background: var(--raised) }
+.pager .step[aria-disabled] { opacity: .3; background: transparent }
+.folio { flex: none; min-width: 6ch; margin: 0; text-align: center; white-space: nowrap }
+.folio b { color: var(--ink); font-weight: 650 }
+.pager [data-next] { order: 1 }
+.pager [data-full] { order: 2 }
+.scrub { flex: 1; appearance: none; height: 44px; margin: 0 8px; padding: 0; border: 0; background: transparent; box-shadow: none; cursor: pointer }
+.scrub::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--accent) var(--done, 0%), var(--line-strong) 0) }
+.scrub::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: var(--r-full); background: var(--accent) }
+.scrub::-moz-range-track { height: 2px; background: var(--line-strong) }
+.scrub::-moz-range-progress { height: 2px; background: var(--accent) }
+.scrub::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: var(--r-full); background: var(--accent) }
+/* Without script there is no scrubber: the forward arrow goes to the right edge. */
+.scrub[hidden] + [data-next] { margin-left: auto }
+.pager .leave, .full .pager .enter { display: none }
+.full .pager .leave { display: block }
+.caption { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-top: 14px }
+.caption h1 { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 650; letter-spacing: -.01em }
+.caption .btn { flex: none; margin: 0 }
+.byline-talk { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; margin: 0; color: var(--muted); font-size: .84rem }
+
+/* Full screen: nothing but the slide; the controls come over it and leave when nothing moves. */
+body.presenting { overflow: hidden }
+.theater.full { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100dvh; padding: 0; border-radius: 0 }
+.full .stage.reel { width: 100%; height: 100%; aspect-ratio: auto; touch-action: pan-x pinch-zoom; overscroll-behavior: none }
+.full .stage img { border-radius: 0 }
+.full .pager { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); width: min(40rem, 100% - 24px); margin: 0; padding: 2px 6px; translate: -50% 0; border-radius: var(--r-l); background: var(--well); box-shadow: var(--lift) }
+.full.idle { cursor: none }
+.full.idle .pager:not(:has(:focus-visible)) { opacity: 0; visibility: hidden }
+
 .reactbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px }
 .reactbar > span { color: var(--muted); font-size: .86rem }
 
@@ -408,12 +438,26 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
   .segments a { padding-inline: 8px }
   .group { flex-wrap: wrap }
   .hit { grid-template-columns: minmax(0, 1fr) }
-  .pager { grid-template-columns: 1fr 1fr }
-  .pager strong { grid-column: 1 / -1; grid-row: 1 }
   .post { grid-template-columns: minmax(0, 1fr) }
   .avatar { display: none }
 }
+/* Phones upright: the slide runs from edge to edge. */
+@media (max-width: 560px) {
+  body:has(.viewer) main { padding-top: 0 }
+  .viewer > .theater:not(.full) { width: auto; margin-inline: calc(-1 * var(--gap)); padding: 0 0 4px; border-radius: 0 }
+  .viewer .stage img { border-radius: 0 }
+}
+/* Phones sideways: height is scarce, so the controls stand beside the slide. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .viewer { --chrome: 6.5rem; width: 100% }
+  .theater:not(.full) { display: flex; gap: 4px; width: min(100%, (100svh - var(--chrome)) * var(--ratio) + 64px); margin-inline: auto }
+  .theater:not(.full) .stage { flex: 1; align-self: center }
+  .theater:not(.full) .pager { flex: none; flex-direction: column; justify-content: center; width: 44px; margin: 0 }
+  .theater:not(.full) .scrub { display: none }
+  .theater:not(.full) .folio { min-width: 0; font-size: .74rem; line-height: 1.3; white-space: normal }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .full .pager { transition: opacity .25s ease, visibility .25s }
   .btn, button, .grid > .talk, .pile, .segments a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
   .filters { transition: grid-template-rows .32s cubic-bezier(.22, .8, .24, 1), visibility .32s }
   .talk::before { transition: opacity .3s ease }

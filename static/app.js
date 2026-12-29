@@ -1,51 +1,5 @@
 "use strict";
 
-// Player: arrow keys and swipe follow the ordinary links.
-const follow = (selector) => {
-  const link = document.querySelector(selector);
-  if (link) window.location.assign(link.href);
-};
-
-document.addEventListener("keydown", (event) => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (event.target.closest("input, textarea, select, [contenteditable]")) return;
-  if (event.key === "ArrowLeft") follow("[data-prev]");
-  if (event.key === "ArrowRight") follow("[data-next]");
-});
-
-const stage = document.querySelector("[data-stage]");
-if (stage) {
-  let start = null;
-  stage.addEventListener("touchstart", (event) => {
-    start = event.touches.length === 1 ? event.touches[0] : null;
-  }, { passive: true });
-  stage.addEventListener("touchend", (event) => {
-    if (!start || event.touches.length) return;
-    // A zoomed page is being panned, not paged.
-    if (window.visualViewport && window.visualViewport.scale > 1.01) return;
-    const dx = event.changedTouches[0].clientX - start.clientX;
-    const dy = event.changedTouches[0].clientY - start.clientY;
-    start = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) follow(dx > 0 ? "[data-prev]" : "[data-next]");
-  }, { passive: true });
-}
-
-for (const button of document.querySelectorAll("[data-copy]")) {
-  button.hidden = false;
-  button.addEventListener("click", async () => {
-    const field = document.getElementById(button.dataset.copy);
-    const status = document.querySelector("[data-copy-status]");
-    try {
-      await navigator.clipboard.writeText(field.value);
-      status.textContent = button.dataset.done;
-    } catch {
-      field.focus();
-      field.select();
-      status.textContent = button.dataset.manual;
-    }
-  });
-}
-
 // One idempotency key per rendered form, so a double submit posts once.
 const setKeys = (root) => {
   for (const input of root.querySelectorAll('input[name="key"]')) {
@@ -55,6 +9,243 @@ const setKeys = (root) => {
   }
 };
 setKeys(document);
+
+// Player: all slides lie side by side in one scrolling strip, so paging never reloads the page
+// and swiping is the browser's own. Without script the arrows are ordinary links.
+const player = document.querySelector("[data-player]");
+if (player) {
+  const stage = player.querySelector("[data-stage]");
+  const slides = JSON.parse(document.getElementById("reel").textContent);
+  const first = stage.querySelector("img");
+  const folio = player.querySelector("[data-folio]");
+  const spoken = player.querySelector(".folio .sr");
+  const scrub = player.querySelector("[data-scrub]");
+  const full = player.querySelector("[data-full]");
+  const steps = [player.querySelector("[data-prev]"), player.querySelector("[data-next]")];
+  const total = slides.length;
+  const address = (url, n) => url.replace(/\/s\/\d+\//, `/s/${n}/`);
+  const here = window.location.pathname.includes("/s/")
+    ? window.location.pathname
+    : new URL(document.querySelector("link[rel=canonical]").href).pathname;
+  let current = Number(player.dataset.position);
+  let width = 0;
+  let timer = 0;
+  let request = new AbortController();
+
+  player.closest(".viewer").style.setProperty("--ratio", first.width && first.height ? first.getAttribute("width") / first.getAttribute("height") : 16 / 9);
+  const pictures = slides.map((slide, index) => {
+    if (index === current - 1) return first;
+    const img = new Image();
+    img.alt = slide.alt;
+    img.decoding = "async";
+    return img;
+  });
+  stage.replaceChildren(...pictures.map((img) => {
+    const frame = document.createElement("div");
+    frame.append(img);
+    return frame;
+  }));
+  stage.classList.add("reel");
+
+  // The neighbours are fetched ahead, so the next slide is there when it is asked for.
+  const load = (n) => {
+    for (let i = Math.max(0, n - 3); i < Math.min(total, n + 3); i += 1) {
+      if (!pictures[i].getAttribute("src")) pictures[i].src = slides[i].src;
+    }
+  };
+
+  // Buttons of the conversation and the reactions have to lead back to the slide on show.
+  // The side column is left alone: it comes fresh from its slide's page.
+  const outside = (selector) => [...document.querySelectorAll(selector)].filter((el) => !el.closest(".side"));
+  const retarget = () => {
+    for (const form of outside('.viewer form[action*="/s/"]')) form.action = address(form.getAttribute("action"), current);
+    for (const input of outside('.viewer input[name="next"], .language input[name="next"]')) input.value = address(here, current);
+    for (const link of outside(".viewer a.answer, .viewer .replyform .hint a")) link.href = address(link.getAttribute("href"), current);
+  };
+  player.retarget = retarget;
+
+  // Text, share link and material belong to one slide: taken from that slide's own page.
+  const details = async () => {
+    request.abort();
+    request = new AbortController();
+    const { signal } = request;
+    const side = document.querySelector(".viewer .side");
+    try {
+      const response = await fetch(address(here, current), { signal });
+      if (!response.ok) throw new Error(response.status);
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      if (signal.aborted) return;
+      const next = page.querySelector(".viewer .side");
+      // A link that was typed but not sent goes along.
+      const typed = side.querySelector("#link")?.value;
+      if (typed) {
+        next.querySelector("#link").value = typed;
+        next.querySelector("#scope").value = side.querySelector("#scope").value;
+        next.querySelector("details").open = true;
+      }
+      side.replaceWith(next);
+      setKeys(next);
+      setCopy(next);
+      document.title = page.title;
+      document.querySelector("link[rel=canonical]").href = page.querySelector("link[rel=canonical]").href;
+      retarget();
+    } catch {
+      if (!signal.aborted) window.location.assign(address(here, current));
+    }
+  };
+
+  const mark = () => {
+    folio.textContent = current;
+    scrub.value = current;
+    pictures.forEach((img, index) => img.parentElement.setAttribute("aria-hidden", index !== current - 1));
+    scrub.style.setProperty("--done", `${total > 1 ? ((current - 1) / (total - 1)) * 100 : 100}%`);
+    steps.forEach((link, index) => {
+      const n = current + (index ? 1 : -1);
+      if (n < 1 || n > total) {
+        link.removeAttribute("href"); // stays focusable, so the keyboard is not thrown out
+        link.setAttribute("role", "link");
+        link.setAttribute("tabindex", "0");
+        link.setAttribute("aria-disabled", "true");
+      } else {
+        link.href = address(here, n);
+        for (const name of ["role", "tabindex", "aria-disabled"]) link.removeAttribute(name);
+      }
+    });
+  };
+  const show = (n) => {
+    if (n === current) return;
+    current = n;
+    load(n);
+    mark();
+    window.clearTimeout(timer);
+    // What still shows the previous slide must not be used: "post as image" would post it.
+    request.abort();
+    document.querySelector(".viewer .side").inert = true;
+    // Only once the paging has come to rest.
+    timer = window.setTimeout(() => {
+      window.history.replaceState(null, "", address(here, current));
+      spoken.textContent = spoken.textContent.replace(/\d+/, current); // read out once, not while swiping
+      retarget();
+      details();
+    }, 300);
+  };
+  const go = (n) => {
+    const target = Math.min(total, Math.max(1, n));
+    show(target);
+    stage.scrollLeft = (target - 1) * stage.clientWidth; // a cut, like any slide show
+  };
+
+  stage.addEventListener("scroll", () => {
+    if (stage.clientWidth !== width) return; // resizing, not paging
+    const n = Math.round(stage.scrollLeft / width) + 1;
+    if (n >= 1 && n <= total) show(n);
+  }, { passive: true });
+  // Rotating, resizing and full screen keep the slide.
+  new ResizeObserver(() => {
+    width = stage.clientWidth;
+    stage.scrollLeft = (current - 1) * width;
+  }).observe(stage);
+  // A zoomed slide is panned, not paged.
+  window.visualViewport?.addEventListener("resize", () => {
+    stage.style.overflowX = window.visualViewport.scale > 1.01 ? "hidden" : "";
+    stage.scrollLeft = (current - 1) * stage.clientWidth;
+  });
+
+  steps.forEach((link, index) => link.addEventListener("click", (event) => {
+    if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    go(current + (index ? 1 : -1));
+  }));
+  scrub.hidden = false;
+  scrub.addEventListener("input", () => go(Number(scrub.value)));
+  load(current);
+  mark();
+
+  // Full screen; where the browser cannot (iPhone), the stage covers the window instead.
+  let idle = 0;
+  const wake = () => {
+    player.classList.remove("idle");
+    window.clearTimeout(idle);
+    if (player.classList.contains("full")) idle = window.setTimeout(() => player.classList.add("idle"), 2500);
+  };
+  const cover = (on) => {
+    player.classList.toggle("full", on);
+    document.body.classList.toggle("presenting", on);
+    // The rest of the page is out of reach while the stage covers it.
+    for (let el = player; el !== document.body; el = el.parentElement) {
+      for (const other of el.parentElement.children) if (other !== el) other.inert = on;
+    }
+    if (on) {
+      player.tabIndex = -1;
+      player.focus({ preventScroll: true }); // so that space pages instead of pressing the button
+    }
+    const label = on ? full.dataset.leave : full.dataset.enter;
+    full.title = label;
+    full.setAttribute("aria-label", label);
+    wake();
+  };
+  const toggle = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (player.classList.contains("full")) cover(false);
+    else if (player.requestFullscreen) player.requestFullscreen().catch(() => cover(true));
+    else cover(true);
+  };
+  document.addEventListener("fullscreenchange", () => cover(document.fullscreenElement === player));
+  full.hidden = false;
+  full.addEventListener("click", toggle);
+  player.addEventListener("pointermove", wake);
+  player.addEventListener("focusin", wake);
+  player.querySelector(".pager").addEventListener("pointerdown", wake); // a tap does not focus on iOS
+  // In full screen: left third back, right third on, the middle shows or hides the controls.
+  stage.addEventListener("click", (event) => {
+    if (!player.classList.contains("full")) return;
+    const at = event.clientX / window.innerWidth;
+    if (at < 1 / 3) go(current - 1);
+    else if (at > 2 / 3) go(current + 1);
+    else if (player.classList.contains("idle")) wake();
+    else player.classList.add("idle");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Tab") return wake(); // brings the hidden controls within reach
+    if (event.target.closest("input:not([type=range]), textarea, select, [contenteditable]")) return;
+    const covering = player.classList.contains("full");
+    const pressable = event.target.closest("a, button, summary");
+    let n = 0;
+    if (event.key === "ArrowLeft") n = current - 1;
+    else if (event.key === "ArrowRight") n = current + 1;
+    // Presenter remotes and space only in full screen; on the page these keys scroll.
+    else if (covering && (event.key === "PageDown" || (event.key === " " && !event.shiftKey && !pressable))) n = current + 1;
+    else if (covering && (event.key === "PageUp" || (event.key === " " && event.shiftKey && !pressable))) n = current - 1;
+    else if (covering && event.key === "Home") n = 1;
+    else if (covering && event.key === "End") n = total;
+    else if (event.key === "f" && !event.shiftKey) return toggle();
+    else if (event.key === "Escape" && covering && !document.fullscreenElement) return cover(false);
+    else return;
+    event.preventDefault();
+    go(Math.min(total, Math.max(1, n)));
+  });
+}
+
+function setCopy(root) {
+  for (const button of root.querySelectorAll("[data-copy]")) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const field = document.getElementById(button.dataset.copy);
+      const status = document.querySelector("[data-copy-status]");
+      try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = button.dataset.done;
+      } catch {
+        field.focus();
+        field.select();
+        status.textContent = button.dataset.manual;
+      }
+    });
+  }
+}
+setCopy(document);
 
 const conversation = document.querySelector("#gespraech[data-src]");
 if (conversation) {
@@ -66,6 +257,7 @@ if (conversation) {
     .then((html) => {
       conversation.innerHTML = html; // our own, server-escaped fragment
       setKeys(conversation);
+      player?.retarget();
       if (window.location.hash === "#gespraech") {
         conversation.closest("section").scrollIntoView();
         if (new URLSearchParams(window.location.search).has("an")) {

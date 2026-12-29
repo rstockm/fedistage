@@ -164,10 +164,49 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.wait_for_url("**/p/**")
     talk_url = page.url
     slide17 = f"{talk_url}v/1/s/17/"
-    picture = page.locator(".stage img")
+    picture = page.locator(".stage img").first
     expect(picture).to_have_attribute("src", re.compile(r"image\.svg$"))
     expect(picture).to_have_js_property("complete", True)
     assert picture.evaluate("(img) => img.naturalWidth") > 0, "the vector graphic does not load"
+
+    # Paging stays on the page: address, counter and reading text follow the slide.
+    page.evaluate("window.samepage = true")
+    page.keyboard.press("ArrowRight")
+    expect(page).to_have_url(f"{talk_url}v/1/s/2/")
+    expect(page.locator("#permalink")).to_have_value(re.compile(r"/s/2/$"))
+    expect(page.locator("[data-folio]")).to_have_text("2")
+    page.locator("[data-scrub]").fill("17")
+    expect(page).to_have_url(slide17)
+    page.locator("[data-prev]").click()
+    expect(page).to_have_url(f"{talk_url}v/1/s/16/")
+    assert page.evaluate("window.samepage"), "paging reloaded the page"
+    # Controls are above the fold, at desktop size and on a phone either way round.
+    page.reload()  # without the one-time message about the picture post above the stage
+    for size in (DESKTOP, MOBILE, {"width": 844, "height": 390}, {"width": 1024, "height": 900}):
+        page.set_viewport_size(size)
+        page.evaluate("window.scrollTo(0, 0)")
+        for part in ("[data-stage]", "[data-prev]", "[data-next]", "[data-full]"):
+            box = page.locator(part).bounding_box()
+            assert box["x"] >= 0 and box["x"] + box["width"] <= size["width"] + 0.5, (part, size, box)
+            assert box["y"] + box["height"] <= size["height"], (part, size, box)
+        expect(page.locator("[data-folio]")).to_have_text("16")
+        if run.shots:
+            page.screenshot(path=run.shots / f"buehne-{size['width']}x{size['height']}.png")
+    page.set_viewport_size(DESKTOP)
+    page.locator("[data-full]").click()
+    expect(page.locator(".theater.full")).to_be_visible()
+    page.keyboard.press("End")
+    expect(page.locator("[data-folio]")).to_have_text("20")
+    page.locator("[data-full]").click()
+    expect(page.locator(".theater.full")).to_have_count(0)
+    # The window-covering fallback of the iPhone fills a phone screen exactly.
+    page.set_viewport_size(MOBILE)
+    page.evaluate("document.querySelector('[data-player]').requestFullscreen = undefined")
+    page.locator("[data-full]").click()
+    assert page.locator(".theater.full").bounding_box() == {"x": 0, "y": 0} | MOBILE
+    page.keyboard.press("Escape")
+    expect(page.locator(".theater.full")).to_have_count(0)
+    page.set_viewport_size(DESKTOP)
 
     # Announce and post slide 17 as a picture; each asks for its own right first.
     page.goto(f"{talk_url}verwalten/")

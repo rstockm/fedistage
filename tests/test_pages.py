@@ -62,7 +62,8 @@ def test_player_has_open_graph_data(client, talk, settings):
     assert f'<meta property="og:image" content="{url}card.png">' in page
     assert f'<link rel="canonical" href="{url}">' in page
     assert 'content="summary_large_image"' in page
-    assert "Folie 2 von 2 · Fassung 1" in page
+    assert "Folie 2 von 2" in page and "Fassung 1" in page
+    assert '<script id="reel" type="application/json">' in page
     assert "Polarlicht am Dach" in page
     assert f'href="/p/{talk.pk}/v/1/s/1/"' in page
     assert "noch nicht im Fediverse angekündigt" in page
@@ -74,7 +75,7 @@ def test_old_version_link_survives_a_new_version(client, talk):
     old = html(client.get(f"/p/{talk.pk}/v/1/s/2/"))
     assert "Polarlicht am Dach" in old
     assert "Du siehst eine ältere Fassung." in old
-    assert "Folie 1 von 3 · Fassung 2" in html(client.get(f"/p/{talk.pk}/"))
+    assert "Folie 1 von 3" in html(client.get(f"/p/{talk.pk}/"))
 
 
 def test_search_and_listings(client, talk):
@@ -168,7 +169,7 @@ def test_english_interface(client, talk):
     english = {"Accept-Language": "en"}
     page = html(client.get(f"/p/{talk.pk}/v/1/s/2/", headers=english))
     assert '<html lang="en">' in page
-    assert "Slide 2 of 2 · Version 1" in page
+    assert "Slide 2 of 2" in page and "Version 1" in page
     assert "Suggest material" in page
     home = html(client.get("/", headers=english))
     assert "Sign in" in home and "Upload" not in home

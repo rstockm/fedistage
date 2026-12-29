@@ -1462,3 +1462,22 @@ msgstr "Public"
 
 msgid "Kein Vortrag gefunden."
 msgstr "No talk found."
+
+msgid "Vorherige Folie"
+msgstr "Previous slide"
+
+msgid "Nächste Folie"
+msgstr "Next slide"
+
+msgid "Folie wählen"
+msgstr "Choose slide"
+
+msgid "Vollbild"
+msgstr "Full screen"
+
+msgid "Vollbild beenden"
+msgstr "Leave full screen"
+
+#, python-format
+msgid "Folie %(position)s von %(total)s"
+msgstr "Slide %(position)s of %(total)s"

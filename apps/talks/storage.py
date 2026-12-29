@@ -25,6 +25,18 @@ def image_path(version, position: int) -> Path:
     return version_dir(version) / f"slide-{position:03d}.png"
 
 
+def slide_size(version, position: int) -> tuple[int, int]:
+    """Width and height from the PNG header, so that the stage has its shape before the picture."""
+    try:
+        with image_path(version, position).open("rb") as file:
+            head = file.read(24)
+    except OSError:
+        head = b""
+    if len(head) == 24 and head[12:16] == b"IHDR":
+        return int.from_bytes(head[16:20]), int.from_bytes(head[20:24])
+    return 1600, 900
+
+
 def vector_path(version, position: int) -> Path:
     return version_dir(version) / f"slide-{position:03d}.svgz"
 
