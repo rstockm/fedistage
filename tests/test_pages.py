@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
 from PIL import Image
 
 from apps.talks import conversations, publishing, storage
@@ -225,3 +226,18 @@ def test_scripted_upload_answers_with_json(client, talk, owner):
         assert response.status_code == 400
         assert "PPTX" in response.json()["error"]
         assert response.json()["error"] not in html(client.get("/hochladen/"))
+
+
+def test_keynote_draft_offers_a_pdf_for_the_same_talk(client, owner):
+    client.force_login(owner)
+    upload = SimpleUploadedFile("talk.key", b"PK")
+    response = client.post(reverse("upload"), {"file": upload, "title": "Licht"})
+    version = Version.objects.get()
+    assert response.status_code == 302 and version.source_name == "talk.key"
+    Version.objects.update(state=Version.State.READY)
+
+    page = html(client.get(reverse("draft", args=[version.pk])))
+    assert "nur angenähert" in page and 'accept=".pdf"' in page
+    pdf = SimpleUploadedFile("talk.pdf", b"%PDF-")
+    client.post(reverse("manage", args=[version.talk_id]), {"file": pdf, "title": "Licht"})
+    assert list(Version.objects.values_list("talk_id", flat=True)) == [version.talk_id] * 2

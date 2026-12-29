@@ -23,6 +23,16 @@
       {% if version.talk.current %}<p><a href="{% url 'manage' version.talk_id %}">{% trans "Oder eine neue Fassung unter „Verwalten“ hochladen" %}</a></p>{% endif %}
     </div>
   {% else %}
+    {% if keynote %}
+      <div class="card">
+        <p>{% trans "Die Keynote-Datei ist nur angenähert dargestellt. Prüfe jede Folie: Schrift, Umbrüche und Bildausschnitte können abweichen." %}</p>
+        <details>
+          <summary>{% trans "Stattdessen ein PDF hochladen" %}</summary>
+          <p>{% trans "Exportiere den Vortrag in Keynote als PDF. Die neue Vorschau gehört zum selben Vortrag." %}</p>
+          {% url 'manage' version.talk_id as action %}{% include "talks/_uploadform.html" with pdf_only=True title=version.title language=version.language %}
+        </details>
+      </div>
+    {% endif %}
     <form method="post" action="{% url 'draft' version.pk %}">
       {% csrf_token %}
       <div class="card">

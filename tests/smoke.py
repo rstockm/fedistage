@@ -22,6 +22,7 @@ from tests.fakemasto import FakeFediverse  # noqa: E402
 ORIGIN = "http://localhost:8765"
 DECK = ROOT / "demo" / "licht-ueber-dem-hackspace.pdf"
 DECK_V2 = ROOT / "demo" / "licht-ueber-dem-hackspace-v2.pdf"
+KEYNOTE = ROOT / "tests" / "data" / "fixture.key"
 CHROMIUM = shutil.which("chromium-browser") or shutil.which("chromium")
 DESKTOP = {"width": 1440, "height": 900}
 MOBILE = {"width": 390, "height": 844}
@@ -294,6 +295,21 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     page.get_by_role("button", name="Zurückziehen", exact=True).click()
     for url in (talk_url, slide17, card):
         assert sam_page.request.get(url).status == 410, url
+
+    # A Keynote file is an approximation: the preview says so and takes a PDF for the same talk.
+    page.goto(f"{ORIGIN}/hochladen/")
+    page.locator("#file").set_input_files(KEYNOTE)
+    page.get_by_role("button", name="Private Vorschau erstellen").click()
+    expect(page.locator("#alt-2")).to_be_attached(timeout=180000)
+    expect(page.locator("#alt-3")).to_have_count(0)  # skipped slide
+    page.get_by_text("Stattdessen ein PDF hochladen").click()
+    run.shot(page, "keynote")
+    run.narrow_ok(page, "keynote draft")
+    keynote_draft = page.url
+    page.locator("#file").set_input_files(DECK)
+    page.get_by_role("button", name="Private Vorschau erstellen").click()
+    expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
+    assert page.url != keynote_draft
 
 
 def main() -> int:

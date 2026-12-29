@@ -1,4 +1,4 @@
-"""Turn an uploaded PDF, PPTX or ODP into slide images, link cards and slide texts.
+"""Turn an uploaded PDF, PPTX, ODP or Keynote file into slide images, link cards and slide texts.
 
 Everything that decodes the foreign document runs in the sandbox. Pillow only reads the
 PNG files rendered by poppler.
@@ -32,6 +32,7 @@ MAX_PIXELS = SLIDE_SIZE * SLIDE_SIZE
 MAX_IMAGE_BYTES = 30 * sandbox.MiB
 MAX_TEXT_BYTES = 100 * 1024
 CONVERT_TIMEOUT = 180
+KEYNOTE_SCRIPT = Path(__file__).with_name("keynote.py")
 PAGE_TIMEOUT = 60
 TOTAL_TIMEOUT = 900
 PDF_EXPORT = (
@@ -65,10 +66,10 @@ def _check_source(source: Path) -> str:
     if suffix == ".pdf":
         with source.open("rb") as handle:
             valid = handle.read(5) == b"%PDF-"
-    elif suffix in (".pptx", ".odp"):
+    elif suffix in (".pptx", ".odp", ".key"):
         valid = _is_presentation(source, suffix)
     else:
-        raise ImportFailed(_("Nur PDF-, PPTX- und ODP-Dateien können importiert werden."))
+        raise ImportFailed(_("Nur PDF-, PPTX-, ODP- und Keynote-Dateien können importiert werden."))
     if not valid:
         raise ImportFailed(_("Der Inhalt der Datei passt nicht zur Dateiendung oder ist beschädigt."))
     return suffix
@@ -78,6 +79,9 @@ def _is_presentation(source: Path, suffix: str) -> bool:
     try:
         with zipfile.ZipFile(source) as archive:
             names = set(archive.namelist())
+            if suffix == ".key":
+                # Old and package formats lack the index; keynote.py tells them apart.
+                return any(name.startswith(("Index", "index.apxl")) for name in names)
             if suffix == ".pptx":
                 return {"[Content_Types].xml", "ppt/presentation.xml"} <= names
             with archive.open("mimetype") as handle:
@@ -120,6 +124,49 @@ def _convert_to_pdf(work: Path, name: str) -> None:
         cpu=CONVERT_TIMEOUT,
         memory=4096 * sandbox.MiB,
         file_size=500 * sandbox.MiB,
+    )
+
+
+def _system_python() -> str:
+    """An interpreter the sandbox can see: it only has the system directories."""
+    for path in ("/usr/local/bin/python3", "/usr/bin/python3"):
+        if os.access(path, os.X_OK) and os.path.realpath(path).startswith("/usr/"):
+            return path
+    raise sandbox.SandboxUnavailable("no system python")
+
+
+def _prepare_keynote(work: Path) -> int:
+    """Rewrite source.key so that hidden content is gone; return the number of slides."""
+    shutil.copyfile(KEYNOTE_SCRIPT, work / "keynote.py")
+    (work / "source.key").rename(work / "upload.key")
+    output = sandbox.run(
+        [_system_python(), "-I", "-S", f"{sandbox.WORK}/keynote.py",
+         f"{sandbox.WORK}/upload.key", f"{sandbox.WORK}/source.key"],
+        work,
+        timeout=CONVERT_TIMEOUT,
+        cpu=CONVERT_TIMEOUT,
+        file_size=300 * sandbox.MiB,
+    ).split()  # fmt: skip
+    if output == ["old"]:
+        raise ImportFailed(
+            _(
+                "Dieses Keynote-Format wird nicht unterstützt. Speichere die Datei mit einem aktuellen "
+                "Keynote neu oder lade einen PDF-Export hoch."
+            )
+        )
+    if output == ["unclear"]:
+        raise _keynote_unclear()
+    if len(output) != 2 or output[0] != "ok" or not output[1].isdigit() or int(output[1]) < 1:
+        raise _damaged()
+    return int(output[1])
+
+
+def _keynote_unclear() -> ImportFailed:
+    return ImportFailed(
+        _(
+            "Aus dieser Keynote-Datei lässt sich nicht sicher erkennen, welche Folien sichtbar sind. "
+            "Bitte exportiere sie in Keynote als PDF und lade das PDF hoch."
+        )
     )
 
 
@@ -176,12 +223,15 @@ def _extract(version: Version) -> list[str]:
         work = Path(directory)
         sandbox.check(work)
         shutil.copyfile(source, work / f"source{suffix}")
+        presented = _prepare_keynote(work) if suffix == ".key" else None
         if suffix != ".pdf":
             _convert_to_pdf(work, f"source{suffix}")
             if not (work / "source.pdf").is_file() or (work / "source.pdf").is_symlink():
                 raise _damaged()
         texts = []
         total = _page_count(work)
+        if presented not in (None, total):
+            raise _keynote_unclear()
         storage.total_path(version).write_text(str(total))
         for page in range(1, total + 1):
             if time.monotonic() > deadline:

@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from . import dates, publishing, storage
 from .models import MaterialOffer, Talk, Version
 
-SUFFIXES = (".pdf", ".pptx", ".odp")
+SUFFIXES = (".pdf", ".pptx", ".odp", ".key")
 
 
 def _own_version(request, version_id) -> Version:
@@ -24,7 +24,7 @@ def _own_version(request, version_id) -> Version:
 def _accept_upload(request, talk=None) -> Version | None:
     upload = request.FILES.get("file")
     if not upload or Path(upload.name).suffix.lower() not in SUFFIXES:
-        messages.error(request, _("Bitte eine PDF-, PPTX- oder ODP-Datei wählen."))
+        messages.error(request, _("Bitte eine PDF-, PPTX-, ODP- oder Keynote-Datei wählen."))
         return None
     if upload.size > settings.MAX_UPLOAD_BYTES:
         messages.error(request, _("Die Datei ist größer als 100 MiB."))
@@ -123,7 +123,8 @@ def draft(request, version_id):
 
 
 def _draft_context(version, details) -> dict:
-    return {"version": version, "slides": version.slides.all(), "details": details}
+    keynote = version.source_name.lower().endswith(".key")
+    return {"version": version, "slides": version.slides.all(), "details": details, "keynote": keynote}
 
 
 @login_required

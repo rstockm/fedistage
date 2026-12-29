@@ -1,8 +1,12 @@
 {% load i18n %}
 <form method="post" action="{{ action }}" enctype="multipart/form-data" data-upload>
   {% csrf_token %}
-  <label for="file">{% trans "Datei (PDF, PPTX oder ODP, bis 100 MiB)" %}</label>
-  <input id="file" type="file" name="file" accept=".pdf,.pptx,.odp" required>
+  <label for="file">{% if pdf_only %}{% trans "PDF-Export (bis 100 MiB)" %}{% else %}{% trans "Datei (PDF, PPTX, ODP oder Keynote, bis 100 MiB)" %}{% endif %}</label>
+  <input id="file" type="file" name="file" accept="{% if pdf_only %}.pdf{% else %}.pdf,.pptx,.odp,.key{% endif %}" required>
+  {% if pdf_only %}
+  <input type="hidden" name="title" value="{{ title }}">
+  <input type="hidden" name="language" value="{{ language }}">
+  {% else %}
   <label for="title">{% trans "Titel (optional)" %}</label>
   <input id="title" type="text" name="title" value="{{ title }}" maxlength="200">
   <label for="language">{% trans "Sprache der Folien" %}</label>
@@ -10,6 +14,7 @@
     <option value="de"{% if language != "en" %} selected{% endif %}>Deutsch</option>
     <option value="en"{% if language == "en" %} selected{% endif %}>English</option>
   </select>
+  {% endif %}
   <p class="hint">{% trans "Lass diesen Tab während der Übertragung offen. Die Vorschau sieht nur, wer den Vortrag verwaltet." %}</p>
   <div data-upload-progress hidden>
     <progress aria-label="{% trans 'Übertragung' %}"></progress>
