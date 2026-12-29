@@ -1,40 +1,37 @@
 {% load i18n %}
-<input type="hidden" name="gruppe" value="{{ group_by }}" form="search" data-group-field{% if group_by == "jahr" %} disabled{% endif %}>
-{% if query %}
-  <p><a class="back" href="{% url 'home' %}">{% trans "← Alle Vorträge" %}</a></p>
-  <h1>{% blocktrans %}„{{ query }}“{% endblocktrans %}</h1>
-  <p data-count>{% blocktrans count n=hits|length %}{{ n }} Folie gefunden{% plural %}{{ n }} Folien gefunden{% endblocktrans %}</p>
-  <ul class="hits">
-    {% for hit in hits %}
-      <li class="card hit">
-        <a class="deck" href="{% url 'slide' hit.version.talk_id hit.version.number hit.position %}">
-          <img src="{% url 'slide-card' hit.version.talk_id hit.version.number hit.position %}" alt="{{ hit.alt_text }}" width="1200" height="630" loading="lazy">
-        </a>
-        <div>
-          <p class="kicker">{% blocktrans with position=hit.position number=hit.version.number %}Folie {{ position }} · Fassung {{ number }}{% endblocktrans %}</p>
-          <h2><a href="{% url 'slide' hit.version.talk_id hit.version.number hit.position %}">{{ hit.version.title }}</a></h2>
-          <p class="hint">{% include "talks/_date.html" with when=hit.version.talk.when %}{% if hit.version.talk.event %} · {{ hit.version.talk.event }}{% endif %}</p>
-          <p>{{ hit.text|truncatewords:30 }}</p>
-        </div>
-      </li>
-    {% empty %}
-      <li class="card">{% trans "Nichts gefunden. Versuche ein kürzeres Wort." %}</li>
-    {% endfor %}
-  </ul>
-{% else %}
+<input type="hidden" name="gruppe" value="{{ group_by }}" form="search" data-field="gruppe"{% if group_by == "jahr" %} disabled{% endif %}>
+{% if query %}<input type="hidden" name="ansicht" value="{{ view }}" form="search" data-field="ansicht"{% if view == "vortraege" %} disabled{% endif %}>{% endif %}
+  {% if query %}<p><a class="back" href="{% url 'home' %}">{% trans "← Alle Vorträge" %}</a></p>{% endif %}
   <div class="heading">
     <div>
-      <h1>{% trans "Vorträge" %}</h1>
-      {% if filters.values %}<p data-count>{% blocktrans count n=talks|length %}{{ n }} Vortrag gefunden{% plural %}{{ n }} Vorträge gefunden{% endblocktrans %}</p>{% endif %}
+      <h1>{% if query %}{% blocktrans %}„{{ query }}“{% endblocktrans %}{% else %}{% trans "Vorträge" %}{% endif %}</h1>
+      {% if slides %}
+        <p data-count>{% if total > shown %}{% blocktrans %}Die {{ shown }} besten von {{ total }} Folien{% endblocktrans %}{% else %}{% blocktrans count n=shown %}{{ n }} Folie gefunden{% plural %}{{ n }} Folien gefunden{% endblocktrans %}{% endif %}</p>
+      {% elif query or filters.values %}
+        <p data-count>{% blocktrans count n=found|length %}{{ n }} Vortrag gefunden{% plural %}{{ n }} Vorträge gefunden{% endblocktrans %}</p>
+      {% endif %}
     </div>
-    {% if talks %}
-      <nav class="segments" aria-label="{% trans 'Vorträge gruppieren' %}">
-        {% for choice in groupings %}<a href="{{ choice.url }}" data-group="{{ choice.name }}"{% if choice.current %} aria-current="true"{% endif %}>{{ choice.label }}</a>{% endfor %}
-      </nav>
+    {% if found %}
+      <div class="switches">
+        {% if query %}{% trans "Treffer zeigen als" as label %}{% include "talks/_switch.html" with switch=switches.ansicht %}{% endif %}
+        {% trans "Vorträge gruppieren" as label %}{% include "talks/_switch.html" with switch=switches.gruppe %}
+      </div>
     {% endif %}
   </div>
-  {% if talks %}
+  {% if slides and found %}
+    <ul class="hits">
+      {% for group in groups %}
+        <li class="group">
+          <h2>{% if group.url %}<a href="{{ group.url }}">{{ group.label }}</a>{% else %}{{ group.label }}{% endif %}</h2>
+          <span class="kicker">{% blocktrans count n=group.talks|length %}{{ n }} Folie{% plural %}{{ n }} Folien{% endblocktrans %}</span>
+        </li>
+        {% for hit in group.talks %}{% include "talks/_hit.html" %}{% endfor %}
+      {% endfor %}
+    </ul>
+  {% elif found %}
     {% include "talks/_grid.html" %}
+  {% elif query %}
+    <div class="card">{% trans "Nichts gefunden. Versuche ein kürzeres Wort." %}</div>
   {% elif filters.values %}
     <div class="card">
       <p>{% trans "Kein Vortrag passt zu diesen Filtern." %}</p>
@@ -46,4 +43,3 @@
       {% if user.is_authenticated %}<p><a class="btn" href="{% url 'upload' %}">{% trans "Ersten Vortrag hochladen" %}</a></p>{% endif %}
     </div>
   {% endif %}
-{% endif %}

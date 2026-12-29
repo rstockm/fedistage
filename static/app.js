@@ -368,7 +368,7 @@ if (filters) {
   });
   for (const field of fields) field.addEventListener("change", () => update());
 
-  // Move the mark from the old grouping to the chosen one.
+  // Move the mark from the old choice to the new one.
   const slide = (choice) => {
     const current = choice.parentElement.querySelector("[aria-current]");
     if (current === choice) return null;
@@ -384,16 +384,16 @@ if (filters) {
     ).finished.catch(() => {}); // cancelled when another change replaces the switch
   };
   results.addEventListener("click", async (event) => {
-    const choice = event.target.closest("[data-group]");
+    const choice = event.target.closest(".segments [data-value]");
     if (!choice || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    const { group } = choice.dataset;
-    const field = results.querySelector("[data-group-field]");
-    field.value = group;
-    field.disabled = group === "jahr"; // the default stays out of the address
+    const { name, value } = choice.dataset;
+    const field = results.querySelector(`[data-field="${name}"]`);
+    field.value = value;
+    field.disabled = value === choice.parentElement.dataset.default; // stays out of the address
     await update(slide(choice));
     // Only after the keyboard: Safari would draw a focus ring around a clicked link.
-    if (!event.detail) results.querySelector(`[data-group="${group}"]`)?.focus({ preventScroll: true });
+    if (!event.detail) results.querySelector(`[data-name="${name}"][data-value="${value}"]`)?.focus({ preventScroll: true });
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();

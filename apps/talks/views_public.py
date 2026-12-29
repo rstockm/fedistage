@@ -27,28 +27,75 @@ def _published():
     )
 
 
+SLIDE_HITS = 50  # the best slides shown one by one
+ALL_HITS = 5000  # enough to find every matching talk
+
+
+def _hits(query, talks, limit_to_talks):
+    """Matching slides of these talks, best first: (slide id, talk id, position)."""
+    only = [talk.pk for talk in talks] if limit_to_talks else None
+    ids = search.search(query, limit=ALL_HITS, talks=only)
+    known = {talk.pk for talk in talks}
+    rows = {
+        pk: row
+        for pk, *row in Slide.objects.filter(pk__in=ids).values_list("pk", "version__talk_id", "position")
+    }
+    return [(pk, *rows[pk]) for pk in ids if pk in rows and rows[pk][0] in known]
+
+
+def _matching_talks(talks, hits):
+    """The talks with a hit, in their own order, each with its best slide."""
+    best, count = {}, {}
+    for _, talk_id, position in hits:
+        best.setdefault(talk_id, position)
+        count[talk_id] = count.get(talk_id, 0) + 1
+    found = [talk for talk in talks if talk.pk in best]
+    for talk in found:
+        talk.hit, talk.hit_count = best[talk.pk], count[talk.pk]
+    return found
+
+
+def _matching_slides(talks, hits):
+    """The best slides, ordered like their talks so that the groups come out in order."""
+    by_id = {talk.pk: talk for talk in talks}
+    order = {pk: place for place, pk in enumerate(by_id)}
+    best = hits[:SLIDE_HITS]
+    slides = Slide.objects.select_related("version").in_bulk([pk for pk, *_ in best])
+    found = []
+    for pk, talk_id, _ in sorted(best, key=lambda hit: order[hit[1]]):
+        slides[pk].talk = by_id[talk_id]
+        found.append(slides[pk])
+    return found
+
+
 def home(request):
     """Overview, search and filters; as a fragment only the results below the header."""
     query = request.GET.get("q", "").strip()[:200]
     talks = _published()
     filters = Filters(request.GET, talks)
     talks = filters.apply(talks)
-    hits = None
+    by, view = grouping.chosen(request.GET), grouping.view(request.GET)
+    found, total = talks, 0
     if query:
-        ids = search.search(query, talks=talks.values_list("pk", flat=True) if len(filters) else None)
-        found = Slide.objects.select_related("version__talk__current", "version__talk__origin").in_bulk(ids)
-        hits = [found[pk] for pk in ids if pk in found and not found[pk].version.talk.withdrawn_at]
+        talks = list(talks)
+        hits = _hits(query, talks, len(filters))
+        total = len(hits)
+        found = _matching_slides(talks, hits) if view == "folien" else _matching_talks(talks, hits)
+    slides = bool(query) and view == "folien"
     fragment = request.headers.get("X-Fragment")
-    by = grouping.chosen(request.GET)
-    kept = filters.values | ({"filter": "1"} if filters.open else {})
+    kept = filters.values | ({"filter": "1"} if filters.open else {}) | ({"q": query} if query else {})
     context = {
         "query": query,
-        "hits": hits,
         "talks": talks,
+        "found": found,
+        "slides": slides,
+        "total": total,
+        "shown": len(found),
         "filters": filters,
+        "view": view,
         "group_by": by,
-        "groupings": grouping.choices(by, kept),
-        "groups": [] if query else grouping.group(talks, by),
+        "switches": grouping.switches(by, view if query else grouping.DEFAULT_VIEW, kept),
+        "groups": grouping.group(found, by, (lambda hit: hit.talk) if slides else (lambda talk: talk)),
     }
     response = render(request, "talks/_results.html" if fragment else "talks/home.html", context)
     # Both answers share one address; the back button must not show the bare fragment.

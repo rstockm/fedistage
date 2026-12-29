@@ -191,7 +191,8 @@ small { display: block; color: var(--muted); font-size: .8rem }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px }
 .actions form > .btn, .actions > .btn, .reactbar form > .btn { margin: 0 }
 .heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px }
-.heading > div { flex: 1 1 260px }
+.heading > div:first-child { flex: 1 1 260px }
+.switches { display: flex; flex-wrap: wrap; gap: 10px }
 .back, .owner-link, .plain, .links > li > a, .byline a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 44px }
 .back, .owner-link { color: var(--muted) }
 summary { padding-block: 10px; color: var(--accent); font-weight: 550; cursor: pointer }
@@ -268,8 +269,8 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 /* The mark of the chosen grouping lies behind the labels, so that app.js can slide it across. */
 .segments a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: -1px; border: 1px solid var(--accent); border-radius: var(--r-s); background: var(--accent-soft) }
 .segments a:focus-visible { outline-offset: -3px }
-.grid > .group { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; min-height: 44px }
-.grid > .group:not(:first-child) { margin-top: 18px }
+.grid > .group, .hits > .group { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; min-height: 44px }
+.grid > .group:not(:first-child), .hits > .group:not(:first-child) { margin-top: 18px }
 .group h2 { font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em }
 .group::after { content: ""; flex: 1; order: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), var(--line)) }
 .group .kicker { flex: none; order: 2 }
@@ -346,7 +347,8 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
   .split > .btn:first-child { border-radius: var(--r-m) }
 }
 @media (max-width: 560px) {
-  .segments { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
+  .switches, .segments { width: 100% }
+  .segments { display: grid; grid-template-columns: 1fr 1fr }
   .segments a { padding-inline: 8px }
   .group { flex-wrap: wrap }
   .hit { grid-template-columns: minmax(0, 1fr) }

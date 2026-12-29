@@ -18,7 +18,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 
 ## Overview, search and filters
 
-- `GET /`: `q`, `von`, `bis`, `person`, `veranstaltung`, `schlagwort`, `sprache`, `gespraech=1`, `material=1`; `filter=1` opens the area. All apply together, unknown values are ignored. `gruppe=person|veranstaltung|schlagwort` groups the talks (`apps/talks/grouping.py`), without it by year; search results are not grouped. With the header `X-Fragment` only the results.
+- `GET /`: `q`, `von`, `bis`, `person`, `veranstaltung`, `schlagwort`, `sprache`, `gespraech=1`, `material=1`; `filter=1` opens the area. All apply together, unknown values are ignored. `gruppe=person|veranstaltung|schlagwort` groups the talks (`apps/talks/grouping.py`), without it by year; search results are grouped the same way. With `q`, `ansicht=folien` lists single slides (the best 50) instead of the matching talks. With the header `X-Fragment` only the results.
 - `search.search(query, limit, talks)`: slide IDs; `talks` limits the search to these talk IDs. Event, description and tags are found on the first slide.
 
 ## Fediverse (`apps/fedi/`)
