@@ -4,6 +4,7 @@ from . import avatar
 from . import views_actions as actions
 from . import views_admin as admin
 from . import views_auth as auth
+from . import views_events as events
 from . import views_public as public
 from . import views_studio as studio
 
@@ -12,6 +13,8 @@ slide = "p/<uuid:talk_id>/v/<int:number>/s/<int:position>/"
 urlpatterns = [
     path("", public.home, name="home"),
     path("health/", public.health, name="health"),
+    path("veranstaltung/<int:event_id>/", events.event_page, name="event"),
+    path("veranstaltung/<int:event_id>/bearbeiten/", events.event_edit, name="event-edit"),
     path("u/<str:acct>/", public.profile, name="profile"),
     path("p/<uuid:talk_id>/", public.player, name="talk"),
     path("p/<uuid:talk_id>/v/<int:number>/", public.player, name="version"),

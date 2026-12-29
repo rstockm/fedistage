@@ -8,7 +8,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
-from . import search, storage, vectors
+from . import events, search, storage, vectors
 from .models import DeletedOrigin, Origin, Talk, Version
 
 log = logging.getLogger(__name__)
@@ -39,11 +39,12 @@ def publish(version: Version) -> Version:
 def save_details(talk: Talk, date: str, event: str, description: str, tags: str) -> None:
     """Store the details of all versions. `date` comes from `dates.parse`."""
     talk.date = date
-    talk.event = " ".join(event.split())[:200]
+    talk.occasion = events.named(event)
+    talk.event = talk.occasion.name if talk.occasion else ""
     talk.description = description.replace("\r\n", "\n").strip()[:5000]
     names = dict.fromkeys(" ".join(tag.split()) for tag in tags[:500].split(","))
     talk.tags = ", ".join(name for name in names if name)[:500]
-    talk.save(update_fields=["date", "event", "description", "tags"])
+    talk.save(update_fields=["date", "event", "occasion", "description", "tags"])
     # Ask the database: the talk may have been withdrawn since it was loaded.
     public = Talk.objects.filter(pk=talk.pk, withdrawn_at__isnull=True, current__isnull=False).first()
     if public:

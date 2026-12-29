@@ -18,7 +18,8 @@
     <div>
       <h1 lang="{{ version.language }}">{{ version.title }}</h1>
       <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
-      <p class="hint">{% include "talks/_date.html" with when=talk.when %}{% if talk.event %} · {{ talk.event }}{% endif %}</p>
+      <p class="hint">{% include "talks/_date.html" with when=talk.when %}{% if talk.occasion %} · <a class="event-link" href="{% url 'event' talk.occasion.pk %}">{{ talk.event }}</a>{% elif talk.event %} · {{ talk.event }}{% endif %}</p>
+      {% if hashtags %}<p class="meta">{% for tag, url in hashtags %}{% if url %}<a href="{{ url }}" rel="noopener noreferrer">#{{ tag }}</a>{% else %}<span>#{{ tag }}</span>{% endif %}{% endfor %}</p>{% endif %}
     </div>
     {% if owner %}<a class="btn light" href="{% url 'manage' talk.pk %}">{% trans "Verwalten" %}</a>{% endif %}
   </div>

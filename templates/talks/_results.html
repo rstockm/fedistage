@@ -21,6 +21,7 @@
       {% for group in groups %}
         <li class="group">
           <h2>{% if group.url %}<a href="{{ group.url }}">{{ group.label }}</a>{% else %}{{ group.label }}{% endif %}</h2>
+          {% if group.hashtag %}{% if group.hashtag_url %}<a class="hashtag" href="{{ group.hashtag_url }}" rel="noopener noreferrer">#{{ group.hashtag }}</a>{% else %}<span class="hashtag">#{{ group.hashtag }}</span>{% endif %}{% endif %}
           <span class="kicker">{% blocktrans count n=group.talks|length %}{{ n }} Folie{% plural %}{{ n }} Folien{% endblocktrans %}</span>
         </li>
         {% for hit in group.talks %}{% include "talks/_hit.html" %}{% endfor %}
