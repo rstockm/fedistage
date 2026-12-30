@@ -21,9 +21,19 @@
 | `make smoke` | Plays through the story in the browser (system Chromium, real import, simulated Fediverse servers, port 8765). |
 | `make screenshots` | The same run, renews `docs/screenshots/`. |
 | `make sbom` | Generates `docs/sbom.cdx.json` from the Python environment; [system components](sbom-system.md) are maintained by hand. |
-| `make check` | Checks formatting, lint, Django configuration, migrations and runs the tests (`pytest`). |
+| `make check` | Checks formatting, lint, Django configuration, migrations and runs all tests in parallel (`pytest -n auto`). |
 
 The app is then reachable at <http://localhost:8000>.
+
+## Tests
+
+`make check` always runs everything. Tests marked `conversion` run the real document conversion (sandbox, LibreOffice, poppler) and take most of the time. The fast subset leaves them out:
+
+```sh
+uv run pytest -n auto -m "not conversion"
+```
+
+CI runs everything on pushes to `main`. On a pull request it skips the `conversion` tests, and does not install LibreOffice and the fonts, only if no changed file can affect the import. [`.github/select-tests.sh`](../.github/select-tests.sh) lists the paths that cannot; any other path, or a failing diff, runs everything. A new test that produces slides from a document gets the `conversion` marker.
 
 ## Environment variables
 

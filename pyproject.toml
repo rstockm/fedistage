@@ -12,12 +12,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "pytest-django", "ruff", "playwright", "cyclonedx-bom"]
+dev = ["pytest", "pytest-django", "pytest-xdist", "ruff", "playwright", "cyclonedx-bom"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "--strict-markers"
+markers = ["conversion: runs the real document conversion (slow); see .github/select-tests.sh"]
 
 [tool.ruff]
 line-length = 110

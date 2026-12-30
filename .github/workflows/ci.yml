@@ -13,16 +13,36 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: System packages
+        with:
+          fetch-depth: 2 # the merge commit of a pull request and its parents
+      # "subset" only for pull requests that cannot affect the document import; any doubt means "all".
+      - name: Select tests
+        id: tests
         run: |
+          selection=all
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+              changed=$(git diff --name-only --no-renames HEAD^1 HEAD); then
+            selection=$(printf '%s\n' "$changed" | sh .github/select-tests.sh)
+          fi
+          echo "selection=$selection" | tee -a "$GITHUB_OUTPUT"
+      - name: System packages
+        env:
+          SELECTION: ${{ steps.tests.outputs.selection }}
+        run: |
+          packages="poppler-utils bubblewrap gettext"
+          if [ "$SELECTION" != subset ]; then
+            packages="$packages libreoffice-impress fonts-liberation fonts-crosextra-carlito"
+          fi
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libreoffice-impress poppler-utils bubblewrap gettext fonts-liberation fonts-crosextra-carlito
+          sudo apt-get install -y --no-install-recommends $packages
           # Ubuntu 24.04 blocks user namespaces for bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
       - run: make setup check
+        env:
+          PYTEST_ADDOPTS: ${{ steps.tests.outputs.selection == 'subset' && '-m "not conversion"' || '' }}
       - run: make sbom
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
