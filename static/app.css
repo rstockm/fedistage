@@ -51,7 +51,7 @@
   --edge: inset 0 1px 0 #ffffff12;
   --lift: var(--edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000b3;
   --card-edge: inset 0 1px 0 #ffffff15; /* --edge and --lift for --card */
-  --card-lift: var(--card-edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000b3;
+  --card-lift: var(--card-edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000ce;
   --sink: inset 0 2px 6px #00000066;
   --stage-shadow: 0 0 0 1px var(--seam), 0 40px 70px -40px #000;
   /* Schrift (wie Fediwings) */
@@ -454,8 +454,8 @@ form.hide > .btn { margin: 0 }
 /* One column on phones: more room tells the cards apart and sets the first group off from the
    selection above. The neck grows with the row gap (gap = halo + curve). */
 @media (max-width: 640px) {
-  .grid { row-gap: 32px; --curve: 22px }
-  .grid > .group:first-child { margin-top: 18px }
+  .grid { row-gap: 48px; --curve: 38px }
+  .grid > .group:first-child { margin-top: 30px }
 }
 .grid > .drawer { grid-column: 1 / -1; position: relative; margin-inline: calc(-1 * var(--halo)) }
 .drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
