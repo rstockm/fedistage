@@ -455,7 +455,8 @@ form.hide > .btn { margin: 0 }
    selection above. The neck grows with the row gap (gap = halo + curve). */
 @media (max-width: 640px) {
   .grid { row-gap: 48px; --curve: 38px }
-  .grid > .group:first-child { margin-top: 30px }
+  .grid > .group { margin-bottom: -22px } /* brings the heading closer to its first card */
+  .grid > .group:first-child { margin-top: 40px }
 }
 .grid > .drawer { grid-column: 1 / -1; position: relative; margin-inline: calc(-1 * var(--halo)) }
 .drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
