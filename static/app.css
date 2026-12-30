@@ -436,7 +436,7 @@ form.hide > .btn { margin: 0 }
 /* Page rail (desktop): a miniature of the grouped list in the right margin, built by app.js. It opens
    over the content on hover or keyboard focus; the margin itself is its width when closed. */
 .rail { --inset: 4px; position: fixed; z-index: 6; top: 50%; right: 0; width: var(--gap); translate: 0 -50%; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none }
-.rail::before { content: ""; position: absolute; z-index: -1; inset: -14px 0 -14px auto; width: var(--open); border-radius: var(--r-stage) 0 0 var(--r-stage); background: var(--raised); box-shadow: var(--lift); opacity: 0; visibility: hidden }
+.rail::before { content: ""; position: absolute; z-index: -1; inset: -14px 0 -14px auto; width: var(--open); border-radius: var(--r-stage) 0 0 var(--r-stage); background: var(--base); box-shadow: var(--lift); opacity: 0; visibility: hidden }
 .rail.open::before { opacity: 1; visibility: visible }
 .rail a { position: absolute; right: 0; width: 100%; color: var(--muted) }
 .rail a:hover { text-decoration: none }
@@ -445,18 +445,18 @@ form.hide > .btn { margin: 0 }
 .rail.open a:hover::before, .rail.open a:focus-visible::before { content: ""; position: absolute; top: 50%; left: 8px; right: 0; height: max(100%, 24px); translate: 0 -50%; border-radius: var(--r-s); background: var(--control) }
 .rail-cell { position: absolute; width: 4px; border-radius: 1px; background: var(--line-field) }
 .rail-cell.in { background: var(--accent) }
-.rail-name { position: absolute; z-index: 1; left: 16px; right: calc(var(--inset) + var(--cells, 22px) + 10px); display: none; justify-content: flex-end; font: 600 .8rem/18px var(--font-body); white-space: nowrap }
-.rail-name > span { overflow: hidden; text-overflow: ellipsis }
-.rail.open .rail-name { display: flex }
-.rail.open .thin .rail-name { display: none }
+.rail-name { position: absolute; z-index: 1; right: calc(var(--inset) + var(--cells, 22px) + 10px); width: max-content; max-width: 320px; overflow: hidden; visibility: hidden; border-radius: var(--r-s); font: 600 .8rem/18px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
+.rail.open .rail-name { visibility: visible }
+.rail.open .thin .rail-name { visibility: hidden }
 .rail a[aria-current] .rail-name { color: var(--accent) }
-.rail.open a:hover .rail-name, .rail.open a:focus-visible .rail-name { display: flex; z-index: 2; color: var(--soft) }
+/* A name that is longer than the others reaches out of the panel on its own patch. */
+.rail.open a:hover .rail-name, .rail.open a:focus-visible .rail-name { visibility: visible; z-index: 2; background: var(--control); box-shadow: 0 0 0 3px var(--control); color: var(--soft) }
 .rail .rail-top { top: 0; height: 26px; opacity: 0 }
 .rail .rail-top svg { position: absolute; top: 7px; right: calc(var(--inset) + (var(--cells, 22px) - 12px) / 2) }
 .rail .rail-top .rail-name { top: 4px }
 .rail.away .rail-top, .rail.open .rail-top, .rail .rail-top:focus-visible { opacity: 1 }
 /* The current group beside the marks: while the page moves, and always where the margin is wide. */
-.rail-here { pointer-events: none; position: absolute; right: calc(100% + 4px); display: none; max-width: 240px; overflow: hidden; translate: 0 -50%; padding: 3px 11px; border-radius: var(--r-s); background: var(--raised); box-shadow: var(--lift); color: var(--soft); font: 600 .8rem/20px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
+.rail-here { pointer-events: none; position: absolute; right: calc(100% + 4px); display: none; max-width: 240px; overflow: hidden; translate: 0 -50%; padding: 3px 11px; border-radius: var(--r-s); background: var(--base); box-shadow: var(--lift); color: var(--soft); font: 600 .8rem/20px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
 .rail.moving:not(.open) .rail-here { display: block }
 @media (min-width: 1760px) {
   .rail:not(.open) .rail-here { display: block; right: calc(var(--inset) + var(--cells, 22px) + 10px); max-width: calc((100vw - var(--width-gallery)) / 2 - var(--cells, 22px) - 32px); padding: 0; background: none; box-shadow: none; color: var(--muted) }

@@ -24,6 +24,10 @@ On a desktop, a grouped overview of at least two groups and four window heights 
 ### Requirement: Jumping
 The map SHALL open with the group names, without numerals beside the marks, on pointer hover or keyboard focus, jump to a group or to the top on activation, and close with Escape.
 
+#### Scenario: Width
+- **WHEN** the map is open
+- **THEN** it is no wider than the longest shown name needs, with some room
+
 #### Scenario: Jump and back
 - **WHEN** a visitor activates a group and then goes back in the browser
 - **THEN** the page first shows the group and then the earlier spot
