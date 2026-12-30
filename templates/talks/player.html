@@ -142,7 +142,7 @@
           <h3>{% trans "Auf dieser Folie" %}</h3>
           {% if slide_links %}{% include "talks/_links.html" with links=slide_links %}
           {% else %}<p>{% trans "Diese Folie enthält keinen Link." %}</p>{% endif %}
-          <h3>{% trans "In der Präsentation" %}</h3>
+          <h3 class="apart">{% trans "In der Präsentation" %}</h3>
           {% include "talks/_links.html" with links=talk_links %}
         </section>
       {% endif %}

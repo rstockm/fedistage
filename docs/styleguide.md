@@ -17,7 +17,8 @@ A dark hall in which the slide glows.
 |---|---|---|---|
 | −1 recessed | `--well` | `#08080a` | header bar, stage, input fields, notices, image post, avatars |
 | 0 base | `--base` | `#17181b` + grain | page |
-| 1 raised | `--raised` | `#202125` | cards, gallery entries |
+| 1 raised | `--raised` | `#202125` | cards |
+| 1 gallery | `--card` | `#25262b` | gallery entries, with `--card-lift` |
 | 2 controls | `--control` | `#2a2b30` | secondary buttons, hover on cards |
 | 2 hover | `--control-hover` | `#34353b` | hover on secondary buttons |
 
@@ -46,6 +47,7 @@ The light comes from above.
 |---|---|---|
 | `--edge` | light 1 px line inside at the top | secondary buttons |
 | `--lift` | `--edge` + dark hairline outside + soft shadow lying far below | cards |
+| `--card-edge`, `--card-lift` | `--edge` and `--lift`, the light line 15 % stronger | gallery cards on `--card` |
 | `--sink` | inner shadow from above | input fields |
 | `--stage-shadow` | hairline + large deep shadow | the stage and the slide carpet |
 
