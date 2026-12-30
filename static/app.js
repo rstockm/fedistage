@@ -797,14 +797,13 @@ const setupRail = (root) => {
     group.link.tabIndex = -1;
     group.link.setAttribute("aria-label", `${group.name}, ${group.head.querySelector(".kicker").textContent.trim()}`);
     group.label = make("span", "rail-name", group.link);
-    make("span", "", group.label, group.name);
-    make("i", "", group.label, group.cards.length);
+    make("span", "", group.label, group.name); // the number shows as marks
     group.cells = group.cards.map(() => make("span", "rail-cell", group.link));
   }
   let current = groups[0];
   current.link.tabIndex = 0; // one stop for the keyboard, the arrow keys go on
   const longest = Math.max(...groups.map((group) => group.name.length));
-  rail.style.setProperty("--open", `${Math.min(groups.length > 40 ? 280 : 340, Math.max(170, 110 + longest * 7.6))}px`);
+  rail.style.setProperty("--open", `${Math.min(groups.length > 40 ? 280 : 340, Math.max(150, 80 + longest * 7.6))}px`);
 
   // Marks and lines: rebuilt when the list or the window changes its size.
   const layout = () => {

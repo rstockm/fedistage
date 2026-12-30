@@ -22,7 +22,7 @@ On a desktop, a grouped overview of at least two groups and four window heights 
 - **THEN** the map shows the new list
 
 ### Requirement: Jumping
-The map SHALL open with names and numbers on pointer hover or keyboard focus, jump to a group or to the top on activation, and close with Escape.
+The map SHALL open with the group names, without numerals beside the marks, on pointer hover or keyboard focus, jump to a group or to the top on activation, and close with Escape.
 
 #### Scenario: Jump and back
 - **WHEN** a visitor activates a group and then goes back in the browser
