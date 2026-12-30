@@ -454,6 +454,19 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     tab.click()
     expect(window).to_be_visible()
     expect(window.locator(".capsule")).to_have_count(2)
+    # The picture keeps the same room above, below and before it, in the narrowest column too.
+    gaps = window.locator(".capsule").first.evaluate("""capsule => {
+        capsule.closest("ul").style.gridTemplateColumns = "300px";
+        const numbers = capsule.querySelector(".nums");
+        numbers.children[0].children[1].textContent = "999";
+        numbers.lastElementChild.textContent = "99 Vorträge";
+        const out = capsule.getBoundingClientRect();
+        const face = capsule.querySelector(".face").getBoundingClientRect();
+        const gaps = [face.top - out.top, out.bottom - face.bottom, face.left - out.left];
+        capsule.closest("ul").style.gridTemplateColumns = "";
+        return gaps;
+    }""")
+    assert gaps == [7, 7, 7], gaps
     jump = window.locator(".capsule").last
     target = jump.get_attribute("href")
     jump.click()
