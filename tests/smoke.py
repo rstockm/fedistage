@@ -195,8 +195,18 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     page.set_viewport_size(DESKTOP)
     page.locator("[data-full]").click()
     expect(page.locator(".theater.full")).to_be_visible()
+    # Presenting is undisturbed: no controls when paging by key or moving the mouse above.
+    pager = page.locator(".pager")
+    expect(pager).to_be_hidden()
     page.keyboard.press("End")
     expect(page.locator("[data-folio]")).to_have_text("20")
+    page.mouse.move(700, 300)
+    expect(pager).to_be_hidden()
+    page.mouse.move(700, DESKTOP["height"] - 20)
+    expect(pager).to_be_visible()
+    page.keyboard.press("ArrowLeft")
+    expect(pager).to_be_hidden()
+    page.mouse.move(710, DESKTOP["height"] - 20)
     page.locator("[data-full]").click()
     expect(page.locator(".theater.full")).to_have_count(0)
     # The window-covering fallback of the iPhone fills a phone screen exactly.
