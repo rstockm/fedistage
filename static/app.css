@@ -19,6 +19,7 @@
   --well: #08080a;
   --base: #17181b;
   --raised: #202125;
+  --card: #25262b; /* gallery cards: raised, 15 % lighter to stand out from --base */
   --control: #2a2b30;
   --control-hover: #34353b;
   /* Text and signals */
@@ -49,6 +50,8 @@
   /* Light and shadow */
   --edge: inset 0 1px 0 #ffffff12;
   --lift: var(--edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000b3;
+  --card-edge: inset 0 1px 0 #ffffff15; /* --edge and --lift for --card */
+  --card-lift: var(--card-edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000b3;
   --sink: inset 0 2px 6px #00000066;
   --stage-shadow: 0 0 0 1px var(--seam), 0 40px 70px -40px #000;
   /* Schrift (wie Fediwings) */
@@ -249,6 +252,7 @@ summary { padding-block: 10px; color: var(--accent); font-weight: 550; cursor: p
 details { border-top: 1px solid var(--line) }
 .danger-zone summary { color: var(--danger) }
 /* Links of the slides: a dense list, each behind the symbol of its site; full target size by touch. */
+h3.apart { margin-top: 24px }
 .links.found { margin-top: 4px; font-size: .9rem }
 .links.found > li { padding: 0; border: 0 }
 .links.found > li > a { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; min-height: 0; padding-block: 4px }
@@ -342,7 +346,8 @@ body.presenting { overflow: hidden }
 /* Gallery pages use a wider frame; cards are at least 280px wide and never more than four in a row. */
 body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(280px, (100% - 72px) / 4), 100%), 1fr)); gap: 24px }
-.grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--raised); box-shadow: var(--lift) }
+.grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--card-lift) }
+.grid .pile:hover { background: var(--control-hover) }
 .grid .owner-link { align-self: flex-start }
 .grid .owner-link { padding-inline: 8px; font-size: .84rem }
 .grid small { margin: 4px 8px 0 }
@@ -446,6 +451,12 @@ form.hide > .btn { margin: 0 }
 .grid { --halo: 10px; --curve: 14px; position: relative; z-index: 0 }
 .talk::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--halo)); border-radius: var(--r-stage) var(--r-stage) 0 0; background: var(--well); box-shadow: 0 0 0 1px var(--seam); opacity: 0; pointer-events: none }
 .talk.open::before { opacity: 1 }
+/* One column on phones: more room tells the cards apart and sets the first group off from the
+   selection above. The neck grows with the row gap (gap = halo + curve). */
+@media (max-width: 640px) {
+  .grid { row-gap: 32px; --curve: 22px }
+  .grid > .group:first-child { margin-top: 18px }
+}
 .grid > .drawer { grid-column: 1 / -1; position: relative; margin-inline: calc(-1 * var(--halo)) }
 .drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
 /* Neck: concave corner, surface, concave corner. It also covers the hairlines where tab and tray meet. */
