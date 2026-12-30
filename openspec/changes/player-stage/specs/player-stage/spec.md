@@ -29,4 +29,8 @@ browser has no element full screen.
 
 #### Scenario: Presenting
 - **WHEN** full screen is on
-- **THEN** only the slide shows, controls fade after a pause, and remote-control keys page
+- **THEN** only the slide shows, and remote-control keys page without showing the controls
+
+#### Scenario: Reaching for the controls
+- **WHEN** the mouse moves near the bottom edge, or a finger taps the middle
+- **THEN** the controls appear, and they leave again when the mouse moves up or after a pause

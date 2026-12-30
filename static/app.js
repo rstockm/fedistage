@@ -172,11 +172,25 @@ if (player) {
   mark();
 
   // Full screen; where the browser cannot (iPhone), the stage covers the window instead.
-  let idle = 0;
-  const wake = () => {
-    player.classList.remove("idle");
-    window.clearTimeout(idle);
-    if (player.classList.contains("full")) idle = window.setTimeout(() => player.classList.add("idle"), 2500);
+  // The controls stay out of the way: a mouse brings them up only near the bottom edge,
+  // a finger by tapping the middle. Paging never shows them.
+  const pager = player.querySelector(".pager");
+  let fading = 0;
+  let resting = 0;
+  let pointer = "mouse";
+  let last = "";
+  const controls = (on) => {
+    window.clearTimeout(fading);
+    player.classList.toggle("idle", !on);
+  };
+  const peek = () => { // for fingers, which cannot hover
+    controls(true);
+    fading = window.setTimeout(() => controls(false), 2500);
+  };
+  const cursor = () => {
+    player.classList.remove("still");
+    window.clearTimeout(resting);
+    resting = window.setTimeout(() => player.classList.add("still"), 2500);
   };
   const cover = (on) => {
     player.classList.toggle("full", on);
@@ -189,10 +203,14 @@ if (player) {
       player.tabIndex = -1;
       player.focus({ preventScroll: true }); // so that space pages instead of pressing the button
     }
+    window.clearTimeout(resting);
+    player.classList.toggle("still", on);
+    // Without a mouse the way out has to be shown once.
+    if (on && window.matchMedia("(hover: none)").matches) peek();
+    else controls(!on);
     const label = on ? full.dataset.leave : full.dataset.enter;
     full.title = label;
     full.setAttribute("aria-label", label);
-    wake();
   };
   const toggle = () => {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -203,22 +221,35 @@ if (player) {
   document.addEventListener("fullscreenchange", () => cover(document.fullscreenElement === player));
   full.hidden = false;
   full.addEventListener("click", toggle);
-  player.addEventListener("pointermove", wake);
-  player.addEventListener("focusin", wake);
-  player.querySelector(".pager").addEventListener("pointerdown", wake); // a tap does not focus on iOS
+  player.addEventListener("pointermove", (event) => {
+    const at = `${event.clientX},${event.clientY}`;
+    // Some browsers report a move when only the picture under a resting mouse changes.
+    if (event.pointerType !== "mouse" || at === last || !player.classList.contains("full")) return;
+    last = at;
+    cursor();
+    if (!event.buttons) controls(event.clientY > window.innerHeight - 120); // dragging the scrubber keeps them
+  });
+  player.addEventListener("pointerdown", (event) => { pointer = event.pointerType; });
+  // A tap does not focus on iOS, so it has to be counted by itself.
+  pager.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") peek(); });
   // In full screen: left third back, right third on, the middle shows or hides the controls.
   stage.addEventListener("click", (event) => {
     if (!player.classList.contains("full")) return;
     const at = event.clientX / window.innerWidth;
-    if (at < 1 / 3) go(current - 1);
-    else if (at > 2 / 3) go(current + 1);
-    else if (player.classList.contains("idle")) wake();
-    else player.classList.add("idle");
+    if (at >= 1 / 3 && at <= 2 / 3) {
+      if (pointer !== "mouse") player.classList.contains("idle") ? peek() : controls(false);
+      return;
+    }
+    controls(false);
+    go(current + (at < 1 / 3 ? -1 : 1));
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "Tab") return wake(); // brings the hidden controls within reach
+    if (event.key === "Tab") { // brings the hidden controls within reach
+      if (player.classList.contains("full")) controls(true);
+      return;
+    }
     if (event.target.closest("input:not([type=range]), textarea, select, [contenteditable]")) return;
     const covering = player.classList.contains("full");
     const pressable = event.target.closest("a, button, summary");
@@ -234,6 +265,10 @@ if (player) {
     else if (event.key === "Escape" && covering && !document.fullscreenElement) return cover(false);
     else return;
     event.preventDefault();
+    if (covering) {
+      controls(false);
+      if (pager.contains(document.activeElement)) player.focus({ preventScroll: true }); // a focus ring would keep them
+    }
     go(Math.min(total, Math.max(1, n)));
   });
 }
