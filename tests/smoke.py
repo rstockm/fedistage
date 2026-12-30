@@ -524,6 +524,22 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(rail.locator(".rail-cell")).to_have_count(page.locator(".grid > .talk").count())
     expect(links.first).to_have_attribute("aria-current", "location")
     target = links.last.get_attribute("href")
+    # The strip of the group being read stays at the top, and a jump back up still moves there.
+    stuck = page.locator(".stuck")
+    expect(stuck).to_be_hidden()
+    page.locator(".grid > .group").last.evaluate(
+        "head => window.scrollTo(0, head.getBoundingClientRect().top + window.scrollY + 40)"
+    )
+    expect(stuck).to_be_visible()
+    expect(stuck.locator("h2")).to_have_text(page.locator(".grid > .group h2").last.inner_text())
+    links.first.evaluate("link => link.click()")
+    page.wait_for_function(
+        "Math.round(document.querySelector('.grid > .group').getBoundingClientRect().top) === 8"
+    )
+    expect(stuck.locator("h2")).to_have_text(page.locator(".grid > .group h2").first.inner_text())
+    page.evaluate(
+        "window.scrollTo(0, 0); history.replaceState(null, '', location.pathname + location.search)"
+    )
     rail.hover()
     expect(links.last.locator(".rail-name")).to_be_visible()
     links.last.click()

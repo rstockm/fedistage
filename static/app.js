@@ -764,8 +764,8 @@ const setupFacets = (root) => {
 };
 setupFacets(document.querySelector("[data-results]"));
 
-// Overview on the desktop: a miniature of the grouped list in the margin, one mark per entry and one line
-// per row of cards. It shows where the window is and jumps to a group (docs/styleguide.md).
+// Overview on the desktop: the heading of the current group stays at the top, and a miniature of the list in
+// the margin (one mark per entry, one line per row of cards) shows where one is and jumps (docs/styleguide.md).
 let leaveRail = new AbortController();
 const setupRail = (root) => {
   leaveRail.abort();
@@ -776,13 +776,12 @@ const setupRail = (root) => {
   const { signal } = leaveRail;
   const desktop = window.matchMedia("(min-width: 861px) and (hover: hover) and (pointer: fine)");
   const top = rail.querySelector(".rail-top");
-  const here = rail.querySelector(".rail-here");
   const groups = [];
   for (const item of list.children) {
     if (item.matches(".group")) groups.push({ head: item, cards: [], cells: [] });
     else if (!item.matches(".drawer")) groups.at(-1)?.cards.push(item);
   }
-  if (groups.length < 2) return;
+  if (!groups.length) return;
   const make = (tag, name, parent, text = "") => {
     const element = document.createElement(tag);
     element.className = name;
@@ -802,9 +801,43 @@ const setupRail = (root) => {
   let current = groups[0];
   current.link.tabIndex = 0; // one stop for the keyboard, the arrow keys go on
 
+  // A copy of the current strip, fixed at the top. Sticky strips inside the grid would pile up, and a jump
+  // back to one of them would not move.
+  const stuck = make("div", "stuck group", root);
+  stuck.setAttribute("aria-hidden", "true");
+  stuck.hidden = true;
+  let pinned = null;
+  stuck.addEventListener("mousedown", (event) => event.preventDefault()); // hidden from screen readers: no focus
+  signal.addEventListener("abort", () => stuck.remove());
+  const pin = () => {
+    const inset = parseFloat(getComputedStyle(stuck).paddingTop);
+    // Passed: the strip has reached the place where its copy shows it.
+    const index = groups.findLastIndex((group) => group.head.getBoundingClientRect().top <= inset + .5);
+    const box = list.getBoundingClientRect();
+    stuck.hidden = !desktop.matches || index < 0 || box.bottom <= 0;
+    if (stuck.hidden) return;
+    if (pinned !== groups[index]) {
+      pinned = groups[index];
+      stuck.replaceChildren(...[...pinned.head.children].map((child) => child.cloneNode(true)));
+      for (const link of stuck.querySelectorAll("a")) link.tabIndex = -1;
+    }
+    const bleed = parseFloat(getComputedStyle(stuck).paddingLeft); // covers the rims of the cards too
+    stuck.classList.toggle("landed", pinned.head.classList.contains("landed"));
+    stuck.style.left = `${box.left - bleed}px`;
+    stuck.style.width = `${box.width + 2 * bleed}px`;
+    // The next strip, or the end of the list, pushes it out.
+    const next = groups[index + 1] ? groups[index + 1].head.getBoundingClientRect().top - inset : box.bottom;
+    stuck.style.translate = `0 ${Math.min(0, next - stuck.offsetHeight)}px`;
+  };
+
+  const landing = new MutationObserver(pin); // the mark of a jump comes and goes without a scroll
+  for (const group of groups) landing.observe(group.head, { attributeFilter: ["class"] });
+  signal.addEventListener("abort", () => landing.disconnect());
+
   // Marks and lines: rebuilt when the list or the window changes its size.
   const layout = () => {
-    rail.hidden = !desktop.matches || document.documentElement.scrollHeight < window.innerHeight * 4;
+    pin();
+    rail.hidden = !desktop.matches || groups.length < 2 || document.documentElement.scrollHeight < window.innerHeight * 4;
     if (rail.hidden) return;
     for (const group of groups) {
       group.rows = [];
@@ -824,8 +857,6 @@ const setupRail = (root) => {
     let y = 28; // below "to the top"
     for (const group of groups) {
       group.top = y;
-      group.pitch = pitch;
-      group.space = space;
       group.height = group.rows.length * pitch + space;
       group.link.style.top = `${y}px`;
       group.link.style.height = `${group.height}px`;
@@ -860,15 +891,13 @@ const setupRail = (root) => {
     if (rail.hidden) return;
     const height = window.innerHeight;
     let now = groups[0];
-    const lit = [];
     for (const group of groups) {
       if (group.head.getBoundingClientRect().top < Math.min(height * .4, 120)) now = group;
-      group.rows.forEach((row, line) => {
+      for (const row of group.rows) {
         const box = row[0].card.getBoundingClientRect();
         const seen = Math.min(height, box.bottom) - Math.max(0, box.top) > Math.min(box.height, height) * .35;
         for (const { cell } of row) cell.classList.toggle("in", seen);
-        if (seen) lit.push(group.top + group.space / 2 + (line + .5) * group.pitch);
-      });
+      }
     }
     // At the end of the page the last group may never reach the upper part of the window.
     if (window.scrollY + height >= document.documentElement.scrollHeight - 2) now = groups.at(-1);
@@ -881,18 +910,26 @@ const setupRail = (root) => {
       if (group === now) group.link.setAttribute("aria-current", "location");
       else group.link.removeAttribute("aria-current");
     }
-    here.textContent = now.name;
-    here.style.top = `${lit.length ? (lit[0] + lit.at(-1)) / 2 : now.top + 8}px`;
     rail.classList.toggle("away", window.scrollY > height * .8);
   };
 
   // Opens with a short delay, so that passing by on the way to the scrollbar does not.
   let waiting = 0;
-  let resting = 0;
   const open = (on, delay = 0) => {
     window.clearTimeout(waiting);
     waiting = window.setTimeout(() => rail.classList.toggle("open", on), delay);
   };
+  // The entry aimed at takes the room it needs: neighbours' names that its row would cut into make way.
+  const middle = (link) => link.offsetTop + link.offsetHeight / 2;
+  const clear = (aim) => {
+    for (const link of rail.querySelectorAll("a")) {
+      link.classList.toggle("covered", Boolean(aim) && link !== aim && Math.abs(middle(link) - middle(aim)) < 21);
+    }
+  };
+  rail.addEventListener("pointerover", (event) => clear(event.target.closest("a")), { signal });
+  rail.addEventListener("pointerleave", () => clear(null), { signal });
+  rail.addEventListener("focusin", (event) => clear(event.target.matches(":focus-visible") ? event.target : null), { signal });
+  rail.addEventListener("focusout", () => clear(null), { signal });
   rail.addEventListener("pointerenter", () => open(true, 120), { signal });
   rail.addEventListener("pointerleave", () => { if (!rail.querySelector(":focus-visible")) open(false, 200); }, { signal });
   rail.addEventListener("focusin", (event) => {
@@ -924,9 +961,7 @@ const setupRail = (root) => {
     window.setTimeout(() => group.head.classList.remove("landed"), 2500);
   }, { signal });
   window.addEventListener("scroll", () => {
-    rail.classList.add("moving");
-    window.clearTimeout(resting);
-    resting = window.setTimeout(() => rail.classList.remove("moving"), 900);
+    pin();
     update();
   }, { signal, passive: true });
   window.addEventListener("resize", layout, { signal });

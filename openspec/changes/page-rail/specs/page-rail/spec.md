@@ -7,11 +7,11 @@ Show where one is in the long overview and jump from there.
 ## ADDED Requirements
 
 ### Requirement: Map in the margin
-On a desktop, a grouped overview of at least two groups and four window heights SHALL show in its right margin one mark per entry, one line per row, and highlight what is in the window. Closed, it MUST NOT cover content, except for the current name shown while scrolling, which MUST NOT take clicks.
+On a desktop, a grouped overview of at least two groups and four window heights SHALL show in its right margin one mark per entry, one line per row, and highlight what is in the window. Closed, it MUST NOT cover content.
 
 #### Scenario: Position
 - **WHEN** a visitor scrolls
-- **THEN** the lit marks follow and the current group is named
+- **THEN** the lit marks follow
 
 #### Scenario: Short or narrow
 - **WHEN** the list is short, has one group, or the window is narrow or touch-only
@@ -20,6 +20,17 @@ On a desktop, a grouped overview of at least two groups and four window heights 
 #### Scenario: New results
 - **WHEN** grouping, filter or search changes without a reload
 - **THEN** the map shows the new list
+
+### Requirement: Current heading
+On a desktop, the grouped overview SHALL keep the heading of the current group at the top of the window.
+
+#### Scenario: Scrolling on
+- **WHEN** the next group reaches the top
+- **THEN** its heading pushes the earlier one out
+
+#### Scenario: Jump
+- **WHEN** a visitor jumps to a group, also one further up
+- **THEN** that group's heading stands at the top and covers none of its entries
 
 ### Requirement: Jumping
 The map SHALL open with the group names, without numerals beside the marks, on pointer hover or keyboard focus, jump to a group or to the top on activation, and close with Escape.
