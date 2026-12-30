@@ -30,9 +30,33 @@ def test_find(text, found):
 
 
 def test_label_breaks_at_slashes_and_is_escaped():
-    [(href, label)] = links.items(["www.a.example/x/y?q=<"])
+    [(href, label, _)] = links.items(["www.a.example/x/y?q=<"])
     assert href == "https://www.a.example/x/y?q="
     assert label == "www.a.example/<wbr>x/<wbr>y<wbr>?q="
+
+
+@pytest.mark.parametrize(
+    ("text", "icon"),
+    [
+        ("youtu.be/x", "youtube"),
+        ("https://www.YouTube.com/watch?v=1", "youtube"),
+        ("rstockm.github.io/mastowall/", "github"),
+        ("https://de.wikipedia.org", "wikipedia"),
+        ("https://social.bund.de/@x", "mastodon"),
+        ("https://openbiblio.social", "mastodon"),
+        ("https://x.com:443/a", "x"),
+        ("https://notyoutube.com", "web"),
+        ("https://youtube.com.example", "web"),
+    ],
+)
+def test_icon(text, icon):
+    assert links.items([text])[0][2] == icon
+
+
+def test_every_icon_is_in_the_sprite(settings):
+    sprite = (settings.BASE_DIR / "static/icons/links.svg").read_text()
+    for name in ["web", *(name for name, _ in links.ICONS)]:
+        assert f'<symbol id="{name}"' in sprite
 
 
 @pytest.mark.django_db
@@ -47,7 +71,7 @@ def test_player_lists_links_of_slide_and_presentation(client):
 
     def shown(position):
         context = client.get(f"/p/{talk.pk}/v/1/s/{position}/").context
-        return [href for href, _ in context["slide_links"]], [href for href, _ in context["talk_links"]]
+        return [link[0] for link in context["slide_links"]], [link[0] for link in context["talk_links"]]
 
     every = ["https://one.example", "https://one.example", "https://two.example"]
     assert shown(1) == (["https://one.example"], every)

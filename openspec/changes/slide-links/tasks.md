@@ -1,3 +1,4 @@
 - [x] Parse links from reading texts, with tests
 - [x] Card in the player, English texts
+- [x] Dense list with site symbols
 - [x] `make check`, `make smoke`

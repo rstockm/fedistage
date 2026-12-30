@@ -1,5 +1,6 @@
-<ul class="links">
-  {% for href, label in links %}
-    <li><a href="{{ href }}" rel="noopener noreferrer"><span>{{ label }}</span></a></li>
+{% load static %}
+<ul class="links found">
+  {% for href, label, icon in links %}
+    <li><a href="{{ href }}" rel="noopener noreferrer"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="{% static 'icons/links.svg' %}#{{ icon }}"/></svg><span>{{ label }}</span></a></li>
   {% endfor %}
 </ul>

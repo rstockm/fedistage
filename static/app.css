@@ -248,6 +248,13 @@ small { display: block; color: var(--muted); font-size: .8rem }
 summary { padding-block: 10px; color: var(--accent); font-weight: 550; cursor: pointer }
 details { border-top: 1px solid var(--line) }
 .danger-zone summary { color: var(--danger) }
+/* Links of the slides: a dense list, each behind the symbol of its site; full target size by touch. */
+.links.found { margin-top: 4px; font-size: .9rem }
+.links.found > li { padding: 0; border: 0 }
+.links.found > li > a { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; min-height: 0; padding-block: 4px }
+.found svg { flex: none; margin-top: .25em; color: var(--muted) }
+.found span { min-width: 0 }
+@media (pointer: coarse) { .links.found > li > a { min-height: 44px; padding-block: 10px } }
 
 /* Player: the slide is the page. It fits the window together with its controls; title and the rest
    follow below on the same left and right edge. */
