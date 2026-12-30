@@ -407,7 +407,10 @@ form.hide > .btn { margin: 0 }
    stays lower than the picture, and the name keeps to one line. */
 .capsule:has(.face) { min-height: 0; padding-block: 6px; padding-left: 6px }
 .capsule:has(.face) .name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.capsule:has(.face) .cover { width: 78px }
+.capsule:has(.face) .cover { width: 64px }
+/* The numbers keep one line too: a second one would make the capsule taller than the picture's ring. */
+.capsule:has(.face) .nums { flex-wrap: nowrap; gap: 0 8px; white-space: nowrap }
+.capsules.short:has(.face) { grid-template-columns: repeat(auto-fill, minmax(min(max(300px, (100% - 30px) / 4), 100%), 1fr)) }
 @media (max-width: 359px) { .capsule:has(.face) .cover { display: none } } /* smallest phones: the numbers need the room */
 .group { scroll-margin-top: 16px }
 .group.landed h2, .group.landed h2 > a { color: var(--accent) }
