@@ -9,7 +9,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.translation import gettext
 
-from . import access, conversations, events, facets, grouping, hashtags, search, storage
+from . import access, conversations, events, facets, grouping, hashtags, links, search, storage
 from .filters import Filters
 from .models import MaterialOffer, Slide, SlidePost, Talk
 
@@ -127,7 +127,8 @@ def player(request, talk_id, number=None, position=1):
         return access.gone_response(request)
     args = [talk.pk, version.number]
     reel = []
-    for each in version.slides.all():
+    every = list(version.slides.all())
+    for each in every:
         vector = storage.vector_path(version, each.position).exists()
         name = "slide-vector" if vector else "slide-image"
         number_of = gettext("Folie %(position)s") % {"position": each.position}
@@ -155,6 +156,8 @@ def player(request, talk_id, number=None, position=1):
         "next": reverse("slide", args=[*args, position + 1]) if position < total else None,
         "permalink": settings.PUBLIC_ORIGIN + reverse("slide", args=[*args, slide.position]),
         "card_url": settings.PUBLIC_ORIGIN + reverse("slide-card", args=[*args, slide.position]),
+        "slide_links": links.items([slide.text]),
+        "talk_links": links.items([each.text for each in every]),
         "talk_offers": [o for o in offers if o.slide_id is None],
         "slide_offers": [o for o in offers if o.slide_id == slide.pk],
         "image_post": slide.posts.filter(kind=SlidePost.Kind.IMAGE).first(),

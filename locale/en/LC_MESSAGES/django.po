@@ -1655,3 +1655,15 @@ msgstr "Delete"
 
 msgid "Die gewählte Veranstaltung gibt es nicht mehr."
 msgstr "The chosen event no longer exists."
+
+msgid "Links"
+msgstr "Links"
+
+msgid "Auf dieser Folie"
+msgstr "On this slide"
+
+msgid "In der Präsentation"
+msgstr "In the presentation"
+
+msgid "Diese Folie enthält keinen Link."
+msgstr "This slide contains no link."
