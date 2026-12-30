@@ -1,0 +1,3 @@
+- [x] Parse links from reading texts, with tests
+- [x] Card in the player, English texts
+- [x] `make check`, `make smoke`

@@ -135,6 +135,17 @@
           </form>
         </details>
       </section>
+
+      {% if talk_links %}
+        <section class="card">
+          <h2>{% trans "Links" %}</h2>
+          <h3>{% trans "Auf dieser Folie" %}</h3>
+          {% if slide_links %}{% include "talks/_links.html" with links=slide_links %}
+          {% else %}<p>{% trans "Diese Folie enthält keinen Link." %}</p>{% endif %}
+          <h3>{% trans "In der Präsentation" %}</h3>
+          {% include "talks/_links.html" with links=talk_links %}
+        </section>
+      {% endif %}
     </div>
 
     <section class="discussion card" aria-labelledby="gespraech-titel">
