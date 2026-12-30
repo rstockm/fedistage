@@ -66,6 +66,13 @@ def suggest(title: str, event_tag: str = "") -> list[str]:
 
 
 def page_url(tag: str, *servers: str) -> str:
-    """The tag on the first known server: the visitor's, the speaker's or the operator's."""
+    """The wall of posts for a tag; without a wall, the tag page of the first known server.
+
+    The servers are the visitor's, the speaker's or the operator's. The wall keeps its own:
+    it reads anonymously, which some home servers refuse.
+    """
+    wall = settings.HASHTAG_WALL_URL
+    if tag and wall:
+        return f"{wall}{'&' if '?' in wall else '?'}hashtags={quote(tag)}"
     server = next((s for s in (*servers, *settings.HASHTAG_SERVERS) if s), "")
     return f"{server}/tags/{quote(tag)}" if tag and server else ""

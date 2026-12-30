@@ -181,3 +181,14 @@ def test_an_old_form_keeps_the_renamed_event(client, talk, owner):  # noqa: F811
     assert client.post(f"/p/{talk.pk}/verwalten/", values).status_code == 302
     talk.refresh_from_db()
     assert talk.occasion == event and talk.event == "Sommerlager" and talk.description == "Neu"
+
+
+def test_hashtags_open_the_wall(client, talk, settings):  # noqa: F811
+    event = details(talk, "Chaos Camp", "LichtHackspace")
+    Event.objects.filter(pk=event.pk).update(hashtag="Camp25")
+    wall = 'href="https://rstockm.github.io/mastowall/?server=https://mastodon.social&amp;hashtags='
+    for url in (f"/veranstaltung/{event.pk}/", "/?gruppe=veranstaltung", f"/p/{talk.pk}/"):
+        assert f'{wall}Camp25"' in html(client.get(url)), url
+    assert f'{wall}LichtHackspace"' in html(client.get(f"/p/{talk.pk}/"))
+    settings.HASHTAG_WALL_URL, settings.HASHTAG_SERVERS = "", ["https://social.example"]
+    assert 'href="https://social.example/tags/Camp25"' in html(client.get(f"/veranstaltung/{event.pk}/"))
