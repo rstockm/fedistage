@@ -23,7 +23,7 @@ check:
 	uv run ruff check apps config tests demo
 	uv run python manage.py check
 	uv run python manage.py makemigrations --check --dry-run
-	uv run pytest -q
+	uv run pytest -q -n auto
 
 sbom:
 	mkdir -p var
