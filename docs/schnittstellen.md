@@ -26,6 +26,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `Talk.occasion` is the shared event; `Talk.event` is always its name. Change events only through `events.update`.
 - Events are edited by those with a published talk there and by `is_staff`.
 - `GET /veranstaltung/<id>/`, `GET|POST /veranstaltung/<id>/bearbeiten/` (`?suche=`, `?wikidata=` ask Wikidata).
+- `GET /verwaltung/veranstaltungen/`, `GET|POST /verwaltung/veranstaltungen/<id>/` (`merge` with `target`, or `delete`; both need `confirm`): administrators only, via `events.merge` and `events.delete`.
 - `POST /p/<uuid>/ausblenden/`: `kind` (`post` with `uri`, `account` with `acct`), `show=1` to bring back; owner of the talk or `is_staff`.
 - `apps.fedi.hashtags.load(servers, tag, since)`: public posts under a hashtag, anonymous, not stored.
 

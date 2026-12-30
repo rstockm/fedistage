@@ -6,6 +6,8 @@ from django.utils.translation import gettext as _
 from . import search
 from .models import Event, Talk
 
+DATA = ("start", "end", "place", "website", "hashtag", "wikidata_id")  # all but the name
+
 
 class NameTaken(Exception):
     pass
@@ -57,7 +59,7 @@ def update(event: Event, values: dict, user, *, admin: bool = False) -> Event:
         raise NameTaken(_("Eine Veranstaltung mit diesem Namen gibt es schon."))
     if other:
         # The other one gives way: its talks join, and its data fills the gaps.
-        for field in ("start", "end", "place", "website", "hashtag", "wikidata_id"):
+        for field in DATA:
             values[field] = values.get(field) or (getattr(other, field) if public else "")
         Talk.objects.filter(occasion=other).update(occasion=event)
         other.delete()
@@ -65,9 +67,36 @@ def update(event: Event, values: dict, user, *, admin: bool = False) -> Event:
         setattr(event, field, value)
     event.name, event.key, event.updated_by = name, key(name), user
     event.save()
-    talks = Talk.objects.filter(occasion=event).exclude(event=name)
+    _rename_talks(Talk.objects.filter(occasion=event).exclude(event=name), name)
+    return event
+
+
+def _rename_talks(talks, name: str) -> None:
+    """Keep `Talk.event` and the search in step with the event."""
     changed = list(talks.values_list("pk", flat=True))
-    talks.update(event=name)
+    Talk.objects.filter(pk__in=changed).update(event=name)
     for talk in Talk.objects.filter(pk__in=changed, withdrawn_at__isnull=True, current__isnull=False):
         search.index_version(talk.current)
-    return event
+
+
+@transaction.atomic
+def merge(source: Event, target: Event, user) -> None:
+    """For admins: the talks of `source` join `target`, its data fills the gaps there."""
+    # Start and end belong together: never the end of another edition.
+    dated = target.start or target.end
+    for field in DATA:
+        if not (dated and field in ("start", "end")):
+            setattr(target, field, getattr(target, field) or getattr(source, field))
+    target.updated_by = user
+    target.save()
+    Talk.objects.filter(occasion=source).update(occasion=target)
+    source.delete()
+    _rename_talks(Talk.objects.filter(occasion=target).exclude(event=target.name), target.name)
+
+
+@transaction.atomic
+def delete(event: Event) -> None:
+    """For admins: the talks stay, without an event."""
+    talks = list(event.talks.values_list("pk", flat=True))
+    event.delete()
+    _rename_talks(Talk.objects.filter(pk__in=talks), "")

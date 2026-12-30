@@ -1,0 +1,5 @@
+{% load i18n %}
+<nav class="segments areas" aria-label="{% trans 'Bereiche der Verwaltung' %}">
+  <a href="{% url 'administration' %}"{% if area == "talks" %} aria-current="page"{% endif %}>{% trans "Vorträge" %}</a>
+  <a href="{% url 'administration-events' %}"{% if area == "events" %} aria-current="page"{% endif %}>{% trans "Veranstaltungen" %}</a>
+</nav>

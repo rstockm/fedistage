@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Verwaltung" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{% trans "Verwaltung" %}</h1>
+  {% include "talks/_areas.html" with area="events" %}
+  <div class="card">
+    <h2>{% trans "Alle Veranstaltungen" %}</h2>
+    <form method="get" action="{% url 'administration-events' %}">
+      <label for="admin-q">{% trans "Name oder Hashtag" %}</label>
+      <input id="admin-q" type="search" name="q" value="{{ query }}" maxlength="200">
+      <button class="btn light" type="submit">{% trans "Suchen" %}</button>
+    </form>
+    <ul class="links">
+      {% for event in entries %}
+        <li>
+          <a href="{% url 'event' event.pk %}">{{ event.name }}</a>
+          <p>{% blocktrans count n=event.total %}{{ n }} Vortrag{% plural %}{{ n }} Vorträge{% endblocktrans %}{% if event.start %} · {{ event.start }}{% endif %}{% if event.hashtag %} · #{{ event.hashtag }}{% endif %}{% if not event.public %} · {% trans "nicht öffentlich" %}{% endif %}</p>
+          <p class="actions">
+            <a class="btn light" href="{% url 'event-edit' event.pk %}">{% trans "Bearbeiten" %}</a>
+            <a class="btn light" href="{% url 'administration-event' event.pk %}">{% trans "Zusammenlegen oder löschen …" %}</a>
+          </p>
+        </li>
+      {% empty %}
+        <li>{% trans "Keine Veranstaltung gefunden." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

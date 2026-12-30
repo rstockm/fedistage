@@ -3,6 +3,7 @@
 {% block content %}
 <section class="narrow">
   <h1>{% trans "Verwaltung" %}</h1>
+  {% include "talks/_areas.html" with area="talks" %}
   <div class="card">
     <h2>{% trans "Alle Vorträge" %}</h2>
     <form method="get" action="{% url 'administration' %}">

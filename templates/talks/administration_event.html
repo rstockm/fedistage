@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ event.name }} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p><a class="back" href="{% url 'administration-events' %}">{% trans "← Verwaltung" %}</a></p>
+  <p class="kicker">{% trans "Veranstaltung" %}</p>
+  <h1>{{ event.name }}</h1>
+  <p class="hint">{% blocktrans count n=total %}{{ n }} Vortrag{% plural %}{{ n }} Vorträge{% endblocktrans %}</p>
+  {% if others %}
+    <div class="card">
+      <h2>{% trans "Zusammenlegen" %}</h2>
+      <p>{% trans "Die Vorträge wandern zur gewählten Veranstaltung, ihr Name bleibt. Leere Angaben werden von hier ergänzt. Diese Veranstaltung wird gelöscht." %}</p>
+      <form method="post" action="{% url 'administration-event' event.pk %}">
+        {% csrf_token %}
+        <label for="target">{% trans "Zusammenlegen mit" %}</label>
+        <select id="target" name="target" required>
+          <option value="">–</option>
+          {% for other in others %}<option value="{{ other.pk }}">{{ other.name }}</option>{% endfor %}
+        </select>
+        <label class="check"><input type="checkbox" name="confirm" value="1" required> {% trans "Ja, das lässt sich nicht rückgängig machen." %}</label>
+        <button class="btn" type="submit" name="merge" value="1">{% trans "Zusammenlegen" %}</button>
+      </form>
+    </div>
+  {% endif %}
+  <div class="card">
+    <h2>{% trans "Löschen" %}</h2>
+    <p>{% trans "Die Vorträge bleiben erhalten, verlieren aber die Angabe der Veranstaltung." %}</p>
+    <form method="post" action="{% url 'administration-event' event.pk %}">
+      {% csrf_token %}
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> {% trans "Ja, diese Veranstaltung löschen." %}</label>
+      <button class="btn warn" type="submit" name="delete" value="1">{% trans "Löschen" %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
