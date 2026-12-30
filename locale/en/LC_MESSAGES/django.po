@@ -1606,3 +1606,52 @@ msgstr "Leave full screen"
 #, python-format
 msgid "Folie %(position)s von %(total)s"
 msgstr "Slide %(position)s of %(total)s"
+
+msgid "Bereiche der Verwaltung"
+msgstr "Administration areas"
+
+msgid "Alle Veranstaltungen"
+msgstr "All events"
+
+msgid "Name oder Hashtag"
+msgstr "Name or hashtag"
+
+msgid "nicht öffentlich"
+msgstr "not public"
+
+msgid "Zusammenlegen oder löschen …"
+msgstr "Merge or delete …"
+
+msgid "Keine Veranstaltung gefunden."
+msgstr "No event found."
+
+msgid "Bitte bestätige den Schritt."
+msgstr "Please confirm this step."
+
+#, python-format
+msgid "Zusammengelegt in „%(name)s“."
+msgstr "Merged into “%(name)s”."
+
+msgid "Die Vorträge wandern zur gewählten Veranstaltung, ihr Name bleibt. Leere Angaben werden von hier ergänzt. Diese Veranstaltung wird gelöscht."
+msgstr "The talks move to the chosen event, whose name stays. Empty details are filled from here. This event is deleted."
+
+msgid "Zusammenlegen mit"
+msgstr "Merge with"
+
+msgid "Ja, das lässt sich nicht rückgängig machen."
+msgstr "Yes, this cannot be undone."
+
+msgid "Zusammenlegen"
+msgstr "Merge"
+
+msgid "Die Vorträge bleiben erhalten, verlieren aber die Angabe der Veranstaltung."
+msgstr "The talks stay but lose their event."
+
+msgid "Ja, diese Veranstaltung löschen."
+msgstr "Yes, delete this event."
+
+msgid "Löschen"
+msgstr "Delete"
+
+msgid "Die gewählte Veranstaltung gibt es nicht mehr."
+msgstr "The chosen event no longer exists."

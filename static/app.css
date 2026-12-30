@@ -346,6 +346,7 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .group::after { content: ""; flex: 1; order: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), var(--line)) }
 .group .kicker { flex: none; order: 3 }
 .collected > h3 { margin-top: 24px }
+.areas { width: max-content; max-width: 100%; margin-block: 16px }
 form.hide { display: flex; flex-wrap: wrap; gap: 8px }
 form.hide > .btn { margin: 0 }
 .suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }

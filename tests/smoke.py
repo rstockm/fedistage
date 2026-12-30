@@ -92,7 +92,7 @@ def drop_files(page, contents: list[bytes]):
         page.dispatch_event("[data-drop]", event, {"dataTransfer": transfer})
 
 
-def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
+def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_admin):
     lea, sam, jo = (servers[name] for name in ("lea", "sam", "jo"))
     lea_page, sam_page, jo_page = (run.new_page(browser) for _ in range(3))
 
@@ -331,6 +331,20 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo):
     open_conversation(page, slide17)
     expect(page.locator("#gespraech .collected")).to_contain_text("Noch keine Beiträge", timeout=15000)
 
+    # An administrator finds all events in one place.
+    make_admin(f"lea@{lea.base.split('//')[1]}")
+    page.goto(f"{ORIGIN}/verwaltung/")
+    page.get_by_role("navigation", name="Bereiche der Verwaltung").get_by_role(
+        "link", name="Veranstaltungen"
+    ).click()
+    run.shot(page, "verwaltung-veranstaltungen", full=True)
+    run.narrow_ok(page, "event administration")
+    page.get_by_role("link", name="Zusammenlegen oder löschen …").click()
+    expect(page.get_by_role("heading", name="Löschen")).to_be_visible()
+    run.shot(page, "verwaltung-veranstaltung", full=True)
+    run.narrow_ok(page, "event administration detail")
+    make_admin(f"lea@{lea.base.split('//')[1]}", "--remove")
+
     # A correction: the search moves to slide 18, the old quote stays.
     page.goto(f"{talk_url}verwalten/")
     run.shot(page, "verwalten", full=True)
@@ -557,7 +571,11 @@ def main() -> int:
                 browser = playwright.chromium.launch(executable_path=CHROMIUM)
                 try:
                     demo = lambda: subprocess.run([*manage, "demo"], env=env, cwd=ROOT, check=True)  # noqa: E731
-                    story(run, browser, fedi, servers, demo)
+
+                    def admin(*args):
+                        subprocess.run([*manage, "set_admin", *args], env=env, cwd=ROOT, check=True)
+
+                    story(run, browser, fedi, servers, demo, admin)
                 finally:
                     browser.close()
             assert not run.errors, run.errors
