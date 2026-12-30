@@ -18,6 +18,7 @@
     {% endif %}
   </div>
   {% if found %}{% include "talks/_facets.html" %}{% endif %}
+  {% if found %}{% include "talks/_rail.html" %}{% endif %}
   {% if slides and found %}
     <ul class="hits">
       {% for group in groups %}

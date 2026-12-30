@@ -432,6 +432,35 @@ form.hide > .btn { margin: 0 }
 .group { scroll-margin-top: 16px }
 .group.landed h2, .group.landed h2 > a { color: var(--accent) }
 .group.landed::after { height: 2px; background: linear-gradient(90deg, var(--accent), var(--line)) }
+/* Page rail (desktop): a miniature of the grouped list in the right margin, built by app.js. It opens
+   over the content on hover or keyboard focus; the margin itself is its width when closed. */
+.rail { --inset: 4px; position: fixed; z-index: 6; top: 50%; right: 0; width: var(--gap); translate: 0 -50%; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none }
+.rail::before { content: ""; position: absolute; z-index: -1; inset: -14px 0 -14px auto; width: var(--open); border-radius: var(--r-stage) 0 0 var(--r-stage); background: var(--well); box-shadow: var(--stage-shadow); opacity: 0; visibility: hidden }
+.rail.open::before { opacity: 1; visibility: visible }
+.rail a { position: absolute; right: 0; width: 100%; color: var(--muted) }
+.rail a:hover { text-decoration: none }
+.rail.open a { width: var(--open) }
+.rail a:focus-visible { outline-offset: -2px }
+.rail.open a:hover::before, .rail.open a:focus-visible::before { content: ""; position: absolute; top: 50%; left: 8px; right: 0; height: max(100%, 24px); translate: 0 -50%; border-radius: var(--r-s); background: var(--control) }
+.rail-cell { position: absolute; width: 4px; border-radius: 1px; background: var(--line-field) }
+.rail-cell.in { background: var(--accent) }
+.rail-name { position: absolute; z-index: 1; left: 16px; right: calc(var(--inset) + var(--cells, 22px) + 10px); display: none; justify-content: flex-end; align-items: baseline; gap: 10px; font: 600 .8rem/18px var(--font-body); white-space: nowrap }
+.rail-name > span { overflow: hidden; text-overflow: ellipsis }
+.rail-name > i { flex: none; min-width: 1.4em; font-style: normal; font-weight: 400; text-align: right }
+.rail.open .rail-name { display: flex }
+.rail.open .thin .rail-name { display: none }
+.rail a[aria-current] .rail-name { color: var(--accent) }
+.rail.open a:hover .rail-name, .rail.open a:focus-visible .rail-name { display: flex; z-index: 2; color: var(--ink) }
+.rail .rail-top { top: 0; height: 26px; opacity: 0 }
+.rail .rail-top svg { position: absolute; top: 7px; right: calc(var(--inset) + (var(--cells, 22px) - 12px) / 2) }
+.rail .rail-top .rail-name { top: 4px }
+.rail.away .rail-top, .rail.open .rail-top, .rail .rail-top:focus-visible { opacity: 1 }
+/* The current group beside the marks: while the page moves, and always where the margin is wide. */
+.rail-here { pointer-events: none; position: absolute; right: calc(100% + 4px); display: none; max-width: 240px; overflow: hidden; translate: 0 -50%; padding: 3px 11px; border-radius: var(--r-s); background: var(--well); box-shadow: var(--lift); font: 600 .8rem/20px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
+.rail.moving:not(.open) .rail-here { display: block }
+@media (min-width: 1760px) {
+  .rail:not(.open) .rail-here { display: block; right: calc(var(--inset) + var(--cells, 22px) + 10px); max-width: calc((100vw - var(--width-gallery)) / 2 - var(--cells, 22px) - 32px); padding: 0; background: none; box-shadow: none; color: var(--muted) }
+}
 /* 16:9 crops the dark edges of the link card (1200 × 630). */
 .deck img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-s); background: var(--well) }
 .deck strong { display: block; margin: 12px 8px 0; font: 650 1.02rem/1.32 var(--font-display) }
@@ -553,6 +582,7 @@ form.hide > .btn { margin: 0 }
 @media (prefers-reduced-motion: no-preference) {
   .full:not(.idle) .pager { transition: opacity .2s ease } /* appears softly, leaves at once */
   .btn, button, .grid > .talk, .pile, .segments a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
+  .rail::before { transition: opacity .18s ease, visibility .18s }
   .lasche { transition: height .38s cubic-bezier(.22, .8, .24, 1), background-color .18s ease, color .18s ease }
   .filters { transition: grid-template-rows .32s cubic-bezier(.22, .8, .24, 1), visibility .32s }
   .talk::before { transition: opacity .3s ease }
