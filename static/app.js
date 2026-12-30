@@ -796,14 +796,11 @@ const setupRail = (root) => {
     group.link.href = `#${group.head.id}`;
     group.link.tabIndex = -1;
     group.link.setAttribute("aria-label", `${group.name}, ${group.head.querySelector(".kicker").textContent.trim()}`);
-    group.label = make("span", "rail-name", group.link);
-    make("span", "", group.label, group.name); // the number shows as marks
+    group.label = make("span", "rail-name", group.link, group.name); // the number shows as marks
     group.cells = group.cards.map(() => make("span", "rail-cell", group.link));
   }
   let current = groups[0];
   current.link.tabIndex = 0; // one stop for the keyboard, the arrow keys go on
-  const longest = Math.max(...groups.map((group) => group.name.length));
-  rail.style.setProperty("--open", `${Math.min(groups.length > 40 ? 280 : 340, Math.max(150, 80 + longest * 7.6))}px`);
 
   // Marks and lines: rebuilt when the list or the window changes its size.
   const layout = () => {
@@ -832,12 +829,13 @@ const setupRail = (root) => {
       group.height = group.rows.length * pitch + space;
       group.link.style.top = `${y}px`;
       group.link.style.height = `${group.height}px`;
+      const mark = Math.max(1.5, Math.min(3, pitch * .45));
       group.rows.forEach((row, line) => row.forEach(({ cell }, column) => {
         cell.style.right = `calc(var(--inset) + ${(columns - 1 - column) * 6}px)`;
-        cell.style.top = `${space / 2 + line * pitch}px`;
-        cell.style.height = `${Math.max(1.5, Math.min(3, pitch * .45))}px`;
+        cell.style.top = `${space / 2 + line * pitch + (pitch - mark) / 2}px`;
+        cell.style.height = `${mark}px`;
       }));
-      group.label.style.top = `${space / 2 - 8}px`;
+      group.label.style.top = `${group.height / 2 - 9}px`; // half its line height
       y += group.height;
     }
     rail.style.height = `${y}px`;
@@ -845,11 +843,15 @@ const setupRail = (root) => {
     const tight = groups.some((group) => group.height < 18);
     const taken = [];
     for (const group of [...groups].sort((a, b) => b.cards.length - a.cards.length)) {
-      const at = group.top + space / 2;
+      const at = group.top + group.height / 2;
       const free = !tight || (group.cards.length > 1 && taken.every((other) => Math.abs(other - at) >= 20));
       group.link.classList.toggle("thin", !free);
       if (free) taken.push(at);
     }
+    // Open, it is just as wide as the longest name it shows needs.
+    const names = [top, ...groups.map((group) => group.link).filter((link) => !link.classList.contains("thin"))];
+    const widest = Math.max(...names.map((link) => link.querySelector(".rail-name").offsetWidth));
+    rail.style.setProperty("--open", `${widest + columns * 6 - 2 + 38}px`); // 24px before, 10px and 4px after
     update();
   };
 
@@ -865,7 +867,7 @@ const setupRail = (root) => {
         const box = row[0].card.getBoundingClientRect();
         const seen = Math.min(height, box.bottom) - Math.max(0, box.top) > Math.min(box.height, height) * .35;
         for (const { cell } of row) cell.classList.toggle("in", seen);
-        if (seen) lit.push(group.top + group.space / 2 + line * group.pitch);
+        if (seen) lit.push(group.top + group.space / 2 + (line + .5) * group.pitch);
       });
     }
     // At the end of the page the last group may never reach the upper part of the window.
