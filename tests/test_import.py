@@ -22,6 +22,9 @@ from apps.talks.models import Talk, Version
 DEMO = django_settings.BASE_DIR / "demo"
 NAME = "licht-ueber-dem-hackspace"
 
+# Produces slides from a document. CI skips these on pull requests that cannot affect the import.
+conversion = pytest.mark.conversion
+
 
 @pytest.fixture(autouse=True, params=["bwrap", "landlock"])
 def isolation(request, settings):
@@ -58,6 +61,7 @@ def polar_pages(version):
     return [slide.position for slide in version.slides.all() if "Polarlicht" in slide.text]
 
 
+@conversion
 @pytest.mark.parametrize(
     "source_name, count, polar",
     [(f"{NAME}.pdf", 20, 17), (f"{NAME}.pptx", 20, 17), (f"{NAME}.odp", 20, 17), (f"{NAME}-v2.pdf", 21, 18)],
@@ -78,6 +82,7 @@ def test_demo_files(talk, source_name, count, polar):
     assert not importer.run_pending()
 
 
+@conversion
 @pytest.mark.parametrize("target", ["odp", "pptx"])
 def test_hidden_slides_and_notes_stay_private(talk, tmp_path, monkeypatch, target):
     spec = importlib.util.spec_from_file_location("make_demo", DEMO / "make_demo.py")
@@ -104,6 +109,7 @@ def keynote_file():
     return (django_settings.BASE_DIR / "tests" / "data" / "fixture.key").read_bytes()
 
 
+@conversion
 def test_keynote_keeps_hidden_content_private(talk):
     """The fixture has a skipped slide, a switched-off title, notes and a colon in an image name."""
     version = imported(queue(talk, "talk.key", keynote_file()))
@@ -127,6 +133,7 @@ def test_unusable_keynote_files(talk, tmp_path, entry, message):
     assert not version.slides.exists()
 
 
+@conversion
 def test_keynote_with_other_page_count_fails(talk, monkeypatch):
     prepare = importer._prepare_keynote
     monkeypatch.setattr(importer, "_prepare_keynote", lambda work: prepare(work) + 1)
@@ -274,6 +281,7 @@ def test_output_symlinks_are_not_followed(tmp_path):
         importer._read_output(tmp_path / "page.txt", 100)
 
 
+@conversion
 def test_run_imports_requeues_stuck_jobs(talk):
     version = queue(talk, f"{NAME}.pdf")
     Version.objects.filter(pk=version.pk).update(state=Version.State.PROCESSING)
@@ -282,6 +290,7 @@ def test_run_imports_requeues_stuck_jobs(talk):
     assert version.state == Version.State.READY
 
 
+@conversion
 def test_demo_command_is_idempotent(db):
     first, second = StringIO(), StringIO()
     call_command("demo", stdout=first)
@@ -319,6 +328,7 @@ def make_demo_module(monkeypatch):
     return module
 
 
+@conversion
 @pytest.mark.parametrize("target", ["pdf", "pptx", "odp"])
 def test_details_are_suggested_from_the_file(talk, tmp_path, monkeypatch, target):
     make_demo = make_demo_module(monkeypatch)
@@ -350,6 +360,7 @@ def test_details_are_suggested_from_the_file(talk, tmp_path, monkeypatch, target
         assert (talk.description, talk.tags) == ("Über Licht", "Licht, Nacht")
 
 
+@conversion
 def test_keywords_of_a_pdf_become_tags(talk, monkeypatch):
     run = sandbox.run
 
@@ -364,6 +375,7 @@ def test_keywords_of_a_pdf_become_tags(talk, monkeypatch):
     assert (talk.description, talk.tags) == ("Über Licht", "Licht, Nacht")
 
 
+@conversion
 def test_event_of_someone_elses_draft_is_not_suggested(talk, monkeypatch):
     other = get_user_model().objects.create(username="sam")
     Talk.objects.create(owner=other, event="Hackspace")
@@ -372,6 +384,7 @@ def test_event_of_someone_elses_draft_is_not_suggested(talk, monkeypatch):
     assert talk.event == ""
 
 
+@conversion
 def test_existing_values_stay(talk):
     talk.event, talk.date = "Eigene Angabe", "2001"
     talk.save()
@@ -380,6 +393,7 @@ def test_existing_values_stay(talk):
     assert (talk.event, talk.date) == ("Eigene Angabe", "2001")
 
 
+@conversion
 def test_a_second_draft_keeps_what_was_checked(talk):
     content = (DEMO / f"{NAME}.pdf").read_bytes()
     imported(upload(talk, "talk.pdf", content))
@@ -388,6 +402,7 @@ def test_a_second_draft_keeps_what_was_checked(talk):
     assert (version.title, version.language) == ("talk", "en")
 
 
+@conversion
 @pytest.mark.parametrize("broken", ["title", "date"])
 def test_failing_suggestions_do_not_fail_the_import(talk, monkeypatch, broken):
     def fail(*args):
@@ -403,6 +418,7 @@ def svg(version, position):
     return gzip.decompress(storage.vector_path(version, position).read_bytes())
 
 
+@conversion
 @pytest.mark.parametrize("source_name", [f"{NAME}.pdf", f"{NAME}.pptx", f"{NAME}.odp"])
 def test_slides_become_vector_graphics(talk, source_name):
     version = imported(queue(talk, source_name))
@@ -412,6 +428,7 @@ def test_slides_become_vector_graphics(talk, source_name):
     assert b"<script" not in page and b"<text" not in page
 
 
+@conversion
 @pytest.mark.parametrize("limit", ["MAX_SVG_BYTES", "MAX_STORED_BYTES"])
 def test_too_large_vector_graphics_fall_back_to_pictures(talk, monkeypatch, limit):
     monkeypatch.setattr(vectors, limit, 1000)
@@ -420,6 +437,7 @@ def test_too_large_vector_graphics_fall_back_to_pictures(talk, monkeypatch, limi
     assert not vectors.exist(version)
 
 
+@conversion
 def test_vector_graphics_on_request(talk):
     version = imported(queue(talk, f"{NAME}.pptx"))
     publishing.publish(version)
@@ -434,6 +452,7 @@ def test_vector_graphics_on_request(talk):
     assert texts == list(version.slides.values_list("text", flat=True))
 
 
+@conversion
 def test_failed_request_keeps_the_pictures(talk):
     version = imported(queue(talk, f"{NAME}.pdf"))
     publishing.publish(version)
@@ -446,6 +465,7 @@ def test_failed_request_keeps_the_pictures(talk):
     assert version.state == Version.State.PUBLISHED
 
 
+@conversion
 def test_changed_mind_during_the_work(talk, monkeypatch):
     version = imported(queue(talk, f"{NAME}.pdf"))
     vectors.remove(version)
@@ -461,6 +481,7 @@ def test_changed_mind_during_the_work(talk, monkeypatch):
     assert not vectors.exist(version) and not vectors.failed(version)
 
 
+@conversion
 def test_links_planted_by_a_tool_are_not_followed(talk, tmp_path, monkeypatch):
     version = imported(queue(talk, f"{NAME}.pdf"))
     vectors.remove(version)
@@ -488,6 +509,7 @@ def test_unusable_requests_do_not_stop_the_worker(talk, settings):
     assert not vectors.run_pending()
 
 
+@conversion
 def test_cropped_pages_look_the_same_in_both_forms(talk):
     page = b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 800 600]/CropBox[100 100 500 300]>>"
     objects = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[3 0 R]/Count 1>>", page]
@@ -499,6 +521,7 @@ def test_cropped_pages_look_the_same_in_both_forms(talk):
     assert b'viewBox="0 0 400 200"' in svg(version, 1)
 
 
+@conversion
 def test_cancelled_while_processing(talk, monkeypatch):
     version = queue(talk, f"{NAME}.pdf")
     render = importer._render_page
@@ -517,6 +540,7 @@ def test_cancelled_while_processing(talk, monkeypatch):
     assert not storage.version_dir(version).exists()
 
 
+@conversion
 def test_cancelling_while_vector_graphics_are_made(talk, monkeypatch):
     version = queue(talk, f"{NAME}.pdf")
     make = vectors.make
@@ -530,6 +554,7 @@ def test_cancelling_while_vector_graphics_are_made(talk, monkeypatch):
     assert not Version.objects.exists() and not storage.version_dir(version).exists()
 
 
+@conversion
 def test_talk_deleted_while_processing(talk, monkeypatch):
     version = queue(talk, f"{NAME}.pdf")
     render = importer._render_page
