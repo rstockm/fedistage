@@ -41,6 +41,7 @@ The app is then reachable at <http://localhost:8000>.
 | `SOURCE_URL` | GitHub repo | “Source code” link in the page footer. Whoever operates a modified version enters its source code here (AGPL §13). |
 | `IMPRINT_URL`, `PRIVACY_URL`, `ACCESSIBILITY_URL` | empty | The operator's pages for legal notice, privacy and accessibility. Without a value no link appears. |
 | `HASHTAG_CACHE_SECONDS` | `300` | How long posts found under a hashtag are reused. |
+| `HASHTAG_WALL_URL` | [Mastowall](https://rstockm.github.io/mastowall/) with `?server=https://mastodon.social` | Opened by a click on a hashtag; `hashtags=` is appended. Empty: the hashtag page of a Mastodon server. |
 | `HASHTAG_SERVERS` | empty | Further servers (`https://…`, separated by commas) asked for posts under a talk hashtag, besides the speaker's home server. At most three servers are asked in all. |
 | `FEDI_ALLOW_LOOPBACK` | not set | `1` allows loopback test servers, never in production. |
 

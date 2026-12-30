@@ -43,6 +43,10 @@ ACCESSIBILITY_URL = os.environ.get("ACCESSIBILITY_URL", "")
 
 # How long posts under a talk hashtag are reused; deleted ones disappear after this at the latest.
 HASHTAG_CACHE_SECONDS = int(os.environ.get("HASHTAG_CACHE_SECONDS", "300"))
+# Wall of posts that a click on a hashtag opens; empty: the tag page of a Mastodon server.
+HASHTAG_WALL_URL = os.environ.get(
+    "HASHTAG_WALL_URL", "https://rstockm.github.io/mastowall/?server=https://mastodon.social"
+)
 # Further servers that are asked for posts under the hashtag of a talk, as https origins separated by commas.
 HASHTAG_SERVERS = [
     s.strip().rstrip("/") for s in os.environ.get("HASHTAG_SERVERS", "").split(",") if s.strip()
