@@ -1577,6 +1577,14 @@ msgstr "Details filled in from Wikidata. Please check and save."
 msgid "Auswahlfenster zum Springen"
 msgstr "Selection window for jumping"
 
+#: templates/talks/_rail.html
+msgid "Abschnitte"
+msgstr "Sections"
+
+#: templates/talks/_rail.html
+msgid "Nach oben"
+msgstr "To the top"
+
 #: templates/talks/_facets.html
 #, python-format
 msgid "%(n)s Interaktion"

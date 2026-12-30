@@ -643,7 +643,7 @@ const setupGrid = (grid) => {
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !open || document.querySelector("[data-menu][open]")) return;
-    if (event.target.closest("[data-facets], .heading.results")) return; // closes the selection window instead
+    if (event.target.closest("[data-facets], .heading.results, [data-rail]")) return; // closes that one instead
     const link = open.card.querySelector("[data-pile]");
     wanted = null;
     close();
@@ -764,6 +764,179 @@ const setupFacets = (root) => {
 };
 setupFacets(document.querySelector("[data-results]"));
 
+// Overview on the desktop: a miniature of the grouped list in the margin, one mark per entry and one line
+// per row of cards. It shows where the window is and jumps to a group (docs/styleguide.md).
+let leaveRail = new AbortController();
+const setupRail = (root) => {
+  leaveRail.abort();
+  const rail = root?.querySelector("[data-rail]");
+  const list = root?.querySelector("[data-grid], .hits");
+  if (!rail || !list) return;
+  leaveRail = new AbortController();
+  const { signal } = leaveRail;
+  const desktop = window.matchMedia("(min-width: 861px) and (hover: hover) and (pointer: fine)");
+  const top = rail.querySelector(".rail-top");
+  const here = rail.querySelector(".rail-here");
+  const groups = [];
+  for (const item of list.children) {
+    if (item.matches(".group")) groups.push({ head: item, cards: [], cells: [] });
+    else if (!item.matches(".drawer")) groups.at(-1)?.cards.push(item);
+  }
+  if (groups.length < 2) return;
+  const make = (tag, name, parent, text = "") => {
+    const element = document.createElement(tag);
+    element.className = name;
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  };
+  for (const group of groups) {
+    group.name = group.head.querySelector("h2").textContent.trim();
+    group.link = make("a", "rail-group", rail);
+    group.link.href = `#${group.head.id}`;
+    group.link.tabIndex = -1;
+    group.link.setAttribute("aria-label", `${group.name}, ${group.head.querySelector(".kicker").textContent.trim()}`);
+    group.label = make("span", "rail-name", group.link);
+    make("span", "", group.label, group.name);
+    make("i", "", group.label, group.cards.length);
+    group.cells = group.cards.map(() => make("span", "rail-cell", group.link));
+  }
+  let current = groups[0];
+  current.link.tabIndex = 0; // one stop for the keyboard, the arrow keys go on
+  const longest = Math.max(...groups.map((group) => group.name.length));
+  rail.style.setProperty("--open", `${Math.min(groups.length > 40 ? 280 : 340, Math.max(170, 110 + longest * 7.6))}px`);
+
+  // Marks and lines: rebuilt when the list or the window changes its size.
+  const layout = () => {
+    rail.hidden = !desktop.matches || document.documentElement.scrollHeight < window.innerHeight * 4;
+    if (rail.hidden) return;
+    for (const group of groups) {
+      group.rows = [];
+      group.cards.forEach((card, index) => {
+        const row = group.rows.at(-1);
+        if (row && row.at(-1).card.offsetTop === card.offsetTop) row.push({ card, cell: group.cells[index] });
+        else group.rows.push([{ card, cell: group.cells[index] }]);
+      });
+    }
+    const rows = groups.reduce((sum, group) => sum + group.rows.length, 0);
+    const columns = Math.max(...groups.flatMap((group) => group.rows.map((row) => row.length)));
+    rail.style.setProperty("--cells", `${columns * 6 - 2}px`);
+    // A line per row and 16px between groups, so one entry still makes 24px; squeezed if the window is low.
+    const scale = Math.min(1, (window.innerHeight - 120) / (rows * 8 + groups.length * 16));
+    const pitch = 8 * scale;
+    const space = 16 * scale;
+    let y = 28; // below "to the top"
+    for (const group of groups) {
+      group.top = y;
+      group.pitch = pitch;
+      group.space = space;
+      group.height = group.rows.length * pitch + space;
+      group.link.style.top = `${y}px`;
+      group.link.style.height = `${group.height}px`;
+      group.rows.forEach((row, line) => row.forEach(({ cell }, column) => {
+        cell.style.right = `calc(var(--inset) + ${(columns - 1 - column) * 6}px)`;
+        cell.style.top = `${space / 2 + line * pitch}px`;
+        cell.style.height = `${Math.max(1.5, Math.min(3, pitch * .45))}px`;
+      }));
+      group.label.style.top = `${space / 2 - 8}px`;
+      y += group.height;
+    }
+    rail.style.height = `${y}px`;
+    // A name needs 18px. Where they do not all fit, larger groups come first; the rest show under the pointer.
+    const tight = groups.some((group) => group.height < 18);
+    const taken = [];
+    for (const group of [...groups].sort((a, b) => b.cards.length - a.cards.length)) {
+      const at = group.top + space / 2;
+      const free = !tight || (group.cards.length > 1 && taken.every((other) => Math.abs(other - at) >= 20));
+      group.link.classList.toggle("thin", !free);
+      if (free) taken.push(at);
+    }
+    update();
+  };
+
+  // What is in the window lights up.
+  const update = () => {
+    if (rail.hidden) return;
+    const height = window.innerHeight;
+    let now = groups[0];
+    const lit = [];
+    for (const group of groups) {
+      if (group.head.getBoundingClientRect().top < Math.min(height * .4, 120)) now = group;
+      group.rows.forEach((row, line) => {
+        const box = row[0].card.getBoundingClientRect();
+        const seen = Math.min(height, box.bottom) - Math.max(0, box.top) > Math.min(box.height, height) * .35;
+        for (const { cell } of row) cell.classList.toggle("in", seen);
+        if (seen) lit.push(group.top + group.space / 2 + line * group.pitch);
+      });
+    }
+    // At the end of the page the last group may never reach the upper part of the window.
+    if (window.scrollY + height >= document.documentElement.scrollHeight - 2) now = groups.at(-1);
+    if (now !== current && !rail.contains(document.activeElement)) {
+      current.link.tabIndex = -1;
+      now.link.tabIndex = 0;
+      current = now;
+    }
+    for (const group of groups) {
+      if (group === now) group.link.setAttribute("aria-current", "location");
+      else group.link.removeAttribute("aria-current");
+    }
+    here.textContent = now.name;
+    here.style.top = `${lit.length ? (lit[0] + lit.at(-1)) / 2 : now.top + 8}px`;
+    rail.classList.toggle("away", window.scrollY > height * .8);
+  };
+
+  // Opens with a short delay, so that passing by on the way to the scrollbar does not.
+  let waiting = 0;
+  let resting = 0;
+  const open = (on, delay = 0) => {
+    window.clearTimeout(waiting);
+    waiting = window.setTimeout(() => rail.classList.toggle("open", on), delay);
+  };
+  rail.addEventListener("pointerenter", () => open(true, 120), { signal });
+  rail.addEventListener("pointerleave", () => { if (!rail.querySelector(":focus-visible")) open(false, 200); }, { signal });
+  rail.addEventListener("focusin", (event) => {
+    for (const link of rail.querySelectorAll("a")) link.tabIndex = link === event.target ? 0 : -1;
+    if (event.target.matches(":focus-visible")) open(true);
+  }, { signal });
+  rail.addEventListener("focusout", (event) => {
+    if (rail.contains(event.relatedTarget)) return;
+    open(false);
+    for (const link of rail.querySelectorAll("a")) link.tabIndex = -1;
+    current = groups.find((group) => group.link.hasAttribute("aria-current")) ?? current;
+    current.link.tabIndex = 0;
+  }, { signal });
+  rail.addEventListener("keydown", (event) => {
+    const links = [top, ...groups.map((group) => group.link)];
+    const at = links.indexOf(event.target);
+    const next = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: links.length - 1 }[event.key];
+    if (next === undefined || at < 0) return;
+    event.preventDefault();
+    links[Math.max(0, Math.min(links.length - 1, next))].focus();
+  }, { signal });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") open(false); }, { signal });
+  // Plain links: the browser jumps, and "back" returns. Only the strip is marked like after the window.
+  rail.addEventListener("click", (event) => {
+    const group = groups.find((each) => each.link === event.target.closest("a"));
+    if (!group || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    for (const other of list.querySelectorAll(".landed")) other.classList.remove("landed");
+    group.head.classList.add("landed");
+    window.setTimeout(() => group.head.classList.remove("landed"), 2500);
+  }, { signal });
+  window.addEventListener("scroll", () => {
+    rail.classList.add("moving");
+    window.clearTimeout(resting);
+    resting = window.setTimeout(() => rail.classList.remove("moving"), 900);
+    update();
+  }, { signal, passive: true });
+  window.addEventListener("resize", layout, { signal });
+  desktop.addEventListener("change", layout, { signal });
+  const resized = new ResizeObserver(layout);
+  resized.observe(list);
+  resized.observe(root); // the selection window moves the list without resizing it
+  signal.addEventListener("abort", () => resized.disconnect());
+};
+setupRail(document.querySelector("[data-results]"));
+
 // Overview: search word and filters take effect at once; the address follows, so it can be shared.
 const filters = document.querySelector("[data-filters]");
 if (filters) {
@@ -779,8 +952,14 @@ if (filters) {
     const query = new URLSearchParams([...new FormData(form)].filter(([, value]) => value.trim()));
     return `${form.action}${query.size ? `?${query}` : ""}`;
   };
+  let shown = window.location.pathname + window.location.search;
+  // Going back over a jump within the page must not bring back the address of earlier results.
+  window.addEventListener("popstate", () => {
+    if (window.location.pathname + window.location.search !== shown) window.history.replaceState(null, "", shown + window.location.hash);
+  });
   const remember = () => {
     window.history.replaceState(null, "", address());
+    shown = window.location.pathname + window.location.search;
     // The language buttons lead back to this address.
     document.querySelector(".language [name=next]").value = window.location.pathname + window.location.search;
   };
@@ -813,6 +992,7 @@ if (filters) {
       results.replaceChildren(next.content);
       setupGrid(results.querySelector("[data-grid]"));
       setupFacets(results);
+      setupRail(results);
       filters.parentElement.querySelector("[data-filter-status]").textContent =
         results.querySelector("[data-count]")?.textContent ?? "";
     } catch {
