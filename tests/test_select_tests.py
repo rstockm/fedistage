@@ -59,3 +59,11 @@ def test_anything_else_runs_everything(path):
 
 def test_an_unknown_change_set_runs_everything():
     assert select() == "all\n"
+
+
+def test_files_with_conversion_tests_run_everything():
+    """Otherwise a pull request changing such a test would skip it."""
+    marker = "mark." + "conversion"  # split, so that this file does not count itself
+    for path in settings.BASE_DIR.glob("tests/test_*.py"):
+        if marker in path.read_text():
+            assert select(f"tests/{path.name}") == "all\n", f"list {path.name} in .github/select-tests.sh"
