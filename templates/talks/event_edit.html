@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% trans "Veranstaltung bearbeiten" %} · FediStage{% endblock %}
 {% block content %}
+{% include "talks/_pickers.html" %}
 <section class="narrow">
   <p><a class="back" href="{% url 'event' event.pk %}">← {{ event.name }}</a></p>
   <p class="kicker">{% trans "Bearbeiten" %}</p>
@@ -33,11 +34,17 @@
       {% csrf_token %}
       <label for="name">{% trans "Name" %}</label>
       <input id="name" type="text" name="name" value="{{ form.name }}" maxlength="200" required>
-      <label for="start">{% trans "Beginn" %}</label>
-      <input id="start" type="text" name="start" value="{{ form.start }}" maxlength="30">
-      <label for="end">{% trans "Ende" %}</label>
-      <input id="end" type="text" name="end" value="{{ form.end }}" maxlength="30">
-      <p class="hint">{% trans "So genau, wie du es weißt: 2025, 2025-03 oder 25.3.2025." %}</p>
+      <div class="range">
+        <div>
+          <label for="start">{% trans "Beginn" %}</label>
+          <input id="start" type="text" name="start" value="{{ form.start }}" maxlength="30" data-date data-date-until="end" aria-describedby="range-hint">
+        </div>
+        <div>
+          <label for="end">{% trans "Ende" %}</label>
+          <input id="end" type="text" name="end" value="{{ form.end }}" maxlength="30" data-date aria-describedby="range-hint">
+        </div>
+      </div>
+      <p class="hint" id="range-hint">{% trans "So genau, wie du es weißt: 2025, 2025-03 oder 25.3.2025." %}</p>
       <label for="place">{% trans "Ort" %}</label>
       <input id="place" type="text" name="place" value="{{ form.place }}" maxlength="200">
       <label for="website">{% trans "Website" %}</label>

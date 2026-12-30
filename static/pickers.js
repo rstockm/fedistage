@@ -1,11 +1,11 @@
 "use strict";
 
-// Date picker, event combobox and tag chips for the talk details.
+// Date pickers for every date field, event combobox and tag chips for the talk details.
 // Progressive enhancement: the plain fields stay the values that are posted.
 (() => {
-  const source = document.getElementById("picker-texts");
-  if (!source) return;
-  const text = source.dataset;
+  const sources = document.querySelectorAll("[data-picker-texts]");
+  if (!sources.length) return;
+  const text = Object.assign({}, ...[...sources].map((source) => ({ ...source.dataset })));
   const lang = document.documentElement.lang || "de";
 
   const make = (tag, attributes = {}, ...children) => {
@@ -98,31 +98,26 @@
     return parts && valid(parts) ? parts : null;
   };
 
-  const datePicker = () => {
-    const fieldset = document.querySelector("fieldset.dates");
-    if (!fieldset) return;
-    const fields = { d: fieldset.querySelector("[name=day]"), m: fieldset.querySelector("[name=month]"), y: fieldset.querySelector("[name=year]") };
-    const raw = [fields.d.value, fields.m.value, fields.y.value].map((part) => part.trim());
-    const optional = (part) => (part === "" ? undefined : Number(part));
-    const stored = { d: optional(raw[0]), m: optional(raw[1]), y: optional(raw[2]) };
-    let value = valid(stored) ? stored : null;
+  // Puts a picker before `anchor`. `store` writes the chosen date into the plain fields,
+  // `opening` is called before the user starts to change it.
+  const datePicker = ({ anchor, id, label, initial, refused: unread, describedBy, store, opening = () => {} }) => {
+    let value = initial;
     // Something the server refused stays visible until another date is chosen.
-    let refused = value ? "" : raw.filter(Boolean).join(".");
+    let refused = value ? "" : unread;
 
     let view = "years";
     let cursor = { ...today };
 
     const shown = make("span", { class: "pk-value" });
-    const error = document.getElementById("date-error");
     const trigger = make("button", {
-      type: "button", id: "date-trigger", class: "pk-trigger", "aria-haspopup": "dialog", "aria-expanded": "false",
-      "aria-controls": "date-dialog", "aria-labelledby": "date-label date-trigger",
-      "aria-describedby": error ? "date-hint date-error" : "date-hint",
+      type: "button", id: `${id}-trigger`, class: "pk-trigger", "aria-haspopup": "dialog", "aria-expanded": "false",
+      "aria-controls": `${id}-dialog`, "aria-labelledby": `${id}-label ${id}-trigger`,
+      "aria-describedby": describedBy,
     }, icon("M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"), shown);
     const clear = make("button", { type: "button", class: "pk-icon pk-clear", "aria-label": text.dateClear, title: text.dateClear }, icon(CROSS));
 
-    const typed = make("input", { type: "text", class: "pk-typed", "aria-label": text.dateType, placeholder: text.dateExample, autocomplete: "off", "aria-describedby": "date-feedback", enterkeyhint: "done" });
-    const feedback = make("p", { class: "pk-feedback", id: "date-feedback", "aria-live": "polite" });
+    const typed = make("input", { type: "text", class: "pk-typed", "aria-label": text.dateType, placeholder: text.dateExample, autocomplete: "off", "aria-describedby": `${id}-feedback`, enterkeyhint: "done" });
+    const feedback = make("p", { class: "pk-feedback", id: `${id}-feedback`, "aria-live": "polite" });
     const previous = make("button", { type: "button", class: "pk-icon", "aria-label": text.previous }, icon("M15 5l-7 7 7 7"));
     const next = make("button", { type: "button", class: "pk-icon", "aria-label": text.next }, icon("M9 5l7 7-7 7"));
     const title = make("button", { type: "button", class: "pk-title" });
@@ -131,7 +126,7 @@
     const chosen = make("p", { class: "pk-chosen", role: "status" });
     const reset = make("button", { type: "button", class: "pk-text" }, text.dateClear);
     const done = make("button", { type: "button", class: "btn pk-done" }, text.done);
-    const dialog = make("div", { class: "pk-pop pk-calendar", id: "date-dialog", role: "dialog", "aria-labelledby": "date-label" },
+    const dialog = make("div", { class: "pk-pop pk-calendar", id: `${id}-dialog`, role: "dialog", "aria-labelledby": `${id}-label` },
       typed, feedback,
       make("div", { class: "pk-nav" }, previous, title, next), heading,
       table, chosen,
@@ -139,11 +134,10 @@
     dialog.hidden = true;
 
     const root = make("div", { class: "pk pk-date" },
-      make("label", { id: "date-label", for: "date-trigger" }, text.date),
+      make("label", { id: `${id}-label`, for: `${id}-trigger` }, label),
       make("div", { class: "pk-field" }, trigger, clear),
       dialog);
-    fieldset.before(root);
-    fieldset.hidden = true;
+    anchor.before(root);
 
     const paint = () => {
       const written = value ? write(value) : refused;
@@ -154,14 +148,15 @@
       reset.disabled = !written;
     };
 
-    const set = (parts) => {
+    // Takes a date over without telling anyone.
+    const show = (parts) => {
       value = parts;
       refused = "";
-      fields.d.value = parts?.d ?? "";
-      fields.m.value = parts?.m ?? "";
-      fields.y.value = parts?.y ?? "";
-      for (const field of Object.values(fields)) field.dispatchEvent(new Event("change", { bubbles: true }));
       paint();
+    };
+    const set = (parts) => {
+      show(parts);
+      store(parts);
     };
 
     // The first of the twelve years on the page that holds `year`; pages end with the latest year.
@@ -274,6 +269,7 @@
 
     let before = null; // the date as it was, while another one is being typed
     const open = () => {
+      opening();
       before = value;
       typed.value = "";
       typed.removeAttribute("aria-invalid");
@@ -296,6 +292,7 @@
 
     trigger.addEventListener("click", () => (dialog.hidden ? open() : close()));
     clear.addEventListener("click", () => {
+      opening();
       set(null);
       close(false);
       trigger.focus();
@@ -398,6 +395,80 @@
     document.addEventListener("focusin", outside);
 
     paint();
+    return { show, get value() { return value; } };
+  };
+
+  const changed = (...fields) => {
+    for (const field of fields) field.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  // The day, month and year fields of a talk share one picker.
+  const talkDate = () => {
+    const fieldset = document.querySelector("fieldset.dates");
+    if (!fieldset) return;
+    const fields = { d: fieldset.querySelector("[name=day]"), m: fieldset.querySelector("[name=month]"), y: fieldset.querySelector("[name=year]") };
+    const raw = [fields.d.value, fields.m.value, fields.y.value].map((part) => part.trim());
+    const optional = (part) => (part === "" ? undefined : Number(part));
+    const stored = { d: optional(raw[0]), m: optional(raw[1]), y: optional(raw[2]) };
+    datePicker({
+      anchor: fieldset,
+      id: "date",
+      label: fieldset.dataset.label,
+      initial: valid(stored) ? stored : null,
+      refused: raw.filter(Boolean).join("."),
+      describedBy: document.getElementById("date-error") ? "date-hint date-error" : "date-hint",
+      store: (parts) => {
+        fields.d.value = parts?.d ?? "";
+        fields.m.value = parts?.m ?? "";
+        fields.y.value = parts?.y ?? "";
+        changed(...Object.values(fields));
+      },
+    });
+    fieldset.hidden = true;
+  };
+
+  // `2025`, `2025-03` or `2025-03-25`, as stored: the length is the precision.
+  const iso = (parts) => (parts ? [parts.y, parts.m, parts.d].filter(Boolean).map((part) => String(part).padStart(2, "0")).join("-") : "");
+  const earlier = (one, other) => {
+    const length = Math.min(one.length, other.length);
+    return one.slice(0, length) < other.slice(0, length);
+  };
+
+  // Every `input[data-date]` gets a picker. `data-date-until` names the field with the end of the
+  // range: it takes the date of the start, unless a later end of its own was set.
+  const dateFields = () => {
+    const pickers = new Map();
+    for (const input of document.querySelectorAll("input[data-date]")) {
+      const label = document.querySelector(`label[for="${input.id}"]`);
+      let was = null; // start and end before the start was changed
+      const picker = datePicker({
+        anchor: input,
+        id: input.id,
+        label: label.textContent,
+        initial: read(input.value),
+        refused: input.value.trim(),
+        describedBy: input.getAttribute("aria-describedby"),
+        opening: () => {
+          const end = pickers.get(input.dataset.dateUntil);
+          if (end) was = { start: iso(picker.value), end: iso(end.picker.value), text: end.input.value };
+        },
+        store: (parts) => {
+          input.value = iso(parts);
+          changed(input);
+          const end = pickers.get(input.dataset.dateUntil);
+          if (!end || !was) return;
+          const start = iso(parts);
+          // An end that cannot be read stays as it is.
+          const follows = start && start !== was.start && (!was.text.trim() || Boolean(was.end && (was.end === was.start || earlier(was.end, start))));
+          end.input.value = follows ? start : was.text;
+          end.picker.show(read(end.input.value));
+          changed(end.input);
+        },
+      });
+      pickers.set(input.id, { input, picker });
+      label.remove();
+      input.type = "hidden";
+    }
   };
 
   // ---------------------------------------------------------------- Suggestions
@@ -626,7 +697,8 @@
     });
   };
 
-  datePicker();
+  talkDate();
+  dateFields();
   eventBox();
   tagBox();
 })();
