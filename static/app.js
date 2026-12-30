@@ -635,16 +635,21 @@ const setupFacets = (root) => {
     const chosen = track.querySelector("[aria-current]").getBoundingClientRect();
     // Two by two on phones: a choice in the upper row has no edge below it, so the tab takes the whole switch.
     const wide = rail.bottom - chosen.bottom > 8;
-    const flush = !wide && rail.right - chosen.right < 6;
-    const left = wide ? rail.left - box.left + 24 : chosen.left - box.left;
-    const width = wide ? rail.width - 48 : flush ? rail.right - box.left - left : chosen.width;
+    const ends = { left: !wide && chosen.left - rail.left < 6, right: !wide && rail.right - chosen.right < 6 };
+    const left = (wide ? rail.left + 24 : ends.left ? rail.left : chosen.left) - box.left;
+    const width = (wide ? rail.right - 24 : ends.right ? rail.right : chosen.right) - box.left - left;
     // Anchored on the right: until the next placement, a resize cannot push the page wider.
     tab.style.right = `${box.width - left - width}px`;
     tab.style.width = `${width}px`;
     tab.style.top = `${rail.bottom - box.top - 1}px`;
     tab.style.height = facetsOpen ? `${box.bottom - rail.bottom + parseFloat(getComputedStyle(panel).marginTop) + 2}px` : "";
-    tab.classList.toggle("flush", flush);
-    panel.classList.toggle("flush", flush && box.right - rail.right < 2);
+    for (const [side, flush] of Object.entries(ends)) {
+      tab.classList.toggle(`flush-${side}`, flush);
+      track.classList.toggle(`flush-${side}`, flush);
+      const edge = flush && Math.abs(box[side] - rail[side]) < 2; // the window ends here too
+      tab.classList.toggle(`edge-${side}`, edge);
+      panel.classList.toggle(`flush-${side}`, edge);
+    }
   };
   const fade = () => list.classList.toggle("more", list.scrollTop + list.clientHeight < list.scrollHeight - 2);
   const show = (open) => {
