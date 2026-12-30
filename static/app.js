@@ -10,6 +10,16 @@ for (const button of document.querySelectorAll("[data-fill]")) {
   });
 }
 
+// The narrow search field has no room for the full placeholder.
+const search = document.querySelector("input[data-narrow]");
+if (search) {
+  const narrow = window.matchMedia("(max-width: 640px)");
+  const wide = search.placeholder;
+  const fit = () => (search.placeholder = narrow.matches ? search.dataset.narrow : wide);
+  narrow.addEventListener("change", fit);
+  fit();
+}
+
 // One idempotency key per rendered form, so a double submit posts once.
 const setKeys = (root) => {
   for (const input of root.querySelectorAll('input[name="key"]')) {

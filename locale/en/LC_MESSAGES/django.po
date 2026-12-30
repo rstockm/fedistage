@@ -259,6 +259,9 @@ msgstr "Main navigation"
 msgid "Folien durchsuchen"
 msgstr "Search slides"
 
+msgid "Suche"
+msgstr "Search"
+
 #: templates/base.html:21
 msgid "Suchen"
 msgstr "Search"
