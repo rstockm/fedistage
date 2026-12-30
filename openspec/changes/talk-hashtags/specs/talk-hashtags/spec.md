@@ -37,3 +37,10 @@ The owner of the talk and admins SHALL be able to hide a post or an account from
 #### Scenario: Unwanted post
 - **WHEN** Lea hides a post
 - **THEN** no visitor sees it under this talk, and under "Verwalten" she can bring it back
+
+### Requirement: Wall for hashtags
+A click on the hashtag of a talk or an event SHALL open the configured wall of posts with a search for it, by default the Mastowall on mastodon.social. Without a configured wall it SHALL open the hashtag page of a Mastodon server.
+
+#### Scenario: Default
+- **WHEN** a visitor clicks "#40C3"
+- **THEN** the Mastowall opens on mastodon.social and shows posts with #40C3

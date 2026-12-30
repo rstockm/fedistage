@@ -333,7 +333,10 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .deck { display: block; color: var(--ink) }
 .deck:hover { text-decoration: none }
 /* Grouping: a switch beside the heading, and a strip across the grid before each group. */
-.segments { position: relative; z-index: 0; display: flex; gap: 2px; padding: 3px; border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink), 0 0 0 1px var(--line) }
+.segments { position: relative; z-index: 0; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink) }
+/* A tab at an end of the switch continues its side: square corner, no concave joint. */
+.segments.flush-left { border-bottom-left-radius: 0 }
+.segments.flush-right { border-bottom-right-radius: 0 }
 .segments a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 16px; border: 1px solid transparent; border-radius: var(--r-s); color: var(--muted); font-size: .88rem; font-weight: 600 }
 .segments a:hover { background: var(--raised); color: var(--ink); text-decoration: none }
 .segments a[aria-current] { background: transparent; color: var(--ink) }
@@ -365,11 +368,15 @@ form.hide > .btn { margin: 0 }
 .lasche.open::before, .lasche.open::after { top: auto; bottom: -1px; opacity: 1 }
 .lasche.open::before { background: radial-gradient(circle at 0 0, var(--concave)) }
 .lasche.open::after { background: radial-gradient(circle at 100% 0, var(--concave)) }
-.lasche.open.flush::after { left: auto; right: -1px; width: 1px; background: var(--line-strong) }
-.lasche.flush:not(.open)::after { display: none }
+/* "edge": the window ends on the same side, so the side runs straight on, with the window's outer ring. */
+.lasche.open.edge-left { box-shadow: -1px 0 0 var(--line) }
+.lasche.open.edge-right { box-shadow: 1px 0 0 var(--line) }
+.lasche.edge-left::before, .lasche.edge-right::after,
+.lasche.flush-left:not(.open)::before, .lasche.flush-right:not(.open)::after { display: none }
 .lasche.open svg { transform: rotate(180deg) }
 .facets { position: relative; z-index: 2; overflow: hidden; margin-top: 32px; padding: clamp(8px, 1.6vw, 16px); background: var(--well); border: 1px solid var(--line-strong); border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
-.facets.flush { border-top-right-radius: 0 }
+.facets.flush-left { border-top-left-radius: 0 }
+.facets.flush-right { border-top-right-radius: 0 }
 .capsules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 10px; max-height: min(420px, 60vh); overflow-y: auto; margin: 0; padding: 2px; list-style: none }
 .capsules.more { -webkit-mask: linear-gradient(#000 calc(100% - 48px), transparent); mask: linear-gradient(#000 calc(100% - 48px), transparent) }
 .capsule { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 72px; padding: 8px 14px 8px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-full); background: var(--raised); box-shadow: var(--edge); color: var(--ink); line-height: 1.35 }
