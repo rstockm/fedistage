@@ -5,6 +5,10 @@
 The player SHALL list the links found in the reading text of the current slide and, separately,
 those of all slides of the version, in order of appearance and including repeats.
 
+#### Scenario: Known site
+- **WHEN** a link leads to a site with a symbol, such as YouTube
+- **THEN** its symbol precedes it, otherwise a general one, and nothing is requested from that site
+
 #### Scenario: Paging
 - **WHEN** another slide is shown
 - **THEN** "On this slide" names the links of that slide

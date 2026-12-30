@@ -11,6 +11,21 @@ URL = re.compile(
     r"(?<![\w@./-])(?:https?://|www\.|(?:[\w-]+\.)+[^\W\d_]{2,}/)[^\s<>\"“”„‘«»|]*", re.IGNORECASE
 )
 OPEN = ("/", "_", "=", "&", "?", "%", "#")  # an address rarely ends like this
+# Symbols in static/icons/links.svg, for the sites the talks link to most; all else is "web".
+# Matched against the host name, so nothing is ever asked of the linked sites.
+ICONS = (
+    ("youtube", r"(.+\.)?youtube\.com|youtu\.be"),
+    ("github", r"(.+\.)?github\.(com|io)"),
+    ("codeberg", r"(.+\.)?codeberg\.(org|page)"),
+    ("wikipedia", r"(.+\.)?wikipedia\.org"),
+    # There is no list of Mastodon servers here: the usual host names.
+    ("mastodon", r"(.+\.)?(mastodon|social)\..+|.+\.social"),
+    ("peertube", r"spectra\.video|(.+\.)?peertube\..+"),
+    ("vimeo", r"(.+\.)?vimeo\.com"),
+    ("x", r"(.+\.)?(x|twitter)\.com"),
+    ("flickr", r"(.+\.)?flickr\.com"),
+    ("slideshare", r"(.+\.)?slideshare\.net"),
+)
 
 
 def _continues(line: str, following: str) -> bool:
@@ -60,10 +75,18 @@ def _label(url: str) -> SafeString:
     return format_html_join(SafeString("<wbr>"), "{}", ((part,) for part in parts))
 
 
-def items(texts: list[str]) -> list[tuple[str, SafeString]]:
-    """Target and label of every link in these reading texts."""
-    return [
-        (url if re.match(r"(?i)https?://", url) else f"https://{url}", _label(url))
-        for text in texts
-        for url in find(text)
-    ]
+def _icon(url: str) -> str:
+    """The symbol of the linked site."""
+    host = re.split(r"[/?#]", url.split("//", 1)[1], maxsplit=1)[0]
+    host = host.rsplit("@", 1)[-1].split(":")[0].rstrip(".").removeprefix("www.").lower()
+    return next((name for name, pattern in ICONS if re.fullmatch(pattern, host)), "web")
+
+
+def items(texts: list[str]) -> list[tuple[str, SafeString, str]]:
+    """Target, label and symbol of every link in these reading texts."""
+    found = []
+    for text in texts:
+        for url in find(text):
+            href = url if re.match(r"(?i)https?://", url) else f"https://{url}"
+            found.append((href, _label(url), _icon(href)))
+    return found

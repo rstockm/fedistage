@@ -112,7 +112,7 @@ No uppercase except in labels, no synthetic bold or italic.
 
 A `button` without a class looks like the primary action, so always choose deliberately. In meta lines, links are grey and underlined; only “Reply” carries the accent.
 
-- Target area at least 44 × 44 px.
+- Target area at least 44 × 44 px; the dense list of slide links keeps it on touch only.
 - States: hover lightens by one step, focus is a 2 px ring in `--focus` with 3 px offset. Never remove focus.
 - Fields: label above, hint below, surface `--well`.
 - Transitions for colours 0.18 s; movement only in the gallery (lift, pile, carpet, 0.3–0.5 s). All only without `prefers-reduced-motion`.
@@ -144,6 +144,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Date, event, tags | `static/pickers.js` + `pickers.css` | date picker with year, month and day; searchable list for the event, chips for tags; the plain fields remain without script |
 | Own talks in the header bar | `div.split` > `a.btn` + `a.btn.add` | only signed in: “My talks” and a “+” straight to the upload, as one button in two parts; below 360 px the “+” is left out |
 | List in card | `ul.links` | dividers, no sub-cards |
+| Links of the slides | `ul.links.found` > `li` > `a` > `svg` + `span` | dense, without dividers; a 16 px symbol of the site in `--muted` from `static/icons/links.svg`, never fetched from the site; 44 px targets on touch |
 | Date in varying precision | `fieldset.dates` > `legend`, three `div` with `label` and field | day, month (list) and year in one row; one hint and one error message for all three |
 | Notice | `p.notice`, `li.message.success/.error` | recessed with marker on the left |
 | Label | `p.kicker`, `span.badge` | monospace |
