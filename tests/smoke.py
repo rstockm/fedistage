@@ -349,6 +349,33 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     ).click()
     run.shot(page, "verwaltung-veranstaltungen", full=True)
     run.narrow_ok(page, "event administration")
+    # Start and end use the date picker; the end follows the start.
+    events_url = page.url
+    page.get_by_role("link", name="Bearbeiten").first.click()
+    start, end = page.locator("#start-trigger"), page.locator("#end-trigger")
+
+    def enter(field: str, date: str):
+        page.locator(f"#{field}-trigger").click()
+        page.locator(f"#{field}-dialog .pk-typed").fill(date)
+        page.locator(f"#{field}-dialog .pk-typed").press("Enter")
+
+    for field in ("start", "end"):
+        if (clear := page.locator(f"#{field}-trigger ~ .pk-clear")).is_visible():
+            clear.click()
+    enter("start", "25.3.2025")
+    expect(end).to_contain_text("25. März 2025")
+    enter("end", "28.3.2025")
+    enter("start", "26.3.2025")
+    expect(end).to_contain_text("28. März 2025")
+    assert page.locator("#start").input_value() == "2025-03-26"
+    assert start.bounding_box()["y"] == end.bounding_box()["y"], "start and end in one row"
+    end.click()
+    run.shot(page, "veranstaltung-termin", full=True)
+    page.keyboard.press("Escape")
+    run.narrow_ok(page, "event form")
+    page.get_by_role("button", name="Speichern").click()
+    expect(page.get_by_text("Veranstaltung gespeichert.")).to_be_visible()
+    page.goto(events_url)
     page.get_by_role("link", name="Zusammenlegen oder löschen …").click()
     expect(page.get_by_role("heading", name="Löschen")).to_be_visible()
     run.shot(page, "verwaltung-veranstaltung", full=True)

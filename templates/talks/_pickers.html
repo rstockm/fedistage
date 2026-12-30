@@ -1,0 +1,18 @@
+{% load i18n static %}
+{# Include once on every page with a date field (docs/styleguide.md). #}
+<link rel="stylesheet" href="{% static 'pickers.css' %}">
+<script src="{% static 'pickers.js' %}" defer></script>
+<span hidden data-picker-texts
+  data-date-empty="{% trans 'Datum wählen' %}"
+  data-date-type="{% trans 'Datum eintippen' %}"
+  data-date-example="{% trans 'z. B. 2025, März 2025 oder 25.3.2025' %}"
+  data-date-unknown="{% trans 'Nicht erkannt. Zum Beispiel 2025, März 2025 oder 25.3.2025.' %}"
+  data-date-clear="{% trans 'Datum löschen' %}"
+  data-done="{% trans 'Fertig' %}"
+  data-previous="{% trans 'Zurück blättern' %}"
+  data-next="{% trans 'Weiter blättern' %}"
+  data-to-years="{% trans 'Zur Jahresauswahl' %}"
+  data-to-months="{% trans 'Zur Monatsauswahl' %}"
+  data-pick-year="{% trans 'Jahr wählen' %}"
+  data-pick-month="{% trans 'Monat wählen' %}"
+  data-pick-day="{% trans 'Tag wählen' %}"></span>
