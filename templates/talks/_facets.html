@@ -1,6 +1,6 @@
 {% load i18n %}
 <div id="auswahl" class="facets" data-facets hidden>
-  <ul class="capsules" data-facet-list>
+  <ul class="capsules{% if group_by != "veranstaltung" %} short{% endif %}" data-facet-list>
     {% for facet in facets %}
       <li>
         <a class="capsule" href="#g-{{ facet.number }}" title="{{ facet.label }}">

@@ -35,6 +35,10 @@
   --line: #ffffff14;
   --line-strong: #ffffff24;
   --line-field: #6b6d76;
+  /* The same hairlines, opaque, for outlines pieced together from several boxes: translucent ones add
+     up where they overlap and change with the ground under them. */
+  --seam: color-mix(in srgb, #fff 8%, var(--base));
+  --seam-strong: color-mix(in srgb, #fff 14%, var(--well));
   /* Ecken */
   --r-s: 8px;
   --r-m: 10px;
@@ -46,7 +50,7 @@
   --edge: inset 0 1px 0 #ffffff12;
   --lift: var(--edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000b3;
   --sink: inset 0 2px 6px #00000066;
-  --stage-shadow: 0 0 0 1px var(--line), 0 40px 70px -40px #000;
+  --stage-shadow: 0 0 0 1px var(--seam), 0 40px 70px -40px #000;
   /* Schrift (wie Fediwings) */
   --font-body: Inter, Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-display: "Inter Tight", var(--font-body);
@@ -360,7 +364,7 @@ form.hide > .btn { margin: 0 }
 .heading.results { position: relative; z-index: 3; margin-bottom: 8px }
 .lasche { position: absolute; min-width: 0; min-height: 24px; height: 24px; margin: 0; padding: 0; background: var(--well); color: var(--muted); border: 1px solid var(--line-strong); border-top: 0; border-radius: 0 0 var(--r-l) var(--r-l) }
 .lasche:hover { background: var(--control); color: var(--ink) }
-.lasche::before, .lasche::after { --concave: transparent 9px, var(--line-strong) 9px 10px, var(--well) 10px; content: ""; position: absolute; top: 0; width: 10px; height: 10px; pointer-events: none }
+.lasche::before, .lasche::after { --concave: transparent 9px, var(--seam-strong) 9px 10px, var(--well) 10px; content: ""; position: absolute; top: 0; width: 10px; height: 10px; pointer-events: none }
 .lasche::before { right: 100%; background: radial-gradient(circle at 0 100%, var(--concave)) }
 .lasche::after { left: 100%; background: radial-gradient(circle at 100% 100%, var(--concave)) }
 .lasche:hover::before, .lasche:hover::after { opacity: 0 }
@@ -369,8 +373,8 @@ form.hide > .btn { margin: 0 }
 .lasche.open::before { background: radial-gradient(circle at 0 0, var(--concave)) }
 .lasche.open::after { background: radial-gradient(circle at 100% 0, var(--concave)) }
 /* "edge": the window ends on the same side, so the side runs straight on, with the window's outer ring. */
-.lasche.open.edge-left { box-shadow: -1px 0 0 var(--line) }
-.lasche.open.edge-right { box-shadow: 1px 0 0 var(--line) }
+.lasche.open.edge-left { box-shadow: -1px 0 0 var(--seam) }
+.lasche.open.edge-right { box-shadow: 1px 0 0 var(--seam) }
 .lasche.edge-left::before, .lasche.edge-right::after,
 .lasche.flush-left:not(.open)::before, .lasche.flush-right:not(.open)::after { display: none }
 .lasche.open svg { transform: rotate(180deg) }
@@ -378,6 +382,8 @@ form.hide > .btn { margin: 0 }
 .facets.flush-left { border-top-left-radius: 0 }
 .facets.flush-right { border-top-right-radius: 0 }
 .capsules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 10px; max-height: min(420px, 60vh); overflow-y: auto; margin: 0; padding: 2px; list-style: none }
+/* Years, people and tags are short: up to four columns. Event names are long and keep the wider ones. */
+.capsules.short { grid-template-columns: repeat(auto-fill, minmax(min(max(280px, (100% - 30px) / 4), 100%), 1fr)) }
 .capsules.more { -webkit-mask: linear-gradient(#000 calc(100% - 48px), transparent); mask: linear-gradient(#000 calc(100% - 48px), transparent) }
 .capsule { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 72px; padding: 8px 14px 8px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-full); background: var(--raised); box-shadow: var(--edge); color: var(--ink); line-height: 1.35 }
 .capsule:hover { background: var(--control); text-decoration: none }
@@ -423,13 +429,13 @@ form.hide > .btn { margin: 0 }
    with the light hairline of the stage around the whole outline.
    --halo is the rim around the card; the neck (height --curve) bridges the rest of the row gap. */
 .grid { --halo: 10px; --curve: 14px; position: relative; z-index: 0 }
-.talk::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--halo)); border-radius: var(--r-stage) var(--r-stage) 0 0; background: var(--well); box-shadow: 0 0 0 1px var(--line); opacity: 0; pointer-events: none }
+.talk::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--halo)); border-radius: var(--r-stage) var(--r-stage) 0 0; background: var(--well); box-shadow: 0 0 0 1px var(--seam); opacity: 0; pointer-events: none }
 .talk.open::before { opacity: 1 }
 .grid > .drawer { grid-column: 1 / -1; position: relative; margin-inline: calc(-1 * var(--halo)) }
 .drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
 /* Neck: concave corner, surface, concave corner. It also covers the hairlines where tab and tray meet. */
 .drawer::before {
-  --concave: transparent calc(var(--curve) - 1px), var(--line) calc(var(--curve) - 1px) var(--curve), var(--well) var(--curve);
+  --concave: transparent calc(var(--curve) - 1px), var(--seam) calc(var(--curve) - 1px) var(--curve), var(--well) var(--curve);
   --left: var(--curve); --right: var(--curve);
   --left-edge: radial-gradient(circle at 0 0, var(--concave)); --right-edge: radial-gradient(circle at 100% 0, var(--concave));
   content: ""; position: absolute; top: calc(-1 * var(--curve)); height: var(--curve); pointer-events: none;
@@ -440,8 +446,8 @@ form.hide > .btn { margin: 0 }
     linear-gradient(var(--well), var(--well)) left var(--left) top 0 / calc(100% - var(--left) - var(--right)) 100% no-repeat;
 }
 /* A card in the first or last column runs straight into the tray. */
-.drawer.flush-left::before { --left: 1px; --left-edge: linear-gradient(var(--line), var(--line)) }
-.drawer.flush-right::before { --right: 1px; --right-edge: linear-gradient(var(--line), var(--line)) }
+.drawer.flush-left::before { --left: 1px; --left-edge: linear-gradient(var(--seam), var(--seam)) }
+.drawer.flush-right::before { --right: 1px; --right-edge: linear-gradient(var(--seam), var(--seam)) }
 .drawer.flush-left > div, .drawer.flush-left .tray { border-top-left-radius: 0 }
 .drawer.flush-right > div, .drawer.flush-right .tray { border-top-right-radius: 0 }
 .tray { border-top-left-radius: 0 }
