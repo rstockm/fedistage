@@ -55,6 +55,7 @@ The light comes from above.
 |---|---|---|
 | Divider | `--line` (white 8 %) | between list entries, header and footer |
 | Control edge | `--line-strong` (white 14 %) | secondary buttons, avatars |
+| Raised outline | `--seam-raised` (white 18 %, opaque) | the open account menu |
 | Field edge | `--line-field` `#6b6d76` | input fields: at least 3 : 1 so that they can be found |
 | Marker | 2–3 px inside left, accent/green/red | notice, message, image post |
 
@@ -140,18 +141,19 @@ A `button` without a class looks like the primary action, so always choose delib
 | Slide carpet | `li.drawer` > `div.tray` > `ol.carpet` | one recessed surface: a rim around the open card flows into the tray below its row (concave corners, straight edge in outer columns), outlined by the hairline and shadow of the stage, amber pile label; Escape or the pile closes |
 | Result list | `ul.hits` > `li.card.hit` | image left, text right, below it on phones |
 | Conversation | `ol.thread` > `li.post.indent-N` > `span.avatar` + `div` | indentation up to 5, avatar shows the picture with the initial as fallback, no avatar on phones; `.image-post` recessed |
-| Search in the header bar | `form.search` | one field: the magnifier (inline SVG, submits, “Search” for screen readers) inside at the start, border and focus ring around the whole, fully rounded (`--r-full`) like the account picture, while buttons keep `--r-m`; at most 24 rem, centred between brand (left) and account (right). The header is always one row; up to 800 px the account buttons show icons, up to 640 px the brand shows its mark only and the search fills the space in between |
+| Search in the header bar | `form.search` | one field: the magnifier (inline SVG, submits, “Search” for screen readers) inside at the start, border and focus ring around the whole, fully rounded (`--r-full`) like the account picture, while buttons keep `--r-m`; at most 24 rem, centred between brand (left) and account (right). The header is always one row; up to 800 px the account buttons show icons, up to 640 px they move into the account menu, up to 640 px the brand shows its mark only and the search fills the space in between |
 | Filter area | `a.filter-toggle` in `form.search`, `div.filters` > `div.fields` + `div.actions` | second row of the header, unfolds and moves the page down; fields act at once; amber number on the button = active filters; “Apply” only without script |
-| Account in the header bar | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `div.menu` | round picture 44 px, otherwise initials; hover/focus shows the account, click opens name, account and “Disconnect”. Without sign-in `a.btn.light` “Sign in” |
+| Account in the header bar | `details.usermenu` > `summary` > `span.userpic` + `span.tip`; `span.scrim`; `div.menu` > `p.who`, `.row` (icon tile `i` + text) | round picture 44 px, otherwise initials; hover/focus shows the account. Open, the menu grows out of the picture: a tab 6 px around it (concentric) flows through a concave neck into the raised panel, outlined with `--seam-raised`, the page behind dimmed with `--scrim`. Name and account, then rows of icon and text; “Disconnect” last, below a hairline. Up to 640 px it also holds “My talks” and “New talk” (amber tile). Without sign-in `a.btn.light` “Sign in” |
 | Upload | `label.drop` > `svg.drop-mark`, `strong`, `span.drop-or`, `input[type=file]`, `span.drop-meta`; `p.drop-note` below | one recessed surface without a card around it, everything flush left: mark, headline in `--font-display`, one sentence, formats and limit below a hairline. The whole area takes a click or a dropped file; with script the field is only for the keyboard and the transfer starts at once. On touch devices and up to 640 px there is nothing to drag: mark as a small pile of slides, then one full-width primary button (`span.drop-pick`), all centred |
 | Processing | `div.card.making` > `div.pile-view` + `div` | newest finished slide on a small pile, beside it the count in large figures and the progress bar; one column on phones |
 | Date field | `input[type=text][data-date]` + `label[for]`, `{% include "talks/_pickers.html" %}` | **every date field uses the date picker**, never `type=date`; the text field is the posted value and remains without script |
 | Date range | `div.range` > two `div`; `data-date-until="<id of end>"` on the start | one row, stacked up to 640 px; the end takes the date of the start unless a later end is set |
 | Date, event, tags | `static/pickers.js` + `pickers.css` | date picker with year, month and day; searchable list for the event, chips for tags; the plain fields remain without script |
-| Own talks in the header bar | `div.split` > `a.btn` + `a.btn.add` | only signed in: “My talks” and a “+” straight to the upload, as one button in two parts; below 360 px the “+” is left out |
+| Own talks in the header bar | `div.split` > `a.btn` + `a.btn.add` | only signed in: “My talks” and a “+” straight to the upload, as one button in two parts; up to 640 px both move into the account menu |
 | List in card | `ul.links` | dividers, no sub-cards |
 | Links of the slides | `ul.links.found` > `li` > `a` > `svg` + `span` | dense, without dividers; a 16 px symbol of the site in `--muted` from `static/icons/links.svg`, never fetched from the site; 44 px targets on touch |
 | Date in varying precision | `fieldset.dates` > `legend`, three `div` with `label` and field | day, month (list) and year in one row; one hint and one error message for all three |
+| Sign-in | `section.narrow.login` > `h1`, `div.entry`, `dl.facts`, `p.join` | no card and no kicker: one left axis, a large heading (2.4–4.5 rem) that names the action, field and button in one row, the requested rights as a table under a 2 px rule, then where to get an account |
 | Notice | `p.notice`, `li.message.success/.error` | recessed with marker on the left |
 | Label | `p.kicker`, `span.badge` | monospace |
 

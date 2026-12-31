@@ -42,6 +42,7 @@
      up where they overlap and change with the ground under them. */
   --seam: color-mix(in srgb, #fff 8%, var(--base));
   --seam-strong: color-mix(in srgb, #fff 14%, var(--well));
+  --seam-raised: color-mix(in srgb, #fff 18%, var(--raised));
   /* Ecken */
   --r-s: 8px;
   --r-m: 10px;
@@ -56,6 +57,7 @@
   --card-lift: var(--card-edge), 0 0 0 1px #00000059, 0 18px 40px -24px #000000ce;
   --sink: inset 0 2px 6px #00000066;
   --stage-shadow: 0 0 0 1px var(--seam), 0 40px 70px -40px #000;
+  --scrim: #000000a6; /* dims the page behind the account menu */
   /* Schrift (wie Fediwings) */
   --font-body: Inter, Avenir, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-display: "Inter Tight", var(--font-body);
@@ -136,12 +138,25 @@ header.site { background: var(--well); border-bottom: 1px solid var(--line) }
 .userpic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-strong) }
 .userpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .usermenu summary:hover .userpic::after, .usermenu[open] .userpic::after { box-shadow: inset 0 0 0 2px var(--accent) }
-.tip, .menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 4; width: max-content; max-width: min(20rem, 80vw); background: var(--raised); box-shadow: var(--lift) }
-.tip { visibility: hidden; padding: 6px 12px; border-radius: var(--r-s); font-size: .84rem; pointer-events: none }
+.tip { position: absolute; top: calc(100% + 8px); right: 0; z-index: 11; visibility: hidden; width: max-content; max-width: min(20rem, 80vw); padding: 6px 12px; border-radius: var(--r-s); background: var(--raised); box-shadow: var(--lift); font-size: .84rem; pointer-events: none }
 .usermenu:not([open]) summary:hover .tip, .usermenu:not([open]) summary:focus-visible .tip { visibility: visible }
-.menu { display: grid; min-width: 12rem; padding: 14px 16px; border-radius: var(--r-l) }
+/* The open menu grows out of the picture: a tab around it (6px, concentric) flows through a concave
+   neck into the panel, as the slide carpet does. The page behind is dimmed. */
+.usermenu[open] summary::before { content: ""; position: absolute; z-index: 12; box-sizing: border-box; top: -6px; right: -6px; width: 56px; height: 63px; background: var(--raised); border: 1px solid var(--seam-raised); border-bottom: 0; border-radius: var(--r-full) var(--r-full) 0 0 }
+.usermenu[open] summary::after { content: ""; position: absolute; z-index: 12; top: 43px; right: 49px; width: 14px; height: 14px; background: radial-gradient(circle at 0 0, transparent 13px, var(--seam-raised) 13px 14px, var(--raised) 14px); pointer-events: none }
+.usermenu[open] .userpic { z-index: 13 }
+.usermenu[open] summary:focus-visible .userpic { outline: 2px solid var(--focus); outline-offset: 2px } /* the tab hides the outer ring */
+.scrim { position: fixed; inset: 0; z-index: 10; background: var(--scrim) }
+.menu { position: absolute; top: calc(100% + 12px); right: -6px; z-index: 11; display: grid; width: min(17rem, 100vw - 24px); padding: 8px; background: var(--raised); border: 1px solid var(--seam-raised); border-radius: var(--r-stage) 0 var(--r-stage) var(--r-stage); box-shadow: var(--stage-shadow) }
+.menu .who { display: grid; margin: 0 0 6px; padding: 4px 10px 10px; border-bottom: 1px solid var(--line); line-height: 1.35 }
 .menu .acct { color: var(--muted); font-size: .84rem }
-.menu form { display: grid; margin: 0 }
+.menu .row { display: flex; justify-content: flex-start; align-items: center; gap: 14px; width: 100%; min-height: 52px; margin: 0; padding: 0 10px; border: 0; border-radius: var(--r-m); background: transparent; color: var(--ink); font: 600 1rem/1.3 var(--font-body); text-align: left }
+.menu .row:hover { background: var(--control); text-decoration: none }
+.menu .row i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-s); background: var(--control); box-shadow: var(--edge) }
+.menu .row.new i { background: var(--accent); color: var(--on-light) }
+.menu .row.out { color: var(--muted) }
+.menu .phone-only { display: none }
+.menu form { display: grid; margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--line) }
 
 main { padding-block: clamp(24px, 4vw, 44px) }
 main > * + * { margin-top: 24px }
@@ -226,6 +241,19 @@ progress { width: 100%; accent-color: var(--accent) }
 .kicker { color: var(--muted); font: 600 .7rem/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase }
 .hint { color: var(--muted); font-size: .84rem }
 .hint:empty { display: none }
+
+/* Sign-in: one axis without a card; large heading, field with its button, rights as a table. */
+.login h1 { font-size: clamp(2.4rem, 8vw, 4.5rem); margin-bottom: 24px }
+.entry { display: flex; flex-wrap: wrap; gap: 8px }
+.entry input { flex: 1 1 14rem; width: auto; min-width: 0; margin: 0 }
+.entry .btn { flex: 1 1 auto; margin: 0; min-width: 8rem; max-width: 100% }
+@media (min-width: 481px) { .entry .btn { flex-grow: 0 } }
+.facts { margin: 24px 0; border-top: 2px solid var(--ink) }
+.facts div { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-strong) }
+.facts dt { color: var(--muted) }
+.facts dd { margin: 0; font-weight: 600 }
+.join { font-size: 1.15rem }
+.join a { display: inline-block; padding-block: 10px }
 .empty { color: var(--muted); padding-block: 10px }
 small { display: block; color: var(--muted); font-size: .8rem }
 .badge { display: inline-block; padding: 3px 12px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font: 600 .72rem/1.6 var(--font-mono); letter-spacing: .08em; text-transform: uppercase }
@@ -596,11 +624,9 @@ form.hide > .btn { margin: 0 }
   .brand { flex: none; min-width: 32px }
   .search { flex: 1; max-width: 24rem; margin-inline: auto }
   .account { flex: none }
-}
-/* Smallest phones: the search needs the room; "My talks" offers the upload too. */
-@media (max-width: 359px) {
-  .split > .add { display: none }
-  .split > .btn:first-child { border-radius: var(--r-m) }
+  /* Own talks and upload move into the account menu. */
+  .account:has(.usermenu) .split { display: none }
+  .menu .phone-only { display: flex }
 }
 @media (max-width: 560px) {
   .segments { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
