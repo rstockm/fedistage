@@ -9,7 +9,7 @@ The page rail draws one mark per talk. That is exact and pleasant for a hundred 
 Nothing as long as today's marks fit. Only when they do not:
 
 - **Heat strip:** the marks give way to a strip of fine lines; brightness instead of length tells how many talks lie on a stretch. The room this frees gives every group a readable name as long as the names fit.
-- **Two zones:** a click on a name leads to the group, a click on the strip to that very place, with the talk named beforehand.
+- **Names and strip** both lead to the start of a group.
 - **Second gear:** when the names no longer fit either, the open rail shows a section of them at full size. Along the strip the section runs through all groups (fast); on the names it stands still (precise), and the wheel moves it on.
 - Scrolling stays smooth with thousands of talks, because places are read once instead of on every scroll.
 

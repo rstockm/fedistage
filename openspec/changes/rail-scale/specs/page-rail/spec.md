@@ -24,12 +24,12 @@ When the marks do not fit, the rail SHALL show a strip whose brightness rises wi
 - **WHEN** a visitor scrolls within a large group
 - **THEN** the marker moves on within the stretch of that group
 
-### Requirement: Names lead to groups, the strip to places
-With the heat strip, activating a name SHALL jump to the start of its group, and a click on the strip SHALL jump to the row at that place. The rail MUST name the talk at that place before the click.
+### Requirement: Names lead to groups, and so does the strip
+With the heat strip, activating a name or the stretch of its group on the strip SHALL jump to the start of that group. The rail SHALL show the names of groups only, no single talks.
 
 #### Scenario: Middle of a large year
 - **WHEN** a visitor points at the strip in the middle of a year with 300 talks and clicks
-- **THEN** the row with the talk that was named stands below the group heading
+- **THEN** the name of that year is marked beforehand, and the page shows its start
 
 #### Scenario: Back
 - **WHEN** the visitor then goes back in the browser

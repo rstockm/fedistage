@@ -766,7 +766,7 @@ setupFacets(document.querySelector("[data-results]"));
 
 // The page rail by touch: a grip at the edge shows while the page scrolls. Dragged along the edge, the names run
 // along; over the names they stand still; letting go jumps. Tapped, the names stay open to scroll and tap.
-const setupGrip = (box, { groups, signal, aimAt, leap, land, paint }) => {
+const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
   const PITCH = 44; // a name is a full target
   const grip = box.querySelector(".touch-grip");
   const names = box.querySelector(".touch-names");
@@ -774,7 +774,6 @@ const setupGrip = (box, { groups, signal, aimAt, leap, land, paint }) => {
   const strip = box.querySelector(".touch-strip");
   const heat = strip.querySelector("canvas");
   const here = strip.querySelector(".touch-here");
-  const line = strip.querySelector(".touch-line");
   const links = [];
   let height = 0;
   let rest = 0; // the place in the list, where the grip stands
@@ -782,16 +781,14 @@ const setupGrip = (box, { groups, signal, aimAt, leap, land, paint }) => {
   let offset = 0; // of the names while dragging
   let start = null; // of the gesture
   let dragged = false;
-  let aimed = null; // where letting go leads: a row, or the first one of a group
+  let aimed = null; // the group that letting go leads to
   let fading = 0;
 
   const build = () => {
     for (const group of groups) {
       const link = document.createElement("a");
       link.href = `#${group.head.id}`;
-      const name = document.createElement("span");
-      name.textContent = group.name;
-      link.append(name, document.createElement("small"));
+      link.textContent = group.name;
       links.push(link);
     }
     inner.replaceChildren(...links);
@@ -811,20 +808,15 @@ const setupGrip = (box, { groups, signal, aimAt, leap, land, paint }) => {
   };
   const show = (open) => {
     box.classList.toggle("open", open);
-    box.classList.remove("dragging", "still");
+    box.classList.remove("dragging");
     grip.setAttribute("aria-expanded", open);
     slide(0);
     moving();
   };
-  const aim = (row, title = "") => {
-    if (aimed) {
-      links[aimed.group.index].classList.remove("aimed");
-      links[aimed.group.index].lastElementChild.textContent = "";
-    }
-    aimed = row;
-    if (!row) return;
-    links[row.group.index].classList.add("aimed");
-    links[row.group.index].lastElementChild.textContent = title;
+  const aim = (group) => {
+    if (aimed) links[aimed.index].classList.remove("aimed");
+    aimed = group;
+    if (group) links[group.index].classList.add("aimed");
   };
 
   const drag = (event) => {
@@ -833,17 +825,14 @@ const setupGrip = (box, { groups, signal, aimAt, leap, land, paint }) => {
     start.x = event.clientX;
     start.y = event.clientY;
     hold(y);
-    line.style.top = `${y}px`;
     const left = strip.getBoundingClientRect().left;
-    box.classList.toggle("still", event.clientX < left);
     const inside = event.clientY >= above && event.clientY < above + height;
     if (event.clientX < names.getBoundingClientRect().left) aim(null); // called off
-    else if (event.clientX < left) aim(inside && groups[Math.floor((event.clientY - above - offset) / PITCH)]?.rows[0]);
+    else if (event.clientX < left) aim(inside && groups[Math.floor((event.clientY - above - offset) / PITCH)]);
     else if (!across || !aimed) { // on the way over to the names they already stand still
-      const row = aimAt(y);
-      const { group } = row;
+      const group = groupAt(y);
       if (groups.length * PITCH > height) slide(y - (group.index + Math.min(.999, (y - group.top) / group.height)) * PITCH);
-      aim(row, row.cards[0].querySelector("strong, h2, h3")?.textContent.trim());
+      aim(group);
     }
   };
   const begin = () => {
@@ -872,11 +861,11 @@ const setupGrip = (box, { groups, signal, aimAt, leap, land, paint }) => {
     start = null;
     if (!dragged) return;
     window.setTimeout(() => { if (!start) dragged = false; }); // after the click that follows with a mouse only
-    const row = event.type === "pointerup" ? aimed : null;
+    const group = event.type === "pointerup" ? aimed : null;
     aim(null);
     show(false);
     hold(rest);
-    if (row) leap(row);
+    if (group) links[group.index].click(); // the browser jumps, and "back" returns
   };
   for (const area of [grip, strip]) {
     area.addEventListener("pointerdown", press, { signal });
@@ -978,7 +967,7 @@ const setupRail = (root) => {
   let current = groups[0];
   current.link.tabIndex = 0; // one stop for the keyboard, the arrow keys go on
 
-  // For long lists: strip, marker, the place aimed at with its talk, and the names in second gear.
+  // For long lists: strip, marker and the names in second gear.
   const names = make("div", "rail-list", rail);
   const strip = make("div", "rail-strip", rail);
   strip.setAttribute("aria-hidden", "true"); // the names lead to every group
@@ -988,10 +977,6 @@ const setupRail = (root) => {
   wedge.setAttribute("class", "rail-wedge");
   const shape = wedge.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
   const aim = make("span", "rail-aim", strip);
-  const line = make("span", "rail-line", strip);
-  const target = make("span", "rail-target", strip);
-  const title = make("span", "", target);
-  const owner = make("b", "", target);
 
   const ROW = 8; // one row of cards, and the room between two groups
   const SPACE = 16;
@@ -1061,7 +1046,7 @@ const setupRail = (root) => {
   const measure = () => {
     const zero = groups[0].head.offsetTop;
     rows = [];
-    announced = null; // a row of the earlier measure
+    aimed = null; // the groups may have moved on the rail
     for (const group of groups) {
       group.at = group.head.offsetTop - zero;
       const cells = group.rows.flatMap((row) => row.cells);
@@ -1131,7 +1116,6 @@ const setupRail = (root) => {
       height += group.height;
     }
     arrange();
-    rail.classList.remove("aiming");
     rail.classList.toggle("geared", stage === 3);
     strip.hidden = stage === 1;
     rail.style.height = `${START + height}px`;
@@ -1142,7 +1126,7 @@ const setupRail = (root) => {
       else names.before(...groups.map((group) => group.link));
     }
     for (const group of groups) {
-      group.link.classList.remove("thin", "aimed", "covered");
+      group.link.classList.remove("thin", "covered");
       group.link.style.top = stage === 3 ? "" : `${START + group.top}px`;
       group.link.style.height = stage === 3 ? "" : `${group.height}px`;
       group.label.style.top = stage === 3 ? "" : `${group.height / 2 - 9}px`; // half its line height
@@ -1262,46 +1246,28 @@ const setupRail = (root) => {
   // already, to be beside the pointer; from there they only move back.
   const roll = (value) => shift(Math.max(Math.min(offset, height - groups.length * GEAR), Math.min(Math.max(offset, 0), value)));
 
-  // Aiming at the strip: the names run along, and the talk of that place is announced.
-  let announced = null; // what a click opens: it comes in whole pixels, which can mean another row
-  const aimAt = (y) => rows[Math.max(0, last(rows, (row) => row.top <= y))];
-  const unmark = () => {
-    for (const link of rail.querySelectorAll(".aimed, .covered")) link.classList.remove("aimed", "covered");
-  };
+  // Aiming at the strip in second gear: the names run along.
+  let aimed = null; // the group that a click opens: it comes in whole pixels, which can mean another one
+  const groupAt = (y) => groups[Math.max(0, last(groups, (group) => group.top <= y))];
+  const unmark = () => rail.querySelector(".aimed")?.classList.remove("aimed");
   const point = (event) => {
     // On the way over to the names they already stand still.
-    if (stage === 3 && announced && event.type === "pointermove" && event.movementX < -Math.abs(event.movementY)) return;
+    if (aimed && event.type === "pointermove" && event.movementX < -Math.abs(event.movementY)) return;
     const y = Math.max(0, Math.min(height - .1, event.clientY - aim.getBoundingClientRect().top));
-    const row = aimAt(y);
-    const { group } = row;
-    let at = y;
-    if (stage === 3) {
-      shift(y - (group.index + Math.min(.999, (y - group.top) / group.height)) * GEAR);
-      at = offset + (group.index + .5) * GEAR;
-    }
+    aimed = groupAt(y);
+    shift(y - (aimed.index + Math.min(.999, (y - aimed.top) / aimed.height)) * GEAR);
     unmark();
-    group.link.classList.add("aimed");
-    if (stage === 2) for (const other of groups) other.link.classList.toggle("covered", Math.abs(other.top + other.height / 2 - y) < 21);
-    line.style.top = `${START + y}px`;
-    target.style.top = `${START + at - 9}px`;
-    title.textContent = row.cards[0].querySelector("strong, h2, h3")?.textContent.trim() ?? "";
-    owner.textContent = stage === 2 ? group.name : ""; // in second gear the name stands beside it
-    rail.classList.add("aiming");
-    announced = row;
+    aimed.link.classList.add("aimed");
   };
   aim.addEventListener("pointerenter", point, { signal });
   aim.addEventListener("pointermove", point, { signal });
-  aim.addEventListener("pointerleave", () => {
-    rail.classList.remove("aiming");
-    unmark();
-  }, { signal });
+  aim.addEventListener("pointerleave", unmark, { signal });
   names.addEventListener("wheel", (event) => { // moves the names, not the page
     if (event.ctrlKey) return; // zooms
     event.preventDefault();
     roll(offset - event.deltaY * (event.deltaMode ? GEAR : 1));
   }, { signal, passive: false });
 
-  aim.addEventListener("pointerenter", () => open(true, 120), { signal }); // a click on a name may have closed it
   aim.addEventListener("mousedown", (event) => event.preventDefault(), { signal }); // leaves the focus where it is
 
   // Opens with a short delay, so that passing by on the way to the scrollbar does not.
@@ -1336,7 +1302,7 @@ const setupRail = (root) => {
   }, { signal });
   rail.addEventListener("focusout", (event) => {
     if (rail.contains(event.relatedTarget)) return;
-    open(false);
+    if (!rail.matches(":hover")) open(false); // a jump takes the focus away, the pointer still aims
     for (const link of rail.querySelectorAll("a")) link.tabIndex = -1;
     current = groups.find((group) => group.link.hasAttribute("aria-current")) ?? current;
     current.link.tabIndex = 0;
@@ -1356,18 +1322,13 @@ const setupRail = (root) => {
     group.head.classList.add("landed");
     window.setTimeout(() => group.head.classList.remove("landed"), 2500);
   };
-  const leap = (row) => {
-    window.history.pushState(null, "", `#${row.group.head.id}`);
-    (row === row.group.rows[0] ? row.group.head : row.cards[0]).scrollIntoView({ block: "start" });
-    land(row.group);
-  };
-  const touch = setupGrip(root.querySelector("[data-grip]"), { groups, signal, aimAt, leap, land, paint });
-  // Names are plain links: the browser jumps, and "back" returns. A place on the strip gets its own entry.
+  const touch = setupGrip(root.querySelector("[data-grip]"), { groups, signal, groupAt, land, paint });
+  // Names are plain links: the browser jumps, and "back" returns. A click on the strip presses the name.
   rail.addEventListener("click", (event) => {
     if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.target === aim) {
-      if (!announced) point(event);
-      leap(announced);
+      if (!aimed) point(event);
+      aimed.link.click();
       return;
     }
     const group = groups.find((each) => each.link === event.target.closest("a"));

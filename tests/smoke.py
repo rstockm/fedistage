@@ -125,14 +125,14 @@ def long_lists(page) -> None:
     page.evaluate(FILL)
     rail = page.locator("[data-rail]")
     names = rail.locator(".rail-name:visible")
-    target = rail.locator(".rail-target")
+    aimed = rail.locator(".rail-group.aimed")
     box = page.viewport_size
 
     def strip_to(share: float) -> None:
         area = rail.locator(".rail-aim").bounding_box()
         page.mouse.move(box["width"] - 10, area["y"] + area["height"] * share)
         page.mouse.move(box["width"] - 12, area["y"] + area["height"] * share)
-        expect(target).to_be_visible()
+        expect(aimed.locator(".rail-name")).to_be_visible()
 
     # Few enough: marks as ever, no strip.
     page.evaluate("fill(20, () => 8)")
@@ -149,27 +149,16 @@ def long_lists(page) -> None:
     page.wait_for_timeout(200)
     page.set_viewport_size(box)
     before = page.evaluate("scrollY")
-    for share in (0.02, 0.31, 0.5, 0.83):
-        strip_to(share)
-        talk = target.locator("span").inner_text()
+    for number in (1, 7, 12, 18):  # the strip belongs to the names: its stretch leads to the group
+        link = rail.locator(".rail-group").nth(number - 1)
+        row = link.bounding_box()
+        page.mouse.move(box["width"] - 12, row["y"] + row["height"] / 2)
+        expect(link.locator(".rail-name")).to_be_visible()
         page.mouse.down()
         page.mouse.up()
-        page.wait_for_function(
-            """talk => [...document.querySelectorAll(".talk")].some((card) => {
-                 const { top } = card.getBoundingClientRect();
-                 return card.querySelector("strong").textContent === talk && top >= 60 && top < 100;
-               })""",
-            arg=talk,
-        )
-        assert page.evaluate("scrollY") != before
+        expect(page.locator(".stuck h2")).to_have_text(f"Gruppe {number}")
         page.go_back()
         page.wait_for_function("before => Math.abs(scrollY - before) < 2", arg=before)
-    # A click on a name takes the focus; back on the strip, the talk is announced again.
-    rail.locator(".rail-group .rail-name").nth(10).click()
-    strip_to(0.6)
-    page.mouse.down()
-    page.mouse.up()
-    strip_to(0.7)
     page.mouse.move(300, 300)
     page.evaluate("document.activeElement.blur()")
     expect(names).to_have_count(0)
@@ -177,7 +166,6 @@ def long_lists(page) -> None:
     page.evaluate("fill(400, (group) => (group % 50 ? 1 : 30))")
     for share, first in ((0, 1), (0.5, None), (0.999, 400)):
         strip_to(share)
-        aimed = rail.locator(".rail-group.aimed")
         name = aimed.inner_text()
         if first:
             assert name == f"Gruppe {first}", name
@@ -191,11 +179,21 @@ def long_lists(page) -> None:
         expect(page.locator(".stuck h2")).to_have_text(name)
         page.mouse.move(300, 300)
         expect(names).to_have_count(0)
+    # A click on the strip itself opens the group marked.
+    strip_to(0.37)
+    name = aimed.inner_text()
+    page.mouse.down()
+    page.mouse.up()
+    expect(page.locator(".stuck h2")).to_have_text(name)
+    page.mouse.move(300, 300)
+    page.evaluate("document.activeElement.blur()")
+    expect(names).to_have_count(0)
     # After a very large group the names still lie beside the pointer.
     page.evaluate("fill(60, (group) => (group === 1 ? 900 : 1))")
     strip_to(0.5)
     row = rail.locator(".rail-group.aimed").bounding_box()
-    assert abs(row["y"] + row["height"] / 2 - rail.locator(".rail-line").bounding_box()["y"]) <= 13
+    area = rail.locator(".rail-aim").bounding_box()
+    assert abs(row["y"] + row["height"] / 2 - area["y"] - area["height"] / 2) <= 13
     page.mouse.move(300, 300)
     expect(names).to_have_count(0)
     page.evaluate("fill(400, (group) => (group % 50 ? 1 : 30))")
@@ -262,34 +260,27 @@ def touch_rail(browser, address: str) -> None:
     expect(box).not_to_have_attribute("hidden", "")
     expect(page.locator("[data-rail]")).to_be_hidden()
     expect(page.locator(".touch-panel")).to_be_hidden()
-    # Along the edge: letting go leads to the talk shown, and "back" returns.
+    # Along the edge: letting go leads to the group marked, and "back" returns.
     page.evaluate("scrollTo(0, 5000)")
     drag(500)
     before = page.evaluate("scrollY")
-    group, talk = aimed.locator("span").inner_text(), aimed.locator("small").inner_text()
+    group = aimed.inner_text()
     finger("End")
     expect(page.locator(".touch-panel")).to_be_hidden()
-    page.wait_for_function(
-        """talk => [...document.querySelectorAll(".talk")].some((card) => {
-             const { top } = card.getBoundingClientRect();
-             return card.querySelector("strong").textContent === talk && top >= 40 && top < 110;
-           })""",
-        arg=talk,
-    )
     expect(page.locator(".stuck h2")).to_have_text(group)
     page.go_back()
     page.wait_for_function("before => Math.abs(scrollY - before) < 2", arg=before)
     # Over the names they stand still.
     drag(400)
-    group = aimed.locator("span").inner_text()
+    group = aimed.inner_text()
     for step in range(1, 10):
         finger("Move", edge - step * 12, 400 + step)
-    expect(aimed.locator("span")).to_have_text(group)
+    expect(aimed).to_have_text(group)
     rect = aimed.bounding_box()
     assert rect["height"] >= 44
     finger("Move", edge - 120, rect["y"] + rect["height"] * 2.5)
     wanted = f"Gruppe {int(group.split()[1]) + 2}"
-    expect(aimed.locator("span")).to_have_text(wanted)
+    expect(aimed).to_have_text(wanted)
     finger("End")
     expect(page.locator(".stuck h2")).to_have_text(wanted)
     # The address bar changes the window while the finger is down.
@@ -298,7 +289,7 @@ def touch_rail(browser, address: str) -> None:
     page.wait_for_timeout(200)
     finger("Move", edge, 600)
     page.wait_for_timeout(100)
-    group = aimed.locator("span").inner_text()
+    group = aimed.inner_text()
     assert int(group.split()[1]) > 200, group
     finger("End")
     expect(page.locator(".stuck h2")).to_have_text(group)
