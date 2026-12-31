@@ -3,6 +3,7 @@
       <a class="deck" href="{% if talk.hit %}{% url 'slide' talk.pk talk.current.number talk.hit %}{% else %}{% url 'talk' talk.pk %}{% endif %}">
         <img src="{% url 'slide-card' talk.pk talk.current.number talk.hit|default:1 %}" alt="" width="1200" height="630" loading="lazy">
         <strong>{{ talk.current.title }}</strong>
+        {% if talk.subtitle %}<span class="subtitle">{{ talk.subtitle }}</span>{% endif %}
       </a>
       <small>{% include "talks/_date.html" with when=talk.when %}{% if talk.hit %} · {% blocktrans count n=talk.hit_count %}{{ n }} Folie passt{% plural %}{{ n }} Folien passen{% endblocktrans %}{% endif %}</small>
       <span class="people">{% include "talks/_people.html" %}</span>

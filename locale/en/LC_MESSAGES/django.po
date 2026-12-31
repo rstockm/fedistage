@@ -1934,3 +1934,6 @@ msgstr "Edit image descriptions"
 
 msgid "Bildbeschreibungen gespeichert."
 msgstr "Image descriptions saved."
+
+msgid "Untertitel (optional)"
+msgstr "Subtitle (optional)"

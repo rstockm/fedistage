@@ -6,6 +6,7 @@
   <p><a class="back" href="{% url 'slide' talk.pk version.number slide.position %}">{% trans "← Zurück zur Folie" %}</a></p>
   <h1>{% trans "Gespräch" %}</h1>
   <p>{{ version.title }}</p>
+  {% if talk.subtitle %}<p class="subtitle">{{ talk.subtitle }}</p>{% endif %}
   <div id="gespraech" class="card">{% include "talks/_conversation.html" with standalone=True %}</div>
 </section>
 {% endblock %}

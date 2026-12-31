@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('talks', '0006_hashtags'),
+        ('talks', '0007_talk_subtitle'),
     ]
 
     operations = [

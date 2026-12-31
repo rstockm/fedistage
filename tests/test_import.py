@@ -385,12 +385,31 @@ def test_event_of_someone_elses_draft_is_not_suggested(talk, monkeypatch):
 
 
 @conversion
-def test_existing_values_stay(talk):
-    talk.event, talk.date = "Eigene Angabe", "2001"
+def test_existing_values_stay(talk, monkeypatch):
+    monkeypatch.setattr(suggest, "subtitle", lambda layout: "Vorschlag")
+    talk.event, talk.date, talk.subtitle = "Eigene Angabe", "2001", "Eigener Untertitel"
     talk.save()
     imported(upload(talk, "talk.pdf", (DEMO / f"{NAME}.pdf").read_bytes()))
     talk.refresh_from_db()
-    assert (talk.event, talk.date) == ("Eigene Angabe", "2001")
+    assert (talk.event, talk.date, talk.subtitle) == ("Eigene Angabe", "2001", "Eigener Untertitel")
+
+
+@conversion
+def test_subtitle_is_suggested(talk, tmp_path, monkeypatch):
+    make_demo = make_demo_module(monkeypatch)
+    deck = make_demo.Deck()
+    deck.page(
+        [
+            deck.text(2, 2, 24, 3, ["Licht im Hackspace"], 40),
+            deck.text(2, 6, 24, 2, ["Ein Jahr Basteln unterm Dach"], 24),
+            deck.text(2, 11, 24, 2, ["Lea Beispiel"], 14),
+        ]
+    )
+    source = tmp_path / "talk.fodp"
+    source.write_text(deck.xml(), encoding="utf-8")
+    imported(upload(talk, "talk.pdf", make_demo.convert(source, "pdf", tmp_path).read_bytes()))
+    talk.refresh_from_db()
+    assert talk.subtitle == "Ein Jahr Basteln unterm Dach"
 
 
 @conversion
@@ -403,7 +422,7 @@ def test_a_second_draft_keeps_what_was_checked(talk):
 
 
 @conversion
-@pytest.mark.parametrize("broken", ["title", "date"])
+@pytest.mark.parametrize("broken", ["title", "subtitle", "date"])
 def test_failing_suggestions_do_not_fail_the_import(talk, monkeypatch, broken):
     def fail(*args):
         raise ValueError("broken")

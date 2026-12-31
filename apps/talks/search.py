@@ -18,7 +18,8 @@ def index_version(version) -> None:
     remove_talk(version.talk_id)
     talk = version.talk
     people = " ".join(f"{person.name} {person.acct}" for person in talk.co_speakers)
-    details = f"\n{talk.event}\n{talk.description}\n{talk.tags}\n{people}"  # found on the first slide
+    # Found on the first slide.
+    details = f"\n{talk.subtitle}\n{talk.event}\n{talk.description}\n{talk.tags}\n{people}"
     rows = [
         (
             version.talk_id.hex,

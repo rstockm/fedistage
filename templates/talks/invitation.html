@@ -4,6 +4,7 @@
 <section class="narrow wide">
   <p class="kicker">{% trans "Einladung" %}</p>
   <h1>{% if talk.current %}{{ talk.current.title }}{% elif preview %}{{ preview.title }}{% else %}{% trans "Gemeinsamer Vortrag" %}{% endif %}</h1>
+  {% if talk.subtitle and speaker.state != "declined" or talk.subtitle and talk.current %}<p class="subtitle">{{ talk.subtitle }}</p>{% endif %}
   <p>{% blocktrans with acct=talk.owner.username name=speaker.name %}@{{ acct }} möchte dich als „{{ name }}“ bei diesem Vortrag nennen.{% endblocktrans %}</p>
   {% if talk.current %}<p><a href="{% url 'talk' talk.pk %}">{% trans "Vortrag öffnen" %}</a></p>{% endif %}
 

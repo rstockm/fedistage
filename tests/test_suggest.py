@@ -1,5 +1,7 @@
 """Rules that read details from a file, with invented text."""
 
+import time
+
 import pytest
 
 from apps.talks import suggest
@@ -32,6 +34,53 @@ def test_title_is_the_largest_type_in_reading_order():
 )
 def test_no_title(page):
     assert suggest.title(page) == ""
+
+
+def test_subtitle_is_the_leading_line_below_the_title():
+    page = layout(
+        (90, 60, "Licht"), (160, 58, "im Raum"), (240, 30, "Ein Jahr Basteln"), (300, 20, "Lea Beispiel")
+    )
+    assert suggest.title(page) == "Licht im Raum"
+    assert suggest.subtitle(page) == "Ein Jahr Basteln"
+    two = layout((90, 60, "Licht"), (240, 30, "Ein Jahr"), (280, 30, "&amp; mehr"), (330, 15, "Lea Beispiel"))
+    assert suggest.subtitle(two) == "Ein Jahr & mehr"
+    assert len(suggest.subtitle(layout((10, 60, "Licht"), (90, 30, "wort " * 100)))) <= 200
+
+
+def test_subtitle_leaves_out_a_distant_second_line():
+    for other in ("Lea Beispiel", "Chaos Camp, 25. März 2025"):
+        page = layout((90, 60, "Licht"), (200, 30, "Ein Jahr Basteln"), (400, 30, other))
+        assert suggest.subtitle(page) == "Ein Jahr Basteln"
+
+
+def test_subtitle_of_a_hostile_file_is_quick():
+    started = time.monotonic()
+    suggest.subtitle(layout((10, 60, "Licht"), (90, 30, "a-" * 200_000)))
+    assert time.monotonic() - started < 2
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        (),
+        ((90, 60, "Licht"),),
+        ((40, 30, "Reihe über dem Titel"), (90, 60, "Licht")),
+        tuple((n * 30, 20, "Nur Fließtext") for n in range(5)),
+        ((90, 60, "Licht"), *((200 + n * 30, 25, "Fließtext darunter") for n in range(3))),
+        ((90, 60, "Licht"), (200, 25, "klein zuerst"), (240, 40, "Später größer")),
+        ((90, 60, "Licht"), (500, 15, "Fußnote ganz unten")),
+        ((90, 60, "Licht"), (200, 30, "Chaos Camp, 25. März 2025")),
+        ((90, 60, "Licht"), (200, 30, "Treffen am 3.4.")),
+        ((90, 60, "Licht"), (200, 30, "27. Dezember 2024 – 30. Dezember 2024")),
+        ((90, 60, "Licht"), (200, 30, "Berlin, 14. März")),
+        ((90, 60, "Licht"), (200, 30, "Berlin, 25/03/2025")),
+        ((90, 60, "Licht"), (200, 30, "@lea@social.example")),
+        ((90, 60, "Licht"), (200, 30, "www.beispiel.example")),
+        ((90, 60, "Licht"), (200, 30, "beispiel.org/licht")),
+    ],
+)
+def test_no_clear_subtitle(lines):
+    assert suggest.subtitle(layout(*lines)) == ""
 
 
 def test_title_is_plain_bounded_text_and_ignores_vertical_lines():

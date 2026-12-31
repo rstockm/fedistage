@@ -4,7 +4,7 @@
   <link rel="canonical" href="{{ permalink }}">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{{ version.title }} · {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}">
-  <meta property="og:description" content="{% if slide.text %}{{ slide.text|truncatechars:200 }}{% else %}{% blocktrans with position=slide.position total=total owner=talk.owner.username %}Folie {{ position }} von {{ total }} · @{{ owner }}{% endblocktrans %}{% endif %}">
+  <meta property="og:description" content="{% if talk.subtitle %}{{ talk.subtitle }} · {% endif %}{% if slide.text %}{{ slide.text|truncatechars:200 }}{% else %}{% blocktrans with position=slide.position total=total owner=talk.owner.username %}Folie {{ position }} von {{ total }} · @{{ owner }}{% endblocktrans %}{% endif %}">
   <meta property="og:url" content="{{ permalink }}">
   <meta property="og:image" content="{{ card_url }}">
   <meta property="og:image:width" content="1200">
@@ -40,6 +40,7 @@
   <div class="caption">
     <div>
       <h1 lang="{{ version.language }}">{{ version.title }}</h1>
+      {% if talk.subtitle %}<p class="subtitle" lang="{{ version.language }}">{{ talk.subtitle }}</p>{% endif %}
       <p class="byline-talk">{% include "talks/_people.html" %}
         <span>{% include "talks/_date.html" with when=talk.when %}{% if talk.occasion %} · <a class="event-link" href="{% url 'event' talk.occasion.pk %}">{{ talk.event }}</a>{% elif talk.event %} · {{ talk.event }}{% endif %} · {% blocktrans with number=version.number %}Fassung {{ number }}{% endblocktrans %}</span></p>
       {% if hashtags %}<p class="meta">{% for tag, url in hashtags %}{% if url %}<a href="{{ url }}" rel="noopener noreferrer">#{{ tag }}</a>{% else %}<span>#{{ tag }}</span>{% endif %}{% endfor %}</p>{% endif %}

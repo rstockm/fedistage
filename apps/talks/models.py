@@ -34,6 +34,8 @@ class Talk(models.Model):
     withdrawn_at = models.DateTimeField(null=True, blank=True)
     current = models.ForeignKey("Version", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     # These apply to all versions and can be corrected after publication.
+    # The default is also in the database, so that the previous release can still insert talks.
+    subtitle = models.CharField(max_length=200, blank=True, default="", db_default="")
     date = models.CharField(max_length=10, blank=True)  # 2009, 2009-03 or 2009-03-25, see dates.py
     event = models.CharField(max_length=200, blank=True)  # always the name of `occasion`
     hashtag = models.CharField(max_length=100, blank=True)  # of this talk, without "#"

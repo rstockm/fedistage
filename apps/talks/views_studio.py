@@ -23,7 +23,7 @@ from .views_public import vector_response
 
 SUFFIXES = (".pdf", ".pptx", ".odp", ".key")
 LANGUAGES = ("de", "en")
-MAX_ANNOUNCEMENT = 450  # characters, as in the form and in views_actions
+ANNOUNCEMENT = 450  # characters, as in the form and in views_actions.announce
 
 
 def _own_version(request, version_id) -> Version:
@@ -81,30 +81,34 @@ def _suggestions(talk, title: str) -> list[str]:
 
 
 def _announcement(talk) -> str:
-    """Title, address and the hashtags of talk and event."""
+    """Title, subtitle, address and the hashtags of talk and event."""
     if not talk.current:
         return ""
     event_tag = talk.occasion.hashtag if talk.occasion else ""
     tags = {tag.casefold(): f"#{tag}" for tag in (talk.hashtag, event_tag) if tag}
     people = [f"@{person.acct}" if person.acct else person.name for person in talk.co_speakers]
-    link = f"{settings.PUBLIC_ORIGIN}/p/{talk.pk}/"
+    rest = [f"{settings.PUBLIC_ORIGIN}/p/{talk.pk}/", " ".join(tags.values())]
+    subtitle = talk.subtitle
     while True:
         together = _("Mit %(names)s") % {"names": ", ".join(people)} if people else ""
-        text = "\n".join(
-            line for line in (talk.current.title, together, link, " ".join(tags.values())) if line
-        )
-        if len(text) <= MAX_ANNOUNCEMENT or not people:
+        text = "\n".join(line for line in (talk.current.title, subtitle, together, *rest) if line)
+        if len(text) <= ANNOUNCEMENT or not (subtitle or people):
             return text
-        people.pop()  # rather leave a name out than cut a mention, the link or the hashtags
+        # Neither the address nor a mention must be cut off: first the subtitle goes, then single names.
+        if subtitle:
+            subtitle = ""
+        else:
+            people.pop()
 
 
 def _details(request, talk) -> dict:
     """Values for the details form: what is stored, or what was just entered."""
     form = {"months": MONTHS.items(), "error": ""} | _known(request.user)
     if request.method == "POST":
-        names = ("day", "month", "year", "event", "event_was", "description", "tags", "hashtag")
+        names = ("subtitle", "day", "month", "year", "event", "event_was", "description", "tags", "hashtag")
         return form | {name: request.POST.get(name, "") for name in names}
     stored = {
+        "subtitle": talk.subtitle,
         "event": talk.event,
         "event_was": talk.event,
         "description": talk.description,
@@ -123,7 +127,7 @@ def _save_details(form: dict, talk) -> bool:
         return False
     # Left as it was shown: keep the event, even if someone renamed it in the meantime.
     event = talk.event if form["event"] == form["event_was"] else form["event"]
-    publishing.save_details(talk, date, event, form["description"], form["tags"], hashtag)
+    publishing.save_details(talk, date, event, form["description"], form["tags"], hashtag, form["subtitle"])
     return True
 
 
@@ -190,12 +194,16 @@ def _save_all(request, form: dict, talk) -> bool:
     return True
 
 
-def _retitle_announcement(request, talk_id, old: str, new: str) -> None:
-    """An announcement kept while signing in follows the corrected title."""
+def _correct_announcement(request, talk_id, old: tuple[str, str], new: tuple[str, str]) -> None:
+    """An announcement kept while signing in follows the corrected title and subtitle."""
     drafts, key = request.session.get("drafts", {}), f"announce:{talk_id}"
-    if old != new and drafts.get(key):
-        drafts[key] = drafts[key].replace(old, new)
-        request.session.modified = True
+    if old == new or not drafts.get(key):
+        return
+    lines = drafts[key].replace(old[0], new[0]).splitlines()
+    if old[1]:
+        lines = [new[1] if line == old[1] else line for line in lines if new[1] or line != old[1]]
+    drafts[key] = "\n".join(lines)
+    request.session.modified = True
 
 
 def _outdated() -> str:
@@ -386,9 +394,10 @@ def manage(request, talk_id):
         _save_speakers(request, talk)
         return redirect(f"{reverse('manage', args=[talk.pk])}#mitvortragende")
     if request.method == "POST" and "details" in request.POST and details:
-        old = talk.current.title
+        old = (talk.current.title, talk.subtitle)
         if _save_all(request, details, talk):
-            _retitle_announcement(request, talk.pk, old, Version.objects.get(pk=talk.current_id).title)
+            title = Version.objects.get(pk=talk.current_id).title
+            _correct_announcement(request, talk.pk, old, (title, talk.subtitle))
             messages.success(request, _("Angaben gespeichert."))
             return redirect("manage", talk.pk)
     elif request.method == "POST" and "alts" in request.POST and details:
