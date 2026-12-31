@@ -198,11 +198,6 @@ msgstr "Sign-in was cancelled. Nothing was sent."
 msgid "Der Dienst hat die nötige Berechtigung nicht erteilt."
 msgstr "The service did not grant the required permission."
 
-#: apps/talks/views_auth.py:85
-#, python-format
-msgid "Verbunden als @%(acct)s. Noch wurde nichts gesendet."
-msgstr "Connected as @%(acct)s. Nothing has been sent yet."
-
 #: apps/talks/views_studio.py:27
 msgid "Bitte eine PDF-, PPTX-, ODP- oder Keynote-Datei wählen."
 msgstr "Please choose a PDF, PPTX, ODP or Keynote file."
@@ -283,6 +278,9 @@ msgstr "Account @%(acct)s"
 #: templates/base.html:44
 msgid "Trennen"
 msgstr "Disconnect"
+
+msgid "Neuer Vortrag"
+msgstr "New talk"
 
 #: templates/base.html:49
 msgid "Anmelden"
@@ -615,89 +613,98 @@ msgstr "No talk has been published yet."
 msgid "Ersten Vortrag hochladen"
 msgstr "Upload your first talk"
 
-#: templates/talks/login.html:2
-msgid "Konto verbinden"
-msgstr "Connect account"
+#: templates/talks/login.html
+msgid "Anmelden und vorschlagen."
+msgstr "Sign in and suggest."
 
-#: templates/talks/login.html:5
-msgid "Fediverse-Anmeldung"
-msgstr "Fediverse sign-in"
+#: templates/talks/login.html
+msgid "Anmelden und favorisieren."
+msgstr "Sign in and favourite."
 
-#: templates/talks/login.html:6
-msgid "Dein Konto genügt."
-msgstr "Your account is enough."
+#: templates/talks/login.html
+msgid "Anmelden und boosten."
+msgstr "Sign in and boost."
 
-#: templates/talks/login.html:9
-msgid ""
-"Dein Dienst bestätigt nur dein Profil, damit die Vortragenden sehen, von wem "
-"der Vorschlag kommt. Keine Schreibrechte."
-msgstr ""
-"Your service only confirms your profile, so the presenter can see who the "
-"suggestion is from. No write access."
+#: templates/talks/login.html
+msgid "Anmelden und antworten."
+msgstr "Sign in and reply."
 
-#: templates/talks/login.html:10
-msgid ""
-"Für „Gefällt mir“, Boosten und Antworten fragt FediStage einmal dein Profil, "
-"die Suche nach dem Beitrag und das Recht, zu favorisieren und in deinem Namen "
-"zu posten, an."
-msgstr ""
-"To like, boost and reply, FediStage asks once for your profile, looking up the "
-"post and permission to favourite and to post in your name."
+#: templates/talks/login.html
+msgid "Anmelden und ankündigen."
+msgstr "Sign in and announce."
 
-#: templates/talks/login.html:13
-msgid ""
-"Zum Ankündigen fragt FediStage dein Profil und das Recht, in deinem Namen zu "
-"posten, an."
-msgstr ""
-"To announce, FediStage asks for your profile and permission to post in your "
-"name."
+#: templates/talks/login.html
+msgid "Anmelden und Bild posten."
+msgstr "Sign in and post the image."
 
-#: templates/talks/login.html:14
-msgid ""
-"Für den Bildbeitrag fragt FediStage dein Profil und das Recht, in deinem "
-"Namen zu posten und Bilder hochzuladen, an."
-msgstr ""
-"For the image post, FediStage asks for your profile and permission to post "
-"in your name and upload images."
+#: templates/talks/login.html
+msgid "Anmelden."
+msgstr "Sign in."
 
-#: templates/talks/login.html:15
-msgid ""
-"Zum Verwalten deiner Vorträge bestätigt dein Dienst nur dein Profil. Keine "
-"Schreibrechte."
-msgstr ""
-"To manage your talks, your service only confirms your profile. No write "
-"access."
+#: templates/talks/login.html
+msgid "Deine bestehende Fediverse-Adresse reicht:"
+msgstr "Your existing Fediverse address is enough:"
 
-#: templates/talks/login.html:21
-msgid "Dein Fediverse-Konto"
-msgstr "Your Fediverse account"
-
-#: templates/talks/login.html:23
-msgid "Deine Adresse (@name@server) oder der Link zu deinem Profil"
-msgstr "Your address (@name@server) or the link to your profile"
-
-#: templates/talks/login.html:24
+#: templates/talks/login.html
 #, python-format
 msgid "Weiter bei %%s"
 msgstr "Continue at %%s"
 
-#: templates/talks/login.html:24
-msgid "Weiter zu deinem Dienst"
-msgstr "Continue to your service"
+#: templates/talks/login.html
+msgid "Weiter"
+msgstr "Continue"
 
-#: templates/talks/login.html:26
-msgid ""
-"Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen "
-"Server."
-msgstr "No password at FediStage. You approve access on your own server."
+#: templates/talks/login.html
+msgid "Passwort"
+msgstr "Password"
 
-#: templates/talks/login.html:26
-msgid "Du bleibst angemeldet, bis du dich abmeldest."
-msgstr "You stay signed in until you sign out."
+#: templates/talks/login.html
+msgid "bleibt bei deinem Server"
+msgstr "stays with your server"
 
-#: templates/talks/login.html:28
-msgid "Abbrechen und weiter lesen"
-msgstr "Cancel and keep reading"
+#: templates/talks/login.html
+msgid "FediStage liest"
+msgstr "FediStage reads"
+
+#: templates/talks/login.html
+msgid "dein Profil, den Beitrag"
+msgstr "your profile, the post"
+
+#: templates/talks/login.html
+msgid "dein Profil"
+msgstr "your profile"
+
+#: templates/talks/login.html
+msgid "FediStage darf"
+msgstr "FediStage may"
+
+#: templates/talks/login.html
+msgid "favorisieren und in deinem Namen posten"
+msgstr "favourite and post in your name"
+
+#: templates/talks/login.html
+msgid "in deinem Namen posten"
+msgstr "post in your name"
+
+#: templates/talks/login.html
+msgid "in deinem Namen posten und Bilder hochladen"
+msgstr "post in your name and upload images"
+
+#: templates/talks/login.html
+msgid "nichts posten"
+msgstr "post nothing"
+
+#: templates/talks/login.html
+msgid "Noch kein Fediverse-Konto?"
+msgstr "No Fediverse account yet?"
+
+#: templates/talks/login.html
+msgid "Hol dir eins"
+msgstr "Get one"
+
+#: templates/talks/login.html
+msgid "Am sichersten klappt es mit Mastodon."
+msgstr "Mastodon is the safest choice."
 
 #: templates/talks/manage.html:2 templates/talks/manage.html:6
 #: templates/talks/mine.html:29 templates/talks/player.html:22
@@ -1170,12 +1177,33 @@ msgid_plural "%(n)s Vorträge"
 msgstr[0] "%(n)s talk"
 msgstr[1] "%(n)s talks"
 
-#: templates/talks/_results.html
-#, python-format
-msgid "<span class=\"n\">%(n)s</span> Vortrag"
-msgid_plural "<span class=\"n\">%(n)s</span> Vorträge"
-msgstr[0] "<span class=\"n\">%(n)s</span> talk"
-msgstr[1] "<span class=\"n\">%(n)s</span> talks"
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Vortrag"
+msgid_plural "Vorträge"
+msgstr[0] "talk"
+msgstr[1] "talks"
+
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Person"
+msgid_plural "Personen"
+msgstr[0] "person"
+msgstr[1] "people"
+
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Veranstaltung"
+msgid_plural "Veranstaltungen"
+msgstr[0] "event"
+msgstr[1] "events"
+
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Schlagwort"
+msgid_plural "Schlagworte"
+msgstr[0] "tag"
+msgstr[1] "tags"
 
 msgid "Treffer zeigen als"
 msgstr "Show hits as"
