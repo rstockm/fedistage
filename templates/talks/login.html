@@ -22,7 +22,21 @@
       <button class="btn" type="submit" data-continue="{% trans 'Weiter bei %s' %}">{% trans "Weiter zu deinem Dienst" %}</button>
     </form>
     <p class="hint">{% trans "Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen Server." %} {% trans "Du bleibst angemeldet, bis du dich abmeldest." %}</p>
+    {% if need == "upload" or need == "offer" %}<p class="hint">{% trans "Geht mit Mastodon, Pixelfed, PeerTube, Friendica, Lemmy, Misskey und anderen. Kann dein Dienst den Zugriff nicht bestätigen, bekommst du einen Code für dein Profil." %}</p>{% endif %}
   </div>
+  {% if fallback %}
+    <div class="card">
+      <h2>{% trans "Klappt es bei deinem Dienst nicht?" %}</h2>
+      <p>{% blocktrans %}Bestätige @{{ fallback }} stattdessen mit einem Code in deinem Profil.{% endblocktrans %}</p>
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="need" value="{{ need }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="account" value="{{ fallback }}">
+        <button class="btn light" type="submit" name="way" value="code">{% trans "Mit Code bestätigen" %}</button>
+      </form>
+    </div>
+  {% endif %}
   <p><a href="{% url 'home' %}">{% trans "Abbrechen und weiter lesen" %}</a></p>
 </section>
 {% endblock %}

@@ -88,14 +88,6 @@ msgstr "This account was not found."
 msgid "Die Angaben der Server zu diesem Konto passen nicht zusammen."
 msgstr "The servers disagree about this account."
 
-#: apps/fedi/oauth.py:172
-msgid "Dein Server unterstützt diese Anmeldung nicht."
-msgstr "Your server does not support this sign-in."
-
-#: apps/fedi/oauth.py:188
-msgid "Diese Berechtigung wird nicht unterstützt."
-msgstr "This permission is not supported."
-
 #: apps/fedi/oauth.py:222
 #, python-format
 msgid ""
@@ -1688,3 +1680,78 @@ msgstr "In the presentation"
 
 msgid "Diese Folie enthält keinen Link."
 msgstr "This slide contains no link."
+
+msgid "Dein Dienst lässt das von FediStage aus nicht zu. Vorträge hochladen kannst du trotzdem."
+msgstr "Your service does not allow this from FediStage. You can still upload talks."
+
+msgid "Der Code steht noch nicht in deinem Profil. Manche Dienste zeigen Änderungen erst nach Minuten."
+msgstr "The code is not in your profile yet. Some services take minutes to show changes."
+
+msgid "Dein Dienst zeigt dein Profil nicht öffentlich. Der Code lässt sich so nicht prüfen."
+msgstr "Your service does not show your profile publicly, so the code cannot be checked."
+
+msgid "Das ist ein Kanal oder eine Gruppe. Bitte gib dein persönliches Konto auf diesem Dienst an."
+msgstr "This is a channel or a group. Please enter your personal account on this service."
+
+msgid "Der Code ist abgelaufen. Bitte beginne erneut."
+msgstr "The code has expired. Please start again."
+
+#, python-format
+msgid "Verbunden als @%(acct)s. Du kannst den Code jetzt aus deinem Profil entfernen."
+msgstr "Connected as @%(acct)s. You can now remove the code from your profile."
+
+msgid "Geht mit Mastodon, Pixelfed, PeerTube, Friendica, Lemmy, Misskey und anderen. Kann dein Dienst den Zugriff nicht bestätigen, bekommst du einen Code für dein Profil."
+msgstr "Works with Mastodon, Pixelfed, PeerTube, Friendica, Lemmy, Misskey and others. If your service cannot confirm access, you get a code for your profile."
+
+msgid "Klappt es bei deinem Dienst nicht?"
+msgstr "Not working at your service?"
+
+#, python-format
+msgid "Bestätige @%(fallback)s stattdessen mit einem Code in deinem Profil."
+msgstr "Confirm @%(fallback)s with a code in your profile instead."
+
+msgid "Mit Code bestätigen"
+msgstr "Confirm with a code"
+
+msgid "Konto bestätigen"
+msgstr "Confirm account"
+
+msgid "Bestätige dein Konto mit einem Code."
+msgstr "Confirm your account with a code."
+
+#, python-format
+msgid "So zeigst du, dass @%(acct)s dir gehört. Ohne Passwort und ohne Rechte an deinem Konto."
+msgstr "This shows that @%(acct)s is yours. No password and no rights to your account."
+
+msgid "Dein Code"
+msgstr "Your code"
+
+msgid "Code kopiert."
+msgstr "Code copied."
+
+msgid "Code markiert. Bitte selbst kopieren."
+msgstr "Code selected. Please copy it yourself."
+
+msgid "Code kopieren"
+msgstr "Copy code"
+
+msgid "Profil öffnen"
+msgstr "Open profile"
+
+msgid "Füge den Code bei deinem Dienst in deine Profilbeschreibung ein und speichere."
+msgstr "Paste the code into your profile description at your service and save."
+
+msgid "Komm hierher zurück und wähle „Prüfen“."
+msgstr "Come back here and choose “Check”."
+
+msgid "Danach kannst du den Code wieder löschen."
+msgstr "Afterwards you can delete the code again."
+
+msgid "Prüfen"
+msgstr "Check"
+
+msgid "Der Code gilt 30 Minuten und nur in diesem Browser. Trage nie einen Code ein, den dir jemand anderes geschickt hat."
+msgstr "The code is valid for 30 minutes and only in this browser. Never enter a code that somebody else sent you."
+
+msgid "Anderes Konto verwenden"
+msgstr "Use another account"
