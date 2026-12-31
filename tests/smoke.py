@@ -767,6 +767,10 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     page.locator(".segments").get_by_role("link", name="Folien", exact=True).click()
     expect(page.locator(".hits > .hit").first).to_be_visible()
     run.narrow_ok(page, "slide hits")
+    # Back from the narrow windows, the wide logo can take a moment.
+    page.wait_for_function(
+        "width => document.querySelector('.brand').getBoundingClientRect().width === width", arg=place["width"]
+    )
     assert page.locator(".brand").bounding_box() == place, "header jumps while typing"
     shared = page.url
     assert "bis=2025" in shared and "q=Polarlicht" in shared, shared
