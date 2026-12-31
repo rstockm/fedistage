@@ -758,6 +758,12 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     run.narrow_ok(page, "selection window")
     # The tab travels with the mark, as one element: compare their sides halfway.
     years = page.locator(".segments").get_by_role("link", name="Jahre")
+    page.evaluate("""() => {
+        window.grown = 0;
+        document.addEventListener("transitionrun", event => {
+            if (event.target.matches("[data-lasche]") && event.propertyName === "height") window.grown++;
+        });
+    }""")
     apart = years.evaluate("""async choice => {
         // The window was just resized: the tab finds its place in the next frame.
         for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
@@ -779,6 +785,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(page.locator(".segments [aria-current]")).to_have_text("Jahre")
     expect(window).to_be_visible()  # stays open across a grouping switch
     expect(window.locator(".capsule .face")).to_have_count(0)
+    page.wait_for_timeout(100)
+    assert page.evaluate("window.grown") == 0, "the open tab grows anew after a switch"
     page.locator(".segments").get_by_role("link", name="Jahre").click()  # the chosen grouping closes it
     expect(window).to_be_hidden()
     tab.click()
