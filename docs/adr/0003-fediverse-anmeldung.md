@@ -5,7 +5,7 @@
 - Responsible: identity and security
 - Affected guideline: GUIDELINES.md §§3.2, 8, 11; OPERATIONS-GUIDELINES.md §§1, 3
 - Supersedes: none
-- Superseded by: none
+- Superseded by: in part [ADR-0020](0020-profile-code-sign-in.md) (second way by profile code)
 
 ## Context
 

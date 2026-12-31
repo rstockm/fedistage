@@ -983,6 +983,31 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     context.close()
 
 
+def profile_code(run: Run, browser, robin) -> None:
+    """Robin's service has no OAuth for us: a code in the profile proves the account."""
+    page = run.new_page(browser)
+    page.goto(f"{ORIGIN}/login/?next=/hochladen/")
+    robin.software, robin.authorize_as = "mastodon", None  # declined: the page offers the code
+    connect(page, robin.handle("robin"))
+    expect(page.get_by_role("button", name="Mit Code bestätigen")).to_be_visible()
+    run.shot(page, "anmelden-code-angebot", full=True)
+    robin.software = "peertube"
+    connect(page, robin.handle("robin"))
+    page.wait_for_url("**/login/code/")
+    for width in (320, 390, 768, 1024, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        run.shot(page, f"profil-code-{width}", full=True)
+    page.set_viewport_size(DESKTOP)
+    page.get_by_role("button", name="Prüfen").click()
+    expect(page.get_by_text("Der Code steht noch nicht in deinem Profil.")).to_be_visible()
+    robin.profiles["robin"] = {"summary": f"Videos. {page.get_by_label('Dein Code').input_value()}"}
+    page.get_by_role("button", name="Prüfen").click()
+    page.wait_for_url("**/hochladen/")
+    expect(page.locator("[data-drop]")).to_be_visible()
+    page.context.close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path)
@@ -991,7 +1016,8 @@ def main() -> int:
         args.screenshots.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as temp, FakeFediverse() as fedi:
-        servers = {name: fedi.add_server([name]) for name in ("lea", "sam", "jo")}
+        servers = {name: fedi.add_server([name]) for name in ("lea", "sam", "jo", "robin")}
+        servers["robin"].software = "peertube"
         env = os.environ | {
             "APP_ENV": "test",
             "DEBUG": "0",
@@ -1027,6 +1053,7 @@ def main() -> int:
                     def admin(*args):
                         subprocess.run([*manage, "set_admin", *args], env=env, cwd=ROOT, check=True)
 
+                    profile_code(run, browser, servers["robin"])
                     story(run, browser, fedi, servers, demo, admin)
                 finally:
                     browser.close()
