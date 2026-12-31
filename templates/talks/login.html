@@ -1,29 +1,18 @@
 {% extends "base.html" %}{% load i18n %}
-{% block title %}{% trans "Konto verbinden" %} · FediStage{% endblock %}
+{% block title %}{% trans "Anmelden" %} · FediStage{% endblock %}
 {% block content %}
-<section class="narrow">
-  <p class="kicker">{% trans "Fediverse-Anmeldung" %}</p>
-  <h1>{% trans "Dein Konto genügt." %}</h1>
-  <div class="card">
-    <p>
-      {% if need == "offer" %}{% trans "Dein Dienst bestätigt nur dein Profil, damit die Vortragenden sehen, von wem der Vorschlag kommt. Keine Schreibrechte." %}
-      {% elif need == "like" or need == "boost" or need == "reply" %}{% trans "Für „Gefällt mir“, Boosten und Antworten fragt FediStage einmal dein Profil, die Suche nach dem Beitrag und das Recht, zu favorisieren und in deinem Namen zu posten, an." %}
-      {% elif need == "announce" %}{% trans "Zum Ankündigen fragt FediStage dein Profil und das Recht, in deinem Namen zu posten, an." %}
-      {% elif need == "image" %}{% trans "Für den Bildbeitrag fragt FediStage dein Profil und das Recht, in deinem Namen zu posten und Bilder hochzuladen, an." %}
-      {% else %}{% trans "Zum Verwalten deiner Vorträge bestätigt dein Dienst nur dein Profil. Keine Schreibrechte." %}{% endif %}
-    </p>
-    <form method="post" action="{% url 'login' %}">
-      {% csrf_token %}
-      <input type="hidden" name="need" value="{{ need }}">
-      <input type="hidden" name="next" value="{{ next }}">
-      <label for="account">{% trans "Dein Fediverse-Konto" %}</label>
-      <input id="account" type="text" name="account" value="{{ account }}" required autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="account-help" data-account>
-      <p class="hint" id="account-help">{% trans "Deine Adresse (@name@server) oder der Link zu deinem Profil" %}</p>
-      <button class="btn" type="submit" data-continue="{% trans 'Weiter bei %s' %}">{% trans "Weiter zu deinem Dienst" %}</button>
-    </form>
-    <p class="hint">{% trans "Kein Passwort bei FediStage. Du bestätigst den Zugriff auf deinem eigenen Server." %} {% trans "Du bleibst angemeldet, bis du dich abmeldest." %}</p>
-    {% if need == "upload" or need == "offer" %}<p class="hint">{% trans "Geht mit Mastodon, Pixelfed, PeerTube, Friendica, Lemmy, Misskey und anderen. Kann dein Dienst den Zugriff nicht bestätigen, bekommst du einen Code für dein Profil." %}</p>{% endif %}
-  </div>
+<section class="narrow login">
+  <h1>{% if need == "offer" %}{% trans "Anmelden und vorschlagen." %}{% elif need == "like" %}{% trans "Anmelden und favorisieren." %}{% elif need == "boost" %}{% trans "Anmelden und boosten." %}{% elif need == "reply" %}{% trans "Anmelden und antworten." %}{% elif need == "announce" %}{% trans "Anmelden und ankündigen." %}{% elif need == "image" %}{% trans "Anmelden und Bild posten." %}{% else %}{% trans "Anmelden." %}{% endif %}</h1>
+  <form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="need" value="{{ need }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="account">{% trans "Deine bestehende Fediverse-Adresse reicht:" %}</label>
+    <div class="entry">
+      <input id="account" type="text" name="account" value="{{ account }}" placeholder="@name@server.social" required autocomplete="username" autocapitalize="none" spellcheck="false" data-account>
+      <button class="btn" type="submit" data-continue="{% trans 'Weiter bei %s' %}">{% trans "Weiter" %}</button>
+    </div>
+  </form>
   {% if fallback %}
     <div class="card">
       <h2>{% trans "Klappt es bei deinem Dienst nicht?" %}</h2>
@@ -37,6 +26,12 @@
       </form>
     </div>
   {% endif %}
-  <p><a href="{% url 'home' %}">{% trans "Abbrechen und weiter lesen" %}</a></p>
+  <dl class="facts">
+    <div><dt>{% trans "Passwort" %}</dt><dd>{% trans "bleibt bei deinem Server" %}</dd></div>
+    <div><dt>{% trans "FediStage liest" %}</dt><dd>{% if need == "like" or need == "boost" or need == "reply" %}{% trans "dein Profil, den Beitrag" %}{% else %}{% trans "dein Profil" %}{% endif %}</dd></div>
+    <div><dt>{% trans "FediStage darf" %}</dt><dd>{% if need == "like" or need == "boost" or need == "reply" %}{% trans "favorisieren und in deinem Namen posten" %}{% elif need == "announce" %}{% trans "in deinem Namen posten" %}{% elif need == "image" %}{% trans "in deinem Namen posten und Bilder hochladen" %}{% else %}{% trans "nichts posten" %}{% endif %}</dd></div>
+  </dl>
+  <p class="join">{% trans "Noch kein Fediverse-Konto?" %} <a href="https://jointhefediverse.net/join?lang={% if LANGUAGE_CODE == 'de' %}de-DE{% else %}en-us{% endif %}" target="_blank" rel="noopener">{% trans "Hol dir eins" %} →</a></p>
+  <p class="hint">{% trans "Am sichersten klappt es mit Mastodon." %}{% if need == "upload" or need == "offer" %} {% trans "Auch Pixelfed, PeerTube, Friendica, Lemmy, Misskey und andere gehen." %}{% endif %}</p>
 </section>
 {% endblock %}

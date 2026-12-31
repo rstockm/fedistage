@@ -2,7 +2,6 @@
 {% block title %}{% trans "Konto bestätigen" %} · FediStage{% endblock %}
 {% block content %}
 <section class="narrow">
-  <p class="kicker">{% trans "Fediverse-Anmeldung" %}</p>
   <h1>{% trans "Bestätige dein Konto mit einem Code." %}</h1>
   <div class="card">
     <p>{% blocktrans with acct=proof.acct %}So zeigst du, dass @{{ acct }} dir gehört. Ohne Passwort und ohne Rechte an deinem Konto.{% endblocktrans %}</p>

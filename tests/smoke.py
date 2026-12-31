@@ -60,7 +60,7 @@ class Run:
 
 def connect(page, handle: str):
     """Fill the single account field; the fake home server approves at once."""
-    page.get_by_label("Dein Fediverse-Konto").fill(handle)
+    page.get_by_label("Deine bestehende Fediverse-Adresse reicht:").fill(handle)
     page.locator("form:has([data-account]) button[type=submit]").click()
 
 
@@ -963,6 +963,11 @@ def profile_code(run: Run, browser, robin) -> None:
     """Robin's service has no OAuth for us: a code in the profile proves the account."""
     page = run.new_page(browser)
     page.goto(f"{ORIGIN}/login/?next=/hochladen/")
+    robin.software, robin.authorize_as = "mastodon", None  # declined: the page offers the code
+    connect(page, robin.handle("robin"))
+    expect(page.get_by_role("button", name="Mit Code bestätigen")).to_be_visible()
+    run.shot(page, "anmelden-code-angebot", full=True)
+    robin.software = "peertube"
     connect(page, robin.handle("robin"))
     page.wait_for_url("**/login/code/")
     for width in (320, 390, 768, 1024, 1440):
