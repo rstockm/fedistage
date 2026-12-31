@@ -138,12 +138,20 @@ def long_lists(page) -> None:
     page.evaluate("fill(20, () => 8)")
     expect(rail.locator(".rail-cell")).to_have_count(160)
     expect(rail.locator(".rail-heat")).to_be_hidden()
+    # Close together, the marked name still leaves its neighbours alone.
+    page.evaluate("fill(Math.floor((innerHeight - 120) / 18), () => 1)")
+    expect(rail.locator(".rail-heat")).to_be_hidden()
+    many = rail.locator(".rail-group").count()
+    rail.locator(".rail-group").nth(many // 2).hover()
+    expect(names).to_have_count(many + 1)
+    page.mouse.move(300, 300)
+    expect(names).to_have_count(0)
     # Too many rows, but every name fits.
     page.evaluate("fill(20, (group) => (group % 3 ? 90 : 1))")
     expect(rail.locator(".rail-heat")).to_be_visible()
     expect(rail.locator(".rail-cell")).to_have_count(0)
     rail.hover()
-    expect(rail.locator(".thin")).to_have_count(0)
+    expect(names).to_have_count(21)  # all of them and "to the top"
     # A resize that leaves the rail as it is must not lose the places on it.
     page.set_viewport_size({"width": box["width"] - 2, "height": box["height"]})
     page.wait_for_timeout(200)
