@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Click model for the change rail-touch: a phone in a frame. The mouse stands for the finger. -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Click model: page rail by touch</title>
+  <link rel="stylesheet" href="../../../../static/app.css">
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body class="desk">
+  <iframe title="Telefon" src="phone.html"></iframe>
+  <div>
+    <h1>Seiten-Navi auf dem Telefon</h1>
+    <ol>
+      <li>Im Telefon scrollen: rechts erscheint der Griff.</li>
+      <li><strong>Griff ziehen:</strong> Die Namen laufen schnell mit. Loslassen springt zum angezeigten Vortrag.</li>
+      <li><strong>Dabei nach links auf die Namen ziehen:</strong> Sie bleiben stehen. Loslassen springt zur Gruppe. Noch weiter links loslassen bricht ab.</li>
+      <li><strong>Griff antippen:</strong> Die Liste bleibt offen, lässt sich scrollen und antippen.</li>
+    </ol>
+    <p>Beispiele: <a href="?n=120&by=jahr">120 nach Jahren</a> · <a href="?n=1000&by=jahr">1.000 nach Jahren</a> · <a href="?n=1000&by=person">1.000 nach Personen</a> · <a href="?n=3000&by=person">3.000 nach Personen</a></p>
+  </div>
+  <script>document.querySelector("iframe").src = `phone.html${location.search}`;</script>
+</body>
+</html>

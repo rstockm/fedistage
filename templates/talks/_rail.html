@@ -5,3 +5,11 @@
     <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1h8M6 11V4M3 7l3-3 3 3"/></svg>
   </a>
 </nav>
+<div class="touchrail" data-grip hidden>
+  <button class="touch-grip" type="button" aria-expanded="false" aria-controls="abschnitte"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg><span class="sr">{% trans "Abschnitte" %}</span></button>
+  <nav class="touch-panel" id="abschnitte" aria-label="{% trans 'Abschnitte' %}">
+    <a class="touch-top" href="#top">{% trans "Nach oben" %} <svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1h8M6 11V4M3 7l3-3 3 3"/></svg></a>
+    <div class="touch-names"><div></div></div>
+    <div class="touch-strip" aria-hidden="true"><canvas></canvas><span class="touch-here"></span><span class="touch-line"></span></div>
+  </nav>
+</div>

@@ -92,9 +92,8 @@ def drop_files(page, contents: list[bytes]):
         page.dispatch_event("[data-drop]", event, {"dataTransfer": transfer})
 
 
-def long_lists(page) -> None:
-    """The page rail with more talks than it has room for: made-up copies of the cards on the page."""
-    page.evaluate("""() => {
+# Replaces the overview by made-up copies of its cards.
+FILL = """() => {
       window.fill = (groups, size) => {
         const root = document.querySelector("[data-results]");
         const list = root.querySelector("[data-grid]");
@@ -118,7 +117,12 @@ def long_lists(page) -> None:
         window.scrollTo(0, 0);
         setupRail(root);
       };
-    }""")
+    }"""
+
+
+def long_lists(page) -> None:
+    """The page rail with more talks than it has room for: made-up copies of the cards on the page."""
+    page.evaluate(FILL)
     rail = page.locator("[data-rail]")
     names = rail.locator(".rail-name:visible")
     target = rail.locator(".rail-target")
@@ -223,6 +227,126 @@ def long_lists(page) -> None:
     # Back to marks when the list is short again.
     page.evaluate("document.activeElement.blur(); fill(20, () => 8)")
     expect(rail.locator(".rail-heat")).to_be_hidden()
+
+
+def touch_rail(browser, address: str) -> None:
+    """The page rail on a phone: the grip, both gears of the drag, and the tapped names."""
+    context = browser.new_context(viewport=MOBILE, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    page.goto(address)
+    page.evaluate(FILL)
+    touch = context.new_cdp_session(page)
+    box, grip = page.locator("[data-grip]"), page.locator(".touch-grip")
+    names = page.locator(".touch-names a")
+    aimed = page.locator(".touch-names .aimed")
+    edge = MOBILE["width"] - 18
+
+    def finger(kind: str, *at: float) -> None:
+        points = [{"x": at[0], "y": at[1]}] if at else []
+        touch.send("Input.dispatchTouchEvent", {"type": f"touch{kind}", "touchPoints": points})
+
+    def drag(y: float) -> None:
+        page.evaluate("scrollBy(0, 30)")
+        expect(box).to_have_class(re.compile("moving"))
+        page.wait_for_timeout(100)
+        rect = grip.bounding_box()
+        middle = rect["y"] + rect["height"] / 2
+        finger("Start", edge, middle)
+        finger("Move", edge, middle + 12)
+        finger("Move", edge, y)
+        expect(aimed).to_be_visible()
+
+    page.evaluate("fill(2, () => 1)")
+    expect(box).to_have_attribute("hidden", "")  # short
+    page.evaluate("fill(300, (group) => (group % 50 ? 1 : 30))")
+    expect(box).not_to_have_attribute("hidden", "")
+    expect(page.locator("[data-rail]")).to_be_hidden()
+    expect(page.locator(".touch-panel")).to_be_hidden()
+    # Along the edge: letting go leads to the talk shown, and "back" returns.
+    page.evaluate("scrollTo(0, 5000)")
+    drag(500)
+    before = page.evaluate("scrollY")
+    group, talk = aimed.locator("span").inner_text(), aimed.locator("small").inner_text()
+    finger("End")
+    expect(page.locator(".touch-panel")).to_be_hidden()
+    page.wait_for_function(
+        """talk => [...document.querySelectorAll(".talk")].some((card) => {
+             const { top } = card.getBoundingClientRect();
+             return card.querySelector("strong").textContent === talk && top >= 40 && top < 110;
+           })""",
+        arg=talk,
+    )
+    expect(page.locator(".stuck h2")).to_have_text(group)
+    page.go_back()
+    page.wait_for_function("before => Math.abs(scrollY - before) < 2", arg=before)
+    # Over the names they stand still.
+    drag(400)
+    group = aimed.locator("span").inner_text()
+    for step in range(1, 10):
+        finger("Move", edge - step * 12, 400 + step)
+    expect(aimed.locator("span")).to_have_text(group)
+    rect = aimed.bounding_box()
+    assert rect["height"] >= 44
+    finger("Move", edge - 120, rect["y"] + rect["height"] * 2.5)
+    wanted = f"Gruppe {int(group.split()[1]) + 2}"
+    expect(aimed.locator("span")).to_have_text(wanted)
+    finger("End")
+    expect(page.locator(".stuck h2")).to_have_text(wanted)
+    # The address bar changes the window while the finger is down.
+    drag(500)
+    page.set_viewport_size({"width": MOBILE["width"], "height": 760})
+    page.wait_for_timeout(200)
+    finger("Move", edge, 600)
+    page.wait_for_timeout(100)
+    group = aimed.locator("span").inner_text()
+    assert int(group.split()[1]) > 200, group
+    finger("End")
+    expect(page.locator(".stuck h2")).to_have_text(group)
+    expect(grip).to_be_in_viewport()
+    page.set_viewport_size(MOBILE)
+    page.wait_for_timeout(200)
+    # Further left, or taken over by the system: called off.
+    for end in ("End", "Cancel"):
+        drag(300)
+        before = page.evaluate("scrollY")
+        if end == "End":
+            finger("Move", 10, 300)
+            expect(aimed).to_have_count(0)
+        finger(end)
+        expect(page.locator(".touch-panel")).to_be_hidden()
+        assert page.evaluate("scrollY") == before
+    # Above the names there is nothing to let go on.
+    drag(300)
+    for step in range(1, 10):
+        finger("Move", edge - step * 12, 300)
+    finger("Move", edge - 120, 30)
+    expect(aimed).to_have_count(0)
+    finger("End")
+    expect(page.locator(".touch-panel")).to_be_hidden()
+    grip.press("Enter")  # a drag must not swallow the next press
+    expect(grip).to_have_attribute("aria-expanded", "true")
+    grip.press("Enter")
+    # Tapped, the names stay open with the current one in view.
+    page.evaluate("scrollBy(0, 30)")
+    page.wait_for_timeout(100)
+    grip.tap()
+    expect(grip).to_have_attribute("aria-expanded", "true")
+    expect(page.locator(".touch-names [aria-current]")).to_be_in_viewport()
+    page.touchscreen.tap(20, 400)  # beside them: closes, opens no talk
+    expect(grip).to_have_attribute("aria-expanded", "false")
+    assert page.evaluate("typeof fill") == "function", "a talk was opened"
+    grip.press("Enter")
+    expect(grip).to_have_attribute("aria-expanded", "true")
+    page.keyboard.press("Escape")
+    expect(grip).to_have_attribute("aria-expanded", "false")
+    grip.press("Enter")
+    names.nth(120).tap()
+    expect(page.locator(".stuck h2")).to_have_text("Gruppe 121")
+    grip.press("Enter")
+    page.locator(".touch-top").tap()
+    page.wait_for_function("scrollY === 0")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    context.close()
 
 
 def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_admin):
@@ -692,6 +816,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(rail).to_be_hidden()  # narrow windows have none yet
     page.set_viewport_size(DESKTOP)
     long_lists(page)
+    touch_rail(browser, page.url.split("?")[0].split("#")[0])
     assert page.evaluate("window.samepage"), "the page was reloaded"
     # A filter adds to the grouping.
     page.get_by_label("Bis Jahr").select_option("2025")
