@@ -743,13 +743,13 @@ const setupFacets = (root) => {
     moving = parts.map(([element, pseudoElement], index) => element.animate([from[index], to[index]], { ...timing, pseudoElement }));
   };
 
-  tab.hidden = false;
   if (facetsOpen) {
     show(true);
     panel.hidden = false;
     fade();
   }
   place();
+  tab.hidden = false; // only now: shown before, an open tab would grow anew after every switch
   tab.addEventListener("click", toggle, { signal });
   list.addEventListener("scroll", fade, { signal, passive: true });
   panel.addEventListener("click", (event) => {
