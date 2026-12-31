@@ -18,11 +18,11 @@ Mockup: [`mockup/index.html`](mockup/index.html), a click model with made-up tal
 
 | Stage | Condition | Closed | Open |
 |---|---|---|---|
-| 1 Marks | pitch ≥ 3 px | as today | as today |
+| 1 Marks | pitch ≥ 3 px with every group at least 18 px high | as today | every name |
 | 2 Heat strip | otherwise, and groups × 18 px ≤ room | strip and marker | every name; click on a name = group, on the strip = place |
 | 3 Second gear | otherwise | strip and marker | section of the names at 24 px beside the strip |
 
-At 3 px the smallest group in stage 1 is still 9 px high. Stage 2 comes before stage 3 because years, the default, keep all their names even with 5000 talks.
+No stage leaves out names or hides neighbours: thinned names and gaps around the one aimed at, as in the first version of the rail, were removed after use. Stage 2 comes before stage 3 because years, the default, keep all their names even with 5000 talks.
 
 **The strip is not to scale.** A strip to scale would be evenly bright, since every row holds up to four cards, and small groups would vanish. So the height of a group grows with the root of its rows (in stage 2 on top of 18 px), and brightness carries the number. Within a group the scale is even.
 

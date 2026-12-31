@@ -833,7 +833,7 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
     box.classList.toggle("open", open);
     box.classList.remove("dragging");
     grip.setAttribute("aria-expanded", open);
-    slide(0);
+    if (open) slide(0); // closing, the names stay where they are while they leave
     moving();
   };
   const aim = (group) => {
@@ -848,9 +848,9 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
     start.x = event.clientX;
     start.y = event.clientY;
     hold(y);
-    const left = strip.getBoundingClientRect().left;
+    const left = window.innerWidth - strip.offsetWidth; // where it comes to rest: the panel may still be moving
     const inside = event.clientY >= above && event.clientY < above + height;
-    if (event.clientX < names.getBoundingClientRect().left) aim(null); // called off
+    if (event.clientX < left - names.offsetWidth) aim(null); // called off
     else if (event.clientX < left) aim(inside && groups[Math.floor((event.clientY - above - offset) / PITCH)]);
     else if (!across || !aimed) { // on the way over to the names they already stand still
       const group = groupAt(y);
@@ -1121,10 +1121,14 @@ const setupRail = (root) => {
 
   const draw = (columns) => {
     const focused = document.activeElement;
-    // A line per row and 16px between groups, so one entry still makes 24px; squeezed if the window is low.
+    // A line per row and 16px between groups, so one entry still makes 24px; squeezed if the window is low,
+    // but never below the height of a name.
     const room = window.innerHeight - 120;
-    const scale = Math.min(1, room / (rows.length * ROW + groups.length * SPACE));
-    stage = ROW * scale >= LEGIBLE ? 1 : groups.length * NAME <= room ? 2 : 3;
+    const tall = (group, scale) => Math.max(NAME, (group.rows.length * ROW + SPACE) * scale);
+    const fits = (scale) => groups.reduce((sum, group) => sum + tall(group, scale), 0) <= room;
+    let scale = 1;
+    while (scale * ROW >= LEGIBLE && !fits(scale)) scale -= .01;
+    stage = scale * ROW >= LEGIBLE ? 1 : groups.length * NAME <= room ? 2 : 3;
     const width = stage === 1 ? columns * 6 - 2 : 22;
     // With marks the length tells the number. On the strip brightness does, so that small groups keep some length.
     const base = stage === 2 ? NAME : 0;
@@ -1134,7 +1138,7 @@ const setupRail = (root) => {
     for (const group of groups) {
       group.top = height;
       group.height = stage === 1
-        ? group.rows.length * ROW * scale + space
+        ? tall(group, scale)
         : base + (room - base * groups.length) * Math.sqrt(group.rows.length) / roots;
       height += group.height;
     }
@@ -1149,7 +1153,6 @@ const setupRail = (root) => {
       else names.before(...groups.map((group) => group.link));
     }
     for (const group of groups) {
-      group.link.classList.remove("thin", "covered");
       group.link.style.top = stage === 3 ? "" : `${START + group.top}px`;
       group.link.style.height = stage === 3 ? "" : `${group.height}px`;
       group.label.style.top = stage === 3 ? "" : `${group.height / 2 - 9}px`; // half its line height
@@ -1162,7 +1165,7 @@ const setupRail = (root) => {
     if (stage === 3) shift(0);
     if (names.contains(focused) || rail.contains(focused)) focused.focus({ preventScroll: true }); // moving the names drops it
     // Open, it is just as wide as the longest name it shows needs.
-    const links = [top, ...groups.map((group) => group.link).filter((link) => !link.classList.contains("thin"))];
+    const links = [top, ...groups.map((group) => group.link)];
     const widest = Math.max(...links.map((link) => link.querySelector(".rail-name").offsetWidth));
     rail.style.setProperty("--open", `${widest + width + (stage === 3 ? 58 : 38)}px`); // 24px before, 10px and 4px after
   };
@@ -1176,15 +1179,6 @@ const setupRail = (root) => {
         cell.style.top = `${row.top - row.group.top + (row.height - thick) / 2}px`;
         cell.style.height = `${thick}px`;
       });
-    }
-    // A name needs 18px. Where they do not all fit, larger groups come first; the rest show under the pointer.
-    const tight = groups.some((group) => group.height < NAME);
-    const taken = [];
-    for (const group of [...groups].sort((a, b) => b.cards.length - a.cards.length)) {
-      const at = group.top + group.height / 2;
-      const free = !tight || (group.cards.length > 1 && taken.every((other) => Math.abs(other - at) >= 20));
-      group.link.classList.toggle("thin", !free);
-      if (free) taken.push(at);
     }
   };
 
@@ -1297,20 +1291,12 @@ const setupRail = (root) => {
   let waiting = 0;
   const open = (on, delay = 0) => {
     window.clearTimeout(waiting);
-    waiting = window.setTimeout(() => rail.classList.toggle("open", on), delay);
+    waiting = window.setTimeout(() => {
+      rail.classList.toggle("open", on);
+      if (!on) rail.classList.remove("settled");
+      else waiting = window.setTimeout(() => rail.classList.add("settled"), 400); // the names have come in
+    }, delay);
   };
-  // The entry aimed at takes the room it needs: neighbours' names that its row would cut into make way.
-  const middle = (link) => link.offsetTop + link.offsetHeight / 2;
-  const clear = (link) => {
-    if (stage === 3) return; // room enough
-    for (const other of rail.querySelectorAll("a")) {
-      other.classList.toggle("covered", Boolean(link) && other !== link && Math.abs(middle(other) - middle(link)) < 21);
-    }
-  };
-  rail.addEventListener("pointerover", (event) => { if (event.target !== aim) clear(event.target.closest("a")); }, { signal });
-  rail.addEventListener("pointerleave", () => clear(null), { signal });
-  rail.addEventListener("focusin", (event) => clear(event.target.matches(":focus-visible") ? event.target : null), { signal });
-  rail.addEventListener("focusout", () => clear(null), { signal });
   rail.addEventListener("pointerenter", () => open(true, 120), { signal });
   rail.addEventListener("pointerleave", () => { if (!rail.querySelector(":focus-visible")) open(false, 200); }, { signal });
   rail.addEventListener("focusin", (event) => {
