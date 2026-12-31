@@ -1,0 +1,38 @@
+/* Only what the change adds to static/app.css (first part) and what the model needs (second part). */
+
+/* Heat strip: the same lines as the marks, but one line stands for many talks; brighter = more talks. */
+.rail-heat { position: absolute; top: 28px; right: var(--inset); width: var(--cells) }
+/* What the window shows: wider than the strip, so that it is not told by colour alone. */
+.rail-here { position: absolute; z-index: 3; right: calc(var(--inset) - 3px); width: calc(var(--cells) + 6px); min-height: 4px; border-radius: 2px; background: var(--accent); pointer-events: none }
+/* The strip takes the pointer over the whole margin: a click there means the place, not the group. */
+.rail-aim { position: absolute; z-index: 4; top: 28px; right: 0; bottom: 0; width: calc(var(--cells) + 14px); cursor: pointer }
+.rail-line { position: absolute; z-index: 3; right: 0; width: calc(var(--cells) + 14px); height: 1px; background: var(--soft); pointer-events: none; visibility: hidden }
+.rail.open.aiming .rail-line { visibility: visible }
+/* The talk that a click on the strip leads to. */
+.rail-target { position: absolute; z-index: 5; right: calc(var(--inset) + var(--cells) + 10px); display: flex; gap: 10px; width: max-content; max-width: 420px; padding-inline: 6px; border-radius: var(--r-s); background: var(--control); box-shadow: 0 0 0 3px var(--control); color: var(--muted); font: 500 .8rem/18px var(--font-body); white-space: nowrap; pointer-events: none; visibility: hidden }
+.rail-target span { overflow: hidden; text-overflow: ellipsis }
+.rail-target b { flex: none; color: var(--soft); font-weight: 600 }
+.rail.open.aiming .rail-target { visibility: visible }
+/* Second gear: a list of names at a readable pitch. It runs along with the strip and stands still once
+   the pointer is on it. The wedge shows which part of the strip the list spreads out. */
+.rail-list { position: absolute; z-index: 1; top: 28px; bottom: 0; right: calc(var(--inset) + var(--cells) + 30px); left: auto; width: calc(var(--open) - var(--cells) - 34px); overflow: hidden; visibility: hidden; -webkit-mask: linear-gradient(transparent, #000 28px calc(100% - 28px), transparent); mask: linear-gradient(transparent, #000 28px calc(100% - 28px), transparent) }
+.rail.open .rail-list { visibility: visible }
+.rail .rail-list a { right: 0; left: 0; width: auto; height: 24px }
+.rail .rail-list .rail-name { right: 8px; top: 3px; max-width: calc(100% - 16px) }
+.rail .rail-list a[aria-current] .rail-name { color: var(--accent) }
+.rail .rail-list a.aimed::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-s); background: var(--control) }
+.rail .rail-list a.aimed .rail-name { color: var(--soft) }
+.rail.geared.open.aiming .rail-target { right: calc(var(--open) + 8px) }
+.rail-wedge { position: absolute; top: 28px; right: calc(var(--inset) + var(--cells) + 4px); width: 24px; height: calc(100% - 28px); visibility: hidden; fill: var(--control-hover); pointer-events: none }
+.rail.open .rail-wedge { visibility: visible }
+.rail.geared .rail-top .rail-name { right: calc(var(--inset) + var(--cells) + 38px) }
+
+/* The model */
+.cover-dummy { display: block; aspect-ratio: 16 / 9; border-radius: var(--r-s); background: var(--well) }
+.tone-1 { background: linear-gradient(150deg, #274b5f, #101d26) }
+.tone-2 { background: linear-gradient(150deg, #5f2f3c, #231016) }
+.tone-3 { background: linear-gradient(150deg, #3b5a3a, #142014) }
+.tone-4 { background: linear-gradient(150deg, #57508a, #1c1a30) }
+.tone-5 { background: linear-gradient(150deg, #d8d6cf, #a5a299) }
+[data-stage] { text-align: right }
+.segments [data-value] { cursor: pointer }
