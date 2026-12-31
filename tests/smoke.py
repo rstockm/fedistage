@@ -748,7 +748,26 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(page.locator(f"{target}.group.landed")).to_be_in_viewport()
     run.shot(page, "auswahl")
     run.narrow_ok(page, "selection window")
-    page.locator(".segments").get_by_role("link", name="Jahre").click()
+    # The tab travels with the mark, as one element: compare their sides halfway.
+    years = page.locator(".segments").get_by_role("link", name="Jahre")
+    apart = years.evaluate("""async choice => {
+        // The window was just resized: the tab finds its place in the next frame.
+        for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+        const tab = document.querySelector("[data-lasche]");
+        const start = tab.getBoundingClientRect().left;
+        const old = choice.parentElement.querySelector("[aria-current]");
+        const before = start - old.getBoundingClientRect().left;
+        choice.click();
+        const runs = document.getAnimations().filter(run => run.effect.getTiming().duration === 280);
+        for (const run of runs) { run.pause(); run.currentTime = 60; }
+        const mark = getComputedStyle(choice, "::before");
+        const left = choice.getBoundingClientRect().left + 1 + parseFloat(mark.left);
+        const box = tab.getBoundingClientRect();
+        const apart = [start - box.left, before, box.left - left, box.right - left - parseFloat(mark.width)];
+        for (const run of runs) run.play();
+        return apart;
+    }""")
+    assert apart[0] > 5 and max(map(abs, apart[1:])) < 4, apart
     expect(page.locator(".segments [aria-current]")).to_have_text("Jahre")
     expect(window).to_be_visible()  # stays open across a grouping switch
     expect(window.locator(".capsule .face")).to_have_count(0)
