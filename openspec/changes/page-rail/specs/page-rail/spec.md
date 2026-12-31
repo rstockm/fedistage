@@ -48,5 +48,5 @@ The map SHALL open with the group names, without numerals beside the marks, on p
 - **THEN** the focus moves to the neighbouring entry
 
 #### Scenario: Many groups
-- **WHEN** the names do not all fit
-- **THEN** larger groups are named and every other group shows its name under the pointer
+- **WHEN** a visitor points at a group
+- **THEN** its name is marked, and the names above and below it stay visible

@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Marks as long as they fit
-The rail SHALL keep one mark per entry as long as the rows of marks can be told apart in the height of the window. It SHALL decide this anew when the list or the window changes.
+The rail SHALL keep one mark per entry as long as the rows of marks can be told apart in the height of the window while every group has at least 18 px for its name. It SHALL decide this anew when the list or the window changes.
 
 #### Scenario: Room is enough
-- **WHEN** all rows of marks fit at a pitch of at least 3 px
-- **THEN** look and behavior are the same as before this change
+- **WHEN** all rows of marks fit at a pitch of at least 3 px and every name fits
+- **THEN** there is one mark per entry and every group shows its name when the rail is open
 
 #### Scenario: Window grows or a filter shortens the list
 - **WHEN** the marks fit again
