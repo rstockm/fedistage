@@ -8,6 +8,7 @@ import base64
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -1031,6 +1032,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path)
     args = parser.parse_args()
+    # A second run would talk to the server of the first one, and both would fail with odd errors.
+    try:
+        socket.create_server(("localhost", 8765)).close()
+    except OSError:
+        sys.exit("Port 8765 is in use. Is another smoke run active? Run one at a time.")
     if args.screenshots:
         args.screenshots.mkdir(parents=True, exist_ok=True)
 
