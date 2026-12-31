@@ -659,10 +659,12 @@ setupGrid(document.querySelector("[data-grid]"));
 // Overview: the tab below the chosen grouping unrolls a window to jump to a group.
 let facetsOpen = false;
 let toggleFacets = null;
+let moveFacets = null;
 let leaveFacets = new AbortController();
 const setupFacets = (root) => {
   leaveFacets.abort();
   toggleFacets = null;
+  moveFacets = null;
   const tab = root?.querySelector("[data-lasche]");
   const panel = root?.querySelector("[data-facets]");
   if (!tab || !panel) return;
@@ -719,6 +721,27 @@ const setupFacets = (root) => {
     if (!open) run.finished.then(() => { panel.hidden = true; }).catch(() => {});
   };
   toggleFacets = toggle;
+
+  // Carry the tab along with the mark to the new choice; corners and joints change on the way.
+  const parts = [
+    [tab, null, ["right", "width"]],
+    [tab, "::before", ["opacity"]],
+    [tab, "::after", ["opacity"]],
+    [track, null, ["borderBottomLeftRadius", "borderBottomRightRadius"]],
+    [panel, null, ["borderTopLeftRadius", "borderTopRightRadius"]],
+  ];
+  const looks = () => parts.map(([element, pseudo, names]) => {
+    const style = getComputedStyle(element, pseudo);
+    return Object.fromEntries(names.map((name) => [name, style[name]]));
+  });
+  let moving = [];
+  moveFacets = (timing) => {
+    for (const run of moving) run.cancel();
+    const from = looks();
+    place();
+    const to = looks();
+    moving = parts.map(([element, pseudoElement], index) => element.animate([from[index], to[index]], { ...timing, pseudoElement }));
+  };
 
   tab.hidden = false;
   if (facetsOpen) {
@@ -1416,9 +1439,11 @@ if (filters) {
     choice.setAttribute("aria-current", "true");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
     const box = (left, top, width) => ({ left: `${left - 1}px`, top: `${top - 1}px`, width: `${width + 2}px`, right: "auto" });
+    const timing = { duration: 280, easing: "cubic-bezier(.22, .8, .24, 1)" };
+    if (choice.dataset.name === "gruppe") moveFacets?.(timing);
     return choice.animate(
       [box(from.left - to.left, from.top - to.top, from.width), box(0, 0, to.width)],
-      { duration: 280, easing: "cubic-bezier(.22, .8, .24, 1)", pseudoElement: "::before" },
+      { ...timing, pseudoElement: "::before" },
     ).finished.catch(() => {}); // cancelled when another change replaces the switch
   };
   results.addEventListener("click", async (event) => {

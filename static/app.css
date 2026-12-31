@@ -394,7 +394,7 @@ form.hide > .btn { margin: 0 }
 .lasche.open.edge-left { box-shadow: -1px 0 0 var(--seam) }
 .lasche.open.edge-right { box-shadow: 1px 0 0 var(--seam) }
 .lasche.edge-left::before, .lasche.edge-right::after,
-.lasche.flush-left:not(.open)::before, .lasche.flush-right:not(.open)::after { display: none }
+.lasche.flush-left:not(.open)::before, .lasche.flush-right:not(.open)::after { opacity: 0 }
 .lasche.open svg { transform: rotate(180deg) }
 .facets { position: relative; z-index: 2; overflow: hidden; margin-top: 32px; padding: clamp(8px, 1.6vw, 16px); background: var(--well); border: 1px solid var(--line-strong); border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
 .facets.flush-left { border-top-left-radius: 0 }
