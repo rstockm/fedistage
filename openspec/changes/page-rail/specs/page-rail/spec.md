@@ -33,7 +33,7 @@ On a desktop, the grouped overview SHALL keep the heading of the current group a
 - **THEN** that group's heading stands at the top and covers none of its entries
 
 ### Requirement: Jumping
-The map SHALL open with the group names, without numerals beside the marks, on pointer hover or keyboard focus, jump to a group or to the top on activation, and close with Escape.
+The map SHALL open with the group names, without numerals beside the marks, on pointer hover or keyboard focus, jump to a group or to the top on activation, and close with Escape or after a click on a name.
 
 #### Scenario: Width
 - **WHEN** the map is open

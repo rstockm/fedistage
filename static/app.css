@@ -437,17 +437,19 @@ form.hide > .btn { margin: 0 }
 /* Page rail (desktop): a miniature of the grouped list in the right margin, built by app.js. It opens
    over the content on hover or keyboard focus; the margin itself is its width when closed. */
 .rail { --inset: 4px; position: fixed; z-index: 6; top: 50%; right: 0; width: var(--gap); translate: 0 -50%; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none }
-.rail::before { content: ""; position: absolute; z-index: -1; inset: -14px 0 -14px auto; width: var(--open); border-radius: var(--r-stage) 0 0 var(--r-stage); background: var(--base); box-shadow: var(--lift); opacity: 0; visibility: hidden; translate: 32px 0 }
-.rail.open::before { opacity: 1; visibility: visible; translate: 0 0 }
+.rail::before { content: ""; position: absolute; z-index: -1; inset: -14px 0 -14px auto; width: var(--open); border-radius: var(--r-stage) 0 0 var(--r-stage); background: var(--base); box-shadow: var(--lift); opacity: 0; visibility: hidden; pointer-events: none; translate: var(--open) 0 }
+.rail.open::before { opacity: 1; visibility: visible; pointer-events: auto; translate: 0 0 }
 .rail a { position: absolute; right: 0; width: 100%; color: var(--muted) }
 .rail a:hover { text-decoration: none }
 .rail.open a { width: var(--open) }
 .rail a:focus-visible { outline-offset: -2px }
-.rail.open a:hover::before, .rail.open a:focus-visible::before { content: ""; position: absolute; top: 50%; left: 8px; right: 0; height: 100%; translate: 0 -50%; border-radius: var(--r-s); background: var(--control) }
+.rail a::before { content: ""; position: absolute; top: 50%; right: 0; width: calc(var(--open) - 8px); height: 100%; translate: var(--open) -50%; border-radius: var(--r-s); background: var(--control); opacity: 0; pointer-events: none }
+.rail.open a::before { translate: 0 -50% }
+.rail.open a:hover::before, .rail.open a:focus-visible::before { opacity: 1 }
 .rail-cell { position: absolute; z-index: 3; width: 4px; border-radius: 1px; background: var(--line-field) }
 .rail-cell.in { background: var(--accent) }
-.rail-name { position: absolute; z-index: 1; right: calc(var(--inset) + var(--cells, 22px) + 10px); width: max-content; max-width: 320px; overflow: hidden; visibility: hidden; opacity: 0; translate: 16px 0; border-radius: var(--r-s); font: 600 .8rem/18px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
-.rail.open .rail-name { visibility: visible; opacity: 1; translate: 0 0 }
+.rail-name { position: absolute; z-index: 1; right: calc(var(--inset) + var(--cells, 22px) + 10px); width: max-content; max-width: 320px; overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none; translate: var(--open) 0; border-radius: var(--r-s); font: 600 .8rem/18px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
+.rail.open .rail-name { visibility: visible; opacity: 1; pointer-events: auto; translate: 0 0 }
 .rail a[aria-current] .rail-name { color: var(--accent) }
 .rail.open a:hover, .rail.open a:focus-visible { z-index: 2 }
 .rail.open a:hover .rail-name, .rail.open a:focus-visible .rail-name { color: var(--soft) }
@@ -461,16 +463,17 @@ form.hide > .btn { margin: 0 }
 .rail-here { position: absolute; z-index: 3; right: calc(var(--inset) - 3px); width: calc(var(--cells) + 6px); border-radius: 2px; background: var(--accent); pointer-events: none }
 .rail-aim { display: none; position: absolute; z-index: 4; top: 28px; right: 0; bottom: 0; width: 100%; cursor: pointer }
 .rail-list { display: none }
-.geared .rail-list { position: absolute; z-index: 1; top: 28px; bottom: 0; right: calc(var(--inset) + var(--cells) + 30px); display: block; width: calc(var(--open) - var(--inset) - var(--cells) - 30px); overflow: clip; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent); mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent) }
+.geared .rail-list { position: absolute; z-index: 1; top: 28px; bottom: 0; right: calc(var(--inset) + var(--cells) + 30px); display: block; width: calc(var(--open) - var(--inset) - var(--cells) - 30px); overflow: clip; opacity: 0; pointer-events: none; translate: var(--open) 0; -webkit-mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent); mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent) }
 .geared .rail-aim { display: block }
-.geared.open .rail-list { pointer-events: auto }
+.geared.open .rail-list { opacity: 1; pointer-events: auto; translate: 0 0 }
 .rail.geared .rail-group { position: relative; top: var(--offset); right: auto; display: block; width: auto; height: 24px }
-.geared .rail-group .rail-name { top: 3px; right: 8px }
+.rail.geared .rail-group .rail-name { top: 3px; right: 8px; opacity: 1; translate: 0 0 } /* hundreds: the list moves them all at once */
+.geared .rail-group::before { left: 8px; width: auto; translate: 0 -50% }
 .rail.open .aimed .rail-name { color: var(--soft) }
-.geared.open .aimed::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-s); background: var(--control) }
+.geared.open .aimed::before { left: 0; opacity: 1 }
 .geared .rail-top .rail-name { right: calc(var(--inset) + var(--cells) + 38px) }
-.geared .rail-wedge { visibility: hidden; opacity: 0; position: absolute; top: 28px; right: calc(var(--inset) + var(--cells) + 4px); width: 24px; height: calc(100% - 28px); fill: var(--control-hover) }
-.geared.open .rail-wedge { visibility: visible; opacity: 1 }
+.geared .rail-wedge { visibility: hidden; opacity: 0; position: absolute; top: 28px; right: calc(var(--inset) + var(--cells) + 4px); width: 24px; height: calc(100% - 28px); translate: var(--open) 0; fill: var(--control-hover) }
+.geared.open .rail-wedge { visibility: visible; opacity: 1; translate: 0 0 }
 /* Page rail by touch: the grip shows while the page scrolls, stands where one is in the list and is the only
    thing over the content. */
 .touch-grip { position: fixed; z-index: 7; top: 0; right: 0; width: 44px; height: 56px; min-width: 0; padding: 0 0 0 8px; border: 0; background: transparent; color: var(--soft); opacity: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
@@ -625,11 +628,14 @@ form.hide > .btn { margin: 0 }
 @media (prefers-reduced-motion: no-preference) {
   .full:not(.idle) .pager { transition: opacity .2s ease } /* appears softly, leaves at once */
   .btn, button, .grid > .talk, .pile, .segments a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
-  /* The rail comes in from the edge, the names a little after their ground, and leaves faster than it came. */
-  .rail::before, .rail-name, .rail-wedge { transition: opacity .16s ease, translate .16s ease-in, visibility .16s }
-  .rail.open::before { transition: opacity .2s ease, translate .32s cubic-bezier(.22, .8, .24, 1), visibility 0s }
-  .rail.open:not(.settled) :is(.rail-name, .rail-wedge) { transition: opacity .24s ease .05s, translate .32s cubic-bezier(.22, .8, .24, 1) .05s, visibility 0s }
-  .rail.settled :is(.rail-name, .rail-wedge) { transition: none } /* aiming answers at once */
+  /* The rail comes in from the edge and leaves to it as one piece: ground and names share way, time and curve.
+     Leaving, the names have faded before they reach the marks. */
+  .rail::before { transition: opacity .3s ease-in, translate .3s cubic-bezier(.4, 0, .2, 1), visibility .3s }
+  .rail-name, .rail-list, .rail-wedge { transition: opacity .16s ease, translate .3s cubic-bezier(.4, 0, .2, 1), visibility .3s }
+  .rail.open::before { transition: opacity .12s ease, translate .36s cubic-bezier(.22, .8, .24, 1), visibility 0s }
+  .rail.open :is(.rail-name, .rail-list, .rail-wedge) { transition: opacity .24s ease, translate .36s cubic-bezier(.22, .8, .24, 1), visibility 0s }
+  .rail a::before { transition: opacity .16s ease, translate .3s cubic-bezier(.4, 0, .2, 1) }
+  .rail.open a::before { transition: translate .36s cubic-bezier(.22, .8, .24, 1) } /* aiming answers at once */
   .rail-top { transition: opacity .18s ease }
   .touch-grip { transition: opacity .18s ease }
   .touch-panel { transition: translate .2s ease-in, visibility .2s }
