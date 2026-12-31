@@ -211,8 +211,8 @@ def _link_card(image: Image.Image) -> Image.Image:
     return card
 
 
-def _title_of_first_page(work: Path) -> str:
-    """Never fails the import: without a usable answer there is just no suggestion."""
+def _titles_of_first_page(work: Path) -> tuple[str, str]:
+    """Title and subtitle. Never fails the import: without a usable answer there is just no suggestion."""
     try:
         sandbox.run(
             ["/usr/bin/pdftotext", "-f", "1", "-l", "1", "-bbox-layout", "source.pdf", "first.html"],
@@ -220,10 +220,11 @@ def _title_of_first_page(work: Path) -> str:
             timeout=PAGE_TIMEOUT,
             file_size=MAX_LAYOUT_BYTES,
         )
-        return suggest.title(_read_output(work / "first.html", MAX_LAYOUT_BYTES).decode("utf-8", "replace"))
+        layout = _read_output(work / "first.html", MAX_LAYOUT_BYTES).decode("utf-8", "replace")
+        return suggest.title(layout), suggest.subtitle(layout)
     except Exception:  # no content in the log
         log.warning("No title suggestion", exc_info=False)
-        return ""
+        return "", ""
 
 
 def _check_wanted(version: Version) -> None:
@@ -250,10 +251,10 @@ def open_pdf(version: Version, work: Path) -> tuple[int, str]:
     return total, info
 
 
-def _extract(version: Version) -> tuple[list[str], str, str]:
+def _extract(version: Version) -> tuple[list[str], str, tuple[str, str]]:
     """Write images, vector graphics and cards of all slides.
 
-    Returns their texts in order, the output of `pdfinfo` and the title on the first page.
+    Returns their texts in order, the output of `pdfinfo` and title and subtitle on the first page.
     """
     deadline = time.monotonic() + TOTAL_TIMEOUT
     with tempfile.TemporaryDirectory(prefix="fedistage-import-", ignore_cleanup_errors=True) as directory:
@@ -270,7 +271,7 @@ def _extract(version: Version) -> tuple[list[str], str, str]:
             image.save(storage.image_path(version, page), "PNG")
             _link_card(image).save(storage.card_path(version, page), "PNG")
             texts.append(text)
-        heading = _title_of_first_page(work)
+        headings = _titles_of_first_page(work)
         # Last and optional: whatever the remaining time allows.
         for page in range(1, total + 1):
             if time.monotonic() > deadline:
@@ -279,10 +280,10 @@ def _extract(version: Version) -> tuple[list[str], str, str]:
             _check_wanted(version)
             if vector:
                 storage.write(storage.vector_path(version, page), vector)
-    return texts, info, heading
+    return texts, info, headings
 
 
-def _suggest_details(version: Version, texts: list[str], info: str, heading: str) -> None:
+def _suggest_details(version: Version, texts: list[str], info: str, headings: tuple[str, str]) -> None:
     """Fill the draft of a new talk from its file. Existing values stay.
 
     A talk that was published or imported from elsewhere, or a version that was
@@ -298,6 +299,7 @@ def _suggest_details(version: Version, texts: list[str], info: str, heading: str
         or talk.versions.filter(state=Version.State.READY).exclude(pk=version.pk).exists()
     ):
         return
+    heading, subtitle = headings
     Version.objects.filter(pk=version.pk).update(
         title=heading or current.title, language=suggest.language(texts) or current.language
     )
@@ -309,6 +311,7 @@ def _suggest_details(version: Version, texts: list[str], info: str, heading: str
         talk.event or suggest.event(texts[0], list(known.values_list("event", flat=True).distinct())),
         talk.description or description,
         talk.tags or tags,
+        subtitle=talk.subtitle or subtitle,
     )
 
 
@@ -328,7 +331,7 @@ def process_version(version: Version) -> None:
         return
     try:
         _remove_outputs(version)
-        texts, info, heading = _extract(version)
+        texts, info, headings = _extract(version)
         with transaction.atomic():
             _check_wanted(version)
             Slide.objects.filter(version=version).delete()
@@ -338,7 +341,7 @@ def process_version(version: Version) -> None:
             )
             try:
                 with transaction.atomic():
-                    _suggest_details(version, texts, info, heading)
+                    _suggest_details(version, texts, info, headings)
             except Exception as error:  # the message could quote the document
                 log.warning("No suggestions for version %s: %s", version.pk, type(error).__name__)
             unpublished.update(state=Version.State.READY, error="")

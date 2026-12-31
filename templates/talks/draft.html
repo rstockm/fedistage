@@ -47,6 +47,10 @@
         {% if not version.talk.current_id %}<p class="hint">{% trans "Was in deiner Datei stand, ist schon ausgefüllt. Bitte prüfe es und ergänze den Rest." %}</p>{% endif %}
         <label for="title">{% trans "Titel" %}</label>
         <input id="title" type="text" name="title" value="{{ version.title }}" maxlength="200" required>
+        {% if details %}
+        <label for="subtitle">{% trans "Untertitel (optional)" %}</label>
+        <input id="subtitle" type="text" name="subtitle" value="{{ details.subtitle }}" maxlength="200">
+        {% endif %}
         <label for="language">{% trans "Sprache der Folien" %}</label>
         <select id="language" name="language">
           <option value="de"{% if version.language != "en" %} selected{% endif %}>Deutsch</option>

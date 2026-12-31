@@ -17,7 +17,7 @@ def index_version(version) -> None:
     """Replace the index of the talk. Call inside the publishing transaction."""
     remove_talk(version.talk_id)
     talk = version.talk
-    details = f"\n{talk.event}\n{talk.description}\n{talk.tags}"  # found on the first slide
+    details = f"\n{talk.subtitle}\n{talk.event}\n{talk.description}\n{talk.tags}"  # found on the first slide
     rows = [
         (
             version.talk_id.hex,

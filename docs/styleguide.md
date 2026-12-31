@@ -98,6 +98,7 @@ As in Fediwings.
 | Text | 1 rem, line height 1.6 | 400 |
 | Button | 0.9 rem | 600 |
 | Label, hint, meta | 0.8–0.86 rem | 400–600, `--muted` |
+| Subtitle of a talk (`.subtitle`) | 0.9 rem, below the title | 400, `--muted` |
 | Kicker | 0.7 rem | 600, uppercase, +0.1 em |
 
 No uppercase except in labels, no synthetic bold or italic.

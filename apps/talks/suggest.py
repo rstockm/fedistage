@@ -13,6 +13,10 @@ from . import dates
 TITLE_HEIGHT = 0.85  # lines at least this high compared to the highest belong to the title
 TITLE_LINES = 4  # more lines of one size are running text, not a title
 
+SUBTITLE_HEIGHT = 0.35  # smaller lines, compared to the title, are footnotes
+SUBTITLE_LINES = 2
+LINE_DISTANCE = 1.6  # from top to top, compared to the height, within one text
+
 _LINE = re.compile(
     r'<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</line>', re.S
 )
@@ -62,6 +66,14 @@ _DATES = [
 ]
 # A day before the date on the same line, as in "12.–14. März"; not "38C3 – 27. Dezember".
 _RANGE = re.compile(r"(?<!\w)\d{1,2}\.?[ \t]*(?:[-–—/]|bis|to)[ \t]*\Z")
+# Dates without a year as well, account, mail and web addresses.
+_NO_SUBTITLE = [
+    *_DATES,
+    re.compile(rf"\b\d{{1,2}}(?:\.|st|nd|rd|th)?\s+{_NAME}", re.IGNORECASE),
+    re.compile(rf"\b{_NAME}\s+\d{{1,2}}\b", re.IGNORECASE),
+    re.compile(r"\b\d{1,2}\.\s?\d{1,2}\.|\b\d{1,2}/\d{1,2}/\d{2}"),
+    re.compile(r"@|://|\bwww\.|\w\.(?:de|org|net|com|eu|info|social)\b", re.IGNORECASE),
+]
 DATE_TEXT = 5000  # a title page is short; a longer one must not keep the database busy
 
 
@@ -70,22 +82,49 @@ def file_title(name: str) -> str:
     return Path(name).stem.replace("-", " ").strip()[:200]
 
 
-def title(layout: str) -> str:
-    """The largest type on the first page, from `pdftotext -bbox-layout`."""
+def _lines(layout: str) -> list[tuple[float, float, float, str]]:
+    """Top, left, height and text of the lines of a page in reading order."""
     lines = []
     for match in _LINE.finditer(layout):
         left, top, right, bottom = (float(value) for value in match.groups()[:4])
         text = " ".join(html.unescape(word) for word in _WORD.findall(match[5]))
         # Vertical text would otherwise count as huge.
         if sum(c.isalpha() for c in text) >= 3 and bottom - top < right - left:
-            lines.append((top, left, bottom - top, text))
-    if not lines:
-        return ""
-    highest = max(line[2] for line in lines)
-    largest = [line[3] for line in sorted(lines) if line[2] >= highest * TITLE_HEIGHT]
+            lines.append((top, left, bottom - top, " ".join(text.split())))
+    return sorted(lines)
+
+
+def _largest(lines: list) -> list:
+    highest = max((line[2] for line in lines), default=0)
+    return [line for line in lines if line[2] >= highest * TITLE_HEIGHT]
+
+
+def title(layout: str) -> str:
+    """The largest type on the first page, from `pdftotext -bbox-layout`."""
+    largest = _largest(_lines(layout))
     if len(largest) > TITLE_LINES:
         return ""
-    return " ".join(" ".join(largest).split())[:200]
+    return " ".join(line[3] for line in largest)[:200]
+
+
+def subtitle(layout: str) -> str:
+    """The largest type below the title, if it comes first there and is no date or address."""
+    lines = _lines(layout)
+    heading = _largest(lines)
+    if not heading or len(heading) > TITLE_LINES:
+        return ""
+    below = [line for line in lines if line[0] > heading[-1][0] and line not in heading]
+    leading = _largest(below)
+    if not leading or len(leading) > SUBTITLE_LINES or leading != below[: len(leading)]:
+        return ""
+    if leading[0][2] < heading[0][2] * SUBTITLE_HEIGHT:
+        return ""
+    # A second line further down is something else, like the name of the speaker.
+    if len(leading) == 2 and leading[1][0] - leading[0][0] > leading[0][2] * LINE_DISTANCE:
+        leading.pop()
+    # Cut first: the text is untrusted and may be long.
+    text = " ".join(line[3] for line in leading)[:200].strip()
+    return "" if any(pattern.search(text) for pattern in _NO_SUBTITLE) else text
 
 
 def language(texts: list[str]) -> str:

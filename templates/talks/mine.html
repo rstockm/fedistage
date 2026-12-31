@@ -14,6 +14,7 @@
         <span class="badge">{% trans "Zurückgezogen" %}</span>
         <div>
           <h2>{{ entry.talk.current.title }}</h2>
+          {% if entry.talk.subtitle %}<p class="subtitle">{{ entry.talk.subtitle }}</p>{% endif %}
           <p><a class="btn light" href="{% url 'delete' entry.talk.pk %}">{% trans "Löschen …" %}</a></p>
         </div>
         {% else %}
@@ -25,9 +26,11 @@
         <div>
           {% if entry.talk.current %}
             <h2><a href="{% url 'talk' entry.talk.pk %}">{{ entry.talk.current.title }}</a></h2>
+            {% if entry.talk.subtitle %}<p class="subtitle">{{ entry.talk.subtitle }}</p>{% endif %}
             <p class="kicker">{% blocktrans with number=entry.talk.current.number %}Fassung {{ number }} · öffentlich{% endblocktrans %}</p>
           {% else %}
             <h2>{{ entry.drafts.0.title|default:_("Entwurf") }}</h2>
+            {% if entry.talk.subtitle %}<p class="subtitle">{{ entry.talk.subtitle }}</p>{% endif %}
           {% endif %}
           {% for draft in entry.drafts %}
             <p><a href="{% url 'draft' draft.pk %}">{% blocktrans with title=draft.title %}Entwurf fortsetzen: {{ title }}{% endblocktrans %}</a>
