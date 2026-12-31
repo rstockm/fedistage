@@ -49,6 +49,20 @@ def test_overview_is_grouped(client, talks, by, expected):  # noqa: F811
     assert groups(client, gruppe=by) == expected
 
 
+@pytest.mark.parametrize(
+    "by, expected",
+    [
+        ("", "4 Vorträge"),
+        ("person", "2 Personen"),
+        ("veranstaltung", "2 Veranstaltungen"),
+        ("schlagwort", "3 Schlagworte"),
+    ],
+)
+def test_headline_counts_the_chosen_unit(client, talks, by, expected):  # noqa: F811
+    page = html(client.get("/", {"gruppe": by}))
+    assert expected in re.sub("<[^>]+>", "", re.search(r"<h1>(.*?)</h1>", page).group(1))
+
+
 def test_switch_keeps_search_and_filters(client, talks):  # noqa: F811
     page = html(client.get("/", {"von": "2009", "gruppe": "person"}))
     assert 'href="/?von=2009&amp;filter=1" data-name="gruppe" data-value="jahr"' in page

@@ -190,11 +190,6 @@ msgstr "Sign-in was cancelled. Nothing was sent."
 msgid "Der Dienst hat die nötige Berechtigung nicht erteilt."
 msgstr "The service did not grant the required permission."
 
-#: apps/talks/views_auth.py:85
-#, python-format
-msgid "Verbunden als @%(acct)s. Noch wurde nichts gesendet."
-msgstr "Connected as @%(acct)s. Nothing has been sent yet."
-
 #: apps/talks/views_studio.py:27
 msgid "Bitte eine PDF-, PPTX-, ODP- oder Keynote-Datei wählen."
 msgstr "Please choose a PDF, PPTX, ODP or Keynote file."
@@ -1174,12 +1169,33 @@ msgid_plural "%(n)s Vorträge"
 msgstr[0] "%(n)s talk"
 msgstr[1] "%(n)s talks"
 
-#: templates/talks/_results.html
-#, python-format
-msgid "<span class=\"n\">%(n)s</span> Vortrag"
-msgid_plural "<span class=\"n\">%(n)s</span> Vorträge"
-msgstr[0] "<span class=\"n\">%(n)s</span> talk"
-msgstr[1] "<span class=\"n\">%(n)s</span> talks"
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Vortrag"
+msgid_plural "Vorträge"
+msgstr[0] "talk"
+msgstr[1] "talks"
+
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Person"
+msgid_plural "Personen"
+msgstr[0] "person"
+msgstr[1] "people"
+
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Veranstaltung"
+msgid_plural "Veranstaltungen"
+msgstr[0] "event"
+msgstr[1] "events"
+
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Schlagwort"
+msgid_plural "Schlagworte"
+msgstr[0] "tag"
+msgstr[1] "tags"
 
 msgid "Treffer zeigen als"
 msgstr "Show hits as"
