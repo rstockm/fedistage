@@ -53,19 +53,26 @@ def test_overview_is_grouped(client, talks, by, expected):  # noqa: F811
     "by, expected",
     [
         ("", "4 Vorträge"),
+        ("jahr", "3 Jahre"),
         ("person", "2 Personen"),
         ("veranstaltung", "2 Veranstaltungen"),
         ("schlagwort", "3 Schlagworte"),
     ],
 )
 def test_headline_counts_the_chosen_unit(client, talks, by, expected):  # noqa: F811
-    page = html(client.get("/", {"gruppe": by}))
+    page = html(client.get("/", {"gruppe": by} if by else {}))
     assert expected in re.sub("<[^>]+>", "", re.search(r"<h1>(.*?)</h1>", page).group(1))
+
+
+def test_years_are_named_once_a_grouping_was_chosen(client, talks):  # noqa: F811
+    start = html(client.get("/"))
+    assert 'href="/" data-name="gruppe" data-value="jahr"' in start
+    assert 'href="/?gruppe=jahr" data-name="gruppe" data-value="jahr"' in html(client.get("/?gruppe=person"))
 
 
 def test_switch_keeps_search_and_filters(client, talks):  # noqa: F811
     page = html(client.get("/", {"von": "2009", "gruppe": "person"}))
-    assert 'href="/?von=2009&amp;filter=1" data-name="gruppe" data-value="jahr"' in page
+    assert 'href="/?von=2009&amp;filter=1&amp;gruppe=jahr" data-name="gruppe" data-value="jahr"' in page
     assert 'href="/?von=2009&amp;filter=1&amp;gruppe=schlagwort"' in page
     assert 'data-value="person" aria-current="true"' in page
     assert 'name="gruppe" value="person" form="search" data-field="gruppe">' in page

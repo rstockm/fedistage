@@ -1205,6 +1205,13 @@ msgid_plural "Schlagworte"
 msgstr[0] "tag"
 msgstr[1] "tags"
 
+#: apps/talks/grouping.py
+msgctxt "headline"
+msgid "Jahr"
+msgid_plural "Jahre"
+msgstr[0] "year"
+msgstr[1] "years"
+
 msgid "Treffer zeigen als"
 msgstr "Show hits as"
 
