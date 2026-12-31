@@ -19,7 +19,7 @@
           <label class="check"><input type="checkbox" name="{{ check.name }}" value="1" form="search"{% if check.checked %} checked{% endif %}> {{ check.label }}</label>
         {% endfor %}
         <noscript><button class="btn light" type="submit" form="search">{% trans "Anwenden" %}</button></noscript>
-        <a class="plain" href="{% url 'home' %}?filter=1{% if query %}&amp;q={{ query|urlencode:'' }}{% endif %}{% if group_by and group_by != 'jahr' %}&amp;gruppe={{ group_by }}{% endif %}" data-filter-reset{% if not filters.values %} hidden{% endif %}>{% trans "Filter zurücksetzen" %}</a>
+        <a class="plain" href="{% url 'home' %}?filter=1{% if query %}&amp;q={{ query|urlencode:'' }}{% endif %}{% if switched %}&amp;gruppe={{ group_by }}{% endif %}" data-filter-reset{% if not filters.values %} hidden{% endif %}>{% trans "Filter zurücksetzen" %}</a>
       </div>
     </div>
   </div>
