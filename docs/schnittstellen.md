@@ -50,8 +50,10 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `oauth.parse_account(text) -> Account(username, domain)`: `@a@b.example`, `a@b.example`, `https://b.example/@a`, `/users/a`.
 - `oauth.discover(account) -> Home(base, acct, actor_url)`: WebFinger; `base` is the origin of the home service, `acct` is `name@domain`.
 - `oauth.start(home, scopes: list[str]) -> (authorize_url, pending: dict)`: register the app if needed (`OAuthClient`), PKCE S256, `state`. `pending` is JSON-serialisable and belongs in the session.
+- `oauth.start` reads the software name from NodeInfo and adapts the scopes: Pixelfed only `read`, Akkoma, Pleroma and Friendica without `profile`. `oauth.NoOAuth` if the service cannot confirm the wanted scopes; for `upload` and `offer` the profile code follows ([ADR 0020](adr/0020-profile-code-sign-in.md)).
+- `profile_code.start(home) -> pending`, `usable(pending)`, `check(pending) -> identity`: code in the description or a field of the actor document. `pending` belongs in the session; 30 minutes, 20 checks. Page: `GET|POST /login/code/`.
 - `oauth.finish(pending, code, state) -> Grant(token, scopes, identity)`: exchange the code, check identity via `verify_credentials` against `pending`. `identity = {"acct", "url", "base", "name"}`, with a profile picture also `"avatar"` (address at the home service). `GET /konto/avatar/` passes through only one's own picture, `GET /avatar/?ref=` a commenter's picture; `ref` is the signed address, so the request cannot choose it (both in `apps/talks/avatar.py`, without storing).
-- `oauth.revoke(base, token)`: best effort.
+- `oauth.revoke(base, token)`: best effort; not at Friendica, which would delete the tokens of everybody for our app.
 - Scope names: `profile` (fallback `read:accounts`), `read:search`, `write:favourites`, `write:statuses`, `write:media`.
 - `tokens.store(token, scopes, base) -> key`, `tokens.load(key) -> (token, scopes) | None`: files with mode 0600 in `ACTION_TOKEN_DIR`. Expiry `ACTION_TOKEN_SECONDS` (same as the session, 400 days) from last use; `load` extends it.
 - `tokens.revoke(key, keep=None)`: delete locally and revoke at the home server. `tokens.delete(key)`: local only, for rejected tokens (HTTP 401).

@@ -27,6 +27,7 @@ urlpatterns = [
     path(slide + "card.png", public.slide_image, {"kind": "card"}, name="slide-card"),
     path(slide + "gespraech/", public.conversation, name="conversation"),
     path("login/", auth.login_view, name="login"),
+    path("login/code/", auth.profile_code_view, name="profile-code"),
     path("oauth/callback", auth.callback, name="oauth-callback"),
     path("logout/", auth.logout_view, name="logout"),
     path("konto/avatar/", avatar.avatar, name="avatar"),
