@@ -1472,7 +1472,8 @@ if (filters) {
     }
     const field = results.querySelector(`[data-field="${name}"]`);
     field.value = value;
-    field.disabled = value === choice.parentElement.dataset.default; // stays out of the address
+    // The view stays out of the address by default; a chosen grouping is always named, years too.
+    field.disabled = name !== "gruppe" && value === choice.parentElement.dataset.default;
     await update(slide(choice));
     // Only after the keyboard: Safari would draw a focus ring around a clicked link.
     if (!event.detail) results.querySelector(`[data-name="${name}"][data-value="${value}"]`)?.focus({ preventScroll: true });

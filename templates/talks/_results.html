@@ -1,5 +1,5 @@
 {% load i18n %}
-<input type="hidden" name="gruppe" value="{{ group_by }}" form="search" data-field="gruppe"{% if group_by == "jahr" %} disabled{% endif %}>
+<input type="hidden" name="gruppe" value="{{ group_by }}" form="search" data-field="gruppe"{% if not switched %} disabled{% endif %}>
 {% if query %}<input type="hidden" name="ansicht" value="{{ view }}" form="search" data-field="ansicht"{% if view == "vortraege" %} disabled{% endif %}>{% endif %}
   <div class="heading results">
     <div class="title">

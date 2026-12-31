@@ -270,7 +270,7 @@ small { display: block; color: var(--muted); font-size: .8rem }
 .results { flex-wrap: nowrap; align-items: center; min-height: 50px }
 .heading.results > .title { flex: 1 1 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; container-type: inline-size }
 .title h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.title h1 .n { color: var(--faint) }
+.title h1 .n { margin-right: .2em; color: var(--faint) }
 .title p { flex: none; margin: 0; color: var(--muted); font-size: .88rem }
 .clear { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-full); color: var(--muted) }
 .clear:hover { background: var(--control); color: var(--ink) }
@@ -622,10 +622,12 @@ form.hide > .btn { margin: 0 }
   .results .segments:not(.views) a { flex: 1 }
 }
 @media (max-width: 640px) {
-  .bar { display: flex; gap: clamp(12px, 3.6vw, 20px) } /* the same air on both sides of the search */
+  .bar { --bar-gap: clamp(12px, 3.6vw, 20px); display: flex; gap: var(--bar-gap) } /* the same air on both sides of the search */
   .search input { padding-right: 0 }
-  .brand { flex: none; min-width: 32px }
-  .search { flex: 1; max-width: 24rem; margin-inline: auto }
+  .brand { flex: none; width: var(--brand-width, 32px); min-width: 32px }
+  .search { flex: 1 }
+  /* While the search is in use it takes the place of the logo, which leaves the screen to the left. */
+  .bar:has(.search:focus-within) .brand { margin-left: calc(-1 * (var(--brand-width, 32px) + var(--bar-gap))); translate: calc(-1 * var(--gap)) }
   .account { flex: none }
   /* Own talks and upload move into the account menu. */
   .account:has(.usermenu) .split { display: none }
@@ -633,7 +635,8 @@ form.hide > .btn { margin: 0 }
 }
 /* The logo keeps its lettering and shrinks with the phone; below 360px only the mark fits. */
 @media (min-width: 360px) and (max-width: 640px) {
-  .brand img { width: clamp(120px, 34vw, 160px); height: auto }
+  .bar { --brand-width: clamp(120px, 34vw, 160px) }
+  .brand img { width: var(--brand-width); height: auto }
 }
 @media (max-width: 560px) {
   .segments { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
@@ -660,6 +663,7 @@ form.hide > .btn { margin: 0 }
   .theater:not(.full) .folio { min-width: 0; font-size: .74rem; line-height: 1.3; white-space: normal }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .brand { transition: margin-left .32s cubic-bezier(.22, .8, .24, 1), translate .32s cubic-bezier(.22, .8, .24, 1) }
   .full:not(.idle) .pager { transition: opacity .2s ease } /* appears softly, leaves at once */
   .btn, button, .grid > .talk, .pile, .segments a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
   /* The rail comes in from the edge and leaves to it as one piece: ground and names share way, time and curve.

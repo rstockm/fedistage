@@ -404,6 +404,15 @@ def phone_menu(run: Run, page) -> None:
     left = search["x"] - brand["x"] - brand["width"]
     right = account["x"] - search["x"] - search["width"]
     assert brand["width"] > 100 and abs(left - right) < 1, f"phone header: {brand}, {left} vs {right}"
+    # In use, the search takes the place of the logo, which leaves the screen.
+    page.locator("#q").focus()
+    expect(page.locator(".brand")).not_to_be_in_viewport()
+    page.wait_for_timeout(500)  # let the slide finish before measuring
+    grown = page.locator(".search").bounding_box()
+    assert grown["x"] < brand["x"] + 1, f"search did not grow: {grown}"
+    assert abs(grown["x"] + grown["width"] - search["x"] - search["width"]) < 1, "right edge moved"
+    page.locator("#q").blur()
+    expect(page.locator(".brand")).to_be_in_viewport(ratio=1)
     page.locator(".usermenu summary").click()
     menu = page.locator(".usermenu .menu")
     expect(menu.get_by_role("link", name="Meine Vorträge")).to_be_visible()

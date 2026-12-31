@@ -192,6 +192,6 @@ Checklist:
 
 ## Logo
 
-The horizontal Orbit logo (`static/fedistage.svg`) pairs amber panels and “Fedi” with a white centre and “Stage”. Use it at 160 × 32 px on the dark header. From 360 to 640 px it shrinks with the screen (34 % of its width, 120–160 px) and the search gives way, with the same air on both sides; below 360 px show only the mark (`static/mark.svg`) at 32 × 32 px. Keep “FediStage” as the home link’s accessible name at all sizes.
+The horizontal Orbit logo (`static/fedistage.svg`) pairs amber panels and “Fedi” with a white centre and “Stage”. Use it at 160 × 32 px on the dark header. From 360 to 640 px it shrinks with the screen (34 % of its width, 120–160 px) and the search gives way, with the same air on both sides; while the search has the focus, the logo slides out to the left and the field grows into its place (0.32 s); below 360 px show only the mark (`static/mark.svg`) at 32 × 32 px. Keep “FediStage” as the home link’s accessible name at all sizes.
 
 Browser tabs and home screens show the mark on a dark tile (`--well`), so that it stays visible on light surfaces: `static/favicon.svg` and `.ico`, `static/icons/` and `static/manifest.webmanifest`. The maskable icon keeps the mark inside the central 80 % circle.
