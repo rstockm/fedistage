@@ -218,6 +218,23 @@ def long_lists(page) -> None:
         page.wait_for_timeout(300)
         expect(names).to_have_count(0)  # and it stays closed under the resting pointer
         page.mouse.move(300, 300)
+    # The names are as bright as their stretch of the strip, and the darkest still reads.
+    small, large = rail.evaluate("""rail => {
+        const light = color => {
+            const probe = document.createElement("canvas").getContext("2d");
+            probe.fillStyle = color;
+            probe.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...probe.getImageData(0, 0, 1, 1).data].map(value => {
+                const part = value / 255;
+                return part <= .04045 ? part / 12.92 : ((part + .055) / 1.055) ** 2.4;
+            });
+            return .2126 * r + .7152 * g + .0722 * b + .05;
+        };
+        const ground = light(getComputedStyle(rail, "::before").backgroundColor);
+        const links = rail.querySelectorAll(".rail-group");
+        return [100, 99].map(index => light(getComputedStyle(links[index]).color) / ground);
+    }""")
+    assert 4.5 <= small < large - 3, (small, large)
     # A click on the strip itself opens the group marked.
     strip_to(0.37)
     name = aimed.inner_text()
