@@ -152,6 +152,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | List in card | `ul.links` | dividers, no sub-cards |
 | Links of the slides | `ul.links.found` > `li` > `a` > `svg` + `span` | dense, without dividers; a 16 px symbol of the site in `--muted` from `static/icons/links.svg`, never fetched from the site; 44 px targets on touch |
 | Date in varying precision | `fieldset.dates` > `legend`, three `div` with `label` and field | day, month (list) and year in one row; one hint and one error message for all three |
+| Sign-in | `section.narrow.login` > `h1`, `div.entry`, `dl.facts`, `p.join` | no card and no kicker: one left axis, a large heading (2.4–4.5 rem) that names the action, field and button in one row, the requested rights as a table under a 2 px rule, then where to get an account |
 | Notice | `p.notice`, `li.message.success/.error` | recessed with marker on the left |
 | Label | `p.kicker`, `span.badge` | monospace |
 
