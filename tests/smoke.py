@@ -769,7 +769,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     run.narrow_ok(page, "slide hits")
     # Back from the narrow windows, the wide logo can take a moment.
     page.wait_for_function(
-        "width => document.querySelector('.brand').getBoundingClientRect().width === width", arg=place["width"]
+        "width => document.querySelector('.brand').getBoundingClientRect().width === width",
+        arg=place["width"],
     )
     assert page.locator(".brand").bounding_box() == place, "header jumps while typing"
     shared = page.url
