@@ -87,6 +87,10 @@ Designed after the ["Graphit" style guide](docs/styleguide.md). All images come 
 
 </details>
 
+## Correcting a published talk
+
+Under "Manage" the presenter can correct title, slide language, date, event, description, tags, hashtag and image descriptions at any time, without a new version. Slides, reading text and links stay as published; older versions keep their title. A post already sent to the Fediverse does not change.
+
 ## Events and hashtags
 
 Administrators find all events in the administration area and can merge or delete them. A click on a hashtag opens it in the [Mastowall](https://rstockm.github.io/mastowall/). Talks of one event share a page with dates, place, website and hashtag. Everyone with a published talk there can edit it, and can take the values from Wikidata. A talk can have its own hashtag, with suggestions from its title; the announcement is prefilled with it. Public posts under that hashtag appear below the conversation, and the speaker can hide posts or accounts.

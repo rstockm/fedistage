@@ -85,7 +85,10 @@ class DeletedOrigin(models.Model):
 
 
 class Version(models.Model):
-    """A draft until `number` is set; published versions are immutable."""
+    """A draft until `number` is set; then file, slides and reading text are immutable.
+
+    Title, language and image descriptions can be corrected, see `publishing.correct`.
+    """
 
     class State(models.TextChoices):
         QUEUED = "queued"

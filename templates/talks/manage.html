@@ -34,9 +34,40 @@
       <h2>{% trans "Angaben zum Vortrag" %}</h2>
       <form method="post" action="{% url 'manage' talk.pk %}">
         {% csrf_token %}
+        <input type="hidden" name="version" value="{{ details.version }}">
+        <label for="title">{% trans "Titel" %}</label>
+        <input id="title" type="text" name="title" value="{{ details.title }}" maxlength="200" required{% if talk.status_id %} aria-describedby="title-hint"{% endif %}>
+        {% if talk.status_id %}<p class="hint" id="title-hint">{% trans "Dein Beitrag im Fediverse behält den bisherigen Titel." %}</p>{% endif %}
+        <label for="language">{% trans "Sprache der Folien" %}</label>
+        <select id="language" name="language">
+          <option value="de"{% if details.language != "en" %} selected{% endif %}>Deutsch</option>
+          <option value="en"{% if details.language == "en" %} selected{% endif %}>English</option>
+        </select>
         {% include "talks/_details.html" %}
         <button class="btn light" type="submit" name="details" value="1">{% trans "Speichern" %}</button>
       </form>
+    </section>
+
+    <section class="card" id="bildbeschreibungen">
+      <h2>{% trans "Bildbeschreibungen" %}</h2>
+      <p>{% trans "Sie werden vorgelesen, wenn jemand die Folien nicht sehen kann." %}</p>
+      <details>
+        <summary>{% trans "Bildbeschreibungen bearbeiten" %}</summary>
+        <form method="post" action="{% url 'manage' talk.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="version" value="{{ talk.current_id }}">
+          <ol class="proof">
+          {% for slide in talk.current.slides.all %}
+            <li>
+            <label for="alt-{{ slide.position }}">{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}</label>
+            <img src="{% url 'slide-thumb' talk.pk talk.current.number slide.position %}" alt="" width="320" height="180" loading="lazy">
+            <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000">{{ slide.alt_text }}</textarea>
+            </li>
+          {% endfor %}
+          </ol>
+          <button class="btn light" type="submit" name="alts" value="1">{% trans "Speichern" %}</button>
+        </form>
+      </details>
     </section>
   {% endif %}
 
