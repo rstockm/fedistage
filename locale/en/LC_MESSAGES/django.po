@@ -1916,3 +1916,21 @@ msgstr "Declined"
 
 msgid "Nicht öffentlich"
 msgstr "Not public"
+
+msgid "Inzwischen gilt eine andere Fassung. Nichts wurde gespeichert, bitte prüfe die Angaben noch einmal."
+msgstr "Another version is current by now. Nothing was saved, please check the details again."
+
+msgid "Dein Beitrag im Fediverse behält den bisherigen Titel."
+msgstr "Your post in the Fediverse keeps the previous title."
+
+msgid "Bildbeschreibungen"
+msgstr "Image descriptions"
+
+msgid "Sie werden vorgelesen, wenn jemand die Folien nicht sehen kann."
+msgstr "They are read aloud when someone cannot see the slides."
+
+msgid "Bildbeschreibungen bearbeiten"
+msgstr "Edit image descriptions"
+
+msgid "Bildbeschreibungen gespeichert."
+msgstr "Image descriptions saved."

@@ -31,6 +31,10 @@ class AnswerRefused(Exception):
     """Carries a message for the person who answers."""
 
 
+class Outdated(Exception):
+    """The version to correct is not the current one any more."""
+
+
 @transaction.atomic
 def publish(version: Version) -> Version:
     talk = Talk.objects.get(pk=version.talk_id)
@@ -121,6 +125,34 @@ def answer(speaker_id, reply: str, acct: str) -> None:
     person.answered_at = timezone.now()
     person.save(update_fields=["state", "acct", "answered_at"])
     _reindex(person.talk_id)
+
+
+def correct(
+    talk: Talk, version_id: str, *, title: str = "", language: str = "", alts: dict[int, str] | None = None
+) -> None:
+    """Correct the current version without a new one. Empty values stay; `alts` is by slide position.
+
+    `version_id` is the version the person had in front of them.
+    """
+    # Ask the database: another tab may have published or withdrawn since the talk was loaded.
+    public = Talk.objects.filter(pk=talk.pk, withdrawn_at__isnull=True).select_related("current").first()
+    version = public.current if public else None
+    if not version or str(version.pk) != version_id:
+        raise Outdated
+    drafts = talk.versions.exclude(state=Version.State.PUBLISHED)
+    for field, value in (("title", title.strip()[:200]), ("language", language)):
+        old = getattr(version, field)
+        if value and value != old:
+            # A draft copied the old value; publishing it must not bring the mistake back.
+            drafts.filter(**{field: old}).update(**{field: value})
+            setattr(version, field, value)
+    version.save(update_fields=["title", "language"])
+    for slide in version.slides.filter(position__in=alts or {}):
+        alt = alts[slide.position].strip()[:1000]
+        if alt != slide.alt_text:
+            slide.alt_text = alt
+            slide.save(update_fields=["alt_text"])
+    search.index_version(version)
 
 
 @transaction.atomic

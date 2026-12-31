@@ -105,6 +105,7 @@ def test_owner_edits_details_of_a_published_talk(client, owner, talk):  # noqa: 
         EMPTY
         | {
             "details": "1",
+            "version": talk.current_id,
             "year": "2007",
             "month": "10",
             "event": " LIBER   Workshop ",
@@ -131,7 +132,14 @@ def test_owner_edits_details_of_a_published_talk(client, owner, talk):  # noqa: 
 def test_wrong_date_keeps_input_and_stored_value(client, owner, talk):  # noqa: F811
     Talk.objects.filter(pk=talk.pk).update(date="2007")
     client.force_login(owner)
-    wrong = EMPTY | {"details": "1", "year": "2009", "month": "2", "day": "31", "event": "Neuer Ort"}
+    wrong = EMPTY | {
+        "details": "1",
+        "version": talk.current_id,
+        "year": "2009",
+        "month": "2",
+        "day": "31",
+        "event": "Neuer Ort",
+    }
     page = html(client.post(f"/p/{talk.pk}/verwalten/", wrong), 400)
     assert "Dieses Datum gibt es nicht." in page
     assert 'value="31"' in page and 'value="Neuer Ort"' in page
@@ -142,7 +150,7 @@ def test_wrong_date_keeps_input_and_stored_value(client, owner, talk):  # noqa: 
 @pytest.mark.django_db
 def test_details_belong_to_the_owner(client, talk):  # noqa: F811
     client.force_login(get_user_model().objects.create(username="sam@other.example"))
-    post = EMPTY | {"details": "1", "year": "1999"}
+    post = EMPTY | {"details": "1", "version": talk.current_id, "year": "1999"}
     assert client.post(f"/p/{talk.pk}/verwalten/", post).status_code == 404
     talk.refresh_from_db()
     assert talk.date == ""

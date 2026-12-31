@@ -8,6 +8,7 @@ from uuid import UUID
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -148,6 +149,59 @@ def _speakers(talk) -> list[Speaker]:
     for person in people:
         person.link = settings.PUBLIC_ORIGIN + reverse("invitation", args=[person.pk])
     return people
+
+
+def _correct(request, talk) -> bool:
+    """Store the corrections to title, language or image descriptions of the current version."""
+    language = request.POST.get("language", "")
+    alts = {
+        position: request.POST[f"alt-{position}"]
+        for position in talk.current.slides.values_list("position", flat=True)
+        if f"alt-{position}" in request.POST
+    }
+    try:
+        publishing.correct(
+            talk,
+            request.POST.get("version", ""),
+            title=request.POST.get("title", ""),
+            language=language if language in LANGUAGES else "",
+            alts=alts,
+        )
+    except publishing.Outdated:
+        return False
+    return True
+
+
+def _save_all(request, form: dict, talk) -> bool:
+    """Details and corrections together, or nothing."""
+    with transaction.atomic():
+        if not _save_details(form, talk):
+            return False
+        if not _correct(request, talk):
+            transaction.set_rollback(True)
+            form["error"] = _outdated()
+    if form["error"]:
+        # Show the version that counts now: saving again must not bring back the title of the old one.
+        talk.refresh_from_db()
+        if talk.current:
+            form |= {"title": talk.current.title, "language": talk.current.language}
+            form["version"] = talk.current_id
+        return False
+    return True
+
+
+def _retitle_announcement(request, talk_id, old: str, new: str) -> None:
+    """An announcement kept while signing in follows the corrected title."""
+    drafts, key = request.session.get("drafts", {}), f"announce:{talk_id}"
+    if old != new and drafts.get(key):
+        drafts[key] = drafts[key].replace(old, new)
+        request.session.modified = True
+
+
+def _outdated() -> str:
+    return _(
+        "Inzwischen gilt eine andere Fassung. Nichts wurde gespeichert, bitte prüfe die Angaben noch einmal."
+    )
 
 
 def _is_script(request) -> bool:
@@ -317,6 +371,9 @@ def manage(request, talk_id):
     details = _details(request, talk) if talk.current else None
     if details:
         details["suggestions"] = _suggestions(talk, talk.current.title)
+        details["version"] = request.POST.get("version", talk.current_id)
+        details["title"] = request.POST.get("title", talk.current.title)
+        details["language"] = request.POST.get("language", talk.current.language)
     published = talk.versions.filter(state=Version.State.PUBLISHED)
     if request.method == "POST" and "sharpness" in request.POST:
         for version in published:
@@ -329,9 +386,17 @@ def manage(request, talk_id):
         _save_speakers(request, talk)
         return redirect(f"{reverse('manage', args=[talk.pk])}#mitvortragende")
     if request.method == "POST" and "details" in request.POST and details:
-        if _save_details(details, talk):
+        old = talk.current.title
+        if _save_all(request, details, talk):
+            _retitle_announcement(request, talk.pk, old, Version.objects.get(pk=talk.current_id).title)
             messages.success(request, _("Angaben gespeichert."))
             return redirect("manage", talk.pk)
+    elif request.method == "POST" and "alts" in request.POST and details:
+        if _correct(request, talk):
+            messages.success(request, _("Bildbeschreibungen gespeichert."))
+        else:
+            messages.error(request, _outdated())
+        return redirect("manage", talk.pk)
     elif request.method == "POST":
         if "withdraw" in request.POST:
             if not request.POST.get("confirm"):

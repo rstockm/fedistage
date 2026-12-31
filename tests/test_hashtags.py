@@ -65,7 +65,9 @@ def test_announcement_carries_both_hashtags(client, talk, owner):  # noqa: F811
 def test_invalid_hashtag_is_refused(client, talk, owner):  # noqa: F811
     client.force_login(owner)
     values = dict.fromkeys(("day", "month", "year", "event", "description", "tags"), "")
-    response = client.post(f"/p/{talk.pk}/verwalten/", values | {"details": "1", "hashtag": "a b"})
+    response = client.post(
+        f"/p/{talk.pk}/verwalten/", values | {"details": "1", "version": talk.current_id, "hashtag": "a b"}
+    )
     assert response.status_code == 400
     talk.refresh_from_db()
     assert talk.hashtag == ""
