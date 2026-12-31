@@ -35,6 +35,15 @@ class Run:
         self.shots = shots
         self.errors: list[str] = []
 
+    def back_to_desktop(self, page):
+        page.set_viewport_size(DESKTOP)
+        # <picture> swaps the logo a moment later; until then the header measures wrong.
+        expect(page.locator(".brand img")).to_have_js_property("width", 160)
+        # It also slides back if the search was in use at phone width.
+        page.locator(".brand").evaluate(
+            "brand => Promise.allSettled(brand.getAnimations().map(move => move.finished)).then(() => null)"
+        )
+
     def shot(self, page, name: str, full=False):
         if not self.shots:
             return
@@ -42,14 +51,14 @@ class Run:
         for label, size in (("desktop", DESKTOP), ("mobil", MOBILE)):
             page.set_viewport_size(size)
             page.screenshot(path=self.shots / f"{name}-{label}.png", full_page=full)
-        page.set_viewport_size(DESKTOP)
+        self.back_to_desktop(page)
 
     def narrow_ok(self, page, where: str):
         for size in (320, 768):
             page.set_viewport_size({"width": size, "height": 1024})
             width = page.evaluate("document.documentElement.scrollWidth")
             assert width <= size, f"{where}: {width}px wide at {size}px"
-        page.set_viewport_size(DESKTOP)
+        self.back_to_desktop(page)
 
     def new_page(self, browser):
         context = browser.new_context(viewport=DESKTOP, locale="de-DE")
