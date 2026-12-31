@@ -606,13 +606,18 @@ form.hide > .btn { margin: 0 }
   .results .segments:not(.views) a { flex: 1 }
 }
 @media (max-width: 640px) {
-  .bar { display: flex; gap: 8px }
+  .bar { display: flex; gap: clamp(12px, 3.6vw, 20px) } /* the same air on both sides of the search */
+  .search input { padding-right: 0 }
   .brand { flex: none; min-width: 32px }
   .search { flex: 1; max-width: 24rem; margin-inline: auto }
   .account { flex: none }
   /* Own talks and upload move into the account menu. */
   .account:has(.usermenu) .split { display: none }
   .menu .phone-only { display: flex }
+}
+/* The logo keeps its lettering and shrinks with the phone; below 360px only the mark fits. */
+@media (min-width: 360px) and (max-width: 640px) {
+  .brand img { width: clamp(120px, 34vw, 160px); height: auto }
 }
 @media (max-width: 560px) {
   .segments { display: grid; grid-template-columns: 1fr 1fr; width: 100% }

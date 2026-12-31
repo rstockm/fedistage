@@ -81,8 +81,6 @@ def callback(request):
         oauth.revoke(identity["base"], grant.token)
     if need not in ("upload", "offer") and not action_token(request, need):
         messages.error(request, _("Der Dienst hat die nötige Berechtigung nicht erteilt."))
-    else:
-        messages.success(request, _("Verbunden als @%(acct)s. Noch wurde nichts gesendet.") % identity)
     return redirect(target)
 
 

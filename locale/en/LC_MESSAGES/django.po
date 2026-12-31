@@ -198,11 +198,6 @@ msgstr "Sign-in was cancelled. Nothing was sent."
 msgid "Der Dienst hat die nötige Berechtigung nicht erteilt."
 msgstr "The service did not grant the required permission."
 
-#: apps/talks/views_auth.py:85
-#, python-format
-msgid "Verbunden als @%(acct)s. Noch wurde nichts gesendet."
-msgstr "Connected as @%(acct)s. Nothing has been sent yet."
-
 #: apps/talks/views_studio.py:27
 msgid "Bitte eine PDF-, PPTX-, ODP- oder Keynote-Datei wählen."
 msgstr "Please choose a PDF, PPTX, ODP or Keynote file."
