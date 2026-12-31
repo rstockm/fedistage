@@ -642,8 +642,8 @@ const setupGrid = (grid) => {
   }
 
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !open || document.querySelector("[data-menu][open]")) return;
-    if (event.target.closest("[data-facets], .heading.results, [data-rail]")) return; // closes that one instead
+    if (event.key !== "Escape" || !open || document.querySelector("[data-menu][open], .touchrail.open")) return;
+    if (event.target.closest("[data-facets], .heading.results, [data-rail], [data-grip]")) return; // closes that one instead
     const link = open.card.querySelector("[data-pile]");
     wanted = null;
     close();
@@ -746,7 +746,7 @@ const setupFacets = (root) => {
     window.setTimeout(() => target.classList.remove("landed"), 2500);
   }, { signal });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !facetsOpen) return;
+    if (event.key !== "Escape" || !facetsOpen || document.querySelector(".touchrail.open")) return;
     // Safari leaves the focus on the page after a click.
     const at = document.activeElement;
     if (at !== document.body && !panel.contains(at) && !head.contains(at)) return;
@@ -764,7 +764,183 @@ const setupFacets = (root) => {
 };
 setupFacets(document.querySelector("[data-results]"));
 
-// Overview on the desktop: the heading of the current group stays at the top, and a miniature of the list in
+// The page rail by touch: a grip at the edge shows while the page scrolls. Dragged along the edge, the names run
+// along; over the names they stand still; letting go jumps. Tapped, the names stay open to scroll and tap.
+const setupGrip = (box, { groups, signal, aimAt, leap, land, paint }) => {
+  const PITCH = 44; // a name is a full target
+  const grip = box.querySelector(".touch-grip");
+  const names = box.querySelector(".touch-names");
+  const inner = names.firstElementChild;
+  const strip = box.querySelector(".touch-strip");
+  const heat = strip.querySelector("canvas");
+  const here = strip.querySelector(".touch-here");
+  const line = strip.querySelector(".touch-line");
+  const links = [];
+  let height = 0;
+  let rest = 0; // the place in the list, where the grip stands
+  let above = 0; // from the top of the window to the strip
+  let offset = 0; // of the names while dragging
+  let start = null; // of the gesture
+  let dragged = false;
+  let aimed = null; // where letting go leads: a row, or the first one of a group
+  let fading = 0;
+
+  const build = () => {
+    for (const group of groups) {
+      const link = document.createElement("a");
+      link.href = `#${group.head.id}`;
+      const name = document.createElement("span");
+      name.textContent = group.name;
+      link.append(name, document.createElement("small"));
+      links.push(link);
+    }
+    inner.replaceChildren(...links);
+  };
+  const moving = () => {
+    window.clearTimeout(fading);
+    // Not before the list has reached the top: the account button lies there.
+    const reached = groups[0].head.getBoundingClientRect().top <= above;
+    box.classList.toggle("moving", reached);
+    if (!reached) return;
+    fading = window.setTimeout(() => box.classList.remove("moving"), 1600);
+  };
+  const hold = (y) => { grip.style.translate = `0 ${above + Math.max(0, Math.min(height, y)) - 28}px`; }; // half its height
+  const slide = (value) => {
+    offset = value;
+    inner.style.translate = `0 ${value}px`;
+  };
+  const show = (open) => {
+    box.classList.toggle("open", open);
+    box.classList.remove("dragging", "still");
+    grip.setAttribute("aria-expanded", open);
+    slide(0);
+    moving();
+  };
+  const aim = (row, title = "") => {
+    if (aimed) {
+      links[aimed.group.index].classList.remove("aimed");
+      links[aimed.group.index].lastElementChild.textContent = "";
+    }
+    aimed = row;
+    if (!row) return;
+    links[row.group.index].classList.add("aimed");
+    links[row.group.index].lastElementChild.textContent = title;
+  };
+
+  const drag = (event) => {
+    const y = Math.max(0, Math.min(height - .1, event.clientY - above));
+    const across = start.x - event.clientX > Math.abs(event.clientY - start.y);
+    start.x = event.clientX;
+    start.y = event.clientY;
+    hold(y);
+    line.style.top = `${y}px`;
+    const left = strip.getBoundingClientRect().left;
+    box.classList.toggle("still", event.clientX < left);
+    const inside = event.clientY >= above && event.clientY < above + height;
+    if (event.clientX < names.getBoundingClientRect().left) aim(null); // called off
+    else if (event.clientX < left) aim(inside && groups[Math.floor((event.clientY - above - offset) / PITCH)]?.rows[0]);
+    else if (!across || !aimed) { // on the way over to the names they already stand still
+      const row = aimAt(y);
+      const { group } = row;
+      if (groups.length * PITCH > height) slide(y - (group.index + Math.min(.999, (y - group.top) / group.height)) * PITCH);
+      aim(row, row.cards[0].querySelector("strong, h2, h3")?.textContent.trim());
+    }
+  };
+  const begin = () => {
+    dragged = true;
+    show(true);
+    names.scrollTop = 0;
+    box.classList.add("dragging");
+  };
+  const press = (event) => {
+    if (start || event.button) return;
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    dragged = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (event.currentTarget !== strip) return;
+    begin();
+    drag(event);
+  };
+  const move = (event) => {
+    if (start?.id !== event.pointerId) return;
+    if (!dragged && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 6) return; // still a tap
+    if (!dragged) begin();
+    drag(event);
+  };
+  const release = (event) => {
+    if (start?.id !== event.pointerId) return;
+    start = null;
+    if (!dragged) return;
+    window.setTimeout(() => { if (!start) dragged = false; }); // after the click that follows with a mouse only
+    const row = event.type === "pointerup" ? aimed : null;
+    aim(null);
+    show(false);
+    hold(rest);
+    if (row) leap(row);
+  };
+  for (const area of [grip, strip]) {
+    area.addEventListener("pointerdown", press, { signal });
+    area.addEventListener("pointermove", move, { signal });
+    area.addEventListener("pointerup", release, { signal });
+    area.addEventListener("pointercancel", release, { signal });
+  }
+  grip.addEventListener("click", () => { // also from a keyboard or a screen reader, without the events above
+    const after = dragged;
+    dragged = false;
+    if (after) return;
+    const open = !box.classList.contains("open");
+    show(open);
+    const now = inner.querySelector("[aria-current]");
+    if (open && now) names.scrollTop = links.indexOf(now) * PITCH - (names.clientHeight - PITCH) / 2;
+  }, { signal });
+  box.addEventListener("click", (event) => {
+    if (event.target === box) return show(false); // beside the names
+    const link = event.target.closest("a");
+    if (!link || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    show(false); // the browser jumps
+    const group = groups[links.indexOf(link)];
+    if (group) land(group);
+  }, { signal });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !box.classList.contains("open")) return;
+    show(false);
+    grip.focus();
+  }, { signal });
+  window.addEventListener("scroll", moving, { signal, passive: true });
+
+  return {
+    // Gives the groups their share of the strip; `arrange` then does so for the rows.
+    draw(arrange) {
+      if (!links.length) build();
+      box.hidden = false;
+      height = strip.clientHeight;
+      above = strip.getBoundingClientRect().top;
+      const roots = groups.reduce((sum, group) => sum + Math.sqrt(group.rows.length), 0);
+      let y = 0;
+      for (const group of groups) {
+        group.top = y;
+        group.height = height * Math.sqrt(group.rows.length) / roots;
+        y += group.height;
+      }
+      arrange();
+      paint(heat, 22, height, groups.length * 18 <= height);
+    },
+    update(now, y) {
+      rest = y;
+      here.style.top = `${Math.min(height - 4, y)}px`;
+      if (!start || !dragged) hold(y);
+      if (links[now.index].hasAttribute("aria-current")) return;
+      inner.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      links[now.index].setAttribute("aria-current", "location");
+    },
+    hide() {
+      box.hidden = true;
+      if (box.classList.contains("open")) show(false);
+    },
+  };
+};
+
+// Overview: the heading of the current group stays at the top, and on the desktop a miniature of the list in
 // the margin shows where one is and jumps: one mark per entry, one line per row of cards. Lists too long for
 // that get a heat strip, and names that do not fit either a second gear (docs/styleguide.md).
 let leaveRail = new AbortController();
@@ -823,6 +999,7 @@ const setupRail = (root) => {
   const NAME = 18; // height of a name, and its pitch in second gear
   const GEAR = 24;
   const START = 28; // below "to the top"
+  let long = false; // enough for a map
   let stage = 1; // 1 marks, 2 heat strip, 3 heat strip and second gear
   let rows = [];
   let height = 0; // of all groups on the rail
@@ -860,7 +1037,7 @@ const setupRail = (root) => {
     let index = last(groups, (group) => from + group.at <= inset + 2);
     if (index >= 0 && groups[index].head.getBoundingClientRect().top > inset + .5) index -= 1;
     const box = list.getBoundingClientRect();
-    stuck.hidden = !desktop.matches || index < 0 || box.bottom <= 0;
+    stuck.hidden = !(desktop.matches || long) || index < 0 || box.bottom <= 0;
     if (stuck.hidden) return;
     if (pinned !== groups[index]) {
       pinned = groups[index];
@@ -902,8 +1079,18 @@ const setupRail = (root) => {
   // Marks and lines: rebuilt when the list or the window changes its size.
   const layout = () => {
     measure();
+    // The address bar of a phone changes the height of the window: no flicker at the limit.
+    const least = long && !desktop.matches ? 3.5 : 4;
+    long = groups.length > 1 && document.documentElement.scrollHeight >= window.innerHeight * least;
     pin();
-    rail.hidden = !desktop.matches || groups.length < 2 || document.documentElement.scrollHeight < window.innerHeight * 4;
+    rail.hidden = !desktop.matches || !long;
+    if (desktop.matches || !long) touch.hide();
+    else {
+      space = 0;
+      touch.draw(arrange);
+      drawn = ""; // the rail in the margin shares the places
+      update();
+    }
     if (rail.hidden) return;
     const columns = Math.max(...groups.flatMap((group) => group.rows.map((row) => row.cards.length)));
     // An opening slide carpet moves the rows, but the rail stays the same.
@@ -961,7 +1148,10 @@ const setupRail = (root) => {
       group.label.style.top = stage === 3 ? "" : `${group.height / 2 - 9}px`; // half its line height
     }
     if (stage === 1) mark(columns, scale);
-    else paint(width);
+    else {
+      for (const row of rows) for (const cell of row.cells.splice(0)) cell.remove();
+      paint(heat, width, height, stage === 2);
+    }
     if (stage === 3) shift(0);
     if (names.contains(focused) || rail.contains(focused)) focused.focus({ preventScroll: true }); // moving the names drops it
     // Open, it is just as wide as the longest name it shows needs.
@@ -992,8 +1182,7 @@ const setupRail = (root) => {
   };
 
   // Heat strip: a line of 2px every 3px, the brighter the more entries lie on its stretch.
-  const paint = (width) => {
-    for (const row of rows) for (const cell of row.cells.splice(0)) cell.remove();
+  const paint = (heat, width, height, apart) => {
     const bins = new Array(Math.floor(height / 3)).fill(0);
     for (const group of groups) {
       const from = group.top / 3;
@@ -1003,7 +1192,7 @@ const setupRail = (root) => {
       }
     }
     // Where groups are long enough, a missing line tells them apart.
-    const gaps = new Set(stage === 2 ? groups.slice(1).map((group) => Math.round(group.top / 3)) : []);
+    const gaps = new Set(apart ? groups.slice(1).map((group) => Math.round(group.top / 3)) : []);
     const sharp = window.devicePixelRatio;
     heat.width = Math.round(width * sharp);
     heat.height = Math.round(height * sharp);
@@ -1019,28 +1208,31 @@ const setupRail = (root) => {
     });
   };
 
+  // Where a height in the window lies on the rail.
+  const place = (y, from) => {
+    const index = Math.max(0, last(rows, (row) => from + row.at <= y));
+    const row = rows[index];
+    const step = (rows[index + 1]?.at ?? row.at + row.tall) - row.at;
+    return row.top + row.height * Math.max(0, Math.min(1, (y - from - row.at) / step));
+  };
+
   // What is in the window lights up.
   const update = () => {
-    if (rail.hidden) return;
+    if (!long) return;
     const view = window.innerHeight;
     const from = origin();
     let now = groups[Math.max(0, last(groups, (group) => from + group.at < Math.min(view * .4, 120)))];
     // At the end of the page the last group may never reach the upper part of the window.
     if (window.scrollY + view >= document.documentElement.scrollHeight - 2) now = groups.at(-1);
+    if (!desktop.matches) return touch.update(now, place(stuck.hidden ? 0 : stuck.offsetHeight, from));
     if (stage === 1) {
       for (const row of rows) {
         const seen = Math.min(view, from + row.at + row.tall) - Math.max(0, from + row.at) > Math.min(row.tall, view) * .35;
         for (const cell of row.cells) cell.classList.toggle("in", seen);
       }
     } else {
-      const place = (y) => { // of a height in the window on the rail
-        const index = Math.max(0, last(rows, (row) => from + row.at <= y));
-        const row = rows[index];
-        const step = (rows[index + 1]?.at ?? row.at + row.tall) - row.at;
-        return row.top + row.height * Math.max(0, Math.min(1, (y - from - row.at) / step));
-      };
-      const upper = place(stuck.hidden ? 0 : stuck.offsetHeight);
-      const tall = Math.max(4, place(view) - upper);
+      const upper = place(stuck.hidden ? 0 : stuck.offsetHeight, from);
+      const tall = Math.max(4, place(view, from) - upper);
       here.style.top = `${START + Math.min(height - tall, upper)}px`;
       here.style.height = `${tall}px`;
     }
@@ -1072,6 +1264,7 @@ const setupRail = (root) => {
 
   // Aiming at the strip: the names run along, and the talk of that place is announced.
   let announced = null; // what a click opens: it comes in whole pixels, which can mean another row
+  const aimAt = (y) => rows[Math.max(0, last(rows, (row) => row.top <= y))];
   const unmark = () => {
     for (const link of rail.querySelectorAll(".aimed, .covered")) link.classList.remove("aimed", "covered");
   };
@@ -1079,7 +1272,7 @@ const setupRail = (root) => {
     // On the way over to the names they already stand still.
     if (stage === 3 && announced && event.type === "pointermove" && event.movementX < -Math.abs(event.movementY)) return;
     const y = Math.max(0, Math.min(height - .1, event.clientY - aim.getBoundingClientRect().top));
-    const row = rows[Math.max(0, last(rows, (each) => each.top <= y))];
+    const row = aimAt(y);
     const { group } = row;
     let at = y;
     if (stage === 3) {
@@ -1163,15 +1356,18 @@ const setupRail = (root) => {
     group.head.classList.add("landed");
     window.setTimeout(() => group.head.classList.remove("landed"), 2500);
   };
+  const leap = (row) => {
+    window.history.pushState(null, "", `#${row.group.head.id}`);
+    (row === row.group.rows[0] ? row.group.head : row.cards[0]).scrollIntoView({ block: "start" });
+    land(row.group);
+  };
+  const touch = setupGrip(root.querySelector("[data-grip]"), { groups, signal, aimAt, leap, land, paint });
   // Names are plain links: the browser jumps, and "back" returns. A place on the strip gets its own entry.
   rail.addEventListener("click", (event) => {
     if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.target === aim) {
       if (!announced) point(event);
-      const row = announced;
-      window.history.pushState(null, "", `#${row.group.head.id}`);
-      (row === row.group.rows[0] ? row.group.head : row.cards[0]).scrollIntoView({ block: "start" });
-      land(row.group);
+      leap(announced);
       return;
     }
     const group = groups.find((each) => each.link === event.target.closest("a"));
