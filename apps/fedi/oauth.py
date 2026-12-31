@@ -18,6 +18,12 @@ from .models import OAuthClient
 ALL_SCOPES = ["profile", "read:accounts", "read:search", "write:favourites", "write:statuses", "write:media"]
 PENDING_SECONDS = 600
 
+# What differs from Mastodon, by the software name in NodeInfo.
+READ_ONLY = {"pixelfed"}  # knows only coarse scopes; `read` proves the identity, nothing more is asked
+NO_PROFILE = {"akkoma", "pleroma", "friendica"}  # accept the scope `profile`, but do not honour it
+NO_OAUTH = {"peertube", "lemmy", "misskey", "loops"}  # no OAuth for us, or only with a password
+BROAD_CONSENT = {"sharkey"}  # asks for all registered scopes even if only the identity is needed
+
 _USERNAME = re.compile(r"[A-Za-z0-9_]+([.-]+[A-Za-z0-9_]+)*")
 _DOMAIN = re.compile(r"([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]")
 
@@ -40,6 +46,15 @@ class Grant:
     token: str
     scopes: list[str]
     identity: dict
+
+
+class NoOAuth(FediError):
+    """The home service cannot confirm this through OAuth."""
+
+    def __init__(self):
+        super().__init__(
+            _("Dein Dienst lässt das von FediStage aus nicht zu. Vorträge hochladen kannst du trotzdem.")
+        )
 
 
 def _invalid_account() -> FediError:
@@ -70,7 +85,11 @@ def parse_account(text: str) -> Account:
             raise _invalid_account() from None
         if parts.scheme not in ("https", "http") or "@" in parts.netloc:
             raise _invalid_account()
-        match = re.fullmatch(r"/(?:@|users/)([^/]+)/?", unquote(parts.path))
+        # Also /name (Pixelfed), /a/name/video-channels (PeerTube), /u/, /profile/ and /user/.
+        match = re.fullmatch(
+            r"/(?:@|(?:users?|accounts|a|u|profile)/)?([^/]+)(?:/video-channels|/videos)?/?",
+            unquote(parts.path),
+        )
         if not match:
             raise _invalid_account()
         username, _sep, domain = match[1].partition("@")
@@ -143,11 +162,34 @@ def _redirect_uri() -> str:
     return settings.PUBLIC_ORIGIN + "/oauth/callback"
 
 
-def _register(base: str) -> OAuthClient:
+def software(base: str) -> str | None:
+    """Lower-case name of the server software from NodeInfo; empty if not given, None during an outage."""
+    try:
+        links = http.get_json(base + "/.well-known/nodeinfo", timeout=5, max_bytes=64 * 1024)["links"]
+        url = next(
+            link["href"]
+            for link in links
+            if str(link.get("rel")).startswith("http://nodeinfo.diaspora.software/ns/schema/")
+        )
+        return str(http.get_json(url, timeout=5, max_bytes=256 * 1024)["software"]["name"]).lower()
+    except FediError as exc:
+        return "" if exc.status and exc.status < 500 and exc.status != 429 else None
+    except (KeyError, TypeError, AttributeError, StopIteration):
+        return ""
+
+
+def _register(base: str, name: str | None) -> OAuthClient:
     redirect_uri = _redirect_uri()
+    if name in READ_ONLY:
+        scopes = ["read"]
+    elif name in NO_PROFILE:
+        scopes = [s for s in ALL_SCOPES if s != "profile"]
+    else:
+        scopes = ALL_SCOPES
     client = OAuthClient.objects.filter(base=base).first()
     if client and client.redirect_uri == redirect_uri:
-        return client
+        if scopes == ALL_SCOPES or client.scopes.split() == scopes:
+            return client
 
     def create(scopes):
         form = {
@@ -156,20 +198,26 @@ def _register(base: str) -> OAuthClient:
             "scopes": " ".join(scopes),
             "website": settings.PUBLIC_ORIGIN,
         }
-        return http.request("POST", base + "/api/v1/apps", form=form).json()
+        return http.request("POST", base + "/api/v1/apps", form=form)
 
-    scopes = ALL_SCOPES
     try:
-        data = create(scopes)
+        try:
+            response = create(scopes)
+        except FediError as exc:
+            if exc.status not in (400, 422) or "profile" not in scopes:
+                raise
+            scopes = [s for s in ALL_SCOPES if s != "profile"]  # Mastodon < 4.3
+            response = create(scopes)
     except FediError as exc:
-        if exc.status not in (400, 422):
-            raise
-        scopes = [s for s in ALL_SCOPES if s != "profile"]  # Mastodon < 4.3
-        data = create(scopes)
+        # Refused or unknown address: no such interface. Outages and rate limits stay errors.
+        if exc.status and exc.status < 500 and exc.status != 429:
+            raise NoOAuth from None
+        raise
     try:
+        data = response.json()
         credentials = {"client_id": str(data["client_id"]), "client_secret": str(data["client_secret"])}
-    except (KeyError, TypeError):
-        raise FediError(_("Dein Server unterstützt diese Anmeldung nicht.")) from None
+    except (FediError, KeyError, TypeError):
+        raise NoOAuth from None
     client, _created = OAuthClient.objects.update_or_create(
         base=base, defaults={**credentials, "redirect_uri": redirect_uri, "scopes": " ".join(scopes)}
     )
@@ -177,15 +225,22 @@ def _register(base: str) -> OAuthClient:
 
 
 def start(home: Home, scopes: list[str]) -> tuple[str, dict]:
-    """Authorization URL and the data to keep in the session until the callback."""
-    client = _register(home.base)
+    """Authorization URL and the data to keep in the session until the callback.
+
+    Raises NoOAuth if the home service cannot confirm these scopes this way.
+    """
+    name = software(home.base)
+    if name in NO_OAUTH or (name in BROAD_CONSENT and set(scopes) <= {"profile"}):
+        raise NoOAuth
+    client = _register(home.base, name)
     registered = client.scopes.split()
     wanted = ["profile", *scopes]  # identity check always needs the profile
     if "profile" not in registered:
-        wanted = ["read:accounts" if s == "profile" else s for s in wanted]
+        substitute = "read:accounts" if "read:accounts" in registered else "read"
+        wanted = [substitute if s == "profile" else s for s in wanted]
     wanted = list(dict.fromkeys(wanted))
     if not set(wanted) <= set(registered):
-        raise FediError(_("Diese Berechtigung wird nicht unterstützt."))
+        raise NoOAuth
     state = secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=")
@@ -231,7 +286,9 @@ def _identity(pending: dict, token: str) -> dict:
         if http.origin(data["url"]) != base:
             raise wrong
         name = data.get("display_name") or data["username"]
-        identity = {"acct": pending["acct"], "url": data["url"], "base": base, "name": str(name)[:200]}
+        # The spelling of the service counts, not the typed one: it names the account here.
+        spelled = f"{data['username']}@{pending['acct'].partition('@')[2]}"
+        identity = {"acct": spelled, "url": data["url"], "base": base, "name": str(name)[:200]}
         avatar = str(data.get("avatar_static") or "")
         # Mastodon names its placeholder missing.png: then the initials say more.
         if avatar and len(avatar) <= 2000 and not avatar.endswith("/missing.png"):
@@ -288,7 +345,9 @@ def finish(pending: dict, code: str, state: str) -> Grant:
 def revoke(base: str, token: str) -> None:
     """Best effort; local deletion of the token does not depend on it."""
     client = OAuthClient.objects.filter(base=base).first()
-    if client is None:
+    # Friendica deletes the tokens of everybody who uses our app there, not only this one.
+    # Unknown during an outage: then rather leave the token to expire.
+    if client is None or software(base) in ("friendica", None):
         return
     form = {"client_id": client.client_id, "client_secret": client.client_secret, "token": token}
     try:

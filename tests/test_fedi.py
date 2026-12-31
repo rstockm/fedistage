@@ -50,6 +50,12 @@ def login(server, name, scopes=SCOPES):
         "https://b.example/@lea",
         "https://b.example/users/lea/",
         "b.example/@lea",
+        "https://b.example/lea",  # Pixelfed
+        "https://b.example/a/lea/video-channels",  # PeerTube
+        "https://b.example/accounts/lea",
+        "https://b.example/u/lea",  # Lemmy
+        "https://b.example/profile/lea",  # Friendica
+        "https://b.example/user/lea",  # NodeBB
     ],
 )
 def test_parse_account(text):
@@ -65,7 +71,9 @@ def test_parse_account(text):
         "lea@localhost",
         "lea@10.0.0.1",
         "a b@b.example",
-        "https://b.example/about",
+        "https://b.example/",
+        "https://b.example/c/lea/videos",  # PeerTube channel
+        "https://b.example/about/lea/more",
         "https://x@b.example/@lea",
         "ftp://b.example/@lea",
         "lea@b.example/path",

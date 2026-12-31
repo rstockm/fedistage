@@ -387,6 +387,15 @@ def phone_menu(run: Run, page) -> None:
     left = search["x"] - brand["x"] - brand["width"]
     right = account["x"] - search["x"] - search["width"]
     assert brand["width"] > 100 and abs(left - right) < 1, f"phone header: {brand}, {left} vs {right}"
+    # In use, the search takes the place of the logo, which leaves the screen.
+    page.locator("#q").focus()
+    expect(page.locator(".brand")).not_to_be_in_viewport()
+    page.wait_for_timeout(500)  # let the slide finish before measuring
+    grown = page.locator(".search").bounding_box()
+    assert grown["x"] < brand["x"] + 1, f"search did not grow: {grown}"
+    assert abs(grown["x"] + grown["width"] - search["x"] - search["width"]) < 1, "right edge moved"
+    page.locator("#q").blur()
+    expect(page.locator(".brand")).to_be_in_viewport(ratio=1)
     page.locator(".usermenu summary").click()
     menu = page.locator(".usermenu .menu")
     expect(menu.get_by_role("link", name="Meine Vorträge")).to_be_visible()
@@ -962,6 +971,31 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     context.close()
 
 
+def profile_code(run: Run, browser, robin) -> None:
+    """Robin's service has no OAuth for us: a code in the profile proves the account."""
+    page = run.new_page(browser)
+    page.goto(f"{ORIGIN}/login/?next=/hochladen/")
+    robin.software, robin.authorize_as = "mastodon", None  # declined: the page offers the code
+    connect(page, robin.handle("robin"))
+    expect(page.get_by_role("button", name="Mit Code bestätigen")).to_be_visible()
+    run.shot(page, "anmelden-code-angebot", full=True)
+    robin.software = "peertube"
+    connect(page, robin.handle("robin"))
+    page.wait_for_url("**/login/code/")
+    for width in (320, 390, 768, 1024, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        run.shot(page, f"profil-code-{width}", full=True)
+    page.set_viewport_size(DESKTOP)
+    page.get_by_role("button", name="Prüfen").click()
+    expect(page.get_by_text("Der Code steht noch nicht in deinem Profil.")).to_be_visible()
+    robin.profiles["robin"] = {"summary": f"Videos. {page.get_by_label('Dein Code').input_value()}"}
+    page.get_by_role("button", name="Prüfen").click()
+    page.wait_for_url("**/hochladen/")
+    expect(page.locator("[data-drop]")).to_be_visible()
+    page.context.close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path)
@@ -970,7 +1004,8 @@ def main() -> int:
         args.screenshots.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as temp, FakeFediverse() as fedi:
-        servers = {name: fedi.add_server([name]) for name in ("lea", "sam", "jo")}
+        servers = {name: fedi.add_server([name]) for name in ("lea", "sam", "jo", "robin")}
+        servers["robin"].software = "peertube"
         env = os.environ | {
             "APP_ENV": "test",
             "DEBUG": "0",
@@ -1006,6 +1041,7 @@ def main() -> int:
                     def admin(*args):
                         subprocess.run([*manage, "set_admin", *args], env=env, cwd=ROOT, check=True)
 
+                    profile_code(run, browser, servers["robin"])
                     story(run, browser, fedi, servers, demo, admin)
                 finally:
                     browser.close()
