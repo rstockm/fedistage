@@ -14,11 +14,11 @@ Where the rail in the margin is not offered, a grouped overview of at least two 
 - **THEN** there is no grip
 
 ### Requirement: One gesture, two gears
-Dragging the grip SHALL open the names and the heat strip. While the finger is at the edge, the names SHALL run along and the talk at that place SHALL be shown; while it is on the names, they MUST stand still. The page MUST NOT move before the finger is lifted.
+Dragging the grip SHALL open the names and the heat strip. While the finger is at the edge, the names SHALL run along and the group at that place SHALL be marked; while it is on the names, they MUST stand still. The page MUST NOT move before the finger is lifted.
 
 #### Scenario: Fast
 - **WHEN** a visitor drags along the edge and lets go
-- **THEN** the talk that was shown stands below the group heading
+- **THEN** the page shows the start of the group that was marked
 
 #### Scenario: Exact
 - **WHEN** a visitor moves from the edge onto the names and lets go on one

@@ -14,6 +14,8 @@ Mockup: [`mockup/index.html`](mockup/index.html) shows a phone in a frame, the m
 
 **One look for every length.** A phone has room for about 16 names of 44 px, so marks and the stages of the desktop would not help. If all names fit, they simply do not move.
 
+**Groups only,** as on the desktop: no single talks beside the names (the click model still shows them).
+
 **The page jumps on letting go,** not while dragging. Following live would load hundreds of slide pictures that nobody looks at, and moves the page before one has decided.
 
 **Tapping as a full second way,** because dragging is not possible for everyone (WCAG 2.5.7) and is not found by everyone.

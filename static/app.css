@@ -457,27 +457,20 @@ form.hide > .btn { margin: 0 }
 .rail .rail-top .rail-name { top: 4px }
 .rail.away .rail-top, .rail.open .rail-top, .rail .rail-top:focus-visible { opacity: 1 }
 /* Long lists: a heat strip instead of the marks. The marker is wider than the strip, so colour is not all that
-   tells it. The strip takes the pointer over the whole margin: there a click means the place, not the group. */
-.rail-heat { position: absolute; top: 28px; right: var(--inset); width: var(--cells); color: var(--muted) }
-.rail-here { position: absolute; z-index: 3; right: calc(var(--inset) - 3px); width: calc(var(--cells) + 6px); border-radius: 2px; background: var(--accent) }
-.rail-aim { position: absolute; z-index: 4; top: 28px; right: 0; bottom: 0; width: 100%; cursor: pointer }
-.rail-line { position: absolute; z-index: 3; right: 0; width: 100%; height: 1px; background: var(--soft); visibility: hidden }
-.rail-target { position: absolute; z-index: 5; right: calc(var(--inset) + var(--cells) + 10px); display: flex; gap: 10px; width: max-content; max-width: 420px; padding-inline: 6px; border-radius: var(--r-s); background: var(--control); box-shadow: 0 0 0 3px var(--control); color: var(--muted); font: 500 .8rem/18px var(--font-body); white-space: nowrap; pointer-events: none; visibility: hidden }
-.rail-target span { overflow: hidden; text-overflow: ellipsis }
-.rail-target b { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; color: var(--soft); font-weight: 600 }
-.rail-target b:empty { display: none }
-.rail.open.aiming :is(.rail-line, .rail-target) { visibility: visible }
-/* Second gear: a section of the names, which runs along with the strip and stands still under the pointer. */
+   tells it. In second gear the strip takes the pointer over the whole margin. */
+.rail-heat { position: absolute; z-index: 3; top: 28px; right: var(--inset); width: var(--cells); color: var(--muted); pointer-events: none }
+.rail-here { position: absolute; z-index: 3; right: calc(var(--inset) - 3px); width: calc(var(--cells) + 6px); border-radius: 2px; background: var(--accent); pointer-events: none }
+.rail-aim { display: none; position: absolute; z-index: 4; top: 28px; right: 0; bottom: 0; width: 100%; cursor: pointer }
 .rail-list { display: none }
 .geared .rail-list { position: absolute; z-index: 1; top: 28px; bottom: 0; right: calc(var(--inset) + var(--cells) + 30px); display: block; width: calc(var(--open) - var(--inset) - var(--cells) - 30px); overflow: clip; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent); mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent) }
+.geared .rail-aim { display: block }
 .geared.open .rail-list { pointer-events: auto }
 .rail.geared .rail-group { position: relative; top: var(--offset); right: auto; display: block; width: auto; height: 24px }
 .geared .rail-group .rail-name { top: 3px; right: 8px }
 .rail.open .aimed .rail-name { color: var(--soft) }
 .geared.open .aimed::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-s); background: var(--control) }
 .geared .rail-top .rail-name { right: calc(var(--inset) + var(--cells) + 38px) }
-.geared .rail-target { right: calc(var(--open) + 8px) }
-.rail-wedge { display: none; position: absolute; top: 28px; right: calc(var(--inset) + var(--cells) + 4px); width: 24px; height: calc(100% - 28px); fill: var(--control-hover) }
+.geared .rail-wedge { display: none; position: absolute; top: 28px; right: calc(var(--inset) + var(--cells) + 4px); width: 24px; height: calc(100% - 28px); fill: var(--control-hover) }
 .geared.open .rail-wedge { display: block }
 /* Page rail by touch: the grip shows while the page scrolls, stands where one is in the list and is the only
    thing over the content. */
@@ -494,16 +487,12 @@ form.hide > .btn { margin: 0 }
 .touch-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-inline: 20px 12px; color: var(--muted); font-size: .95rem; font-weight: 600 }
 .touch-names { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 32px calc(100% - 32px), transparent); mask: linear-gradient(transparent, #000 32px calc(100% - 32px), transparent) }
 .dragging .touch-names { overflow: clip }
-.touch-names a { display: grid; align-content: center; height: 44px; margin-inline: 8px 0; padding-inline: 12px; border-radius: var(--r-s); color: var(--muted); font: 600 .95rem/1.25 var(--font-body) }
-.touch-names a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.touch-names a { display: block; overflow: hidden; height: 44px; margin-inline: 8px 0; padding-inline: 12px; border-radius: var(--r-s); color: var(--muted); font: 600 .95rem/44px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
 .touch-names a[aria-current] { color: var(--accent) }
 .touch-names a.aimed { background: var(--control); color: var(--ink) }
-.touch-names small { overflow: hidden; font-weight: 400; font-size: .76rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap }
 .touch-strip { position: relative; touch-action: none }
 .touch-strip canvas { position: absolute; top: 0; right: 8px; width: 22px; color: var(--muted) }
 .touch-here { position: absolute; right: 5px; width: 28px; min-height: 4px; border-radius: 2px; background: var(--accent) }
-.touch-line { position: absolute; right: 0; width: 100%; height: 1px; background: var(--soft); visibility: hidden }
-.dragging:not(.still) .touch-line { visibility: visible }
 /* The current group stays at the top of the window: app.js keeps a copy of its strip there, on
    the page's own ground. Jumps and focused cards land clear of it. */
 .stuck { position: fixed; z-index: 5; top: 0; display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px 12px; background: var(--base) url("grain.svg") }

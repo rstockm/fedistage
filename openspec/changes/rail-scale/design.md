@@ -8,7 +8,7 @@ Mockup: [`mockup/index.html`](mockup/index.html), a click model with made-up tal
 
 ## Goals / Non-Goals
 
-**Goals:** every group and every place can be hit deliberately, whatever the size; no change while today's marks fit.
+**Goals:** every group can be hit deliberately, whatever the size; no change while today's marks fit.
 
 **Non-Goals:** see the proposal.
 
@@ -33,11 +33,13 @@ At 3 px the smallest group in stage 1 is still 9 px high. Stage 2 comes before s
 - Only thinned names (as today): with 500 groups most would never show, and their targets are 1–2 px.
 - A search field in the rail: header search and selection window already do that.
 
-**The announced talk is the one that is opened.** Browsers round click positions to whole pixels but not moves; with two rows per pixel, the model first landed on the wrong row in up to 13 of 20 clicks. The click therefore takes the row last announced.
+**Groups only.** The first version also led to single talks: the strip named the talk at the pointer and jumped to its row. In use this was needless complication and was removed again; the click model still shows it.
+
+**The marked group is the one that is opened.** Browsers round click positions to whole pixels but not moves, so with several groups per pixel the click takes the group last marked.
 
 **Places are read once** in `layout()` and searched by halving on scroll. `ResizeObserver` already calls `layout()` when a slide carpet opens or the selection window moves the list.
 
-**History:** names stay fragment links. A click on the strip adds a history entry before scrolling, so that "back" returns as it does today.
+**History:** names stay fragment links, and the strip presses them, so that "back" returns as it does today.
 
 **Leaving the strip.** While the pointer moves mainly to the left, the names already stand still; otherwise a slanted way over would shift them.
 
@@ -51,7 +53,6 @@ In the click model at 1440 × 900 with 1000 and 5000 talks (24 to 692 groups): 1
 
 ## Risks / Trade-offs
 
-- [With 5000 talks one pixel stands for up to two rows] → the click lands on the announced row, the neighbouring one is one turn of the wheel away.
 - [Length no longer tells the number in stages 2 and 3] → brightness does, and the group strip gives the exact number.
 - [Switching stages when a filter shortens the list] → decided only in `layout()`, together with the new list, never while scrolling.
 - [The whole overview is one page] → not solved here, see below.
