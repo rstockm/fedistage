@@ -13,12 +13,25 @@
       <button class="btn" type="submit" data-continue="{% trans 'Weiter bei %s' %}">{% trans "Weiter" %}</button>
     </div>
   </form>
+  {% if fallback %}
+    <div class="card">
+      <h2>{% trans "Klappt es bei deinem Dienst nicht?" %}</h2>
+      <p>{% blocktrans %}Bestätige @{{ fallback }} stattdessen mit einem Code in deinem Profil.{% endblocktrans %}</p>
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="need" value="{{ need }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="account" value="{{ fallback }}">
+        <button class="btn light" type="submit" name="way" value="code">{% trans "Mit Code bestätigen" %}</button>
+      </form>
+    </div>
+  {% endif %}
   <dl class="facts">
     <div><dt>{% trans "Passwort" %}</dt><dd>{% trans "bleibt bei deinem Server" %}</dd></div>
     <div><dt>{% trans "FediStage liest" %}</dt><dd>{% if need == "like" or need == "boost" or need == "reply" %}{% trans "dein Profil, den Beitrag" %}{% else %}{% trans "dein Profil" %}{% endif %}</dd></div>
     <div><dt>{% trans "FediStage darf" %}</dt><dd>{% if need == "like" or need == "boost" or need == "reply" %}{% trans "favorisieren und in deinem Namen posten" %}{% elif need == "announce" %}{% trans "in deinem Namen posten" %}{% elif need == "image" %}{% trans "in deinem Namen posten und Bilder hochladen" %}{% else %}{% trans "nichts posten" %}{% endif %}</dd></div>
   </dl>
   <p class="join">{% trans "Noch kein Fediverse-Konto?" %} <a href="https://jointhefediverse.net/join?lang={% if LANGUAGE_CODE == 'de' %}de-DE{% else %}en-us{% endif %}" target="_blank" rel="noopener">{% trans "Hol dir eins" %} →</a></p>
-  <p class="hint">{% trans "Am sichersten klappt es mit Mastodon." %}</p>
+  <p class="hint">{% trans "Am sichersten klappt es mit Mastodon." %}{% if need == "upload" or need == "offer" %} {% trans "Auch Pixelfed, PeerTube, Friendica, Lemmy, Misskey und andere gehen." %}{% endif %}</p>
 </section>
 {% endblock %}

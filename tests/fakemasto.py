@@ -27,6 +27,8 @@ from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
+WITHOUT_OAUTH = {"peertube", "nodebb"}
+
 
 @dataclass
 class FakePost:
@@ -106,6 +108,11 @@ class FakeServer:
         # Behaviour switches for tests
         self.authorize_as = accounts[0] if accounts else None  # None: the person declines
         self.supports_profile = True
+        self.software = "mastodon"  # name in NodeInfo; some names change the behaviour below
+        self.profiles = {}  # account name -> properties that replace those of the actor document
+        self.echoes_subject = False  # ignore case and repeat the typed name, like PeerTube
+        self.nodeinfo_status = None  # error status of NodeInfo
+        self.profile_status = None  # error status of the actor document, e.g. 401
         self.async_media = False
         self.delegate_to = None  # account domain that redirects WebFinger to another server
         self.account_domain = self.domain
@@ -185,6 +192,27 @@ class FakeServer:
 
     # --- API ---
 
+    def nodeinfo(self, path):
+        if self.nodeinfo_status:
+            raise Reply(self.nodeinfo_status, {"error": "Unavailable"})
+        if path == "/.well-known/nodeinfo":
+            rel = "http://nodeinfo.diaspora.software/ns/schema/2.0"
+            return {"links": [{"rel": rel, "href": f"{self.base}/nodeinfo/2.0"}]}
+        return {"version": "2.0", "software": {"name": self.software, "version": "1"}}
+
+    def actor(self, name):
+        if self.profile_status:
+            raise Reply(self.profile_status, {"error": "Request not signed"})
+        return {
+            "id": f"{self.base}/users/{name}",
+            "type": "Person",
+            "preferredUsername": name,
+            "name": name.title(),
+            "url": [{"type": "Link", "href": f"{self.base}/a/{name}"}],
+            "summary": None,
+            **self.profiles.get(name, {}),
+        }
+
     def find(self, local_id):
         for uri in self.fediverse.posts:
             if self.local_id(uri) == local_id:
@@ -244,9 +272,13 @@ class FakeServer:
             raise Reply(302, location=self.redirects[path])
         if path == "/.well-known/webfinger":
             return self.webfinger(query)
+        if path in ("/.well-known/nodeinfo", "/nodeinfo/2.0"):
+            return self.nodeinfo(path)
+        if method == "GET" and parts[0] == "users" and len(parts) == 2 and parts[1] in self.accounts:
+            return self.actor(parts[1])
         if (method, path) == ("GET", "/api/v2/instance"):
             return {"domain": self.account_domain, "title": "Fake", "version": "4.3.0"}
-        if (method, path) == ("POST", "/api/v1/apps"):
+        if (method, path) == ("POST", "/api/v1/apps") and self.software not in WITHOUT_OAUTH:
             scopes = form["scopes"].split()
             if "profile" in scopes and not self.supports_profile:
                 raise Reply(422, {"error": "Validation failed: Scopes doesn't match configured"})
@@ -261,11 +293,18 @@ class FakeServer:
             app = self.apps.get(form.get("client_id"))
             if not app or app["secret"] != form.get("client_secret"):
                 raise Reply(403, {"error": "unauthorized_client"})
+            if self.software == "friendica":  # deletes the tokens of all people for this app
+                self.tokens.clear()
             self.tokens.pop(form.get("token"), None)
             return {}
         if path == "/api/v1/accounts/verify_credentials":
-            name = self.user(headers, "profile", "read:accounts")
-            return self.account_json(self, name, self)
+            allowed = {"pixelfed": ["read"], "akkoma": ["read:accounts"], "friendica": ["read:accounts"]}
+            name = self.user(headers, *allowed.get(self.software, ["profile", "read:accounts"]))
+            data = self.account_json(self, name, self)
+            if self.software == "pixelfed":
+                del data["uri"]
+                data["url"] = f"{self.base}/{name}"
+            return data
         if (method, path) == ("GET", "/api/v1/accounts/lookup"):
             name = query.get("acct")
             if name not in self.accounts:
@@ -315,10 +354,13 @@ class FakeServer:
             location = f"{self.delegate_to.base}/.well-known/webfinger?{urlencode(query)}"
             raise Reply(302, location=location)
         name, _sep, domain = query.get("resource", "").removeprefix("acct:").partition("@")
+        typed = name
+        if self.echoes_subject:
+            name = next((known for known in self.accounts if known.lower() == name.lower()), name)
         if name not in self.accounts or domain not in (self.domain, self.account_domain):
             raise Reply(404, {"error": "Not found"})
         return {
-            "subject": f"acct:{name}@{self.account_domain}",
+            "subject": f"acct:{typed}@{self.account_domain}",
             "links": [
                 {"rel": "self", "type": "application/activity+json", "href": f"{self.base}/users/{name}"}
             ],
@@ -335,7 +377,9 @@ class FakeServer:
             raise Reply(400, {"error": "invalid_request"})
         if query.get("code_challenge_method") != "S256" or not query.get("code_challenge"):
             raise Reply(400, {"error": "PKCE required"})
-        if self.authorize_as is None:
+        if self.software == "pixelfed" and not set(scopes) <= {"read", "write", "follow", "push"}:
+            result = {"error": "invalid_scope", "state": query.get("state", "")}
+        elif self.authorize_as is None:
             result = {"error": "access_denied", "state": query.get("state", "")}
         else:
             code = secrets.token_urlsafe(16)

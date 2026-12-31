@@ -8,6 +8,8 @@ from apps.fedi import tokens
 
 from .models import Slide, Talk, Version
 
+# Tasks that only need to know who somebody is.
+IDENTITY = ("upload", "offer")
 # Scopes requested per task. Like, boost and reply share one consent; images are asked separately.
 REACT = ["profile", "read:search", "write:favourites", "write:statuses"]
 NEEDS = {
@@ -74,5 +76,5 @@ def action_token(request, need: str) -> str | None:
 
 def covers(granted, wanted: str) -> bool:
     if wanted == "profile":
-        return "profile" in granted or "read:accounts" in granted
-    return wanted in granted
+        return any(scope in granted for scope in ("profile", "read:accounts", "read"))
+    return wanted in granted or wanted.partition(":")[0] in granted  # `write` includes `write:media`

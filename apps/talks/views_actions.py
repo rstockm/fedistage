@@ -26,6 +26,9 @@ def _authorize(request, need: str, target: str):
     if identity:
         try:
             return begin(request, oauth.discover(oauth.parse_account(identity["acct"])), need, target)
+        except oauth.NoOAuth as error:  # asking again would not help
+            messages.error(request, str(error))
+            return redirect(safe_next(request, target))
         except FediError as error:
             messages.error(request, str(error))
     return redirect(reverse("login") + "?" + urlencode({"need": need, "next": target}))

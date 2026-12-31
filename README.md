@@ -16,7 +16,7 @@ The talk brings these free services together. Every community should be able to 
 
 | Feature | What it enables |
 |---|---|
-| Existing Fediverse account (Mastodon API) | One account field, no passwords of our own. Write access only from the first action on; signed in until you log out. |
+| Existing Fediverse account | One account field, no passwords of our own. Mastodon, Pixelfed, Friendica and similar services confirm the account themselves; PeerTube, Lemmy, Misskey, Loops and others with a short-lived code in the public profile. Write access only from the first action on; signed in until you log out. |
 | PDF, PPTX, ODP and Keynote | Processed in isolation, checked privately, then published. Hidden slides and notes stay out. Keynote is shown approximately; a PDF export is exact. |
 | Sharp slides | Slides are vector graphics while paging, so text stays sharp at any size. Link cards and posts use pictures. The presenter can choose pictures only. |
 | Presenting | The slide fills the window, its controls always in sight. Arrow buttons, arrow keys, a scrubber or a swipe change slides in place, without flicker. Full screen (`F`) works with presenter remotes. |
@@ -93,7 +93,8 @@ Administrators find all events in the administration area and can merge or delet
 
 ## Limits
 
-- One sign-in method is proven (Mastodon API). A [real run across three servers](docs/proben/gespraech.md) succeeded; the consent page in the browser on real services is not yet proven. Friendica, Pixelfed and PeerTube are untested as sign-in services.
+- One sign-in method is proven (Mastodon API). A [real run across three servers](docs/proben/gespraech.md) succeeded; the consent page in the browser on real services is not yet proven. Sign-in with other services is built from their source code and documentation and tested only against simulated servers.
+- Announcing, liking, boosting and replying from FediStage need the Mastodon API. Accounts at Pixelfed or confirmed by profile code can upload and manage talks.
 - Your home service has a say in which replies are visible.
 - Not ready for public operation: no moderation, retention periods or privacy pages, no restore test. On Cloudron the import runs with the weaker Landlock sandbox ([ADR-0004](docs/adr/0004-dokumentimport.md)).
 - Swiping has not been tested on real phones yet.
