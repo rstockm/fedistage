@@ -6,7 +6,7 @@ The system SHALL show each commenter's profile picture, delivered by FediStage i
 
 #### Scenario: Comment with picture
 
-- **WHEN** Sam with a profile picture has commented and someone opens the conversation on a wide screen
+- **WHEN** Sam with a profile picture has commented and someone opens the conversation, on a wide screen or a phone held upright
 - **THEN** Sam's picture appears next to the comment, loaded from FediStage
 
 #### Scenario: No or unusable picture
