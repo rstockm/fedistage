@@ -2,7 +2,7 @@
 {% block title %}{% trans "Anmelden" %} · FediStage{% endblock %}
 {% block content %}
 <section class="narrow login">
-  <h1>{% if need == "offer" %}{% trans "Anmelden und vorschlagen." %}{% elif need == "like" %}{% trans "Anmelden und favorisieren." %}{% elif need == "boost" %}{% trans "Anmelden und boosten." %}{% elif need == "reply" %}{% trans "Anmelden und antworten." %}{% elif need == "announce" %}{% trans "Anmelden und ankündigen." %}{% elif need == "image" %}{% trans "Anmelden und Bild posten." %}{% else %}{% trans "Anmelden." %}{% endif %}</h1>
+  <h1>{% if need == "offer" %}{% trans "Anmelden und vorschlagen." %}{% elif need == "consent" %}{% trans "Anmelden und zustimmen." %}{% elif need == "like" %}{% trans "Anmelden und favorisieren." %}{% elif need == "boost" %}{% trans "Anmelden und boosten." %}{% elif need == "reply" %}{% trans "Anmelden und antworten." %}{% elif need == "announce" %}{% trans "Anmelden und ankündigen." %}{% elif need == "image" %}{% trans "Anmelden und Bild posten." %}{% else %}{% trans "Anmelden." %}{% endif %}</h1>
   <form method="post" action="{% url 'login' %}">
     {% csrf_token %}
     <input type="hidden" name="need" value="{{ need }}">
@@ -32,6 +32,6 @@
     <div><dt>{% trans "FediStage darf" %}</dt><dd>{% if need == "like" or need == "boost" or need == "reply" %}{% trans "favorisieren und in deinem Namen posten" %}{% elif need == "announce" %}{% trans "in deinem Namen posten" %}{% elif need == "image" %}{% trans "in deinem Namen posten und Bilder hochladen" %}{% else %}{% trans "nichts posten" %}{% endif %}</dd></div>
   </dl>
   <p class="join">{% trans "Noch kein Fediverse-Konto?" %} <a href="https://jointhefediverse.net/join?lang={% if LANGUAGE_CODE == 'de' %}de-DE{% else %}en-us{% endif %}" target="_blank" rel="noopener">{% trans "Hol dir eins" %} →</a></p>
-  <p class="hint">{% trans "Am sichersten klappt es mit Mastodon." %}{% if need == "upload" or need == "offer" %} {% trans "Auch Pixelfed, PeerTube, Friendica, Lemmy, Misskey und andere gehen." %}{% endif %}</p>
+  <p class="hint">{% trans "Am sichersten klappt es mit Mastodon." %}{% if need == "upload" or need == "offer" or need == "consent" %} {% trans "Auch Pixelfed, PeerTube, Friendica, Lemmy, Misskey und andere gehen." %}{% endif %}</p>
 </section>
 {% endblock %}

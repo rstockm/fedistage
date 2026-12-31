@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Einladung" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <p class="kicker">{% trans "Einladung" %}</p>
+  <h1>{% if talk.current %}{{ talk.current.title }}{% elif preview %}{{ preview.title }}{% else %}{% trans "Gemeinsamer Vortrag" %}{% endif %}</h1>
+  <p>{% blocktrans with acct=talk.owner.username name=speaker.name %}@{{ acct }} möchte dich als „{{ name }}“ bei diesem Vortrag nennen.{% endblocktrans %}</p>
+  {% if talk.current %}<p><a href="{% url 'talk' talk.pk %}">{% trans "Vortrag öffnen" %}</a></p>{% endif %}
+
+  <section class="card">
+    <h2>{% if speaker.state == "open" %}{% trans "Bist du einverstanden?" %}{% elif speaker.state == "declined" %}{% trans "Du bist nicht einverstanden." %}{% elif speaker.state == "vouched" %}{% blocktrans with acct=talk.owner.username %}@{{ acct }} hat deine Zustimmung bestätigt.{% endblocktrans %}{% else %}{% trans "Du hast zugestimmt." %}{% endif %}</h2>
+    {% if speaker.acct %}<p>{% blocktrans with acct=speaker.acct %}Verknüpft mit @{{ acct }}.{% endblocktrans %}</p>{% endif %}
+    {% if owner %}
+      <p class="notice">{% blocktrans with name=speaker.name %}Dieser Link ist für {{ name }}. Schick ihn weiter.{% endblocktrans %}</p>
+    {% elif locked %}
+      <p>{% trans "Melde dich mit diesem Konto an, um deine Antwort zu ändern." %}</p>
+      <p><a class="btn" href="{{ sign_in }}">{% trans "Anmelden" %}</a></p>
+    {% else %}
+      {% if talk.current %}
+        <p>{% trans "Dein Name erscheint nur mit deiner Zustimmung. Entfernst du ihn, bleibt der Vortrag online. Beiträge, die schon im Fediverse stehen, ändern sich nicht." %}</p>
+      {% else %}
+        <p>{% trans "Mit deiner Zustimmung darf der Vortrag mit deinem Namen veröffentlicht werden, auch in späteren Fassungen. Über diesen Link kannst du deinen Namen jederzeit entfernen." %}</p>
+      {% endif %}
+      <form method="post" action="{% url 'invitation' speaker.pk %}">
+        {% csrf_token %}
+        <div class="actions">
+          {% if not identity %}
+            <a class="btn" href="{{ sign_in }}">{% trans "Mit Fediverse-Konto zustimmen" %}</a>
+          {% elif speaker.state != "agreed" or not speaker.acct %}
+            <input type="hidden" name="acct" value="{{ identity.acct }}">
+            <button class="btn" type="submit" name="answer" value="link">{% blocktrans with acct=identity.acct %}Zustimmen und @{{ acct }} verknüpfen{% endblocktrans %}</button>
+          {% endif %}
+          {% if speaker.state != "agreed" or speaker.acct %}<button class="btn light" type="submit" name="answer" value="name">{% trans "Zustimmen, nur mein Name" %}</button>{% endif %}
+          {% if speaker.state != "declined" %}<button class="btn light" type="submit" name="answer" value="decline">{% if talk.current and speaker.state != "open" %}{% trans "Meinen Namen entfernen" %}{% else %}{% trans "Nicht einverstanden" %}{% endif %}</button>{% endif %}
+        </div>
+      </form>
+      {% if identity %}<p><a href="{{ sign_in }}">{% trans "Anderes Konto verwenden" %}</a></p>{% endif %}
+      <p class="hint">{% trans "Mit Konto führt dein Name zu deinem Profil, und der Vortrag erscheint auch dort. FediStage postet nichts." %}</p>
+    {% endif %}
+  </section>
+
+  {% if preview %}
+    <h2>{% trans "Private Vorschau" %}</h2>
+    <ol class="proof">
+      {% for slide in slides %}
+        <li class="card">
+          <h3>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h3>
+          <img src="{% url 'invitation-image' speaker.pk slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
+        </li>
+      {% endfor %}
+    </ol>
+  {% elif not talk.current and speaker.state != "declined" %}
+    <p class="notice">{% trans "Die Folien werden noch verarbeitet. Schau später noch einmal vorbei." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

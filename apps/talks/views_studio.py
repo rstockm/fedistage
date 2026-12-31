@@ -3,6 +3,7 @@
 import shutil
 from collections import Counter
 from pathlib import Path
+from uuid import UUID
 
 from django.conf import settings
 from django.contrib import messages
@@ -16,11 +17,12 @@ from django.views.decorators.http import require_POST
 
 from . import dates, hashtags, publishing, storage, suggest, vectors
 from .access import known_talks
-from .models import MaterialOffer, Talk, Version
+from .models import MaterialOffer, Speaker, Talk, Version
 from .views_public import vector_response
 
 SUFFIXES = (".pdf", ".pptx", ".odp", ".key")
 LANGUAGES = ("de", "en")
+MAX_ANNOUNCEMENT = 450  # characters, as in the form and in views_actions
 
 
 def _own_version(request, version_id) -> Version:
@@ -83,8 +85,16 @@ def _announcement(talk) -> str:
         return ""
     event_tag = talk.occasion.hashtag if talk.occasion else ""
     tags = {tag.casefold(): f"#{tag}" for tag in (talk.hashtag, event_tag) if tag}
-    lines = [talk.current.title, f"{settings.PUBLIC_ORIGIN}/p/{talk.pk}/", " ".join(tags.values())]
-    return "\n".join(line for line in lines if line)
+    people = [f"@{person.acct}" if person.acct else person.name for person in talk.co_speakers]
+    link = f"{settings.PUBLIC_ORIGIN}/p/{talk.pk}/"
+    while True:
+        together = _("Mit %(names)s") % {"names": ", ".join(people)} if people else ""
+        text = "\n".join(
+            line for line in (talk.current.title, together, link, " ".join(tags.values())) if line
+        )
+        if len(text) <= MAX_ANNOUNCEMENT or not people:
+            return text
+        people.pop()  # rather leave a name out than cut a mention, the link or the hashtags
 
 
 def _details(request, talk) -> dict:
@@ -114,6 +124,30 @@ def _save_details(form: dict, talk) -> bool:
     event = talk.event if form["event"] == form["event_was"] else form["event"]
     publishing.save_details(talk, date, event, form["description"], form["tags"], hashtag)
     return True
+
+
+def _save_speakers(request, talk) -> bool | None:
+    """Apply the fields of `_speakers.html`: whether something changed, None if a name did not fit."""
+    name = " ".join(request.POST.get("speaker_name", "").split())[:100]
+    if name and not publishing.add_speaker(talk, name):
+        messages.error(request, _("Mehr Mitvortragende passen nicht."))
+        return None
+    acted = bool(name)
+    for field, action in (("speaker_remove", publishing.remove_speaker), ("speaker_vouch", publishing.vouch)):
+        try:
+            speaker_id = UUID(request.POST.get(field, ""))
+        except ValueError:
+            continue
+        action(talk, speaker_id)
+        acted = True
+    return acted
+
+
+def _speakers(talk) -> list[Speaker]:
+    people = list(talk.speakers.all())
+    for person in people:
+        person.link = settings.PUBLIC_ORIGIN + reverse("invitation", args=[person.pk])
+    return people
 
 
 def _is_script(request) -> bool:
@@ -165,13 +199,23 @@ def draft(request, version_id):
             vectors.request(version)
         if details and not _save_details(details, version.talk):
             return render(request, "talks/draft.html", _draft_context(version, details), status=400)
+        changed = _save_speakers(request, version.talk)
+        if changed is None:
+            return redirect("draft", version.pk)  # never publish without somebody just named
         if "publish" in request.POST:
             if not request.POST.get("rights"):
                 messages.error(request, _("Bitte bestätige, dass du die Inhalte veröffentlichen darfst."))
             else:
-                publishing.publish(version)
+                try:
+                    publishing.publish(version)
+                except publishing.ConsentMissing as missing:
+                    text = _("Noch nicht veröffentlicht. Es fehlt die Zustimmung von: %(names)s")
+                    messages.error(request, text % {"names": missing})
+                    return redirect("draft", version.pk)
                 messages.success(request, _("Dein Vortrag ist online."))
                 return redirect("talk", version.talk_id)
+        elif changed:
+            return redirect(f"{reverse('draft', args=[version.pk])}#mitvortragende")
         else:
             messages.success(request, _("Entwurf gespeichert."))
         return redirect("draft", version.pk)
@@ -198,6 +242,7 @@ def _draft_context(version, details) -> dict:
         "version": version,
         "slides": slides,
         "details": details,
+        "speakers": _speakers(version.talk),
         "keynote": keynote,
         "vectors_failed": vectors.failed(version),
         "pictures_only": not sharp and not vectors.requested(version),
@@ -245,13 +290,14 @@ def mine(request):
     talks = (
         Talk.objects.filter(owner=request.user)
         .select_related("current")
-        .prefetch_related("versions")
+        .prefetch_related("versions", "speakers")
         .order_by("-created_at")
     )
     entries = [
         {
             "talk": talk,
             "drafts": [v for v in talk.versions.all() if v.state != Version.State.PUBLISHED],
+            "declined": [p for p in talk.speakers.all() if p.state == Speaker.State.DECLINED],
         }
         for talk in talks
     ]
@@ -279,6 +325,9 @@ def manage(request, talk_id):
             elif not vectors.exist(version):
                 vectors.request(version)
         return redirect(f"{reverse('manage', args=[talk.pk])}#darstellung")
+    if request.method == "POST" and "speakers" in request.POST:
+        _save_speakers(request, talk)
+        return redirect(f"{reverse('manage', args=[talk.pk])}#mitvortragende")
     if request.method == "POST" and "details" in request.POST and details:
         if _save_details(details, talk):
             messages.success(request, _("Angaben gespeichert."))
@@ -298,6 +347,7 @@ def manage(request, talk_id):
     context = {
         "talk": talk,
         "details": details,
+        "speakers": _speakers(talk),
         "sharpness": _sharpness(published),
         "versions": talk.versions.order_by("-number", "-created_at"),
         "offers": talk.offers.select_related("slide__version").order_by("state", "-created_at"),

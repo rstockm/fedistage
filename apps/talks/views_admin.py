@@ -34,18 +34,21 @@ def _title(talk) -> str:
 @admin_only
 def overview(request):
     talks = (
-        Talk.objects.select_related("owner", "current").prefetch_related("versions").order_by("-created_at")
+        Talk.objects.select_related("owner", "current")
+        .prefetch_related("versions", "speakers")
+        .order_by("-created_at")
     )
     query = request.GET.get("q", "").strip()[:200]
     entries = [{"talk": talk, "title": _title(talk)} for talk in talks]
     if query:
         # In Python: SQLite ignores case for ASCII letters only.
         needle = query.casefold()
-        entries = [
-            entry
-            for entry in entries
-            if needle in f"{entry['title']}\n{entry['talk'].owner.username}".casefold()
-        ]
+
+        def text(entry) -> str:
+            people = (f"{person.name}\n{person.acct}" for person in entry["talk"].speakers.all())
+            return "\n".join((entry["title"], entry["talk"].owner.username, *people)).casefold()
+
+        entries = [entry for entry in entries if needle in text(entry)]
     return render(request, "talks/administration.html", {"entries": entries, "query": query})
 
 

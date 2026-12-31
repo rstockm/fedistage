@@ -1,20 +1,21 @@
 """Visibility rules and the session-bound Fediverse identity."""
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
 from apps.fedi import tokens
 
-from .models import Slide, Talk, Version
+from .models import Slide, Speaker, Talk, Version
 
 # Tasks that only need to know who somebody is.
-IDENTITY = ("upload", "offer")
+IDENTITY = ("upload", "offer", "consent")
 # Scopes requested per task. Like, boost and reply share one consent; images are asked separately.
 REACT = ["profile", "read:search", "write:favourites", "write:statuses"]
 NEEDS = {
     "upload": ["profile"],
     "offer": ["profile"],
+    "consent": ["profile"],
     "like": REACT,
     "boost": REACT,
     "reply": REACT,
@@ -26,6 +27,13 @@ NEEDS = {
 def known_talks(user_id):
     """Talks whose event and tags may be offered to this person: published ones and their own."""
     return Talk.objects.filter(Q(current__isnull=False, withdrawn_at__isnull=True) | Q(owner=user_id))
+
+
+def given_by(acct: str) -> Q:
+    """Talks of this account: uploaded, or linked as co-speaker."""
+    # A subquery: a join would multiply the counted slides.
+    linked = Speaker.objects.filter(talk=OuterRef("pk"), acct=acct, state__in=Speaker.PUBLIC)
+    return Q(owner__username=acct) | Q(Exists(linked))
 
 
 class Gone(Exception):

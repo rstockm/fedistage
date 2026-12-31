@@ -1003,6 +1003,73 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     context.close()
 
 
+def co_speakers(run: Run, browser, lea, sam) -> None:
+    """Lea gives a talk with Sam, who links an account, and Kim, who has none."""
+    page = run.new_page(browser)
+    page.goto(f"{ORIGIN}/login/?next=/hochladen/")
+    connect(page, lea.handle("lea"))
+    page.wait_for_url("**/hochladen/")
+    page.locator("#file").set_input_files(DECK)
+    expect(page.locator("#alt-20")).to_be_attached(timeout=180000)
+    page.locator("#title").fill("Gemeinsam unter dem Polarlicht")
+    for name in ("Sam", "Kim"):
+        page.locator("#speaker-name").fill(name)
+        page.get_by_role("button", name="Hinzufügen").click()
+        expect(page.get_by_label(f"Persönlicher Link für {name}")).to_be_visible()
+    expect(page.locator("#title")).to_have_value("Gemeinsam unter dem Polarlicht")
+    page.locator("#title").press("Enter")  # saves, and presses no button of the list
+    expect(page.get_by_text("Antwort offen")).to_have_count(2)
+    run.shot(page, "mitvortragende", full=True)
+    run.narrow_ok(page, "co-speakers in the draft")
+    links = {
+        name: page.get_by_label(f"Persönlicher Link für {name}").input_value() for name in ("Sam", "Kim")
+    }
+
+    def publish():
+        page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
+        page.get_by_role("button", name="Veröffentlichen").click()
+
+    publish()
+    expect(page.get_by_text("Es fehlt die Zustimmung von: Sam, Kim")).to_be_in_viewport()
+
+    kim = run.new_page(browser)
+    kim.goto(links["Kim"])
+    expect(kim.locator(".proof img")).to_have_count(20)
+    kim.wait_for_function("document.querySelector('.proof img').naturalWidth > 0")
+    run.shot(kim, "einladung")
+    run.narrow_ok(kim, "invitation")
+    kim.get_by_role("button", name="Zustimmen, nur mein Name").click()
+    expect(kim.get_by_text("Du hast zugestimmt.")).to_be_visible()
+
+    guest = run.new_page(browser)
+    guest.goto(links["Sam"])
+    guest.get_by_role("link", name="Mit Fediverse-Konto zustimmen").click()
+    connect(guest, sam.handle("sam"))
+    guest.get_by_role("button", name="Zustimmen und").click()
+    expect(guest.get_by_text(f"Verknüpft mit @{sam.handle('sam')}.")).to_be_visible()
+    run.narrow_ok(guest, "linked invitation")
+
+    page.reload()
+    expect(page.get_by_text("Hat zugestimmt")).to_have_count(2)
+    publish()
+    page.wait_for_url("**/p/**")
+    expect(page.locator(".byline-talk")).to_contain_text("Kim")
+    run.shot(page, "vortrag-gemeinsam")
+    run.narrow_ok(page, "talk with co-speakers")
+    page.goto(f"{ORIGIN}/u/{sam.handle('sam')}/")
+    expect(page.locator(".grid > .talk")).to_have_count(1)
+    run.shot(page, "profil-gemeinsam")
+    run.narrow_ok(page, "profile of a co-speaker")
+
+    guest.reload()
+    guest.get_by_role("button", name="Meinen Namen entfernen").click()
+    expect(guest.get_by_text("Du bist nicht einverstanden.")).to_be_visible()
+    page.goto(f"{ORIGIN}/meine/")
+    expect(page.get_by_text("Sam ist nicht einverstanden")).to_be_visible()
+    for each in (page, kim, guest):
+        each.context.close()
+
+
 def profile_code(run: Run, browser, robin) -> None:
     """Robin's service has no OAuth for us: a code in the profile proves the account."""
     page = run.new_page(browser)
@@ -1080,6 +1147,7 @@ def main() -> int:
 
                     profile_code(run, browser, servers["robin"])
                     story(run, browser, fedi, servers, demo, admin)
+                    co_speakers(run, browser, servers["lea"], servers["sam"])
                 finally:
                     browser.close()
             assert not run.errors, run.errors

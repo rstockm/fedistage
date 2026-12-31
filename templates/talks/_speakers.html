@@ -1,0 +1,25 @@
+{% load i18n %}
+<h2>{% trans "Mitvortragende" %}</h2>
+<p class="hint">{% trans "Haltet ihr den Vortrag gemeinsam? Schick jeder Person ihren Link. Sie sieht die Vorschau und stimmt zu, auch ohne Fediverse-Konto." %}</p>
+{% if speakers %}
+  <ul class="links">
+    {% for person in speakers %}
+      <li>
+        <p class="kicker">{% if person.state == "open" %}{% trans "Antwort offen" %}{% elif person.state == "agreed" %}{% trans "Hat zugestimmt" %}{% elif person.state == "vouched" %}{% trans "Zustimmung von dir bestätigt" %}{% else %}{% trans "Hat abgelehnt" %}{% endif %}</p>
+        <p class="person"><strong>{{ person.name }}</strong>{% if person.acct %} · @{{ person.acct }}{% endif %}</p>
+        <label for="link-{{ person.pk }}">{% blocktrans with name=person.name %}Persönlicher Link für {{ name }}{% endblocktrans %}</label>
+        <input id="link-{{ person.pk }}" type="text" value="{{ person.link }}" readonly>
+        <div class="actions">
+          <button class="btn light" type="button" data-copy="link-{{ person.pk }}" data-done="{% trans 'Link kopiert.' %}" data-manual="{% trans 'Link markiert. Bitte selbst kopieren.' %}" hidden>{% trans "Link kopieren" %}</button>
+          {% if person.state == "open" %}<button class="btn light" type="submit" name="speaker_vouch" value="{{ person.pk }}">{% trans "Hat mir gegenüber zugestimmt" %}</button>{% endif %}
+          <button class="btn light" type="submit" name="speaker_remove" value="{{ person.pk }}" aria-label="{% blocktrans with name=person.name %}{{ name }} entfernen{% endblocktrans %}">{% trans "Entfernen" %}</button>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="hint" data-copy-status role="status"></p>
+  <p class="hint">{% trans "Wer einen Link hat, sieht die private Vorschau. Veröffentlichen geht erst, wenn alle zugestimmt haben." %}</p>
+{% endif %}
+<label for="speaker-name">{% trans "Name" %}</label>
+<input id="speaker-name" type="text" name="speaker_name" value="{% if details.error %}{{ request.POST.speaker_name }}{% endif %}" maxlength="100" autocomplete="off">
+<button class="btn light" type="submit">{% trans "Hinzufügen" %}</button>

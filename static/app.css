@@ -279,6 +279,7 @@ small { display: block; color: var(--muted); font-size: .8rem }
 }
 .back, .owner-link, .plain, .links > li > a, .byline a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 44px }
 .back, .owner-link { color: var(--muted) }
+.owner-link, .person { min-width: 0; overflow-wrap: anywhere }
 summary { padding-block: 10px; color: var(--accent); font-weight: 550; cursor: pointer }
 details { border-top: 1px solid var(--line) }
 .danger-zone summary { color: var(--danger) }
@@ -379,7 +380,7 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(280px, (100% - 72px) / 4), 100%), 1fr)); gap: 24px }
 .grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--card-lift) }
 .grid .pile:hover { background: var(--control-hover) }
-.grid .owner-link { align-self: flex-start }
+.grid .people { display: flex; flex-wrap: wrap }
 .grid .owner-link { padding-inline: 8px; font-size: .84rem }
 .grid small { margin: 4px 8px 0 }
 .deck { display: block; color: var(--ink) }

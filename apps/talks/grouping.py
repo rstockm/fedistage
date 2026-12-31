@@ -84,7 +84,7 @@ def _names(talk, by: str) -> list[str]:
     if by == "jahr":
         return [talk.year]
     if by == "person":
-        return [talk.owner.username]
+        return [talk.owner.username, *(person.acct for person in talk.co_speakers if person.acct)]
     if by == "veranstaltung":
         return [talk.event] if talk.event else []
     return talk.tag_list

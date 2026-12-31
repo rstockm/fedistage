@@ -20,7 +20,7 @@
         {% if entry.talk.current %}
           <a class="deck" href="{% url 'talk' entry.talk.pk %}"><img src="{% url 'slide-card' entry.talk.pk entry.talk.current.number 1 %}" alt="" width="1200" height="630" loading="lazy"></a>
         {% else %}
-          <span class="badge">{% trans "Nur für dich" %}</span>
+          <span class="badge">{% if entry.talk.speakers.all %}{% trans "Nicht öffentlich" %}{% else %}{% trans "Nur für dich" %}{% endif %}</span>
         {% endif %}
         <div>
           {% if entry.talk.current %}
@@ -29,6 +29,7 @@
           {% else %}
             <h2>{{ entry.drafts.0.title|default:_("Entwurf") }}</h2>
           {% endif %}
+          {% for person in entry.declined %}<p class="notice">{% blocktrans with name=person.name %}{{ name }} ist nicht einverstanden und wird nicht genannt.{% endblocktrans %}</p>{% endfor %}
           {% for draft in entry.drafts %}
             <p><a href="{% url 'draft' draft.pk %}">{% blocktrans with title=draft.title %}Entwurf fortsetzen: {{ title }}{% endblocktrans %}</a>
               {% if draft.state == "failed" %}<small>{{ draft.error }}</small>{% endif %}</p>

@@ -5,7 +5,7 @@
         <strong>{{ talk.current.title }}</strong>
       </a>
       <small>{% include "talks/_date.html" with when=talk.when %}{% if talk.hit %} · {% blocktrans count n=talk.hit_count %}{{ n }} Folie passt{% plural %}{{ n }} Folien passen{% endblocktrans %}{% endif %}</small>
-      <a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
+      <span class="people">{% include "talks/_people.html" %}</span>
       <a class="pile" href="{% url 'slides' talk.pk talk.current.number %}" data-pile{% if talk.status_id %} data-stats="{% url 'stats' talk.pk %}"{% endif %}>
         <span>{% blocktrans count n=talk.slide_count %}{{ n }} Folie{% plural %}{{ n }} Folien{% endblocktrans %}</span>
         <span class="sr">{% blocktrans with title=talk.current.title %}– Vorschau für „{{ title }}“{% endblocktrans %}</span>

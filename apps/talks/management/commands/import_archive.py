@@ -113,7 +113,10 @@ class Command(BaseCommand):
             if version.state != Version.State.READY:
                 raise Rejected(version.error)
         if publish:
-            publishing.publish(version)
+            try:
+                publishing.publish(version)
+            except publishing.ConsentMissing as names:
+                raise Rejected(f"consent of co-speakers missing: {names}") from names
             return "published"
         return "draft"
 

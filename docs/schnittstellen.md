@@ -16,6 +16,14 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `publishing.save_details(talk, date, event, description, tags, hashtag=None)`: the only place that changes them; valid for all versions.
 - `Talk.when`: shown date; `uploaded` is true if only the upload is known (`Origin.published_at`, otherwise publication).
 
+## Co-speakers ([ADR-0021](adr/0021-co-speakers.md))
+
+- `Speaker`: name, verified `acct` or empty, state. `Talk.co_speakers` lists those who may be named (`agreed`, `vouched`). Rights stay with `Talk.owner`.
+- Change them only through `publishing.add_speaker`, `remove_speaker`, `vouch` and `answer`; these renew the search index. `publish` raises `ConsentMissing` while somebody is open or declined.
+- `access.given_by(acct) -> Q`: talks uploaded by or linked with an account.
+- `GET|POST /mitvortragend/<uuid>/`: the personal link, no sign-in needed; `answer` is `link` (with the shown `acct`), `name` or `decline`. A linked account is needed for later changes. `…/bild/<n>.png`: preview before the first publication.
+- Draft and Manage: `speaker_name` adds, `speaker_vouch` and `speaker_remove` take an ID.
+
 ## Deletion and administration
 
 - `publishing.delete_talk` is the only way to delete a talk: search rows, database rows, files and vector requests. It keeps the address of an imported talk in `DeletedOrigin`.
@@ -50,7 +58,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `oauth.parse_account(text) -> Account(username, domain)`: `@a@b.example`, `a@b.example`, `https://b.example/@a`, `/users/a`.
 - `oauth.discover(account) -> Home(base, acct, actor_url)`: WebFinger; `base` is the origin of the home service, `acct` is `name@domain`.
 - `oauth.start(home, scopes: list[str]) -> (authorize_url, pending: dict)`: register the app if needed (`OAuthClient`), PKCE S256, `state`. `pending` is JSON-serialisable and belongs in the session.
-- `oauth.start` reads the software name from NodeInfo and adapts the scopes: Pixelfed only `read`, Akkoma, Pleroma and Friendica without `profile`. `oauth.NoOAuth` if the service cannot confirm the wanted scopes; for `upload` and `offer` the profile code follows ([ADR 0020](adr/0020-profile-code-sign-in.md)).
+- `oauth.start` reads the software name from NodeInfo and adapts the scopes: Pixelfed only `read`, Akkoma, Pleroma and Friendica without `profile`. `oauth.NoOAuth` if the service cannot confirm the wanted scopes; for `upload`, `offer` and `consent` the profile code follows ([ADR 0020](adr/0020-profile-code-sign-in.md)).
 - `profile_code.start(home) -> pending`, `usable(pending)`, `check(pending) -> identity`: code in the description or a field of the actor document. `pending` belongs in the session; 30 minutes, 20 checks. Page: `GET|POST /login/code/`.
 - `oauth.finish(pending, code, state) -> Grant(token, scopes, identity)`: exchange the code, check identity via `verify_credentials` against `pending`. `identity = {"acct", "url", "base", "name"}`, with a profile picture also `"avatar"` (address at the home service). `GET /konto/avatar/` passes through only one's own picture, `GET /avatar/?ref=` a commenter's picture; `ref` is the signed address, so the request cannot choose it (both in `apps/talks/avatar.py`, without storing).
 - `oauth.revoke(base, token)`: best effort; not at Friendica, which would delete the tokens of everybody for our app.

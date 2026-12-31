@@ -40,7 +40,7 @@
   <div class="caption">
     <div>
       <h1 lang="{{ version.language }}">{{ version.title }}</h1>
-      <p class="byline-talk"><a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>
+      <p class="byline-talk">{% include "talks/_people.html" %}
         <span>{% include "talks/_date.html" with when=talk.when %}{% if talk.occasion %} · <a class="event-link" href="{% url 'event' talk.occasion.pk %}">{{ talk.event }}</a>{% elif talk.event %} · {{ talk.event }}{% endif %} · {% blocktrans with number=version.number %}Fassung {{ number }}{% endblocktrans %}</span></p>
       {% if hashtags %}<p class="meta">{% for tag, url in hashtags %}{% if url %}<a href="{{ url }}" rel="noopener noreferrer">#{{ tag }}</a>{% else %}<span>#{{ tag }}</span>{% endif %}{% endfor %}</p>{% endif %}
     </div>
