@@ -60,7 +60,7 @@ class Run:
 
 def connect(page, handle: str):
     """Fill the single account field; the fake home server approves at once."""
-    page.get_by_label("Dein Fediverse-Konto").fill(handle)
+    page.get_by_label("Deine bestehende Fediverse-Adresse reicht:").fill(handle)
     page.locator("form:has([data-account]) button[type=submit]").click()
 
 
