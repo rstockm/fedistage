@@ -6,7 +6,7 @@ Comments show only an initial. With profile pictures, readers see at a glance wh
 
 - Each comment shows the author's profile picture; the initial stays as fallback.
 
-Non-goals: storing pictures, pictures on phones (styleguide: no avatar there), animated pictures.
+Non-goals: storing pictures, animated pictures.
 
 ## Capabilities
 
