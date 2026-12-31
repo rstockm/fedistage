@@ -644,8 +644,6 @@ form.hide > .btn { margin: 0 }
   .segments a { padding-inline: 8px }
   .group { flex-wrap: wrap }
   .hit { grid-template-columns: minmax(0, 1fr) }
-  .post { grid-template-columns: minmax(0, 1fr) }
-  .avatar { display: none }
 }
 /* Phones upright: the slide runs from edge to edge. */
 @media (max-width: 560px) {
