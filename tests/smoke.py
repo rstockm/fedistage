@@ -379,6 +379,23 @@ def touch_rail(browser, address: str) -> None:
     context.close()
 
 
+def phone_menu(run: Run, page) -> None:
+    """On phones, own talks and upload sit in the menu that grows out of the picture."""
+    page.set_viewport_size(MOBILE)
+    expect(page.locator(".split")).to_be_hidden()
+    page.locator(".usermenu summary").click()
+    menu = page.locator(".usermenu .menu")
+    expect(menu.get_by_role("link", name="Meine Vorträge")).to_be_visible()
+    expect(menu.get_by_role("link", name="Neuer Vortrag")).to_be_visible()
+    if run.shots:
+        page.screenshot(path=run.shots / "kontomenue-mobil.png")
+    assert page.evaluate("document.documentElement.scrollWidth") <= MOBILE["width"]
+    page.mouse.click(20, MOBILE["height"] - 20)  # the dimmed page closes the menu
+    expect(menu).to_be_hidden()
+    page.set_viewport_size(DESKTOP)
+    expect(page.locator(".split")).to_be_visible()
+
+
 def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_admin):
     lea, sam, jo = (servers[name] for name in ("lea", "sam", "jo"))
     lea_page, sam_page, jo_page = (run.new_page(browser) for _ in range(3))
@@ -562,6 +579,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(jo_page.get_by_text("nur für die Vortragenden sichtbar")).to_be_visible()
     page.goto(f"{ORIGIN}/meine/")
     run.shot(page, "meine")
+    phone_menu(run, page)
     page.get_by_role("button", name="Verlinken").click()
 
     time.sleep(1)

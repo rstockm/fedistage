@@ -284,6 +284,9 @@ msgstr "Account @%(acct)s"
 msgid "Trennen"
 msgstr "Disconnect"
 
+msgid "Neuer Vortrag"
+msgstr "New talk"
+
 #: templates/base.html:49
 msgid "Anmelden"
 msgstr "Sign in"
