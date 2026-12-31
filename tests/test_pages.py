@@ -127,8 +127,9 @@ def test_owner_pages(client, owner, talk):
 def test_login_explains_the_requested_right(client):
     page = html(client.get("/login/", {"need": "image", "next": "/meine/"}))
     assert 'name="account"' in page and 'value="image"' in page
-    assert "Bilder hochzuladen" in page
-    assert "Kein Passwort bei FediStage" in page
+    assert "Bilder hochladen" in page
+    assert "bleibt bei deinem Server" in page
+    assert "https://jointhefediverse.net/join?lang=de-DE" in page
 
 
 def test_conversation(client, talk, monkeypatch):

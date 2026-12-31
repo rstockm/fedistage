@@ -240,6 +240,19 @@ progress { width: 100%; accent-color: var(--accent) }
 .kicker { color: var(--muted); font: 600 .7rem/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase }
 .hint { color: var(--muted); font-size: .84rem }
 .hint:empty { display: none }
+
+/* Sign-in: one axis without a card; large heading, field with its button, rights as a table. */
+.login h1 { font-size: clamp(2.4rem, 8vw, 4.5rem); margin-bottom: 24px }
+.entry { display: flex; flex-wrap: wrap; gap: 8px }
+.entry input { flex: 1 1 14rem; width: auto; min-width: 0; margin: 0 }
+.entry .btn { flex: 1 1 auto; margin: 0; min-width: 8rem; max-width: 100% }
+@media (min-width: 481px) { .entry .btn { flex-grow: 0 } }
+.facts { margin: 24px 0; border-top: 2px solid var(--ink) }
+.facts div { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-strong) }
+.facts dt { color: var(--muted) }
+.facts dd { margin: 0; font-weight: 600 }
+.join { font-size: 1.15rem }
+.join a { display: inline-block; padding-block: 10px }
 .empty { color: var(--muted); padding-block: 10px }
 small { display: block; color: var(--muted); font-size: .8rem }
 .badge { display: inline-block; padding: 3px 12px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font: 600 .72rem/1.6 var(--font-mono); letter-spacing: .08em; text-transform: uppercase }
