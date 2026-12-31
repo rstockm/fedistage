@@ -92,6 +92,139 @@ def drop_files(page, contents: list[bytes]):
         page.dispatch_event("[data-drop]", event, {"dataTransfer": transfer})
 
 
+def long_lists(page) -> None:
+    """The page rail with more talks than it has room for: made-up copies of the cards on the page."""
+    page.evaluate("""() => {
+      window.fill = (groups, size) => {
+        const root = document.querySelector("[data-results]");
+        const list = root.querySelector("[data-grid]");
+        const strip = list.querySelector(".group").cloneNode(true);
+        const card = list.querySelector(".talk").cloneNode(true);
+        const items = [];
+        for (let group = 1; group <= groups; group += 1) {
+          const head = strip.cloneNode(true);
+          head.id = `g-${group}`;
+          head.querySelector("h2").textContent = `Gruppe ${group}`;
+          items.push(head);
+          for (let talk = 1; talk <= size(group); talk += 1) {
+            const copy = card.cloneNode(true);
+            copy.querySelector("strong").textContent = `Vortrag ${group}/${talk}`;
+            items.push(copy);
+          }
+        }
+        list.replaceChildren(...items);
+        const rail = root.querySelector("[data-rail]");
+        rail.replaceChildren(rail.querySelector(".rail-top"));
+        window.scrollTo(0, 0);
+        setupRail(root);
+      };
+    }""")
+    rail = page.locator("[data-rail]")
+    names = rail.locator(".rail-name:visible")
+    target = rail.locator(".rail-target")
+    box = page.viewport_size
+
+    def strip_to(share: float) -> None:
+        area = rail.locator(".rail-aim").bounding_box()
+        page.mouse.move(box["width"] - 10, area["y"] + area["height"] * share)
+        page.mouse.move(box["width"] - 12, area["y"] + area["height"] * share)
+        expect(target).to_be_visible()
+
+    # Few enough: marks as ever, no strip.
+    page.evaluate("fill(20, () => 8)")
+    expect(rail.locator(".rail-cell")).to_have_count(160)
+    expect(rail.locator(".rail-heat")).to_be_hidden()
+    # Too many rows, but every name fits.
+    page.evaluate("fill(20, (group) => (group % 3 ? 90 : 1))")
+    expect(rail.locator(".rail-heat")).to_be_visible()
+    expect(rail.locator(".rail-cell")).to_have_count(0)
+    rail.hover()
+    expect(rail.locator(".thin")).to_have_count(0)
+    # A resize that leaves the rail as it is must not lose the places on it.
+    page.set_viewport_size({"width": box["width"] - 2, "height": box["height"]})
+    page.wait_for_timeout(200)
+    page.set_viewport_size(box)
+    before = page.evaluate("scrollY")
+    for share in (0.02, 0.31, 0.5, 0.83):
+        strip_to(share)
+        talk = target.locator("span").inner_text()
+        page.mouse.down()
+        page.mouse.up()
+        page.wait_for_function(
+            """talk => [...document.querySelectorAll(".talk")].some((card) => {
+                 const { top } = card.getBoundingClientRect();
+                 return card.querySelector("strong").textContent === talk && top >= 60 && top < 100;
+               })""",
+            arg=talk,
+        )
+        assert page.evaluate("scrollY") != before
+        page.go_back()
+        page.wait_for_function("before => Math.abs(scrollY - before) < 2", arg=before)
+    # A click on a name takes the focus; back on the strip, the talk is announced again.
+    rail.locator(".rail-group .rail-name").nth(10).click()
+    strip_to(0.6)
+    page.mouse.down()
+    page.mouse.up()
+    strip_to(0.7)
+    page.mouse.move(300, 300)
+    page.evaluate("document.activeElement.blur()")
+    expect(names).to_have_count(0)
+    # Not even the names fit: they run along with the strip and stand still under the pointer.
+    page.evaluate("fill(400, (group) => (group % 50 ? 1 : 30))")
+    for share, first in ((0, 1), (0.5, None), (0.999, 400)):
+        strip_to(share)
+        aimed = rail.locator(".rail-group.aimed")
+        name = aimed.inner_text()
+        if first:
+            assert name == f"Gruppe {first}", name
+        row = aimed.bounding_box()
+        assert row["height"] >= 24
+        page.mouse.move(row["x"] + 20, row["y"] + 12, steps=8)
+        link = rail.get_by_role("link", name=f"{name},")
+        assert link.bounding_box() == row, "the names moved away from the pointer"
+        page.mouse.down()
+        page.mouse.up()
+        expect(page.locator(".stuck h2")).to_have_text(name)
+        page.mouse.move(300, 300)
+        expect(names).to_have_count(0)
+    # After a very large group the names still lie beside the pointer.
+    page.evaluate("fill(60, (group) => (group === 1 ? 900 : 1))")
+    strip_to(0.5)
+    row = rail.locator(".rail-group.aimed").bounding_box()
+    assert abs(row["y"] + row["height"] / 2 - rail.locator(".rail-line").bounding_box()["y"]) <= 13
+    page.mouse.move(300, 300)
+    expect(names).to_have_count(0)
+    page.evaluate("fill(400, (group) => (group % 50 ? 1 : 30))")
+    # The wheel moves the names, not the page.
+    strip_to(0.5)
+    row = rail.locator(".rail-group.aimed").bounding_box()
+    page.mouse.move(row["x"] + 20, row["y"] + 12, steps=4)
+    before = page.evaluate("scrollY")
+    link = rail.locator(".rail-group").nth(200)
+    start = link.bounding_box()["y"]
+    page.mouse.wheel(0, 240)
+    page.wait_for_function(
+        """start => {
+             const { y } = document.querySelectorAll(".rail-group")[200].getBoundingClientRect();
+             return Math.abs(y - start + 240) < 2;
+           }""",
+        arg=start,
+    )
+    assert page.evaluate("scrollY") == before
+    page.mouse.move(300, 300)
+    # The keyboard brings the focused name into view.
+    rail.locator(".rail-group").nth(299).focus()
+    page.keyboard.press("PageDown")
+    link = rail.locator(".rail-group").nth(309)
+    expect(link).to_be_focused()
+    expect(link.locator(".rail-name")).to_be_visible()
+    assert 0 < link.bounding_box()["y"] < box["height"] - 24
+    page.keyboard.press("Escape")
+    # Back to marks when the list is short again.
+    page.evaluate("document.activeElement.blur(); fill(20, () => 8)")
+    expect(rail.locator(".rail-heat")).to_be_hidden()
+
+
 def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_admin):
     lea, sam, jo = (servers[name] for name in ("lea", "sam", "jo"))
     lea_page, sam_page, jo_page = (run.new_page(browser) for _ in range(3))
@@ -558,6 +691,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     page.set_viewport_size({"width": 800, "height": 240})
     expect(rail).to_be_hidden()  # narrow windows have none yet
     page.set_viewport_size(DESKTOP)
+    long_lists(page)
     assert page.evaluate("window.samepage"), "the page was reloaded"
     # A filter adds to the grouping.
     page.get_by_label("Bis Jahr").select_option("2025")

@@ -765,7 +765,8 @@ const setupFacets = (root) => {
 setupFacets(document.querySelector("[data-results]"));
 
 // Overview on the desktop: the heading of the current group stays at the top, and a miniature of the list in
-// the margin (one mark per entry, one line per row of cards) shows where one is and jumps (docs/styleguide.md).
+// the margin shows where one is and jumps: one mark per entry, one line per row of cards. Lists too long for
+// that get a heat strip, and names that do not fit either a second gear (docs/styleguide.md).
 let leaveRail = new AbortController();
 const setupRail = (root) => {
   leaveRail.abort();
@@ -778,7 +779,7 @@ const setupRail = (root) => {
   const top = rail.querySelector(".rail-top");
   const groups = [];
   for (const item of list.children) {
-    if (item.matches(".group")) groups.push({ head: item, cards: [], cells: [] });
+    if (item.matches(".group")) groups.push({ head: item, cards: [], rows: [] });
     else if (!item.matches(".drawer")) groups.at(-1)?.cards.push(item);
   }
   if (!groups.length) return;
@@ -789,17 +790,60 @@ const setupRail = (root) => {
     parent.append(element);
     return element;
   };
-  for (const group of groups) {
+  groups.forEach((group, index) => {
+    group.index = index;
     group.name = group.head.querySelector("h2").textContent.trim();
     group.link = make("a", "rail-group", rail);
     group.link.href = `#${group.head.id}`;
     group.link.tabIndex = -1;
     group.link.setAttribute("aria-label", `${group.name}, ${group.head.querySelector(".kicker").textContent.trim()}`);
     group.label = make("span", "rail-name", group.link, group.name); // the number shows as marks
-    group.cells = group.cards.map(() => make("span", "rail-cell", group.link));
-  }
+  });
   let current = groups[0];
   current.link.tabIndex = 0; // one stop for the keyboard, the arrow keys go on
+
+  // For long lists: strip, marker, the place aimed at with its talk, and the names in second gear.
+  const names = make("div", "rail-list", rail);
+  const strip = make("div", "rail-strip", rail);
+  strip.setAttribute("aria-hidden", "true"); // the names lead to every group
+  const heat = make("canvas", "rail-heat", strip);
+  const here = make("span", "rail-here", strip);
+  const wedge = strip.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+  wedge.setAttribute("class", "rail-wedge");
+  const shape = wedge.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
+  const aim = make("span", "rail-aim", strip);
+  const line = make("span", "rail-line", strip);
+  const target = make("span", "rail-target", strip);
+  const title = make("span", "", target);
+  const owner = make("b", "", target);
+
+  const ROW = 8; // one row of cards, and the room between two groups
+  const SPACE = 16;
+  const LEGIBLE = 3; // rows closer than this run together
+  const NAME = 18; // height of a name, and its pitch in second gear
+  const GEAR = 24;
+  const START = 28; // below "to the top"
+  let stage = 1; // 1 marks, 2 heat strip, 3 heat strip and second gear
+  let rows = [];
+  let height = 0; // of all groups on the rail
+  let space = 0; // between two groups
+  let offset = 0; // of the names in second gear
+  let drawn = "";
+
+  // The last item that passes, or -1. The items are in order, so halving is enough.
+  const last = (items, passes) => {
+    let low = -1;
+    let high = items.length - 1;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if (passes(items[middle])) low = middle;
+      else high = middle - 1;
+    }
+    return low;
+  };
+  // Places in the list are kept relative to its first strip, whose place is read afresh:
+  // the filters above can move the whole list.
+  const origin = () => groups[0].head.getBoundingClientRect().top;
 
   // A copy of the current strip, fixed at the top. Sticky strips inside the grid would pile up, and a jump
   // back to one of them would not move.
@@ -811,8 +855,10 @@ const setupRail = (root) => {
   signal.addEventListener("abort", () => stuck.remove());
   const pin = () => {
     const inset = parseFloat(getComputedStyle(stuck).paddingTop);
-    // Passed: the strip has reached the place where its copy shows it.
-    const index = groups.findLastIndex((group) => group.head.getBoundingClientRect().top <= inset + .5);
+    // Passed: the strip has reached the place where its copy shows it. Places are whole pixels, so look again.
+    const from = origin();
+    let index = last(groups, (group) => from + group.at <= inset + 2);
+    if (index >= 0 && groups[index].head.getBoundingClientRect().top > inset + .5) index -= 1;
     const box = list.getBoundingClientRect();
     stuck.hidden = !desktop.matches || index < 0 || box.bottom <= 0;
     if (stuck.hidden) return;
@@ -834,44 +880,108 @@ const setupRail = (root) => {
   for (const group of groups) landing.observe(group.head, { attributeFilter: ["class"] });
   signal.addEventListener("abort", () => landing.disconnect());
 
+  // Where every row lies in the list. Read here once; scrolling only compares numbers.
+  const measure = () => {
+    const zero = groups[0].head.offsetTop;
+    rows = [];
+    announced = null; // a row of the earlier measure
+    for (const group of groups) {
+      group.at = group.head.offsetTop - zero;
+      const cells = group.rows.flatMap((row) => row.cells);
+      group.rows = [];
+      for (const card of group.cards) {
+        const at = card.offsetTop - zero;
+        if (group.rows.at(-1)?.at !== at) group.rows.push({ group, at, tall: card.offsetHeight, cards: [], cells: [] });
+        group.rows.at(-1).cards.push(card);
+      }
+      for (const row of group.rows) row.cells = cells.splice(0, row.cards.length);
+      rows.push(...group.rows);
+    }
+  };
+
   // Marks and lines: rebuilt when the list or the window changes its size.
   const layout = () => {
+    measure();
     pin();
     rail.hidden = !desktop.matches || groups.length < 2 || document.documentElement.scrollHeight < window.innerHeight * 4;
     if (rail.hidden) return;
+    const columns = Math.max(...groups.flatMap((group) => group.rows.map((row) => row.cards.length)));
+    // An opening slide carpet moves the rows, but the rail stays the same.
+    const key = [rows.length, columns, window.innerHeight, window.devicePixelRatio].join();
+    if (key !== drawn) draw(columns);
+    else arrange();
+    drawn = key;
+    update();
+  };
+
+  // Every row gets its share of its group on the rail.
+  const arrange = () => {
     for (const group of groups) {
-      group.rows = [];
-      group.cards.forEach((card, index) => {
-        const row = group.rows.at(-1);
-        if (row && row.at(-1).card.offsetTop === card.offsetTop) row.push({ card, cell: group.cells[index] });
-        else group.rows.push([{ card, cell: group.cells[index] }]);
+      group.rows.forEach((row, index) => {
+        row.height = (group.height - space) / group.rows.length;
+        row.top = group.top + space / 2 + index * row.height;
       });
     }
-    const rows = groups.reduce((sum, group) => sum + group.rows.length, 0);
-    const columns = Math.max(...groups.flatMap((group) => group.rows.map((row) => row.length)));
-    rail.style.setProperty("--cells", `${columns * 6 - 2}px`);
+  };
+
+  const draw = (columns) => {
+    const focused = document.activeElement;
     // A line per row and 16px between groups, so one entry still makes 24px; squeezed if the window is low.
-    const scale = Math.min(1, (window.innerHeight - 120) / (rows * 8 + groups.length * 16));
-    const pitch = 8 * scale;
-    const space = 16 * scale;
-    let y = 28; // below "to the top"
+    const room = window.innerHeight - 120;
+    const scale = Math.min(1, room / (rows.length * ROW + groups.length * SPACE));
+    stage = ROW * scale >= LEGIBLE ? 1 : groups.length * NAME <= room ? 2 : 3;
+    const width = stage === 1 ? columns * 6 - 2 : 22;
+    // With marks the length tells the number. On the strip brightness does, so that small groups keep some length.
+    const base = stage === 2 ? NAME : 0;
+    const roots = groups.reduce((sum, group) => sum + Math.sqrt(group.rows.length), 0);
+    space = stage === 1 ? SPACE * scale : 0;
+    height = 0;
     for (const group of groups) {
-      group.top = y;
-      group.height = group.rows.length * pitch + space;
-      group.link.style.top = `${y}px`;
-      group.link.style.height = `${group.height}px`;
-      const mark = Math.max(1.5, Math.min(3, pitch * .45));
-      group.rows.forEach((row, line) => row.forEach(({ cell }, column) => {
-        cell.style.right = `calc(var(--inset) + ${(columns - 1 - column) * 6}px)`;
-        cell.style.top = `${space / 2 + line * pitch + (pitch - mark) / 2}px`;
-        cell.style.height = `${mark}px`;
-      }));
-      group.label.style.top = `${group.height / 2 - 9}px`; // half its line height
-      y += group.height;
+      group.top = height;
+      group.height = stage === 1
+        ? group.rows.length * ROW * scale + space
+        : base + (room - base * groups.length) * Math.sqrt(group.rows.length) / roots;
+      height += group.height;
     }
-    rail.style.height = `${y}px`;
+    arrange();
+    rail.classList.remove("aiming");
+    rail.classList.toggle("geared", stage === 3);
+    strip.hidden = stage === 1;
+    rail.style.height = `${START + height}px`;
+    rail.style.setProperty("--cells", `${width}px`);
+    const place = stage === 3 ? names : rail;
+    if (groups[0].link.parentElement !== place) {
+      if (stage === 3) names.append(...groups.map((group) => group.link));
+      else names.before(...groups.map((group) => group.link));
+    }
+    for (const group of groups) {
+      group.link.classList.remove("thin", "aimed", "covered");
+      group.link.style.top = stage === 3 ? "" : `${START + group.top}px`;
+      group.link.style.height = stage === 3 ? "" : `${group.height}px`;
+      group.label.style.top = stage === 3 ? "" : `${group.height / 2 - 9}px`; // half its line height
+    }
+    if (stage === 1) mark(columns, scale);
+    else paint(width);
+    if (stage === 3) shift(0);
+    if (names.contains(focused) || rail.contains(focused)) focused.focus({ preventScroll: true }); // moving the names drops it
+    // Open, it is just as wide as the longest name it shows needs.
+    const links = [top, ...groups.map((group) => group.link).filter((link) => !link.classList.contains("thin"))];
+    const widest = Math.max(...links.map((link) => link.querySelector(".rail-name").offsetWidth));
+    rail.style.setProperty("--open", `${widest + width + (stage === 3 ? 58 : 38)}px`); // 24px before, 10px and 4px after
+  };
+
+  const mark = (columns, scale) => {
+    const thick = Math.max(1.5, Math.min(3, ROW * scale * .45));
+    for (const row of rows) {
+      while (row.cells.length < row.cards.length) row.cells.push(make("span", "rail-cell", row.group.link));
+      row.cells.forEach((cell, column) => {
+        cell.style.right = `calc(var(--inset) + ${(columns - 1 - column) * 6}px)`;
+        cell.style.top = `${row.top - row.group.top + (row.height - thick) / 2}px`;
+        cell.style.height = `${thick}px`;
+      });
+    }
     // A name needs 18px. Where they do not all fit, larger groups come first; the rest show under the pointer.
-    const tight = groups.some((group) => group.height < 18);
+    const tight = groups.some((group) => group.height < NAME);
     const taken = [];
     for (const group of [...groups].sort((a, b) => b.cards.length - a.cards.length)) {
       const at = group.top + group.height / 2;
@@ -879,39 +989,127 @@ const setupRail = (root) => {
       group.link.classList.toggle("thin", !free);
       if (free) taken.push(at);
     }
-    // Open, it is just as wide as the longest name it shows needs.
-    const names = [top, ...groups.map((group) => group.link).filter((link) => !link.classList.contains("thin"))];
-    const widest = Math.max(...names.map((link) => link.querySelector(".rail-name").offsetWidth));
-    rail.style.setProperty("--open", `${widest + columns * 6 - 2 + 38}px`); // 24px before, 10px and 4px after
-    update();
+  };
+
+  // Heat strip: a line of 2px every 3px, the brighter the more entries lie on its stretch.
+  const paint = (width) => {
+    for (const row of rows) for (const cell of row.cells.splice(0)) cell.remove();
+    const bins = new Array(Math.floor(height / 3)).fill(0);
+    for (const group of groups) {
+      const from = group.top / 3;
+      const to = from + group.height / 3;
+      for (let bin = Math.floor(from); bin < Math.min(bins.length, to); bin += 1) {
+        bins[bin] += group.cards.length * (Math.min(to, bin + 1) - Math.max(from, bin)) / (to - from);
+      }
+    }
+    // Where groups are long enough, a missing line tells them apart.
+    const gaps = new Set(stage === 2 ? groups.slice(1).map((group) => Math.round(group.top / 3)) : []);
+    const sharp = window.devicePixelRatio;
+    heat.width = Math.round(width * sharp);
+    heat.height = Math.round(height * sharp);
+    heat.style.height = `${height}px`;
+    const context = heat.getContext("2d");
+    context.scale(sharp, sharp);
+    context.fillStyle = getComputedStyle(heat).color;
+    const most = Math.max(...bins);
+    bins.forEach((value, bin) => {
+      if (gaps.has(bin)) return;
+      context.globalAlpha = .2 + .8 * (value / most) ** 1.4;
+      context.fillRect(0, bin * 3, width, 2);
+    });
   };
 
   // What is in the window lights up.
   const update = () => {
     if (rail.hidden) return;
-    const height = window.innerHeight;
-    let now = groups[0];
-    for (const group of groups) {
-      if (group.head.getBoundingClientRect().top < Math.min(height * .4, 120)) now = group;
-      for (const row of group.rows) {
-        const box = row[0].card.getBoundingClientRect();
-        const seen = Math.min(height, box.bottom) - Math.max(0, box.top) > Math.min(box.height, height) * .35;
-        for (const { cell } of row) cell.classList.toggle("in", seen);
-      }
-    }
+    const view = window.innerHeight;
+    const from = origin();
+    let now = groups[Math.max(0, last(groups, (group) => from + group.at < Math.min(view * .4, 120)))];
     // At the end of the page the last group may never reach the upper part of the window.
-    if (window.scrollY + height >= document.documentElement.scrollHeight - 2) now = groups.at(-1);
+    if (window.scrollY + view >= document.documentElement.scrollHeight - 2) now = groups.at(-1);
+    if (stage === 1) {
+      for (const row of rows) {
+        const seen = Math.min(view, from + row.at + row.tall) - Math.max(0, from + row.at) > Math.min(row.tall, view) * .35;
+        for (const cell of row.cells) cell.classList.toggle("in", seen);
+      }
+    } else {
+      const place = (y) => { // of a height in the window on the rail
+        const index = Math.max(0, last(rows, (row) => from + row.at <= y));
+        const row = rows[index];
+        const step = (rows[index + 1]?.at ?? row.at + row.tall) - row.at;
+        return row.top + row.height * Math.max(0, Math.min(1, (y - from - row.at) / step));
+      };
+      const upper = place(stuck.hidden ? 0 : stuck.offsetHeight);
+      const tall = Math.max(4, place(view) - upper);
+      here.style.top = `${START + Math.min(height - tall, upper)}px`;
+      here.style.height = `${tall}px`;
+    }
     if (now !== current && !rail.contains(document.activeElement)) {
       current.link.tabIndex = -1;
       now.link.tabIndex = 0;
       current = now;
     }
-    for (const group of groups) {
-      if (group === now) group.link.setAttribute("aria-current", "location");
-      else group.link.removeAttribute("aria-current");
+    if (!now.link.hasAttribute("aria-current")) {
+      rail.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      now.link.setAttribute("aria-current", "location");
     }
-    rail.classList.toggle("away", window.scrollY > height * .8);
+    rail.classList.toggle("away", window.scrollY > view * .8);
   };
+
+  // Second gear: a section of the names. The wedge shows which part of the strip it spreads out.
+  const shift = (value) => {
+    offset = value;
+    names.style.setProperty("--offset", `${offset}px`);
+    const at = (y) => groups[Math.max(0, Math.min(groups.length - 1, Math.floor((y - offset) / GEAR)))];
+    const first = at(0);
+    const final = at(height);
+    shape.setAttribute("d", `M0 0 L24 ${first.top} V${final.top + final.height} L0 ${height} Z`);
+  };
+
+  // By wheel and keyboard the names stop at both ends. After a very large group they can lie beyond that
+  // already, to be beside the pointer; from there they only move back.
+  const roll = (value) => shift(Math.max(Math.min(offset, height - groups.length * GEAR), Math.min(Math.max(offset, 0), value)));
+
+  // Aiming at the strip: the names run along, and the talk of that place is announced.
+  let announced = null; // what a click opens: it comes in whole pixels, which can mean another row
+  const unmark = () => {
+    for (const link of rail.querySelectorAll(".aimed, .covered")) link.classList.remove("aimed", "covered");
+  };
+  const point = (event) => {
+    // On the way over to the names they already stand still.
+    if (stage === 3 && announced && event.type === "pointermove" && event.movementX < -Math.abs(event.movementY)) return;
+    const y = Math.max(0, Math.min(height - .1, event.clientY - aim.getBoundingClientRect().top));
+    const row = rows[Math.max(0, last(rows, (each) => each.top <= y))];
+    const { group } = row;
+    let at = y;
+    if (stage === 3) {
+      shift(y - (group.index + Math.min(.999, (y - group.top) / group.height)) * GEAR);
+      at = offset + (group.index + .5) * GEAR;
+    }
+    unmark();
+    group.link.classList.add("aimed");
+    if (stage === 2) for (const other of groups) other.link.classList.toggle("covered", Math.abs(other.top + other.height / 2 - y) < 21);
+    line.style.top = `${START + y}px`;
+    target.style.top = `${START + at - 9}px`;
+    title.textContent = row.cards[0].querySelector("strong, h2, h3")?.textContent.trim() ?? "";
+    owner.textContent = stage === 2 ? group.name : ""; // in second gear the name stands beside it
+    rail.classList.add("aiming");
+    announced = row;
+  };
+  aim.addEventListener("pointerenter", point, { signal });
+  aim.addEventListener("pointermove", point, { signal });
+  aim.addEventListener("pointerleave", () => {
+    rail.classList.remove("aiming");
+    unmark();
+  }, { signal });
+  names.addEventListener("wheel", (event) => { // moves the names, not the page
+    if (event.ctrlKey) return; // zooms
+    event.preventDefault();
+    roll(offset - event.deltaY * (event.deltaMode ? GEAR : 1));
+  }, { signal, passive: false });
+
+  aim.addEventListener("pointerenter", () => open(true, 120), { signal }); // a click on a name may have closed it
+  aim.addEventListener("mousedown", (event) => event.preventDefault(), { signal }); // leaves the focus where it is
 
   // Opens with a short delay, so that passing by on the way to the scrollbar does not.
   let waiting = 0;
@@ -921,12 +1119,13 @@ const setupRail = (root) => {
   };
   // The entry aimed at takes the room it needs: neighbours' names that its row would cut into make way.
   const middle = (link) => link.offsetTop + link.offsetHeight / 2;
-  const clear = (aim) => {
-    for (const link of rail.querySelectorAll("a")) {
-      link.classList.toggle("covered", Boolean(aim) && link !== aim && Math.abs(middle(link) - middle(aim)) < 21);
+  const clear = (link) => {
+    if (stage === 3) return; // room enough
+    for (const other of rail.querySelectorAll("a")) {
+      other.classList.toggle("covered", Boolean(link) && other !== link && Math.abs(middle(other) - middle(link)) < 21);
     }
   };
-  rail.addEventListener("pointerover", (event) => clear(event.target.closest("a")), { signal });
+  rail.addEventListener("pointerover", (event) => { if (event.target !== aim) clear(event.target.closest("a")); }, { signal });
   rail.addEventListener("pointerleave", () => clear(null), { signal });
   rail.addEventListener("focusin", (event) => clear(event.target.matches(":focus-visible") ? event.target : null), { signal });
   rail.addEventListener("focusout", () => clear(null), { signal });
@@ -934,7 +1133,13 @@ const setupRail = (root) => {
   rail.addEventListener("pointerleave", () => { if (!rail.querySelector(":focus-visible")) open(false, 200); }, { signal });
   rail.addEventListener("focusin", (event) => {
     for (const link of rail.querySelectorAll("a")) link.tabIndex = link === event.target ? 0 : -1;
-    if (event.target.matches(":focus-visible")) open(true);
+    if (!event.target.matches(":focus-visible")) return;
+    const group = groups.find((each) => each.link === event.target);
+    if (stage === 3 && group) {
+      shift(0);
+      roll(group.top + group.height / 2 - (group.index + .5) * GEAR);
+    }
+    open(true);
   }, { signal });
   rail.addEventListener("focusout", (event) => {
     if (rail.contains(event.relatedTarget)) return;
@@ -946,19 +1151,31 @@ const setupRail = (root) => {
   rail.addEventListener("keydown", (event) => {
     const links = [top, ...groups.map((group) => group.link)];
     const at = links.indexOf(event.target);
-    const next = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: links.length - 1 }[event.key];
+    const next = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: links.length - 1, ...(stage > 1 && { PageUp: at - 10, PageDown: at + 10 }) }[event.key];
     if (next === undefined || at < 0) return;
     event.preventDefault();
     links[Math.max(0, Math.min(links.length - 1, next))].focus();
   }, { signal });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") open(false); }, { signal });
-  // Plain links: the browser jumps, and "back" returns. Only the strip is marked like after the window.
-  rail.addEventListener("click", (event) => {
-    const group = groups.find((each) => each.link === event.target.closest("a"));
-    if (!group || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // Only the strip of the group is marked, like after the window.
+  const land = (group) => {
     for (const other of list.querySelectorAll(".landed")) other.classList.remove("landed");
     group.head.classList.add("landed");
     window.setTimeout(() => group.head.classList.remove("landed"), 2500);
+  };
+  // Names are plain links: the browser jumps, and "back" returns. A place on the strip gets its own entry.
+  rail.addEventListener("click", (event) => {
+    if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target === aim) {
+      if (!announced) point(event);
+      const row = announced;
+      window.history.pushState(null, "", `#${row.group.head.id}`);
+      (row === row.group.rows[0] ? row.group.head : row.cards[0]).scrollIntoView({ block: "start" });
+      land(row.group);
+      return;
+    }
+    const group = groups.find((each) => each.link === event.target.closest("a"));
+    if (group) land(group);
   }, { signal });
   window.addEventListener("scroll", () => {
     pin();

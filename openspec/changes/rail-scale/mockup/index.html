@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Click model for the change rail-scale: made-up talks, the real stylesheet. Open the file directly in the browser.
+     Address: ?n=<talks>&by=<jahr|person|veranstaltung> -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Click model: page rail with many talks</title>
+  <link rel="stylesheet" href="../../../../static/app.css">
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+  <header class="site"><div class="wrap bar"><span></span><strong>Klickmodell: Seiten-Navi</strong><span></span></div></header>
+  <main class="wrap" id="top" data-results>
+    <div class="heading results">
+      <div class="title"><h1>Vorträge</h1></div>
+      <nav class="segments" data-pick="n" aria-label="Anzahl der Vorträge"></nav>
+      <nav class="segments" data-pick="by" aria-label="Gruppierung"></nav>
+    </div>
+    <p class="hint" data-stage></p>
+    <ul class="grid"></ul>
+  </main>
+  <nav class="rail" aria-label="Abschnitte" hidden></nav>
+  <script src="mockup.js"></script>
+</body>
+</html>

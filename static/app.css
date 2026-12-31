@@ -457,6 +457,29 @@ form.hide > .btn { margin: 0 }
 .rail .rail-top svg { position: absolute; top: 7px; right: calc(var(--inset) + (var(--cells, 22px) - 12px) / 2) }
 .rail .rail-top .rail-name { top: 4px }
 .rail.away .rail-top, .rail.open .rail-top, .rail .rail-top:focus-visible { opacity: 1 }
+/* Long lists: a heat strip instead of the marks. The marker is wider than the strip, so colour is not all that
+   tells it. The strip takes the pointer over the whole margin: there a click means the place, not the group. */
+.rail-heat { position: absolute; top: 28px; right: var(--inset); width: var(--cells); color: var(--muted) }
+.rail-here { position: absolute; z-index: 3; right: calc(var(--inset) - 3px); width: calc(var(--cells) + 6px); border-radius: 2px; background: var(--accent) }
+.rail-aim { position: absolute; z-index: 4; top: 28px; right: 0; bottom: 0; width: 100%; cursor: pointer }
+.rail-line { position: absolute; z-index: 3; right: 0; width: 100%; height: 1px; background: var(--soft); visibility: hidden }
+.rail-target { position: absolute; z-index: 5; right: calc(var(--inset) + var(--cells) + 10px); display: flex; gap: 10px; width: max-content; max-width: 420px; padding-inline: 6px; border-radius: var(--r-s); background: var(--control); box-shadow: 0 0 0 3px var(--control); color: var(--muted); font: 500 .8rem/18px var(--font-body); white-space: nowrap; pointer-events: none; visibility: hidden }
+.rail-target span { overflow: hidden; text-overflow: ellipsis }
+.rail-target b { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; color: var(--soft); font-weight: 600 }
+.rail-target b:empty { display: none }
+.rail.open.aiming :is(.rail-line, .rail-target) { visibility: visible }
+/* Second gear: a section of the names, which runs along with the strip and stands still under the pointer. */
+.rail-list { display: none }
+.geared .rail-list { position: absolute; z-index: 1; top: 28px; bottom: 0; right: calc(var(--inset) + var(--cells) + 30px); display: block; width: calc(var(--open) - var(--inset) - var(--cells) - 30px); overflow: clip; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent); mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent) }
+.geared.open .rail-list { pointer-events: auto }
+.rail.geared .rail-group { position: relative; top: var(--offset); right: auto; display: block; width: auto; height: 24px }
+.geared .rail-group .rail-name { top: 3px; right: 8px }
+.rail.open .aimed .rail-name { color: var(--soft) }
+.geared.open .aimed::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-s); background: var(--control) }
+.geared .rail-top .rail-name { right: calc(var(--inset) + var(--cells) + 38px) }
+.geared .rail-target { right: calc(var(--open) + 8px) }
+.rail-wedge { display: none; position: absolute; top: 28px; right: calc(var(--inset) + var(--cells) + 4px); width: 24px; height: calc(100% - 28px); fill: var(--control-hover) }
+.geared.open .rail-wedge { display: block }
 /* The current group stays at the top of the window (desktop): app.js keeps a copy of its strip there, on
    the page's own ground. Jumps and focused cards land clear of it. */
 .stuck { position: fixed; z-index: 5; top: 0; display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px 12px; background: var(--base) url("grain.svg") }
