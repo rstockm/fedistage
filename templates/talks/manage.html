@@ -38,6 +38,8 @@
         <label for="title">{% trans "Titel" %}</label>
         <input id="title" type="text" name="title" value="{{ details.title }}" maxlength="200" required{% if talk.status_id %} aria-describedby="title-hint"{% endif %}>
         {% if talk.status_id %}<p class="hint" id="title-hint">{% trans "Dein Beitrag im Fediverse behält den bisherigen Titel." %}</p>{% endif %}
+        <label for="subtitle">{% trans "Untertitel (optional)" %}</label>
+        <input id="subtitle" type="text" name="subtitle" value="{{ details.subtitle }}" maxlength="200">
         <label for="language">{% trans "Sprache der Folien" %}</label>
         <select id="language" name="language">
           <option value="de"{% if details.language != "en" %} selected{% endif %}>Deutsch</option>
