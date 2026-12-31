@@ -4,7 +4,8 @@ from django.db.models import Exists, OuterRef, Value
 from django.db.models.functions import Concat
 from django.utils.translation import gettext as _
 
-from .models import MaterialOffer
+from .access import given_by
+from .models import MaterialOffer, Speaker
 
 LANGUAGES = {"de": "Deutsch", "en": "English"}
 
@@ -16,11 +17,13 @@ class Filters:
         rows = list(talks.values_list("year", "owner__username", "event", "tags", "current__language"))
         years = sorted({row[0] for row in rows}, reverse=True)
         tags = {tag.casefold(): tag for row in rows for tag in row[3].split(", ") if tag}
+        linked = Speaker.objects.filter(talk__in=talks.values("pk"), state__in=Speaker.PUBLIC)
+        people = {row[1] for row in rows} | set(linked.exclude(acct="").values_list("acct", flat=True))
         languages = sorted({row[4] for row in rows})
         choices = [
             ("von", _("Von Jahr"), years),
             ("bis", _("Bis Jahr"), years),
-            ("person", _("Person"), sorted({row[1] for row in rows})),
+            ("person", _("Person"), sorted(people)),
             ("veranstaltung", _("Veranstaltung"), sorted({row[2] for row in rows if row[2]})),
             ("schlagwort", _("Schlagwort"), [tags[key] for key in sorted(tags)]),
             ("sprache", _("Sprache der Folien"), languages),
@@ -68,7 +71,7 @@ class Filters:
         if last:
             talks = talks.filter(year__lte=last)
         if "person" in chosen:
-            talks = talks.filter(owner__username=chosen["person"])
+            talks = talks.filter(given_by(chosen["person"]))
         if "veranstaltung" in chosen:
             talks = talks.filter(event=chosen["veranstaltung"])
         if "schlagwort" in chosen:

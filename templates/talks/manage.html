@@ -73,6 +73,16 @@
     </section>
   {% endif %}
 
+  <section class="card" id="mitvortragende">
+    <form method="post" action="{% url 'manage' talk.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="speakers" value="1">
+      {# Enter in a field saves; it must not press a button of the co-speakers. #}
+      <button class="sr" type="submit" tabindex="-1" aria-hidden="true">{% trans "Speichern" %}</button>
+      {% include "talks/_speakers.html" %}
+    </form>
+  </section>
+
   <section class="card">
     <h2>{% trans "Fassungen" %}</h2>
     <ul class="links">

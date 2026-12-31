@@ -55,6 +55,11 @@ class Talk(models.Model):
         return [tag for tag in self.tags.split(", ") if tag]
 
     @property
+    def co_speakers(self) -> list["Speaker"]:
+        """Those who agreed to be named, in the order they were added."""
+        return [person for person in self.speakers.all() if person.state in Speaker.PUBLIC]
+
+    @property
     def when(self) -> dates.Shown | None:
         """Day of the talk, otherwise of its upload. The order in views_public follows the same rule."""
         if self.date:
@@ -64,6 +69,34 @@ class Talk(models.Model):
             return None
         day = timezone.localdate(source.published_at).isoformat()
         return dates.Shown(day, dates.label(day), uploaded=True)
+
+
+class Speaker(models.Model):
+    """Somebody who gives the talk together with its owner. The key is their personal link (ADR-0021)."""
+
+    class State(models.TextChoices):
+        OPEN = "open"
+        AGREED = "agreed"  # answered through the link
+        VOUCHED = "vouched"  # the owner says that they agreed
+        DECLINED = "declined"
+
+    PUBLIC = (State.AGREED, State.VOUCHED)
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    talk = models.ForeignKey(Talk, on_delete=models.CASCADE, related_name="speakers")
+    name = models.CharField(max_length=100)
+    acct = models.CharField(max_length=320, blank=True)  # name@domain, verified; empty without account
+    state = models.CharField(max_length=10, choices=State.choices, default=State.OPEN)
+    answered_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["talk", "acct"], condition=~models.Q(acct=""), name="unique_speaker_account"
+            )
+        ]
 
 
 class Origin(models.Model):

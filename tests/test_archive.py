@@ -113,6 +113,18 @@ def test_publish_later_without_processing_again(client, owner, archive, processe
     assert "First on Slideshare" in english and "1,844 views" in english
 
 
+def test_missing_consent_does_not_stop_the_others(owner, archive):  # noqa: F811
+    path = archive(entry("1"), entry("2"))
+    run(path)
+    first, second = Talk.objects.order_by("created_at")
+    publishing.add_speaker(first, "Kim")
+    output = run(path, "--publish", fails="1 talks failed")
+    assert "consent of co-speakers missing: Kim" in output
+    first.refresh_from_db()
+    second.refresh_from_db()
+    assert first.current is None and second.current
+
+
 def test_only_upload_known(client, owner, archive):  # noqa: F811
     item = entry(
         "1", talk_date="2012-05-16", talk_date_confidence="upload", description="", tags=[], event=""

@@ -69,9 +69,11 @@ def refresh_one() -> bool:
     now = time.time()
     if now < _quiet_until:
         return False
-    talks = list(Talk.objects.filter(withdrawn_at=None, current__isnull=False).select_related("owner"))
+    public = Talk.objects.filter(withdrawn_at=None, current__isnull=False)
+    talks = list(public.select_related("owner").prefetch_related("speakers"))
     announced = {str(talk.pk): talk for talk in talks if talk.status_id}
-    bases = {talk.owner.username: "" for talk in talks}
+    bases = {person.acct: "" for talk in talks for person in talk.co_speakers if person.acct}
+    bases |= {talk.owner.username: "" for talk in talks}
     bases |= {talk.owner.username: talk.status_base for talk in announced.values()}
     data = read()
     kept = {

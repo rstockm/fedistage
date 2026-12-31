@@ -26,10 +26,10 @@ fi
 "${app[@]}" $python manage.py migrate --noinput
 
 "${app[@]}" $python manage.py run_imports &
-# Access log without query strings: they carry OAuth codes and search terms.
+# Access log without query strings, which carry OAuth codes and search terms, and without personal links.
 "${app[@]}" /app/.venv/bin/gunicorn config.wsgi:application \
     --bind 0.0.0.0:8000 --workers 2 --threads 4 --timeout 300 \
-    --access-logfile - --access-logformat '%(t)s %(m)s %(U)s %(s)s %(L)ss' &
+    --logger-class config.accesslog.AccessLogger --access-logfile - --access-logformat '%(t)s %(m)s %(U)s %(s)s %(L)ss' &
 
 # If one of the two stops, stop the container so that the platform restarts both.
 trap 'kill $(jobs -p) 2>/dev/null || true; wait; exit 0' TERM INT

@@ -5,7 +5,7 @@
   <p><a class="back" href="{% url 'mine' %}">{% trans "← Meine Vorträge" %}</a></p>
   <p class="kicker">{% trans "Schritt 2 von 2" %}</p>
   <h1>{{ version.title }}</h1>
-  <p><span class="badge">{% trans "Nur für dich" %}</span></p>
+  <p><span class="badge">{% if speakers and not version.talk.current_id %}{% trans "Nicht öffentlich" %}{% else %}{% trans "Nur für dich" %}{% endif %}</span></p>
 
   {% if version.state == "queued" or version.state == "processing" %}
     <div class="card making" data-poll="{% url 'draft-status' version.pk %}" data-image="{% url 'draft-image' version.pk 0 %}">
@@ -43,6 +43,8 @@
     {% endif %}
     <form method="post" action="{% url 'draft' version.pk %}">
       {% csrf_token %}
+      {# Enter in a field saves; it must not press a button of the co-speakers. #}
+      <button class="sr" type="submit" tabindex="-1" aria-hidden="true">{% trans "Speichern" %}</button>
       <div class="card">
         {% if not version.talk.current_id %}<p class="hint">{% trans "Was in deiner Datei stand, ist schon ausgefüllt. Bitte prüfe es und ergänze den Rest." %}</p>{% endif %}
         <label for="title">{% trans "Titel" %}</label>
@@ -58,6 +60,7 @@
         </select>
         {% if details %}{% include "talks/_details.html" %}{% endif %}
       </div>
+      <div class="card" id="mitvortragende">{% include "talks/_speakers.html" %}</div>
       <ol class="proof">
         {% for slide in slides %}
           <li class="card">

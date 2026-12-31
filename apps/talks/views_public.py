@@ -20,6 +20,7 @@ def _published():
     return (
         Talk.objects.filter(withdrawn_at__isnull=True, current__isnull=False)
         .select_related("current", "owner", "origin", "occasion")
+        .prefetch_related("speakers")
         .annotate(
             slide_count=Count("current__slides"),
             day=Case(When(date__gt="", then="date"), default=Cast(uploaded, CharField())),
@@ -117,7 +118,7 @@ def home(request):
 
 
 def profile(request, acct):
-    talks = _published().filter(owner__username=acct)
+    talks = _published().filter(access.given_by(acct))
     if not talks:
         return render(request, "talks/profile.html", {"acct": acct, "talks": []}, status=404)
     return render(request, "talks/profile.html", {"acct": acct, "talks": talks})

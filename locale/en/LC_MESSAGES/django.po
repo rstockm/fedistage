@@ -1788,6 +1788,135 @@ msgstr "The code is valid for 30 minutes and only in this browser. Never enter a
 msgid "Anderes Konto verwenden"
 msgstr "Use another account"
 
+msgid "Mehr Mitvortragende passen nicht."
+msgstr "No more co-speakers fit."
+
+#, python-format
+msgid "Mit %(names)s"
+msgstr "With %(names)s"
+
+#, python-format
+msgid "Noch nicht veröffentlicht. Es fehlt die Zustimmung von: %(names)s"
+msgstr "Not published yet. Consent is missing from: %(names)s"
+
+#, python-format
+msgid "Diese Antwort kann nur @%(acct)s ändern."
+msgstr "Only @%(acct)s can change this answer."
+
+#, python-format
+msgid "@%(acct)s ist bei diesem Vortrag schon genannt."
+msgstr "@%(acct)s is already named for this talk."
+
+msgid "Deine Antwort ist gespeichert."
+msgstr "Your answer is saved."
+
+msgid "Mitvortragende"
+msgstr "Co-speakers"
+
+msgid "Haltet ihr den Vortrag gemeinsam? Schick jeder Person ihren Link. Sie sieht die Vorschau und stimmt zu, auch ohne Fediverse-Konto."
+msgstr "Do you give the talk together? Send each person their link. They see the preview and agree, even without a Fediverse account."
+
+msgid "Antwort offen"
+msgstr "Not answered yet"
+
+msgid "Hat zugestimmt"
+msgstr "Agreed"
+
+msgid "Zustimmung von dir bestätigt"
+msgstr "Agreement confirmed by you"
+
+msgid "Nicht einverstanden"
+msgstr "I do not agree"
+
+#, python-format
+msgid "Persönlicher Link für %(name)s"
+msgstr "Personal link for %(name)s"
+
+msgid "Hat mir gegenüber zugestimmt"
+msgstr "Has agreed towards me"
+
+#, python-format
+msgid "%(name)s entfernen"
+msgstr "Remove %(name)s"
+
+msgid "Wer einen Link hat, sieht die private Vorschau. Veröffentlichen geht erst, wenn alle zugestimmt haben."
+msgstr "Anyone with a link sees the private preview. You can publish once everybody has agreed."
+
+msgid "Hinzufügen"
+msgstr "Add"
+
+msgid "Einladung"
+msgstr "Invitation"
+
+msgid "Gemeinsamer Vortrag"
+msgstr "Joint talk"
+
+#, python-format
+msgid "@%(acct)s möchte dich als „%(name)s“ bei diesem Vortrag nennen."
+msgstr "@%(acct)s would like to name you as “%(name)s” for this talk."
+
+msgid "Bist du einverstanden?"
+msgstr "Do you agree?"
+
+msgid "Du bist nicht einverstanden."
+msgstr "You do not agree."
+
+#, python-format
+msgid "@%(acct)s hat deine Zustimmung bestätigt."
+msgstr "@%(acct)s confirmed your agreement."
+
+msgid "Du hast zugestimmt."
+msgstr "You agreed."
+
+#, python-format
+msgid "Verknüpft mit @%(acct)s."
+msgstr "Linked with @%(acct)s."
+
+#, python-format
+msgid "Dieser Link ist für %(name)s. Schick ihn weiter."
+msgstr "This link is for %(name)s. Pass it on."
+
+msgid "Melde dich mit diesem Konto an, um deine Antwort zu ändern."
+msgstr "Sign in with this account to change your answer."
+
+msgid "Dein Name erscheint nur mit deiner Zustimmung. Entfernst du ihn, bleibt der Vortrag online. Beiträge, die schon im Fediverse stehen, ändern sich nicht."
+msgstr "Your name only appears with your consent. If you remove it, the talk stays online. Posts already in the Fediverse do not change."
+
+msgid "Mit deiner Zustimmung darf der Vortrag mit deinem Namen veröffentlicht werden, auch in späteren Fassungen. Über diesen Link kannst du deinen Namen jederzeit entfernen."
+msgstr "With your consent the talk may be published with your name, later versions included. You can remove your name through this link at any time."
+
+msgid "Mit Fediverse-Konto zustimmen"
+msgstr "Agree with a Fediverse account"
+
+#, python-format
+msgid "Zustimmen und @%(acct)s verknüpfen"
+msgstr "Agree and link @%(acct)s"
+
+msgid "Zustimmen, nur mein Name"
+msgstr "Agree, my name only"
+
+msgid "Meinen Namen entfernen"
+msgstr "Remove my name"
+
+msgid "Mit Konto führt dein Name zu deinem Profil, und der Vortrag erscheint auch dort. FediStage postet nichts."
+msgstr "With an account your name leads to your profile, and the talk appears there too. FediStage posts nothing."
+
+msgid "Die Folien werden noch verarbeitet. Schau später noch einmal vorbei."
+msgstr "The slides are still being processed. Please come back later."
+
+#, python-format
+msgid "%(name)s ist nicht einverstanden und wird nicht genannt."
+msgstr "%(name)s does not agree and is not named."
+
+msgid "Anmelden und zustimmen."
+msgstr "Sign in and agree."
+
+msgid "Hat abgelehnt"
+msgstr "Declined"
+
+msgid "Nicht öffentlich"
+msgstr "Not public"
+
 msgid "Inzwischen gilt eine andere Fassung. Nichts wurde gespeichert, bitte prüfe die Angaben noch einmal."
 msgstr "Another version is current by now. Nothing was saved, please check the details again."
 

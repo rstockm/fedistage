@@ -6,6 +6,7 @@ from . import views_admin as admin
 from . import views_auth as auth
 from . import views_events as events
 from . import views_public as public
+from . import views_speakers as speakers
 from . import views_studio as studio
 
 slide = "p/<uuid:talk_id>/v/<int:number>/s/<int:position>/"
@@ -41,6 +42,12 @@ urlpatterns = [
     path("entwurf/<uuid:version_id>/bild/<int:position>.svg", studio.draft_vector, name="draft-vector"),
     path("p/<uuid:talk_id>/verwalten/", studio.manage, name="manage"),
     path("p/<uuid:talk_id>/loeschen/", admin.delete, name="delete"),
+    path("mitvortragend/<uuid:speaker_id>/", speakers.invitation, name="invitation"),
+    path(
+        "mitvortragend/<uuid:speaker_id>/bild/<int:position>.png",
+        speakers.preview_image,
+        name="invitation-image",
+    ),
     path("verwaltung/", admin.overview, name="administration"),
     path("verwaltung/veranstaltungen/", admin.event_list, name="administration-events"),
     path("verwaltung/veranstaltungen/<int:event_id>/", admin.event_manage, name="administration-event"),
