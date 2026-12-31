@@ -944,6 +944,7 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
       }
       arrange();
       paint(heat, 22, height, groups.length * 18 <= height);
+      for (const group of groups) links[group.index].style.setProperty("--heat", group.heat);
     },
     update(now, y) {
       rest = y;
@@ -1152,6 +1153,7 @@ const setupRail = (root) => {
     }
     arrange();
     rail.classList.toggle("geared", stage === 3);
+    rail.classList.toggle("heated", stage > 1);
     strip.hidden = stage === 1;
     rail.style.height = `${START + height}px`;
     rail.style.setProperty("--cells", `${width}px`);
@@ -1169,6 +1171,7 @@ const setupRail = (root) => {
     else {
       for (const row of rows) for (const cell of row.cells.splice(0)) cell.remove();
       paint(heat, width, height, stage === 2);
+      for (const group of groups) group.link.style.setProperty("--heat", group.heat);
     }
     if (stage === 3) shift(0);
     if (names.contains(focused) || rail.contains(focused)) focused.focus({ preventScroll: true }); // moving the names drops it
@@ -1209,10 +1212,14 @@ const setupRail = (root) => {
     const context = heat.getContext("2d");
     context.scale(sharp, sharp);
     context.fillStyle = getComputedStyle(heat).color;
+    const curve = (share) => share ** 1.4;
     const most = Math.max(...bins);
+    // The names repeat the brightness of their stretch.
+    const densest = Math.max(...groups.map((group) => group.cards.length / group.height));
+    for (const group of groups) group.heat = `${Math.round(100 * curve(group.cards.length / group.height / densest))}%`;
     bins.forEach((value, bin) => {
       if (gaps.has(bin)) return;
-      context.globalAlpha = .2 + .8 * (value / most) ** 1.4;
+      context.globalAlpha = .2 + .8 * curve(value / most);
       context.fillRect(0, bin * 3, width, 2);
     });
   };

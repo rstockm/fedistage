@@ -479,6 +479,8 @@ form.hide > .btn { margin: 0 }
 .rail-cell.in { background: var(--accent) }
 .rail-name { position: absolute; z-index: 1; right: calc(var(--inset) + var(--cells, 22px) + 10px); width: max-content; max-width: 320px; overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none; translate: var(--open) 0; border-radius: var(--r-s); font: 600 .8rem/18px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
 .rail.open .rail-name { visibility: visible; opacity: 1; pointer-events: auto; translate: 0 0 }
+/* Beside a heat strip the names are as bright as their stretch of it; the darkest still reads at 4.5 : 1. */
+.heated .rail-group, .touch-names a { color: color-mix(in srgb, var(--soft) var(--heat, 0%), color-mix(in srgb, var(--muted) 78%, var(--base))) }
 .rail a[aria-current] .rail-name { color: var(--accent) }
 .rail.open a:hover, .rail.open a:focus-visible { z-index: 2 }
 .rail.open a:hover .rail-name, .rail.open a:focus-visible .rail-name { color: var(--soft) }
@@ -518,7 +520,7 @@ form.hide > .btn { margin: 0 }
 .touch-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-inline: 20px 12px; color: var(--muted); font-size: .95rem; font-weight: 600 }
 .touch-names { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 32px calc(100% - 32px), transparent); mask: linear-gradient(transparent, #000 32px calc(100% - 32px), transparent) }
 .dragging .touch-names { overflow: clip }
-.touch-names a { display: block; overflow: hidden; height: 44px; margin-inline: 8px 0; padding-inline: 12px; border-radius: var(--r-s); color: var(--muted); font: 600 .95rem/44px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
+.touch-names a { display: block; overflow: hidden; height: 44px; margin-inline: 8px 0; padding-inline: 12px; border-radius: var(--r-s); font: 600 .95rem/44px var(--font-body); text-overflow: ellipsis; white-space: nowrap }
 .touch-names a[aria-current] { color: var(--accent) }
 .touch-names a.aimed { background: var(--control); color: var(--ink) }
 .touch-strip { position: relative; touch-action: none }

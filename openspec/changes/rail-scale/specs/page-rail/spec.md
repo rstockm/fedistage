@@ -14,7 +14,7 @@ The rail SHALL keep one mark per entry as long as the rows of marks can be told 
 - **THEN** the rail returns to them without a reload
 
 ### Requirement: Heat strip
-When the marks do not fit, the rail SHALL show a strip whose brightness rises with the number of entries on each stretch, and a marker for the part in the window that differs from the strip in shape as well as in colour.
+When the marks do not fit, the rail SHALL show a strip whose brightness rises with the number of entries on each stretch, and a marker for the part in the window that differs from the strip in shape as well as in colour. The names beside the strip SHALL follow its brightness and MUST keep a contrast of at least 4.5 : 1.
 
 #### Scenario: All names fit
 - **WHEN** the marks do not fit but every group can have 18 px
