@@ -67,6 +67,7 @@ No shadows on text, no coloured glow effects, no additional shadow levels.
 |---|---|---|---|---|---|
 | Text `#ececee` | `--ink` | 17.0 | 15.1 | 13.6 | 12.0 |
 | Secondary text `#a3a5ad` | `--muted` | 8.1 | 7.2 | 6.5 | 5.8 |
+| Number in the overview heading `#727479` | `--faint` | 4.1 | 3.6 | 3.3 | 2.9 (large text only, never on `--control`) |
 | Accent `#e3b261` | `--accent` | 10.3 | 9.1 | 8.3 | 7.3 |
 | Error `#ff9aa6` | `--danger` | 9.9 | 8.8 | 8.0 | 7.0 |
 | Soft text `#c9cad0` | `--soft` | 12.2 | 10.8 | 9.8 | 8.6 |

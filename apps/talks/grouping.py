@@ -5,7 +5,7 @@ from typing import NamedTuple
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, npgettext
 
 from . import hashtags
 
@@ -57,6 +57,18 @@ def switches(by: str, shown: str, params: dict) -> dict:
         return {"key": key, "default": defaults[key], "choices": found}
 
     return {"gruppe": switch("gruppe", CHOICES), "ansicht": switch("ansicht", VIEWS)}
+
+
+def headline(by: str, talks: int, groups: list[Group]) -> tuple[int, str]:
+    """Number and unit of the overview heading: talks by year, otherwise the groups."""
+    n = talks if by == DEFAULT else sum(not group.rest for group in groups)
+    if by == "person":
+        return n, npgettext("headline", "Person", "Personen", n)
+    if by == "veranstaltung":
+        return n, npgettext("headline", "Veranstaltung", "Veranstaltungen", n)
+    if by == "schlagwort":
+        return n, npgettext("headline", "Schlagwort", "Schlagworte", n)
+    return n, npgettext("headline", "Vortrag", "Vorträge", n)
 
 
 def _names(talk, by: str) -> list[str]:

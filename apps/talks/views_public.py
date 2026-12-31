@@ -103,6 +103,7 @@ def home(request):
         "group_by": by,
         "switches": grouping.switches(by, view if query else grouping.DEFAULT_VIEW, kept),
         "groups": groups,
+        "headline": grouping.headline(by, len(found), groups),
         "facets": facets.build(groups, by, talk_of),
     }
     response = render(request, "talks/_results.html" if fragment else "talks/home.html", context)
