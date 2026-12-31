@@ -60,7 +60,7 @@
           {% for slide in talk.current.slides.all %}
             <li>
             <label for="alt-{{ slide.position }}">{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}</label>
-            <img src="{% url 'slide-thumb' talk.pk talk.current.number slide.position %}" alt="" loading="lazy">
+            <img src="{% url 'slide-thumb' talk.pk talk.current.number slide.position %}" alt="" width="320" height="180" loading="lazy">
             <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000">{{ slide.alt_text }}</textarea>
             </li>
           {% endfor %}

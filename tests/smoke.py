@@ -733,6 +733,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     # A description added after publication, without a new version.
     page.get_by_text("Bildbeschreibungen bearbeiten").click()
     page.locator("#alt-2").fill("Nachgetragene Bildbeschreibung")
+    page.locator("#bildbeschreibungen img").first.evaluate("image => image.decode()")
     run.shot(page, "verwalten-bilder")
     run.narrow_ok(page, "image descriptions")
     page.locator("#bildbeschreibungen").get_by_role("button", name="Speichern").click()
