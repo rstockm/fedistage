@@ -4,6 +4,11 @@
 
 Das System SHALL ein verbundenes Konto als rundes Bild zeigen. Die Kontoadresse MUST erst bei Hover, Fokus oder Klick erscheinen; das Menü MUST das Trennen anbieten.
 
+#### Scenario: Smartphone
+
+- **WHEN** Sam angemeldet ist, die Seite höchstens 640 px breit ist und Sam das Bild antippt
+- **THEN** stehen „Meine Vorträge“ und „Neuer Vortrag“ im Menü statt in der Kopfleiste
+
 #### Scenario: Mit Profilbild
 
 - **WHEN** Sam mit Profilbild verbunden ist

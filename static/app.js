@@ -483,11 +483,19 @@ if (poll) {
   check();
 }
 
-// Account menu: close on Escape and on a click elsewhere.
+// Account menu: close on Escape, on a click or focus elsewhere and once scrolled out of sight.
+// The dimming needs this script, so it only appears with it.
 const menu = document.querySelector("[data-menu]");
 if (menu) {
+  menu.querySelector("[data-menu-close]").hidden = false;
+  menu.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
+  window.addEventListener("scroll", () => {
+    if (menu.open && menu.querySelector(".menu").getBoundingClientRect().bottom < 0) menu.open = false;
+  }, { passive: true });
   document.addEventListener("click", (event) => {
-    if (!menu.contains(event.target)) menu.open = false;
+    if (!menu.contains(event.target) || event.target.matches("[data-menu-close]")) menu.open = false;
   });
   menu.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !menu.open) return;
