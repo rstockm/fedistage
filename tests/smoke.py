@@ -39,6 +39,10 @@ class Run:
         page.set_viewport_size(DESKTOP)
         # <picture> swaps the logo a moment later; until then the header measures wrong.
         expect(page.locator(".brand img")).to_have_js_property("width", 160)
+        # It also slides back if the search was in use at phone width.
+        page.locator(".brand").evaluate(
+            "brand => Promise.allSettled(brand.getAnimations().map(move => move.finished)).then(() => null)"
+        )
 
     def shot(self, page, name: str, full=False):
         if not self.shots:
