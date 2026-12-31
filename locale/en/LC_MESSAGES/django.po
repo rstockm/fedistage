@@ -1170,6 +1170,13 @@ msgid_plural "%(n)s Vorträge"
 msgstr[0] "%(n)s talk"
 msgstr[1] "%(n)s talks"
 
+#: templates/talks/_results.html
+#, python-format
+msgid "<span class=\"n\">%(n)s</span> Vortrag"
+msgid_plural "<span class=\"n\">%(n)s</span> Vorträge"
+msgstr[0] "<span class=\"n\">%(n)s</span> talk"
+msgstr[1] "<span class=\"n\">%(n)s</span> talks"
+
 msgid "Treffer zeigen als"
 msgstr "Show hits as"
 

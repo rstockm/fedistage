@@ -3,12 +3,12 @@
 {% if query %}<input type="hidden" name="ansicht" value="{{ view }}" form="search" data-field="ansicht"{% if view == "vortraege" %} disabled{% endif %}>{% endif %}
   <div class="heading results">
     <div class="title">
-      <h1>{% if query %}{% blocktrans %}„{{ query }}“{% endblocktrans %}{% else %}{% trans "Vorträge" %}{% endif %}</h1>
+      <h1>{% if query %}{% blocktrans %}„{{ query }}“{% endblocktrans %}{% elif found %}{% blocktrans count n=found|length %}<span class="n">{{ n }}</span> Vortrag{% plural %}<span class="n">{{ n }}</span> Vorträge{% endblocktrans %}{% else %}{% trans "Vorträge" %}{% endif %}</h1>
       {% if query %}<a class="clear" href="{{ clear_url }}" title="{% trans 'Suche aufheben' %}" data-search-clear><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">{% trans "Suche aufheben" %}</span></a>{% endif %}
       {% if slides %}
         <p data-count>{% if total > shown %}{% blocktrans %}Die {{ shown }} besten von {{ total }} Folien{% endblocktrans %}{% else %}{% blocktrans count n=shown %}{{ n }} Folie gefunden{% plural %}{{ n }} Folien gefunden{% endblocktrans %}{% endif %}</p>
       {% elif query or filters.values %}
-        <p data-count>{% blocktrans count n=found|length %}{{ n }} Vortrag gefunden{% plural %}{{ n }} Vorträge gefunden{% endblocktrans %}</p>
+        <p data-count{% if not query %} class="sr"{% endif %}>{% blocktrans count n=found|length %}{{ n }} Vortrag gefunden{% plural %}{{ n }} Vorträge gefunden{% endblocktrans %}</p>
       {% endif %}
     </div>
     {% if found %}

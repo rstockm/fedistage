@@ -241,6 +241,7 @@ small { display: block; color: var(--muted); font-size: .8rem }
 .results { flex-wrap: nowrap; align-items: center; min-height: 50px }
 .heading.results > .title { flex: 1 1 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; container-type: inline-size }
 .title h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.title h1 .n { color: var(--muted) }
 .title p { flex: none; margin: 0; color: var(--muted); font-size: .88rem }
 .clear { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-full); color: var(--muted) }
 .clear:hover { background: var(--control); color: var(--ink) }
