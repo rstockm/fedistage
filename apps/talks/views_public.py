@@ -84,9 +84,10 @@ def home(request):
         total = len(hits)
         found = _matching_slides(talks, hits) if view == "folien" else _matching_talks(talks, hits)
     slides = bool(query) and view == "folien"
+    switched = grouping.switched(request.GET)
     fragment = request.headers.get("X-Fragment")
     kept = filters.values | ({"filter": "1"} if filters.open else {}) | ({"q": query} if query else {})
-    rest = {k: v for k, v in kept.items() if k != "q"} | ({"gruppe": by} if by != grouping.DEFAULT else {})
+    rest = {k: v for k, v in kept.items() if k != "q"} | ({"gruppe": by} if switched else {})
     talk_of = (lambda hit: hit.talk) if slides else (lambda talk: talk)
     server = (request.session.get("identity") or {}).get("base", "")
     groups = grouping.group(found, by, talk_of, server=server)
@@ -101,9 +102,10 @@ def home(request):
         "filters": filters,
         "view": view,
         "group_by": by,
-        "switches": grouping.switches(by, view if query else grouping.DEFAULT_VIEW, kept),
+        "switched": switched,
+        "switches": grouping.switches(by, view if query else grouping.DEFAULT_VIEW, kept, switched),
         "groups": groups,
-        "headline": grouping.headline(by, len(found), groups),
+        "headline": grouping.headline(by, switched, len(found), groups),
         "facets": facets.build(groups, by, talk_of),
     }
     response = render(request, "talks/_results.html" if fragment else "talks/home.html", context)

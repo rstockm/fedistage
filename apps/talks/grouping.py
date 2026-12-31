@@ -42,7 +42,12 @@ def chosen(params) -> str:
     return value if value in CHOICES else DEFAULT
 
 
-def switches(by: str, shown: str, params: dict) -> dict:
+def switched(params) -> bool:
+    """Whether a grouping was ever chosen; from then on the address names it, years included."""
+    return params.get("gruppe", "") in CHOICES
+
+
+def switches(by: str, shown: str, params: dict, explicit: bool = False) -> dict:
     """Grouping and view switch: each address keeps search word, filters and the other choice."""
     chosen_now = {"gruppe": by, "ansicht": shown}
     defaults = {"gruppe": DEFAULT, "ansicht": DEFAULT_VIEW}
@@ -51,7 +56,9 @@ def switches(by: str, shown: str, params: dict) -> dict:
         found = []
         for name, label in options.items():
             wanted = chosen_now | {key: name}
-            query = params | {k: v for k, v in wanted.items() if v != defaults[k]}
+            query = params | {
+                k: v for k, v in wanted.items() if v != defaults[k] or (explicit and k == "gruppe")
+            }
             url = reverse("home") + (f"?{urlencode(query)}" if query else "")
             found.append({"name": name, "label": label, "url": url, "current": name == chosen_now[key]})
         return {"key": key, "default": defaults[key], "choices": found}
@@ -59,16 +66,18 @@ def switches(by: str, shown: str, params: dict) -> dict:
     return {"gruppe": switch("gruppe", CHOICES), "ansicht": switch("ansicht", VIEWS)}
 
 
-def headline(by: str, talks: int, groups: list[Group]) -> tuple[int, str]:
-    """Number and unit of the overview heading: talks by year, otherwise the groups."""
-    n = talks if by == DEFAULT else sum(not group.rest for group in groups)
+def headline(by: str, explicit: bool, talks: int, groups: list[Group]) -> tuple[int, str]:
+    """Number and unit of the overview heading: talks at first, after a choice the groups."""
+    n = sum(not group.rest for group in groups) if explicit else talks
+    if not explicit:
+        return n, npgettext("headline", "Vortrag", "Vorträge", n)
     if by == "person":
         return n, npgettext("headline", "Person", "Personen", n)
     if by == "veranstaltung":
         return n, npgettext("headline", "Veranstaltung", "Veranstaltungen", n)
     if by == "schlagwort":
         return n, npgettext("headline", "Schlagwort", "Schlagworte", n)
-    return n, npgettext("headline", "Vortrag", "Vorträge", n)
+    return n, npgettext("headline", "Jahr", "Jahre", n)
 
 
 def _names(talk, by: str) -> list[str]:
