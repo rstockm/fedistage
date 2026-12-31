@@ -133,6 +133,9 @@ def long_lists(page) -> None:
         page.mouse.move(box["width"] - 10, area["y"] + area["height"] * share)
         page.mouse.move(box["width"] - 12, area["y"] + area["height"] * share)
         expect(aimed.locator(".rail-name")).to_be_visible()
+        page.wait_for_function(  # the names have come in
+            "() => !document.querySelector('[data-rail]').getAnimations({ subtree: true }).length"
+        )
 
     # Few enough: marks as ever, no strip.
     page.evaluate("fill(20, () => 8)")
@@ -170,6 +173,32 @@ def long_lists(page) -> None:
     page.mouse.move(300, 300)
     page.evaluate("document.activeElement.blur()")
     expect(names).to_have_count(0)
+    # A name among marks or beside the strip closes the rail too. Ground and names leave as one piece.
+    rail.hover()
+    label = rail.locator(".rail-group").nth(6).locator(".rail-name")
+    label.click()
+    expect(names).to_have_count(0)
+    page.wait_for_timeout(300)
+    expect(names).to_have_count(0)
+    page.mouse.move(300, 300)
+    apart = rail.evaluate("""rail => {
+        const shift = (element, pseudo) => parseFloat(getComputedStyle(element, pseudo).translate) || 0;
+        const name = rail.querySelector(".rail-group .rail-name");
+        return [true, false].map(open => {
+            rail.classList.toggle("open", open);
+            shift(name);
+            const runs = rail.getAnimations({ subtree: true });
+            for (const run of runs) { run.pause(); run.currentTime = 80; }
+            const row = name.parentElement;
+            const found = [shift(rail, "::before"), shift(name), shift(row, "::before")];
+            for (const run of runs) run.finish();
+            return found;
+        });
+    }""")
+    for ground, *others in apart:
+        assert ground > 5 and all(abs(ground - other) < 1 for other in others), apart
+    page.go_back()
+    page.wait_for_function("before => Math.abs(scrollY - before) < 2", arg=before)
     # Not even the names fit: they run along with the strip and stand still under the pointer.
     page.evaluate("fill(400, (group) => (group % 50 ? 1 : 30))")
     for share, first in ((0, 1), (0.5, None), (0.999, 400)):
@@ -185,8 +214,10 @@ def long_lists(page) -> None:
         page.mouse.down()
         page.mouse.up()
         expect(page.locator(".stuck h2")).to_have_text(name)
+        expect(names).to_have_count(0)  # a click on a name closes the rail
+        page.wait_for_timeout(300)
+        expect(names).to_have_count(0)  # and it stays closed under the resting pointer
         page.mouse.move(300, 300)
-        expect(names).to_have_count(0)
     # A click on the strip itself opens the group marked.
     strip_to(0.37)
     name = aimed.inner_text()

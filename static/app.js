@@ -1299,11 +1299,7 @@ const setupRail = (root) => {
   let waiting = 0;
   const open = (on, delay = 0) => {
     window.clearTimeout(waiting);
-    waiting = window.setTimeout(() => {
-      rail.classList.toggle("open", on);
-      if (!on) rail.classList.remove("settled");
-      else waiting = window.setTimeout(() => rail.classList.add("settled"), 400); // the names have come in
-    }, delay);
+    waiting = window.setTimeout(() => rail.classList.toggle("open", on), delay);
   };
   rail.addEventListener("pointerenter", () => open(true, 120), { signal });
   rail.addEventListener("pointerleave", () => { if (!rail.querySelector(":focus-visible")) open(false, 200); }, { signal });
@@ -1348,7 +1344,10 @@ const setupRail = (root) => {
       aimed.link.click();
       return;
     }
-    const group = groups.find((each) => each.link === event.target.closest("a"));
+    const link = event.target.closest("a");
+    // A click on a name is done with the rail; on the marks at the edge one goes on looking.
+    if (link && event.detail && event.clientX <= link.querySelector(".rail-name").getBoundingClientRect().right) open(false);
+    const group = groups.find((each) => each.link === link);
     if (group) land(group);
   }, { signal });
   window.addEventListener("scroll", () => {
