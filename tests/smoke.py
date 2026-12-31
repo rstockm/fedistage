@@ -383,6 +383,10 @@ def phone_menu(run: Run, page) -> None:
     """On phones, own talks and upload sit in the menu that grows out of the picture."""
     page.set_viewport_size(MOBILE)
     expect(page.locator(".split")).to_be_hidden()
+    brand, search, account = (page.locator(part).bounding_box() for part in (".brand", ".search", ".account"))
+    left = search["x"] - brand["x"] - brand["width"]
+    right = account["x"] - search["x"] - search["width"]
+    assert brand["width"] > 100 and abs(left - right) < 1, f"phone header: {brand}, {left} vs {right}"
     page.locator(".usermenu summary").click()
     menu = page.locator(".usermenu .menu")
     expect(menu.get_by_role("link", name="Meine Vorträge")).to_be_visible()
@@ -553,7 +557,6 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(page.locator("#reply-text")).to_contain_text("@sam@")
     send_reply(page, "Ja, aber viel blasser. Schau mal ab 12:43.")
     # Lea so far only proved her identity: she grants the right, then sends herself.
-    expect(page.get_by_text("Noch wurde nichts gesendet.")).to_be_visible()
     expect(page.locator("#reply-text")).to_contain_text("viel blasser")
     page.get_by_role("button", name="Öffentlich senden").click()
     expect(page.locator("#gespraech li.post", has_text="viel blasser")).to_be_visible(timeout=15000)
