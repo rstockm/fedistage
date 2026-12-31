@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Konto bestätigen" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{% trans "Bestätige dein Konto mit einem Code." %}</h1>
+  <div class="card">
+    <p>{% blocktrans with acct=proof.acct %}So zeigst du, dass @{{ acct }} dir gehört. Ohne Passwort und ohne Rechte an deinem Konto.{% endblocktrans %}</p>
+    <label for="code">{% trans "Dein Code" %}</label>
+    <input id="code" type="text" value="{{ proof.code }}" readonly>
+    <div class="actions">
+      <button class="btn light" type="button" data-copy="code" data-done="{% trans 'Code kopiert.' %}" data-manual="{% trans 'Code markiert. Bitte selbst kopieren.' %}" hidden>{% trans "Code kopieren" %}</button>
+      <a class="btn light" href="{{ proof.page }}" target="_blank" rel="noopener noreferrer">{% trans "Profil öffnen" %}</a>
+    </div>
+    <p class="hint" data-copy-status role="status"></p>
+    <ol>
+      <li>{% trans "Füge den Code bei deinem Dienst in deine Profilbeschreibung ein und speichere." %}</li>
+      <li>{% trans "Komm hierher zurück und wähle „Prüfen“." %}</li>
+      <li>{% trans "Danach kannst du den Code wieder löschen." %}</li>
+    </ol>
+    <form method="post" action="{% url 'profile-code' %}">
+      {% csrf_token %}
+      <button class="btn" type="submit">{% trans "Prüfen" %}</button>
+    </form>
+    <p class="hint">{% trans "Der Code gilt 30 Minuten und nur in diesem Browser. Trage nie einen Code ein, den dir jemand anderes geschickt hat." %}</p>
+  </div>
+  <p><a href="{% url 'login' %}?need={{ need }}&amp;next={{ next|urlencode:'' }}">{% trans "Anderes Konto verwenden" %}</a></p>
+</section>
+{% endblock %}
