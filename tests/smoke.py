@@ -319,6 +319,13 @@ def touch_rail(browser, address: str) -> None:
         finger("Move", edge, middle + 12)
         finger("Move", edge, y)
         expect(aimed).to_be_visible()
+        page.wait_for_function(  # the page has followed the finger
+            """y => {
+                const box = document.querySelector(".touch-grip").getBoundingClientRect();
+                return Math.abs(box.top + box.height / 2 - y) < 2;
+            }""",
+            arg=y,
+        )
 
     page.evaluate("fill(2, () => 1)")
     expect(box).to_have_attribute("hidden", "")  # short
@@ -338,15 +345,25 @@ def touch_rail(browser, address: str) -> None:
     page.wait_for_function("before => Math.abs(scrollY - before) < 2", arg=before)
     # Over the names they stand still.
     drag(400)
-    group = aimed.inner_text()
+    place = "document.querySelector('.touch-names').firstElementChild.style.translate"
+    before = page.evaluate(place)
     for step in range(1, 10):
         finger("Move", edge - step * 12, 400 + step)
-    expect(aimed).to_have_text(group)
+    # The finger also slips down a little, which may lead into the next name: wait for the one below it.
+    page.wait_for_function(
+        """y => {
+            const row = document.querySelector(".touch-names .aimed").getBoundingClientRect();
+            return row.top <= y && y < row.bottom;
+        }""",
+        arg=409,
+    )
+    group = aimed.inner_text()
     rect = aimed.bounding_box()
     assert rect["height"] >= 44
     finger("Move", edge - 120, rect["y"] + rect["height"] * 2.5)
     wanted = f"Gruppe {int(group.split()[1]) + 2}"
     expect(aimed).to_have_text(wanted)
+    assert page.evaluate(place) == before, "the names moved away from the finger"
     finger("End")
     expect(page.locator(".stuck h2")).to_have_text(wanted)
     # The address bar changes the window while the finger is down.
