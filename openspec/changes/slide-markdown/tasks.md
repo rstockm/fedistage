@@ -1,0 +1,4 @@
+- [x] Markdown renderer with tests for safety and hostile input
+- [x] Slide text to Markdown with tests
+- [x] Player, private preview, form hint, English texts, styles
+- [x] `make check`, `make smoke`

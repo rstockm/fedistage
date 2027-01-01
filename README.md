@@ -91,7 +91,7 @@ Designed after the ["Graphit" style guide](docs/styleguide.md). All images come 
 
 ## Correcting a published talk
 
-Under "Manage" the presenter can correct title, subtitle, slide language, license, date, event, description, tags, hashtag and image descriptions at any time, without a new version. A subtitle is optional; the upload suggests one from the first slide, and it applies to all versions. Slides, reading text and links stay as published; older versions keep their title and license. A post already sent to the Fediverse does not change.
+Under "Manage" the presenter can correct title, subtitle, slide language, license, date, event, description, tags, hashtag and image descriptions at any time, without a new version. A subtitle is optional; the upload suggests one from the first slide, and it applies to all versions. The description may be written in Markdown. Slides, slide text and links stay as published; older versions keep their title and license. A post already sent to the Fediverse does not change.
 
 ## License
 

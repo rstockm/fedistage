@@ -385,6 +385,20 @@ body.presenting { overflow: hidden }
 .side .meta a { min-height: 0; padding-block: 2px }
 @media (pointer: coarse) { .side .meta a { min-height: 44px } }
 .side .reading p + p { margin-top: 1em } /* clearly more than a line break */
+/* Markdown in descriptions and slide texts */
+.reading > :first-child { margin-top: 0 }
+.reading > :last-child { margin-bottom: 0 }
+.reading :is(h3, h4, h5, h6) { margin: 1em 0 6px; color: var(--soft); font: 650 1em/1.3 var(--font-display) }
+.reading h3 { font-size: 1.1em }
+.reading :is(ul, ol) { margin: 8px 0; padding-left: 1.5em }
+.reading li :is(ul, ol) { margin: 0 }
+.reading li + li, .reading li > :is(ul, ol) { margin-top: 4px }
+.reading ::marker { color: var(--muted) }
+.reading blockquote { margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--line-strong) }
+.reading code { padding: 1px 4px; border-radius: 4px; background: var(--well); font: .92em var(--font-mono) }
+.reading pre { margin: 8px 0; padding: 12px; border-radius: var(--r-l); background: var(--well); white-space: pre-wrap }
+.reading pre code { padding: 0; background: none }
+.reading hr { margin: 14px 0; border: 0; border-top: 1px solid var(--line) }
 .discussion { grid-column: 1; grid-row: 1 }
 #gespraech, #material { scroll-margin-top: 12px }
 

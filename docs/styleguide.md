@@ -96,9 +96,10 @@ As in Fediwings.
 | h1 | 1.8–2.6 rem | 700, −0.02 em |
 | h2 | 1.15 rem | 650 |
 | Text | 1 rem, line height 1.6 | 400 |
-| Grey text (`.hint`, `small`, subtitle, meta lines, reading text and description beside the conversation) | 0.8–0.9 rem, line height 1.4, paragraphs 1 em apart | 400 |
+| Grey text (`.hint`, `small`, subtitle, meta lines, slide text and description beside the conversation) | 0.8–0.9 rem, line height 1.4, paragraphs 1 em apart | 400 |
 | Button | 0.9 rem | 600 |
 | Label, hint, meta | 0.8–0.86 rem | 400–600, `--muted` |
+| Markdown in `.reading` (slide text, description) | headings 1–1.1 em in `--soft`, lists with `--muted` markers, code on `--well` | 400, headings 650 |
 | Subtitle of a talk (`.subtitle`) | 0.9 rem, below the title | 400, `--muted` |
 | Kicker | 0.7 rem | 600, uppercase, +0.1 em |
 

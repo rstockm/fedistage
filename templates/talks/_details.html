@@ -45,6 +45,7 @@
 {% endif %}
 <p class="hint" id="hashtag-hint">{% trans "Beiträge unter diesem Hashtag erscheinen beim Vortrag. Wähle einen, den sonst niemand benutzt." %}</p>
 <label for="description">{% trans "Beschreibung (optional)" %}</label>
-<textarea id="description" name="description" rows="5" maxlength="5000">{{ details.description }}</textarea>
+<textarea id="description" name="description" rows="5" maxlength="5000" aria-describedby="description-hint">{{ details.description }}</textarea>
+<p class="hint" id="description-hint">{% trans "Du kannst Markdown verwenden: **fett**, *kursiv*, [Link](https://…), Zeilen mit „- “ als Liste und mit „# “ als Überschrift." %}</p>
 <label for="tags">{% trans "Schlagwörter, mit Komma getrennt (optional)" %}</label>
 <input id="tags" type="text" name="tags" value="{{ details.tags }}" maxlength="500">
