@@ -8,7 +8,7 @@ Mockup: [`mockup/index.html`](mockup/index.html) shows a phone in a frame, the m
 
 ## Decisions
 
-**A grip instead of a permanent strip.** The margin of a phone is 12 px: too narrow to see or hit. The grip is 56 × 72 px to touch, 36 × 64 px of frosted glass to see, and shows only while the page moves.
+**A grip instead of a permanent strip.** The margin of a phone is 12 px: too narrow to see or hit. The grip is 84 × 72 px to touch (caught further in than the strip, it still runs along the edge until the finger moves 16 px inwards), 36 × 64 px of frosted glass to see, and shows only while the page moves.
 
 **The same two gears as on the desktop,** changed by the side the finger is on. The strip stands at the edge and the names inwards of it, so that the thumb never covers the name.
 
