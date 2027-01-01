@@ -493,6 +493,63 @@ def touch_rail(browser, address: str) -> None:
     context.close()
 
 
+def talk_sections(page) -> None:
+    """A talk on the phone: the slide shrinks into the bar and grows back, the sections are one tap away."""
+    bar, flyer = page.locator("[data-talknav]"), page.locator(".flyer")
+    links = bar.locator("a:not(.to-slide)")
+    page.evaluate("scrollTo(0, 0)")
+    expect(flyer).to_be_hidden()
+    stage = page.locator("[data-stage]").bounding_box()
+    widths = []
+    ways = [0, 20, 60, 100, 140, 180, 400]
+    for way in ways + ways[::-1]:  # the same places on the way back
+        page.evaluate("y => scrollTo(0, y)", stage["y"] + way)
+        page.wait_for_timeout(100)
+        rect = flyer.bounding_box() or stage
+        widths.append(round(rect["width"]))
+        if 0 < way < 180:  # it ends where the controls begin
+            controls = page.locator(".theater .pager").bounding_box()
+            assert 0 <= controls["y"] - rect["y"] - rect["height"] <= 5, (way, rect, controls)
+    assert widths == widths[::-1] and widths[:7] == sorted(widths[:7], reverse=True), widths
+    assert widths[0] >= MOBILE["width"] - 2 and widths[6] < 60, widths
+    page.evaluate("scrollTo(0, 400)")
+    for index in range(links.count()):
+        link = links.nth(index)
+        target = page.locator(link.get_attribute("href"))
+        link.click()
+        expect(target).to_be_in_viewport()
+        assert target.bounding_box()["y"] >= 52
+        box = link.bounding_box()
+        assert box["width"] >= 44 and box["height"] >= 44, box
+        expect(link).to_have_attribute("aria-current", "location")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    bar.locator(".to-slide").click()
+    page.wait_for_function("() => scrollY === 0")
+    expect(flyer).to_be_hidden()
+    # The thumbnail follows the paging.
+    page.locator("[data-next]").click()
+    page.evaluate("scrollTo(0, 400)")
+    page.wait_for_function(
+        """() => {
+            const box = document.querySelector(".flyer").getBoundingClientRect();
+            const seen = [...document.querySelectorAll(".flyer img")].filter((img) => {
+                const { left, right } = img.getBoundingClientRect();
+                return left < box.right - 1 && right > box.left + 1;
+            });
+            const player = document.querySelector("[data-player]");
+            return seen.length === 1 && seen[0].getAttribute("src") === player.slides[player.position()].src;
+        }"""
+    )
+    # Nothing lies over it: without the picture the bar looks different there.
+    spot = {"x": 12, "y": 11, "width": 50, "height": 28}
+    with_slide = page.screenshot(clip=spot)
+    page.evaluate("document.querySelector('.flyer').style.opacity = 0")
+    assert page.screenshot(clip=spot) != with_slide, "the small slide is covered"
+    page.evaluate("document.querySelector('.flyer').style.opacity = ''")
+    page.evaluate("scrollTo(0, 0)")
+    page.locator("[data-prev]").click()
+
+
 def license_picker(run: Run, page) -> None:
     """The four sides of the frame, by mouse, keyboard and finger width. Leaves the preset."""
     shown, posted = page.locator("[data-spoken]"), page.locator("#license")
@@ -761,7 +818,9 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     assert page.locator(".theater.full").bounding_box() == {"x": 0, "y": 0} | MOBILE
     page.keyboard.press("Escape")
     expect(page.locator(".theater.full")).to_have_count(0)
+    talk_sections(page)
     page.set_viewport_size(DESKTOP)
+    expect(page.locator("[data-talknav]")).to_be_hidden()
 
     # Announce and post slide 17 as a picture; each asks for its own right first.
     page.goto(f"{talk_url}verwalten/")
