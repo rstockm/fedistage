@@ -144,7 +144,7 @@ if (player) {
     load(n);
     mark();
     window.clearTimeout(timer);
-    // What still shows the previous slide must not be used: "post as image" would post it.
+    // What still shows the previous slide must not be used: posting the slide would take the wrong one.
     request.abort();
     document.querySelector(".viewer .side").inert = true;
     sheet.inert = true;

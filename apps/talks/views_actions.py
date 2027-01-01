@@ -7,10 +7,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.fedi import api, oauth, tokens
 from apps.fedi.errors import FediError
@@ -121,8 +121,9 @@ def announce(request, talk_id):
     return redirect("talk", talk.pk)
 
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 def post_image(request, talk_id, number, position):
+    """Post one slide below the announcement: GET shows what would be sent, POST sends it."""
     try:
         talk, version, slide = access.public_slide(talk_id, number, position)
     except access.Gone:
@@ -132,21 +133,26 @@ def post_image(request, talk_id, number, position):
         return redirect(back)
     if slide.posts.filter(kind=SlidePost.Kind.IMAGE).exists():
         return redirect(back)
+    text = f"{version.title} · {position}/{version.slides.count()}\n{settings.PUBLIC_ORIGIN + back}"
+    description = slide.alt_text or slide.text[:900] or f"{version.title}, {position}"
+    if request.method == "GET":
+        context = {"talk": talk, "version": version, "slide": slide, "text": text, "back": back}
+        context |= {"description": description, "acct": request.user.username}
+        return render(request, "talks/post_image.html", context)
+    preview = request.path
     token = access.action_token(request, "image")
     if not token:
-        return _authorize(request, "image", back)
+        return _authorize(request, "image", preview)
     base = request.session["identity"]["base"]
     if urlparse(base).netloc != urlparse(talk.status_base).netloc:
         messages.error(request, _("Bitte das Konto verwenden, das den Vortrag angekündigt hat."))
-        return redirect(back)
-    link = settings.PUBLIC_ORIGIN + back
-    description = slide.alt_text or slide.text[:900] or f"{version.title}, {position}"
+        return redirect(preview)
     try:
         media = api.upload_image(base, token, storage.image_path(version, position), description)
         post = api.post(
             base,
             token,
-            f"{version.title} · {position}/{version.slides.count()}\n{link}",
+            text,
             reply_to=talk.status_id,
             media_ids=[media],
             language=version.language,
@@ -155,9 +161,9 @@ def post_image(request, talk_id, number, position):
         )
     except FediError as error:
         if _rejected(request, error):
-            return _authorize(request, "image", back)
+            return _authorize(request, "image", preview)
         messages.error(request, str(error))
-        return redirect(back)
+        return redirect(preview)
     SlidePost.objects.get_or_create(
         uri=post.uri, defaults={"slide": slide, "kind": SlidePost.Kind.IMAGE, "url": post.url}
     )

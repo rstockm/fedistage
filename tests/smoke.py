@@ -693,9 +693,16 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     page.get_by_role("button", name="Öffentlich ankündigen").click()
     page.wait_for_url(talk_url)
     page.goto(slide17)
-    page.get_by_role("button", name="Als Bild posten").click()
+    expect(page.locator("[data-sharing]").get_by_text("Folie zur Diskussion posten")).to_have_count(0)
+    page.get_by_role("link", name="Folie zur Diskussion posten").click()
+    page.wait_for_url("**/als-bild/")
+    preview = page.url
+    page.get_by_role("button", name="Jetzt posten").click()  # asks for the right to post images
+    page.wait_for_url(preview)
+    run.shot(page, "bildbeitrag", full=True)
+    run.narrow_ok(page, "image post preview")
+    page.get_by_role("button", name="Jetzt posten").click()
     page.wait_for_url(slide17)
-    page.get_by_role("button", name="Als Bild posten").click()
     expect(page.get_by_role("link", name="Bildbeitrag öffnen")).to_be_visible()
 
     # Sam asks under the picture, without an account at FediStage.

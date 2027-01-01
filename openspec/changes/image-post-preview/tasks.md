@@ -1,0 +1,2 @@
+- [x] Preview page, card and panel, English texts, tests
+- [x] `make check`, `make smoke`

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Folie zur Diskussion posten" %} · FediStage{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p><a class="back" href="{{ back }}">{% trans "← Zur Folie" %}</a></p>
+  <p class="kicker">{% trans "Folie zur Diskussion posten" %}</p>
+  <h1 lang="{{ version.language }}">{{ version.title }}</h1>
+  <div class="card">
+    <p>{% blocktrans with url=talk.status_url %}Öffentlich als @{{ acct }}, als Antwort auf <a href="{{ url }}" rel="noopener noreferrer">deine Ankündigung</a>. Antworten darauf erscheinen im Gespräch bei dieser Folie.{% endblocktrans %}</p>
+    <img class="preview-slide" src="{% url 'slide-image' talk.pk version.number slide.position %}" alt="{{ description }}">
+    <h2>{% trans "Text des Beitrags" %}</h2>
+    <div class="reading">{{ text|linebreaks }}</div>
+    <h2>{% trans "Bildbeschreibung" %}</h2>
+    <div class="reading" lang="{{ version.language }}">{{ description|linebreaks }}</div>
+    <form method="post" action="{% url 'post-image' talk.pk version.number slide.position %}">
+      {% csrf_token %}
+      <div class="actions">
+        <button class="btn" type="submit">{% trans "Jetzt posten" %}</button>
+        <a class="btn light" href="{{ back }}">{% trans "Abbrechen" %}</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

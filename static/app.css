@@ -94,6 +94,7 @@ a:hover { text-decoration: underline; text-underline-offset: .22em }
 .wrap { width: min(var(--width), 100% - var(--gap) * 2); margin-inline: auto }
 .narrow { max-width: 720px; margin-inline: auto }
 .narrow.wide { max-width: 860px }
+.preview-slide { display: block; width: 100%; height: auto; margin-block: 14px; border-radius: var(--r-s); background: var(--well) }
 
 /* Page frame */
 header.site { background: var(--well); border-bottom: 1px solid var(--line) }
