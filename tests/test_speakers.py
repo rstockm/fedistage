@@ -208,6 +208,16 @@ def test_the_page_says_what_a_refusal_means(draft):
     assert online in page and blocked not in page and "Meinen Namen entfernen" in page
 
 
+def test_the_preview_shows_text_and_image_descriptions(draft):
+    draft.slides.filter(position=1).update(text="", alt_text="Ein grüner Bogen")
+    draft.slides.filter(position=2).update(alt_text="")
+    person, client = add(draft.talk), visitor()
+    page = html(client.get(url(person)))
+    assert "Polarlicht am Dach" in page and "<p>Ein grüner Bogen</p>" in page
+    reply(client, person, "decline")
+    assert "Polarlicht am Dach" not in html(client.get(url(person)))
+
+
 def test_no_preview_after_a_refusal(draft):
     person, client = add(draft.talk), visitor()
     reply(client, person, "decline")

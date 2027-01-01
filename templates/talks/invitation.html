@@ -1,15 +1,15 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load formatted i18n %}
 {% block title %}{% trans "Einladung" %} · FediStage{% endblock %}
 {% block content %}
 <section class="narrow wide">
   <p class="kicker">{% trans "Einladung" %}</p>
   <h1>{% if talk.current %}{{ talk.current.title }}{% elif preview %}{{ preview.title }}{% else %}{% trans "Gemeinsamer Vortrag" %}{% endif %}</h1>
   {% if talk.subtitle and speaker.state != "declined" or talk.subtitle and talk.current %}<p class="subtitle">{{ talk.subtitle }}</p>{% endif %}
-  <p>{% blocktrans with acct=talk.owner.username name=speaker.name %}@{{ acct }} möchte dich als „{{ name }}“ bei diesem Vortrag nennen.{% endblocktrans %}</p>
   {% if talk.current %}<p><a href="{% url 'talk' talk.pk %}">{% trans "Vortrag öffnen" %}</a></p>{% endif %}
 
-  <section class="card consent">
+  <section class="consent">
     <h2>{% if speaker.state == "open" %}{% trans "Bist du einverstanden?" %}{% elif speaker.state == "declined" %}{% trans "Du bist nicht einverstanden." %}{% elif speaker.state == "vouched" %}{% blocktrans with acct=talk.owner.username %}@{{ acct }} hat deine Zustimmung bestätigt.{% endblocktrans %}{% else %}{% trans "Du hast zugestimmt." %}{% endif %}</h2>
+    <p>{% blocktrans with acct=talk.owner.username name=speaker.name %}@{{ acct }} möchte dich als „{{ name }}“ bei diesem Vortrag nennen.{% endblocktrans %}</p>
     {% if speaker.state == "declined" %}<p>{% include "talks/_refusal.html" %}</p>{% endif %}
     <dl class="facts">
       <div><dt>{% trans "Dein Name" %}</dt><dd>{{ speaker.name }}
@@ -59,15 +59,28 @@
   </section>
 
   {% if preview %}
-    <h2>{% trans "Private Vorschau" %}</h2>
-    <ol class="proof">
-      {% for slide in slides %}
-        <li class="card">
-          <h3>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h3>
-          <img src="{% url 'invitation-image' speaker.pk slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
-        </li>
-      {% endfor %}
-    </ol>
+    <section class="preview">
+      <h2>{% trans "Private Vorschau" %}</h2>
+      <p class="hint">{% trans "Die Folien sind noch nicht öffentlich. Ihr Text und ihre Bildbeschreibungen werden mit veröffentlicht." %}</p>
+      <ol class="sheets">
+        {% for slide in slides %}
+          <li class="card">
+            <img src="{% url 'invitation-image' speaker.pk slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
+            {% if slide.text or slide.alt_text %}
+              <details>
+                <summary class="foot"><h3>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h3>
+                  <span>{% if slide.text %}{% trans "Text" %}{% else %}{% trans "Bildbeschreibung" %}{% endif %}</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                {% if slide.text %}<div class="reading" lang="{{ preview.language }}">{{ slide.text|slide_text }}</div>{% endif %}
+                {% if slide.alt_text %}<div class="reading" lang="{{ preview.language }}">{% if slide.text %}<p class="kicker" lang="{{ LANGUAGE_CODE }}">{% trans "Bildbeschreibung" %}</p>{% endif %}<p>{{ slide.alt_text }}</p></div>{% endif %}
+              </details>
+            {% else %}
+              <div class="foot"><h3>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h3></div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
   {% elif not talk.current and speaker.state != "declined" %}
     <p class="notice">{% trans "Die Folien werden noch verarbeitet. Schau später noch einmal vorbei." %}</p>
   {% endif %}
