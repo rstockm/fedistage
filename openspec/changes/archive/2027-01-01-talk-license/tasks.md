@@ -9,6 +9,7 @@
 - [x] 2.2 License in the confirmation before publishing, announcement of the license on the upload page; tests
 - [x] 2.3 License in the player; tests for both cases
 - [x] 2.4 English strings (affected lines only), README, style guide and `docs/schnittstellen.md`
+- [x] 2.5 License on the invitation of a co-speaker; tests
 
 ## 3. Verification
 

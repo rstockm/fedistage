@@ -64,6 +64,7 @@ def invitation(request, speaker_id):
         "speaker": speaker,
         "talk": speaker.talk,
         "preview": preview,
+        "version": speaker.talk.current or preview,  # whose license is shown
         "slides": preview.slides.all() if preview else [],
         "owner": access.is_owner(request, speaker.talk),
         "locked": bool(speaker.acct) and speaker.acct.casefold() != acct.casefold(),

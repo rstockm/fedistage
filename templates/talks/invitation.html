@@ -1,4 +1,5 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
+{% block head %}<link rel="stylesheet" href="{% static 'license.css' %}">{% endblock %}
 {% block title %}{% trans "Einladung" %} · FediStage{% endblock %}
 {% block content %}
 <section class="narrow wide">
@@ -10,6 +11,14 @@
 
   <section class="card">
     <h2>{% if speaker.state == "open" %}{% trans "Bist du einverstanden?" %}{% elif speaker.state == "declined" %}{% trans "Du bist nicht einverstanden." %}{% elif speaker.state == "vouched" %}{% blocktrans with acct=talk.owner.username %}@{{ acct }} hat deine Zustimmung bestätigt.{% endblocktrans %}{% else %}{% trans "Du hast zugestimmt." %}{% endif %}</h2>
+    {% if version %}
+      <h3>{% trans "Lizenz der Folien" %}</h3>
+      {% if version.terms %}
+        {% include "talks/_license_line.html" with terms=version.terms only %}
+        <p class="hint">{% blocktrans with acct=talk.owner.username %}@{{ acct }} kann die Lizenz später ändern.{% endblocktrans %}</p>
+      {% elif talk.current %}<p class="hint">{% trans "Keine Lizenz angegeben" %}</p>
+      {% else %}<p class="hint">{% trans "Noch keine Lizenz" %}</p>{% endif %}
+    {% endif %}
     {% if speaker.acct %}<p>{% blocktrans with acct=speaker.acct %}Verknüpft mit @{{ acct }}.{% endblocktrans %}</p>{% endif %}
     {% if owner %}
       <p class="notice">{% blocktrans with name=speaker.name %}Dieser Link ist für {{ name }}. Schick ihn weiter.{% endblocktrans %}</p>

@@ -1,6 +1,6 @@
 # License picker (draft)
 
-Mockup for [#14](https://github.com/rstockm/fedistage/issues/14), as of 1 January 2027. The frame (`frame.html`, `phone.html`) was built as the change [`talk-license`](../../../openspec/changes/talk-license/); the app is binding, these pages are the drafts. The page uses `static/app.css`, so serve the repository root:
+Mockup for [#14](https://github.com/rstockm/fedistage/issues/14), as of 1 January 2027. The frame (`frame.html`, `phone.html`) was built as the change [`talk-license`](../../../openspec/changes/archive/2027-01-01-talk-license/); the app is binding, these pages are the drafts. The page uses `static/app.css`, so serve the repository root:
 
 ```sh
 python3 -m http.server 8791 --bind 127.0.0.1   # then http://localhost:8791/docs/ux/license-picker/
@@ -34,7 +34,7 @@ Below it the picker offers a license besides Creative Commons if one has nearly 
 
 ## Data model (draft)
 
-`Version.license` stores a key of `apps/talks/licenses.py`, see the [design](../../../openspec/changes/talk-license/design.md).
+`Version.license` stores a key of `apps/talks/licenses.py`, see the [design](../../../openspec/changes/archive/2027-01-01-talk-license/design.md).
 
 - On `Version`, not on `Talk`: another license for a new version leaves the old one as it is. A new version starts with the license of the previous one.
 - Every new talk has a license; the form presets CC BY-SA 4.0. This deviates from #14, which asks for no preselected license.
