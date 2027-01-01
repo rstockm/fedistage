@@ -2093,8 +2093,8 @@ msgstr "Without conditions CC0 applies: others do not even have to credit you."
 msgid "QR-Code groß anzeigen"
 msgstr "Show QR code large"
 
-msgid "QR-Code speichern"
-msgstr "Save QR code"
+msgid "Als PNG speichern"
+msgstr "Save as PNG"
 
 msgid "QR-Code: Link zu dieser Folie"
 msgstr "QR code: link to this slide"
@@ -2116,3 +2116,12 @@ msgstr "Image description"
 
 msgid "Jetzt posten"
 msgstr "Post now"
+
+msgid "Kopieren"
+msgstr "Copy"
+
+msgid "Öffentlich unter deiner Ankündigung. Du siehst den Beitrag vorher."
+msgstr "Public, below your announcement. You see the post first."
+
+msgid "QR-Code"
+msgstr "QR code"
