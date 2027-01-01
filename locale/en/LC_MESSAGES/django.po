@@ -889,15 +889,8 @@ msgid "Bildbeitrag öffnen"
 msgstr "Open image post"
 
 #: templates/talks/player.html:75
-msgid "Als Bild posten"
-msgstr "Post as image"
-
-#: templates/talks/player.html:81
-msgid ""
-"Postet diese Folie mit Beschreibung und Link öffentlich unter deiner "
-"Ankündigung."
-msgstr ""
-"Publicly posts this slide with description and link below your announcement."
+msgid "Folie zur Diskussion posten"
+msgstr "Post slide for discussion"
 
 #: templates/talks/player.html:87
 msgid "Material"
@@ -2108,3 +2101,18 @@ msgstr "QR code: link to this slide"
 
 msgid "Schließen"
 msgstr "Close"
+
+msgid "← Zur Folie"
+msgstr "← Back to the slide"
+
+msgid "Öffentlich als @%(acct)s, als Antwort auf <a href=\"%(url)s\" rel=\"noopener noreferrer\">deine Ankündigung</a>. Antworten darauf erscheinen im Gespräch bei dieser Folie."
+msgstr "Publicly as @%(acct)s, in reply to <a href=\"%(url)s\" rel=\"noopener noreferrer\">your announcement</a>. Replies to it appear in the conversation at this slide."
+
+msgid "Text des Beitrags"
+msgstr "Text of the post"
+
+msgid "Bildbeschreibung"
+msgstr "Image description"
+
+msgid "Jetzt posten"
+msgstr "Post now"

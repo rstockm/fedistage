@@ -23,7 +23,7 @@ The talk brings these free services together. Every community should be able to 
 | Full-text search and permalinks | Every slide has an address with an image card. “licht” also finds “Polarlicht”. Old links keep showing the same slide after a correction. |
 | Search results | Matching talks or single slides, both grouped by year, person, event or tag like the overview. |
 | Filters | The button in the search field opens filters by year, person, event, tag, language, conversation and material. They act at once, also together with a search word, and the address can be shared. On phones the field takes the place of the logo while you type. |
-| One conversation per talk | Announce, post a slide as an image, reply from your own app or in the player. Every slide shows the same thread. Comments show profile pictures, likes and boosts. |
+| One conversation per talk | Announce, post a slide for discussion (with a preview), reply from your own app or in the player. Every slide shows the same thread. Comments show profile pictures, likes and boosts. |
 | Sharing | Every slide can be shared from the icon beside full screen or from the card below: permanent link and QR code. The code can be shown large, for example from the stage, or saved as a picture. |
 | Material | Suggest a PeerTube or Pixelfed link; visible only after approval. |
 | Links | Addresses written on the slides are clickable beside the player: those of the current slide and those of the whole presentation. |
