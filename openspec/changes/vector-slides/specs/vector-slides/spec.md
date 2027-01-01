@@ -15,7 +15,7 @@ The player and the private preview SHALL show slides from all accepted file type
 
 #### Scenario: Slide without usable vector graphic
 - **WHEN** the vector graphic of a slide cannot be made or is larger than 2 MB compressed
-- **THEN** this slide appears as PNG and all others stay vector graphics
+- **THEN** this slide appears as a picture and all others stay vector graphics
 
 ### Requirement: Pictures for other services
 Link cards, image posts and thumbnails SHALL continue to use pixel images.

@@ -26,6 +26,7 @@ class Command(BaseCommand):
             while importer.run_pending() or vectors.run_pending():
                 pass
             return
+        vectors.request_light()
         # Exit through Python on SIGTERM so that temporary directories are removed.
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
         try:

@@ -1,5 +1,6 @@
 """Import pipeline with the real tools: both sandboxes, LibreOffice and poppler."""
 
+import base64
 import gzip
 import importlib.util
 import os
@@ -7,7 +8,7 @@ import socket
 import sys
 import tempfile
 import zipfile
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 
 import pytest
@@ -518,6 +519,72 @@ def test_links_planted_by_a_tool_are_not_followed(talk, tmp_path, monkeypatch):
     assert vectors.run_pending()
     assert victim.read_text() == "secret"
     assert b"</svg>" in svg(version, 1)
+
+
+def embedded(image):
+    output = BytesIO()
+    image.save(output, "PNG")
+    return b"data:image/png;base64," + base64.b64encode(output.getvalue())
+
+
+def decoded(address):
+    kind, data = address.split(b";base64,")
+    return kind, Image.open(BytesIO(base64.b64decode(data)))
+
+
+def test_pictures_inside_vector_graphics_become_light():
+    noise = [Image.effect_noise((400, 300), 30) for _ in range(3)]
+    photo = embedded(Image.merge("RGB", noise))
+    light = vectors._lighter(photo)
+    kind, image = decoded(light)
+    assert kind == b"data:image/webp" and image.size == (400, 300) and len(light) < len(photo) * 0.7
+    # A mask decides what is visible: nothing may change.
+    mask = Image.linear_gradient("L")
+    kind, image = decoded(vectors._lighter(embedded(mask)))
+    assert image.convert("L").tobytes() == mask.tobytes()
+    broken = b"data:image/png;base64,AAAA"
+    assert vectors._lighter(broken) == broken
+    png = base64.b64decode(photo.split(b",")[1])
+    cut = png.index(b"IDAT") + 2000
+    damaged = b"data:image/png;base64," + base64.b64encode(png[:cut] + bytes(5000))
+    assert vectors._lighter(damaged) == damaged
+
+
+def test_packing_pictures_has_limits(monkeypatch):
+    clear = Image.effect_noise((200, 100), 40).convert("RGBA")
+    clear.putalpha(Image.linear_gradient("L").resize((200, 100)))
+    first, second = embedded(clear), embedded(clear.rotate(180))
+    page = b'<svg><image href="' + first + b'"/><image href="' + second + b'"/></svg>'
+    light = vectors._lighten(page)
+    assert light.count(b"image/webp") == 2
+    kind, image = decoded(vectors._lighter(first))
+    assert image.convert("RGBA").getchannel("A").tobytes() == clear.getchannel("A").tobytes()
+    monkeypatch.setattr(vectors, "MAX_PAGE_PIXELS", 30_000)  # enough for one of them
+    light = vectors._lighten(page)
+    assert light.count(b"image/webp") == 1 and second in light
+    vectors.forget_pictures()
+    monkeypatch.setattr(storage, "MAX_PIXELS", 10_000)
+    assert vectors._lighten(page) == page
+
+
+@conversion
+def test_older_vector_graphics_are_made_again_once(talk):
+    version = imported(queue(talk, f"{NAME}.pdf"))
+    publishing.publish(version)
+    assert vectors.request_light() == 0  # new ones are light already
+    marker = storage.version_dir(version) / "vector-light"
+    marker.unlink()
+    storage.vector_path(version, 1).write_bytes(gzip.compress(b"<svg>old</svg>"))
+    assert vectors.request_light() == 1 and vectors.run_pending()
+    assert b"old" not in svg(version, 1) and vectors.request_light() == 0
+    # If that fails the earlier ones stay, and it is not tried for ever.
+    marker.unlink()
+    version.slides.last().delete()
+    assert vectors.request_light() == 1 and vectors.run_pending()
+    assert vectors.exist(version) and not vectors.failed(version) and vectors.request_light() == 0
+    vectors.remove(version)
+    marker.unlink()
+    assert vectors.request_light() == 0  # pictures only is a choice
 
 
 def test_unusable_requests_do_not_stop_the_worker(talk, settings):

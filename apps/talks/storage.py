@@ -10,6 +10,7 @@ from django.conf import settings
 from PIL import Image
 
 THUMB_SIZE = (400, 400)
+MAX_PIXELS = 10_000_000  # larger pictures inside a slide stay as they are: packing them takes much memory
 
 
 def version_dir(version) -> Path:
@@ -54,6 +55,42 @@ def thumbnail(version, position: int) -> Path:
             output = io.BytesIO()
             image.save(output, "WEBP", quality=80)
         write(path, output.getvalue())
+    return path
+
+
+def light(png: bytes) -> bytes | None:
+    """The picture as WebP, or None if that would not be smaller.
+
+    Photos and gradients shrink to a fraction. Flat graphics are often smallest without any loss. Masks
+    (a single channel) decide what is visible and stay exact.
+    """
+    try:
+        with Image.open(io.BytesIO(png), formats=["PNG"]) as image:
+            if image.width * image.height > MAX_PIXELS:
+                return None
+            options = {"method": 4, "icc_profile": image.info.get("icc_profile", b"")}
+            made = []
+            if image.mode in ("RGB", "RGBA"):
+                output = io.BytesIO()
+                image.save(output, "WEBP", quality=92, use_sharp_yuv=True, **options)
+                made.append(output.getvalue())
+            output = io.BytesIO()
+            image.save(output, "WEBP", lossless=True, **options)
+            made.append(output.getvalue())
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):  # damaged, or too wide for WebP
+        return None
+    best = min(made, key=len)
+    return best if len(best) < len(png) else None
+
+
+def light_path(version, position: int) -> Path:
+    """The slide for the player where it has no vector graphic, made on first request and then kept."""
+    path = version_dir(version) / f"slide-{position:03d}.webp"
+    if not path.exists():
+        picture = light(image_path(version, position).read_bytes())
+        if picture is None:
+            return image_path(version, position)
+        write(path, picture)
     return path
 
 
