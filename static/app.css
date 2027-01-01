@@ -695,6 +695,11 @@ form.hide > .btn { margin: 0 }
 .carpet a:hover img { box-shadow: 0 0 0 2px var(--accent) }
 .hit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start }
 .proof > li img { display: block; width: 100%; height: auto; margin-bottom: 8px; border-radius: var(--r-s); background: var(--well) }
+/* Room for two slides side by side: still readable, and the list is half as long. */
+@media (min-width: 861px) {
+  .proof { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start }
+  .proof > li.card { margin-block: 0 }
+}
 
 @media (max-width: 860px) {
   .columns { display: block }

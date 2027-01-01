@@ -511,6 +511,10 @@ msgstr "Slide %(position)s"
 msgid "Text der Folie prüfen"
 msgstr "Check slide text"
 
+#: templates/talks/draft.html:75
+msgid "Bildbeschreibung (optional)"
+msgstr "Image description (optional)"
+
 #: templates/talks/draft.html:38 templates/talks/player.html:60
 msgid "Diese Folie enthält keinen Text."
 msgstr "This slide has no text."
