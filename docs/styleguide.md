@@ -119,7 +119,7 @@ No uppercase except in labels, no synthetic bold or italic.
 
 A `button` without a class looks like the primary action, so always choose deliberately. In meta lines, links are grey and underlined; only “Reply” carries the accent.
 
-- Target area at least 44 × 44 px; the dense list of slide links keeps it on touch only.
+- Target area at least 44 × 44 px; the dense list of slide links and the tags beside the conversation keep it on touch only.
 - States: hover lightens by one step, focus is a 2 px ring in `--focus` with 3 px offset. Never remove focus.
 - Fields: label above, hint below, surface `--well`.
 - Transitions for colours 0.18 s; movement only in the gallery (lift, pile, carpet, 0.3–0.5 s; the page rail comes in from the edge in 0.34–0.36 s and leaves in 0.2–0.3 s, ground and names as one piece). All only without `prefers-reduced-motion`.
