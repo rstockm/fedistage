@@ -2189,3 +2189,6 @@ msgstr "The talk stays online, but without your name. Posts already in the Fediv
 #, python-format
 msgid "Der Vortrag bleibt unveröffentlicht, bis @%(acct)s dich aus der Liste nimmt oder du doch zustimmst."
 msgstr "The talk stays unpublished until @%(acct)s takes you off the list or you agree after all."
+
+msgid "Die Folien sind noch nicht öffentlich. Ihr Text und ihre Bildbeschreibungen werden mit veröffentlicht."
+msgstr "The slides are not public yet. Their text and image descriptions are published with them."

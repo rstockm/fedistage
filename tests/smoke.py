@@ -1314,10 +1314,14 @@ def co_speakers(run: Run, browser, lea, sam) -> None:
 
     kim = run.new_page(browser)
     kim.goto(links["Kim"])
-    expect(kim.locator(".proof img")).to_have_count(20)
-    kim.wait_for_function("document.querySelector('.proof img').naturalWidth > 0")
+    expect(kim.locator(".sheets img")).to_have_count(20)
+    kim.wait_for_function("document.querySelector('.sheets img').naturalWidth > 0")
     run.shot(kim, "einladung")
     run.narrow_ok(kim, "invitation")
+    kim.locator(".sheets .foot").nth(1).click()
+    expect(kim.locator(".sheets .reading").nth(1)).to_be_visible()
+    kim.locator(".preview").scroll_into_view_if_needed()
+    run.shot(kim, "einladung-folien", full=True)
     tops = [button.bounding_box()["y"] for button in kim.locator(".answers .btn").all()]
     assert len(tops) == 3 and abs(tops[0] - 2 * tops[1] + tops[2]) < 1, f"answers unevenly spaced: {tops}"
     kim.get_by_role("button", name="Ja, nur mit Namen").click()
