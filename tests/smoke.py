@@ -829,8 +829,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     run.shot(page, "zahlen")
     slides = page.locator(".grid > .talk .pile > span:first-child").first.bounding_box()
     numbers = page.locator(".grid > .talk .stats").first.bounding_box()
-    assert abs(slides["x"] - pile["x"] - 12) < 1.5, "slide count not flush left"
-    assert abs(pile["x"] + pile["width"] - 12 - numbers["x"] - numbers["width"]) < 1.5, (
+    assert abs(slides["x"] - pile["x"] - 16) < 1.5, "slide count not flush left"
+    assert abs(pile["x"] + pile["width"] - 16 - numbers["x"] - numbers["width"]) < 1.5, (
         "numbers not flush right"
     )
     # Open: every icon of the foot is upside down (ADR 0016).

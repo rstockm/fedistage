@@ -436,13 +436,17 @@ body.presenting { overflow: hidden }
 /* Gallery pages use a wider frame; cards are at least 280px wide and never more than four in a row. */
 body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(280px, (100% - 72px) / 4), 100%), 1fr)); gap: 24px }
-.grid > .talk { position: relative; display: flex; flex-direction: column; padding: 8px 8px 0; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--card-lift) }
+.grid > .talk { position: relative; display: flex; flex-direction: column; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--card-lift) }
 .grid .pile:hover { background: var(--control-hover) }
-.grid .people { display: flex; flex-wrap: wrap }
+.grid .people { display: flex; flex-wrap: wrap; padding-inline: 8px }
 .grid .owner-link { padding-inline: 8px; font-size: .84rem }
-.grid small { margin: 4px 8px 0 }
+.grid small { margin: 4px 16px 0 }
 .deck { display: block; color: var(--ink) }
 .deck:hover { text-decoration: none }
+/* The cover runs flush into the top corners of the card: no frame within a frame. */
+.grid .deck { border-radius: var(--r-xl) var(--r-xl) 0 0 }
+.grid .deck:focus-visible { outline-offset: -3px }
+.grid .deck img { border-radius: inherit }
 /* Grouping: a switch beside the heading, and a strip across the grid before each group. */
 .segments { position: relative; z-index: 0; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink) }
 /* A tab at an end of the switch continues its side: square corner, no concave joint. */
@@ -611,10 +615,10 @@ form.hide > .btn { margin: 0 }
 }
 /* 16:9 crops the dark edges of the link card (1200 × 630). */
 .deck img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-s); background: var(--well) }
-.deck strong { display: block; margin: 12px 8px 0; font: 650 1.02rem/1.32 var(--font-display) }
-.deck .subtitle { margin: 2px 8px 0 }
+.deck strong { display: block; margin: 12px 16px 0; font: 650 1.02rem/1.32 var(--font-display) }
+.deck .subtitle { margin: 2px 16px 0 }
 /* Slide pile: the foot of a card is the second hit area (all slides). */
-.pile { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-inline: 12px; min-height: 44px; margin: auto -8px 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--r-xl) var(--r-xl); color: var(--muted); font-size: .8rem; font-weight: 500; font-variant-numeric: tabular-nums }
+.pile { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-inline: 16px; min-height: 44px; margin-top: auto; border-top: 1px solid var(--line); border-radius: 0 0 var(--r-xl) var(--r-xl); color: var(--muted); font-size: .8rem; font-weight: 500; font-variant-numeric: tabular-nums }
 .pile > span:first-child { justify-self: start }
 .stats { justify-self: end; display: flex; gap: 8px }
 .stats > span { display: inline-flex; align-items: center; gap: 3px }
@@ -762,9 +766,9 @@ form.hide > .btn { margin: 0 }
   .lasche { transition: height .38s cubic-bezier(.22, .8, .24, 1), background-color .18s ease, color .18s ease }
   .filters { transition: grid-template-rows .32s cubic-bezier(.22, .8, .24, 1), visibility .32s }
   .talk::before { transition: opacity .3s ease }
-  .pile svg, .deck img, .carpet img { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s ease, box-shadow .18s ease }
+  .pile svg, .deck img, .carpet img { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .28s ease, box-shadow .18s ease, filter .18s ease }
   /* Hover shows which of the two areas is aimed at: the cover lifts, or the arrow dips. */
-  .grid .deck:hover img { transform: translateY(-2px); box-shadow: 0 10px 18px -12px #000 }
+  .grid .deck:hover img { filter: brightness(.92) }
   .talk:not(.open) .pile:hover svg { transform: translateY(2px) }
   .carpet a:hover img { transform: scale(1.04) }
 }
