@@ -829,9 +829,7 @@ setupFacets(document.querySelector("[data-results]"));
 
 // The page rail by touch: a grip at the edge shows while the page scrolls. Dragged along the edge, the names run
 // along; over the names they stand still; letting go jumps. Tapped, the names stay open to scroll and tap.
-const SIDE = "fedistage-rail-side";
-let railOnLeft = false; // the edge the grip stands at, remembered by the browser
-try { railOnLeft = localStorage.getItem(SIDE) === "left"; } catch { /* storage is blocked: holds for this page */ }
+let railOnLeft = false; // the edge the grip stands at: the one the thumb scrolls at
 const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
   const PITCH = 44; // a name is a full target
   const grip = box.querySelector(".touch-grip");
@@ -953,10 +951,23 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
     const now = inner.querySelector("[aria-current]");
     if (open && now) names.scrollTop = links.indexOf(now) * PITCH - (names.clientHeight - PITCH) / 2;
   }, { signal });
-  box.querySelector(".touch-side").addEventListener("click", () => {
-    railOnLeft = box.classList.toggle("left");
-    try { localStorage.setItem(SIDE, railOnLeft ? "left" : "right"); } catch { /* as above */ }
-  }, { signal });
+  // Which thumb scrolls: where the finger went down counts, once it moves up or down. In the middle the edge stays.
+  let touched = null;
+  document.addEventListener("touchstart", (event) => {
+    touched = event.touches.length === 1 && !box.contains(event.target) ? event.touches[0] : null;
+    if (touched) touched = { x: touched.clientX, y: touched.clientY }; // iOS goes on changing the original
+  }, { signal, passive: true });
+  document.addEventListener("touchmove", (event) => {
+    if (!touched) return;
+    const across = Math.abs(event.touches[0].clientX - touched.x);
+    const along = Math.abs(event.touches[0].clientY - touched.y);
+    if (Math.max(across, along) < 4) return; // a tap that trembles
+    const place = touched.x / window.innerWidth - .5;
+    touched = null;
+    if (across > along || Math.abs(place) <= .1) return;
+    railOnLeft = place < 0;
+    box.classList.toggle("left", railOnLeft);
+  }, { signal, passive: true });
   box.addEventListener("click", (event) => {
     if (event.target === box) return show(false); // beside the names
     const link = event.target.closest("a");
