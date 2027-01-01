@@ -8,3 +8,4 @@
 - [x] 1.6 Style guide, README (evidence: `make check`)
 - [x] 1.7 Look through 320, 390 and 768 px; review with a fresh context
 - [ ] 1.8 After deployment: try on a real iPhone and Android device
+- [x] 1.9 Larger grip, names only as wide as needed, either edge (evidence: smoke test)

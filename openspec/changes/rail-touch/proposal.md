@@ -6,9 +6,10 @@ On a phone the overview is one card wide: a hundred talks are already forty scre
 
 ## What Changes
 
-- On touch devices and in narrow windows, a **grip** appears at the right edge while a long grouped overview scrolls.
-- **Dragging the grip** opens the names. Along the edge they run through the whole list (fast); moving left onto the names, they stand still (exact). Letting go jumps, further left calls it off.
+- On touch devices and in narrow windows, a **grip** appears at the edge (right at first) while a long grouped overview scrolls.
+- **Dragging the grip** opens the names. Along the edge they run through the whole list (fast); moving inwards onto the names, they stand still (exact). Letting go jumps, beyond them calls it off.
 - **Tapping the grip** opens the same names to scroll and tap, with "to the top" first. Nothing needs dragging.
+- A button at the top of the names sends grip and names to the **other edge**; the browser remembers it.
 - The heading of the current group stays at the top, as on the desktop.
 
 The desktop stays as it is.

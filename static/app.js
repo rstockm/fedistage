@@ -829,6 +829,9 @@ setupFacets(document.querySelector("[data-results]"));
 
 // The page rail by touch: a grip at the edge shows while the page scrolls. Dragged along the edge, the names run
 // along; over the names they stand still; letting go jumps. Tapped, the names stay open to scroll and tap.
+const SIDE = "fedistage-rail-side";
+let railOnLeft = false; // the edge the grip stands at, remembered by the browser
+try { railOnLeft = localStorage.getItem(SIDE) === "left"; } catch { /* storage is blocked: holds for this page */ }
 const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
   const PITCH = 44; // a name is a full target
   const grip = box.querySelector(".touch-grip");
@@ -846,7 +849,9 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
   let dragged = false;
   let aimed = null; // the group that letting go leads to
   let fading = 0;
+  const inward = (x) => (railOnLeft ? x : window.innerWidth - x); // from that edge
 
+  box.classList.toggle("left", railOnLeft);
   const build = () => {
     for (const group of groups) {
       const link = document.createElement("a");
@@ -864,7 +869,10 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
     if (!reached) return;
     fading = window.setTimeout(() => box.classList.remove("moving"), 1600);
   };
-  const hold = (y) => { grip.style.translate = `0 ${above + Math.max(0, Math.min(height, y)) - 28}px`; }; // half its height
+  const hold = (y) => { // beside the strip only: above it lies the way to the top
+    const half = grip.offsetHeight / 2;
+    grip.style.translate = `0 ${above + Math.max(0, Math.min(height - 2 * half, y - half))}px`;
+  };
   const slide = (value) => {
     offset = value;
     inner.style.translate = `0 ${value}px`;
@@ -884,14 +892,14 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
 
   const drag = (event) => {
     const y = Math.max(0, Math.min(height - .1, event.clientY - above));
-    const across = start.x - event.clientX > Math.abs(event.clientY - start.y);
+    const across = inward(event.clientX) - inward(start.x) > Math.abs(event.clientY - start.y);
     start.x = event.clientX;
     start.y = event.clientY;
     hold(y);
-    const left = window.innerWidth - strip.offsetWidth; // where it comes to rest: the panel may still be moving
+    const over = inward(event.clientX) - strip.offsetWidth; // onto the names at rest: the panel may still be moving
     const inside = event.clientY >= above && event.clientY < above + height;
-    if (event.clientX < left - names.offsetWidth) aim(null); // called off
-    else if (event.clientX < left) aim(inside && groups[Math.floor((event.clientY - above - offset) / PITCH)]);
+    if (over > names.offsetWidth) aim(null); // called off
+    else if (over > 0) aim(inside && groups[Math.floor((event.clientY - above - offset) / PITCH)]);
     else if (!across || !aimed) { // on the way over to the names they already stand still
       const group = groupAt(y);
       if (groups.length * PITCH > height) slide(y - (group.index + Math.min(.999, (y - group.top) / group.height)) * PITCH);
@@ -944,6 +952,10 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
     show(open);
     const now = inner.querySelector("[aria-current]");
     if (open && now) names.scrollTop = links.indexOf(now) * PITCH - (names.clientHeight - PITCH) / 2;
+  }, { signal });
+  box.querySelector(".touch-side").addEventListener("click", () => {
+    railOnLeft = box.classList.toggle("left");
+    try { localStorage.setItem(SIDE, railOnLeft ? "left" : "right"); } catch { /* as above */ }
   }, { signal });
   box.addEventListener("click", (event) => {
     if (event.target === box) return show(false); // beside the names

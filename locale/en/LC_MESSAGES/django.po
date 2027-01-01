@@ -1611,6 +1611,10 @@ msgstr "Sections"
 msgid "Nach oben"
 msgstr "To the top"
 
+#: templates/talks/_rail.html
+msgid "Auf die andere Seite"
+msgstr "To the other side"
+
 #: templates/talks/_facets.html
 #, python-format
 msgid "%(n)s Interaktion"
