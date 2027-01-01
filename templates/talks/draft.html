@@ -71,8 +71,10 @@
               <summary>{% trans "Text der Folie prüfen" %}</summary>
               {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|slide_text }}</div>{% else %}<p>{% trans "Diese Folie enthält keinen Text." %}</p>{% endif %}
             </details>
-            <label for="alt-{{ slide.position }}">{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}</label>
-            <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000">{{ slide.alt_text }}</textarea>
+            <details{% if slide.alt_text %} open{% endif %}>
+              <summary>{% trans "Bildbeschreibung (optional)" %}</summary>
+              <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000" aria-label="{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}">{{ slide.alt_text }}</textarea>
+            </details>
           </li>
         {% endfor %}
       </ol>

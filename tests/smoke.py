@@ -686,6 +686,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(page.locator("#title")).to_have_value("Licht über dem Hackspace")
     expect(page.locator("#language")).to_have_value("de")
     page.locator("#subtitle").fill("Was ein Jahr Basteln am Dach über Lampen, Nachbarn und den Himmel lehrt")
+    expect(page.locator("#alt-17")).to_be_hidden()  # optional, so folded away
+    page.locator(".proof details", has=page.locator("#alt-17")).locator("summary").click()
     page.locator("#alt-17").fill("Ein grüner Polarlichtbogen über den Dächern")
     # Pick the date level by level and stop at the month.
     page.locator("#date-trigger").click()

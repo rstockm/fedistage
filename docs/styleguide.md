@@ -170,7 +170,7 @@ A `button` without a class looks like the primary action, so always choose delib
 
 - Width: `--width` 1120 px; overview with its search results and other pages with the gallery (header and footer too) `--width-gallery` 1440 px, at most four cards in a row; forms `section.narrow` 720 px (`.wide` 860 px).
 - Spacing steps: 4, 8, 12, 14, 18, 24 px. 24 px between sections, 16–26 px within cards.
-- Two columns only in the player (conversation 2 : details 1); single column below 860 px.
+- Two columns only in the player (conversation 2 : details 1) and in the slide lists of preview, management and invitation (`ol.proof`, two equal columns); single column up to 860 px.
 - No horizontal scrolling from 320 px width upwards.
 
 ## 10. Building a new view
