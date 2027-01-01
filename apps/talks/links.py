@@ -3,7 +3,7 @@
 import re
 from collections.abc import Iterator
 
-from django.utils.html import format_html_join
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import SafeString
 
 # With a scheme, with "www.", or a bare domain followed by a path. A domain alone ("Node.js") is
@@ -94,10 +94,12 @@ def find(text: str) -> list[str]:
 
 
 def _label(url: str) -> SafeString:
-    """The address without its scheme, breaking after a slash or before a parameter."""
+    """The address without its scheme, the host marked, breaking after a slash or before a parameter."""
     short = re.sub(r"(?i)^https?://", "", url).rstrip("/")
-    parts = re.split(r"(?<=/)(?!/)|(?=[?&#])", short)
-    return format_html_join(SafeString("<wbr>"), "{}", ((part,) for part in parts))
+    host = re.match(r"[^/?#]*", short).group()
+    first, *parts = re.split(r"(?<=/)(?!/)|(?=[?&#])", short)
+    tail = format_html_join("", SafeString("<wbr>{}"), ((part,) for part in parts))
+    return format_html("<b>{}</b>{}{}", host, first[len(host) :], tail)
 
 
 def _icon(url: str) -> str:
