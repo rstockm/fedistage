@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entwurf: Lizenz im Rahmen · FediStage</title>
+  <link rel="icon" href="../../../static/favicon.svg">
+  <link rel="stylesheet" href="../../../static/app.css">
+  <link rel="stylesheet" href="license.css">
+  <link rel="stylesheet" href="frame.css">
+  <script src="data.js" defer></script>
+  <script src="frame.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+<div class="narrow">
+  <p><a class="back" href="index.html">← Erste drei Varianten</a> · <a class="back" href="phone.html">Auf dem Smartphone</a></p>
+  <p class="kicker">Entwurf, gemerkt wird nur in diesem Browser</p>
+  <h1>Lizenz im Rahmen</h1>
+
+  <section class="card">
+    <fieldset class="lp-set">
+      <legend class="fr-call">Wähle die Elemente deiner Lizenz</legend>
+      <div class="fr" id="frame">
+        <div class="fr-slide"><strong id="name" aria-hidden="true"></strong><span class="sr" id="spoken" role="status"></span></div>
+        <!-- frame.js adds the four sides: switch on the frame, legend beside it -->
+      </div>
+      <p class="fr-note hint" id="note" role="status"></p>
+    </fieldset>
+    <p class="lp-says fr-says" id="says"></p>
+
+    <fieldset class="lp-set fr-variants" id="variants">
+      <legend>Variante mit fast denselben Spielregeln</legend>
+      <div class="lp-rows" id="rows"></div>
+    </fieldset>
+  </section>
+  <p class="hint">Die Lizenz gilt für deine eigenen Inhalte. Nenne fremde Fotos und Logos in der Beschreibung.</p>
+</div>
+</main>
+</body>
+</html>

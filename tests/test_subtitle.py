@@ -25,7 +25,13 @@ def test_entered_in_the_draft(client, owner):  # noqa: F811
     client.force_login(owner)
     url = f"/entwurf/{version.pk}/"
     assert 'name="subtitle"' in html(client.get(url))
-    post = EMPTY | {"title": "Licht", "subtitle": SUBTITLE, "publish": "1", "rights": "1"}
+    post = EMPTY | {
+        "title": "Licht",
+        "subtitle": SUBTITLE,
+        "publish": "1",
+        "rights": "1",
+        "license": "by-4.0",
+    }
     assert client.post(url, post).status_code == 302
     page = html(client.get(f"/p/{version.talk_id}/"))
     assert f'<p class="subtitle" lang="de">{SHOWN}</p>' in page and SUBTITLE not in page

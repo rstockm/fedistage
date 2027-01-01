@@ -90,7 +90,11 @@ Designed after the ["Graphit" style guide](docs/styleguide.md). All images come 
 
 ## Correcting a published talk
 
-Under "Manage" the presenter can correct title, subtitle, slide language, date, event, description, tags, hashtag and image descriptions at any time, without a new version. A subtitle is optional; the upload suggests one from the first slide, and it applies to all versions. Slides, reading text and links stay as published; older versions keep their title. A post already sent to the Fediverse does not change.
+Under "Manage" the presenter can correct title, subtitle, slide language, license, date, event, description, tags, hashtag and image descriptions at any time, without a new version. A subtitle is optional; the upload suggests one from the first slide, and it applies to all versions. Slides, reading text and links stay as published; older versions keep their title and license. A post already sent to the Fediverse does not change.
+
+## License
+
+Every talk is published under a license. The first upload presets CC BY-SA 4.0, later ones the license of the last upload. A frame around a small slide shows what the license consists of: name (BY), non-commercial (NC), same license (SA), no changes (ND); each side is a switch. Besides Creative Commons there is the Free Art License. Under "Manage" the license can be changed at any time; older versions keep theirs, and people who already have the slides may go on using them as before. Talks from before this feature, and imported ones, show "no license given" until their presenter chooses one.
 
 ## Events and hashtags
 

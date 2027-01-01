@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entwurf: Lizenz auf dem Smartphone · FediStage</title>
+  <link rel="icon" href="../../../static/favicon.svg">
+  <link rel="stylesheet" href="../../../static/app.css">
+  <link rel="stylesheet" href="license.css">
+  <style>
+    .phones { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 24px }
+    .phones figure { max-width: 100% }
+    .phones iframe { display: block; max-width: 100%; height: 1060px; border: 0; border-radius: var(--r-stage) }
+    .phones figcaption { margin-top: 10px; color: var(--muted); font-size: .84rem }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <p><a class="back" href="frame.html">← Lizenz im Rahmen</a></p>
+  <p class="kicker">Entwurf</p>
+  <h1>Auf dem Smartphone</h1>
+  <p>Dieselbe Seite in zwei Breiten. Die Schalter sitzen in den Ecken, jede Ecke der Folie lässt sich antippen.</p>
+  <div class="phones">
+    <figure><iframe src="frame.html?license=by-sa-4.0" width="390" title="Lizenz wählen, 390 Pixel breit"></iframe><figcaption>390 px</figcaption></figure>
+    <figure><iframe src="frame.html?license=by-nc-nd-4.0" width="320" title="Lizenz wählen, 320 Pixel breit"></iframe><figcaption>320 px, schmalstes Gerät</figcaption></figure>
+  </div>
+</main>
+</body>
+</html>

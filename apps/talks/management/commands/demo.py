@@ -44,7 +44,11 @@ class Command(BaseCommand):
 
     def _add_version(self, talk, name):
         version = Version.objects.create(
-            talk=talk, title=TITLE, source_name=name, state=Version.State.PROCESSING
+            talk=talk,
+            title=TITLE,
+            license="by-sa-4.0",
+            source_name=name,
+            state=Version.State.PROCESSING,
         )
         storage.version_dir(version).mkdir(parents=True, exist_ok=True, mode=0o700)
         shutil.copyfile(settings.BASE_DIR / "demo" / name, storage.source_path(version))

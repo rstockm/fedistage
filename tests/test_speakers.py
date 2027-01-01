@@ -101,7 +101,9 @@ def test_at_most_ten(client, owner, talk):
 def test_publishing_waits_for_everybody(client, owner, draft, state, public):
     add(draft.talk, state=state)
     client.force_login(owner)
-    response = client.post(f"/entwurf/{draft.pk}/", {"rights": 1, "publish": 1}, follow=True)
+    response = client.post(
+        f"/entwurf/{draft.pk}/", {"rights": 1, "publish": 1, "license": "by-4.0"}, follow=True
+    )
     draft.refresh_from_db()
     assert (draft.state == Version.State.PUBLISHED) == public
     assert ("Es fehlt die Zustimmung von: Kim" in html(response)) != public
@@ -109,7 +111,9 @@ def test_publishing_waits_for_everybody(client, owner, draft, state, public):
 
 def test_a_name_typed_while_publishing_counts(client, owner, draft):
     client.force_login(owner)
-    client.post(f"/entwurf/{draft.pk}/", {"rights": 1, "publish": 1, "speaker_name": "Kim"})
+    client.post(
+        f"/entwurf/{draft.pk}/", {"rights": 1, "publish": 1, "license": "by-4.0", "speaker_name": "Kim"}
+    )
     draft.refresh_from_db()
     assert draft.state == Version.State.READY
 
@@ -118,7 +122,9 @@ def test_an_eleventh_name_stops_publishing(client, owner, draft):
     for number in range(publishing.MAX_SPEAKERS):
         add(draft.talk, str(number), State.VOUCHED)
     client.force_login(owner)
-    client.post(f"/entwurf/{draft.pk}/", {"rights": 1, "publish": 1, "speaker_name": "Kim"})
+    client.post(
+        f"/entwurf/{draft.pk}/", {"rights": 1, "publish": 1, "license": "by-4.0", "speaker_name": "Kim"}
+    )
     draft.refresh_from_db()
     assert draft.state == Version.State.READY
 

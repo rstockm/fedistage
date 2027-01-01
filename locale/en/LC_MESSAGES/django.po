@@ -532,10 +532,6 @@ msgstr ""
 "Slide images, image descriptions and reading texts appear under your name. "
 "The original file stays private."
 
-#: templates/talks/draft.html:48
-msgid "Ich darf diese Inhalte veröffentlichen."
-msgstr "I am allowed to publish this content."
-
 #: templates/talks/draft.html:50
 msgid "Speichern"
 msgstr "Save"
@@ -1937,3 +1933,163 @@ msgstr "Image descriptions saved."
 
 msgid "Untertitel (optional)"
 msgstr "Subtitle (optional)"
+
+msgid "Name nennen"
+msgstr "Give my name"
+
+msgid "Du stehst immer dabei"
+msgstr "You are always credited"
+
+msgid "Ohne Namen"
+msgstr "No name needed"
+
+msgid "Dich zu nennen ist freiwillig"
+msgstr "Crediting you is voluntary"
+
+msgid "Nicht kommerziell"
+msgstr "Non-commercial"
+
+msgid "Kein Einsatz für Geschäfte"
+msgstr "No use for business"
+
+msgid "Auch kommerziell"
+msgstr "Commercial too"
+
+msgid "Jeder Zweck ist erlaubt"
+msgstr "Any purpose is allowed"
+
+msgid "Gleiche Lizenz"
+msgstr "Same license"
+
+msgid "Gilt auch für Bearbeitungen"
+msgstr "Applies to adaptations too"
+
+msgid "Andere Lizenz"
+msgstr "Other license"
+
+msgid "Bearbeitungen dürfen eine eigene haben"
+msgstr "Adaptations may have their own"
+
+msgid "Nicht verändern"
+msgstr "No changes"
+
+msgid "Nur im Original weitergeben"
+msgstr "Share the original only"
+
+msgid "Verändern erlaubt"
+msgstr "Changes allowed"
+
+msgid "Auch bearbeitet weitergeben"
+msgstr "Share adapted versions too"
+
+msgid "Ohne Bedingungen"
+msgstr "No conditions"
+
+msgid "Alle dürfen alles damit machen, auch ohne dich zu nennen."
+msgstr "Everyone may do anything with them, even without crediting you."
+
+msgid "Namensnennung"
+msgstr "Attribution"
+
+msgid "Alle dürfen die Folien nutzen und verändern, wenn sie dich nennen."
+msgstr "Everyone may use and change the slides if they credit you."
+
+msgid "Namensnennung, gleiche Bedingungen"
+msgstr "Attribution, share alike"
+
+msgid "Alle dürfen die Folien mit deinem Namen nutzen. Verändertes geben sie unter derselben Lizenz weiter."
+msgstr "Everyone may use the slides with your name. They share changed versions under the same license."
+
+msgid "Lizenz Freie Kunst 1.3"
+msgstr "Free Art License 1.3"
+
+msgid "Für Kunst und alle anderen Werke, kompatibel mit CC BY-SA 4.0."
+msgstr "For art and all other works, compatible with CC BY-SA 4.0."
+
+msgid "Sie verlangt immer die Angabe, wo das Original zu finden ist."
+msgstr "It always requires saying where to find the original."
+
+msgid "Namensnennung, nicht kommerziell"
+msgstr "Attribution, non-commercial"
+
+msgid "Nutzen und verändern mit deinem Namen, aber nicht kommerziell."
+msgstr "Use and change with your name, but not commercially."
+
+msgid "Namensnennung, nicht kommerziell, gleiche Bedingungen"
+msgstr "Attribution, non-commercial, share alike"
+
+msgid "Nicht kommerziell und mit deinem Namen. Verändertes geben alle unter derselben Lizenz weiter."
+msgstr "Not commercially and with your name. Everyone shares changed versions under the same license."
+
+msgid "Namensnennung, keine Bearbeitungen"
+msgstr "Attribution, no derivatives"
+
+msgid "Weitergeben mit deinem Namen, auch kommerziell, aber nur unverändert."
+msgstr "Share with your name, commercially too, but only unchanged."
+
+msgid "Namensnennung, nicht kommerziell, keine Bearbeitungen"
+msgstr "Attribution, non-commercial, no derivatives"
+
+msgid "Nur unverändert, nicht kommerziell und mit deinem Namen weitergeben."
+msgstr "Share only unchanged, not commercially and with your name."
+
+msgid "„{name}“ ist jetzt aus: Beides zusammen geht nicht."
+msgstr "“{name}” is now off: the two do not go together."
+
+msgid "„{name}“ ist jetzt auch an: Es gehört zu jeder anderen Bedingung."
+msgstr "“{name}” is now on too: it belongs to every other condition."
+
+msgid "Ohne „{name}“ gibt es keine anderen Bedingungen. Sie sind jetzt auch aus."
+msgstr "Without “{name}” there are no other conditions. They are now off too."
+
+msgid "Entfällt ohne Bearbeitungen"
+msgstr "Not needed without adaptations"
+
+msgid "Noch keine Lizenz"
+msgstr "No license yet"
+
+msgid "Lizenz der Folien"
+msgstr "License of the slides"
+
+msgid "Wähle die Elemente deiner Lizenz"
+msgstr "Choose the elements of your license"
+
+msgid "Anders als bei {name}:"
+msgstr "Unlike {name}:"
+
+msgid "Lizenz lesen"
+msgstr "Read the license"
+
+msgid "Creative Commons, für Folien empfohlen"
+msgstr "Creative Commons, recommended for slides"
+
+msgid "Variante mit fast denselben Spielregeln"
+msgstr "Alternative with almost the same rules"
+
+msgid "Wie bei deinem letzten Upload."
+msgstr "As in your last upload."
+
+#, python-format
+msgid "Wer die Folien schon unter %(name)s bekommen hat, darf sie weiter so nutzen."
+msgstr "Anyone who already received the slides under %(name)s may go on using them that way."
+
+msgid "Die Lizenz gilt für deine eigenen Inhalte. Nenne fremde Fotos und Logos in der Beschreibung."
+msgstr "The license covers your own content. Name photos and logos of others in the description."
+
+msgid "Ich darf diese Inhalte veröffentlichen, und zwar unter dieser Lizenz:"
+msgstr "I may publish this content, under this license:"
+
+msgid "wie oben gewählt"
+msgstr "as chosen above"
+
+msgid "Jeder Vortrag erscheint unter einer Lizenz, die anderen das Weitergeben erlaubt. Du wählst sie im nächsten Schritt."
+msgstr "Every talk appears under a license that allows others to share it. You choose it in the next step."
+
+msgid "Keine Lizenz angegeben"
+msgstr "No license given"
+
+msgid "Bitte wähle eine Lizenz."
+msgstr "Please choose a license."
+
+msgid "Ohne Bedingungen gilt CC0: Andere müssen dich nicht einmal nennen."
+msgstr "Without conditions CC0 applies: others do not even have to credit you."

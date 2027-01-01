@@ -1,6 +1,7 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{{ version.title }} · {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %} · FediStage{% endblock %}
 {% block head %}
+  <link rel="stylesheet" href="{% static 'license.css' %}">
   <link rel="canonical" href="{{ permalink }}">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{{ version.title }} · {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}">
@@ -77,14 +78,16 @@
         {% else %}<p>{% trans "Diese Folie enthält keinen Lesetext." %}</p>{% endif %}
       </section>
 
-      {% if talk.description or talk.tags or talk.origin %}
-        <section class="card">
-          <h2>{% trans "Über den Vortrag" %}</h2>
-          {% if talk.description %}<div class="reading">{{ talk.description|linebreaks }}</div>{% endif %}
-          {% if talk.tags %}<p class="meta">{% trans "Schlagwörter:" %} {% for tag in talk.tag_list %}<a href="{% url 'home' %}?schlagwort={{ tag|urlencode:'' }}">{{ tag }}</a>{% endfor %}</p>{% endif %}
-          {% if talk.origin %}{% include "talks/_origin.html" with origin=talk.origin %}{% endif %}
-        </section>
-      {% endif %}
+      <section class="card">
+        <h2>{% trans "Über den Vortrag" %}</h2>
+        {% if talk.description %}<div class="reading">{{ talk.description|linebreaks }}</div>{% endif %}
+        {% if talk.tags %}<p class="meta">{% trans "Schlagwörter:" %} {% for tag in talk.tag_list %}<a href="{% url 'home' %}?schlagwort={{ tag|urlencode:'' }}">{{ tag }}</a>{% endfor %}</p>{% endif %}
+        {% if talk.origin %}{% include "talks/_origin.html" with origin=talk.origin %}{% endif %}
+        {% if version.terms %}
+          <p><a class="license-line" rel="license noopener noreferrer" href="{{ version.terms.deed }}">{% if version.terms.elements %}<span aria-hidden="true">{% for key in version.terms.elements %}<i>{% include "talks/_license_icon.html" with key=key only %}</i>{% endfor %}</span>{% endif %}{{ version.terms.name }}</a><br>
+            <small>{{ version.terms.title }}</small></p>
+        {% else %}<p class="hint">{% trans "Keine Lizenz angegeben" %}</p>{% endif %}
+      </section>
 
       <section class="card">
         <h2>{% trans "Diese Folie teilen" %}</h2>

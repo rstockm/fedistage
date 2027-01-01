@@ -1,0 +1,107 @@
+/* License: the picker (static/license.js) and the line in the player.
+   Values only from the variables in app.css, see docs/styleguide.md. */
+
+.license { margin-top: 26px }
+.license fieldset { margin: 0; padding: 0; border: 0 }
+.license legend { padding: 0; margin-bottom: 12px; font: 650 1.15rem/1.3 var(--font-display) }
+.license .seen-not { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0 }
+
+.frame { --away: 10px; display: grid; grid-template: auto auto auto / minmax(0, 1fr) 216px minmax(0, 1fr); gap: 56px 58px; align-items: center; padding: 28px 16px; border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink) }
+.frame label { margin: 0 }
+.frame-slide { --gold: color-mix(in srgb, var(--accent) 70%, var(--on-light)); grid-area: 2 / 2; display: grid; place-content: center; aspect-ratio: 16 / 10; padding: 24px; border-radius: 4px; background: var(--ink); color: var(--on-light); text-align: center } /* the accent itself is too pale on the light slide */
+.frame-slide strong { font: 700 1.15rem/1.2 var(--font-display); letter-spacing: -.01em; text-wrap: balance }
+.frame-slide .parts { display: flex; justify-content: center; white-space: pre }
+.frame-slide .parts span { display: flex; flex: none; justify-content: flex-end; overflow: clip }
+.frame-slide .long { font-size: .9rem }
+.frame.unset .frame-slide { --gold: var(--accent); background: var(--control); color: var(--ink) }
+
+/* A side lies against the slide when on; when off it moves away and fades to a hairline. */
+.frame .frame-side { position: relative; grid-area: 2 / 2; place-self: center; display: grid; place-items: center; z-index: 1; cursor: pointer }
+.frame-side.top, .frame-side.bottom { width: 100%; height: 52px }
+.frame-side.left, .frame-side.right { width: 52px; height: 100% }
+.frame .frame-side.top { align-self: start; margin-top: -36px }
+.frame .frame-side.bottom { align-self: end; margin-bottom: -36px }
+.frame .frame-side.left { justify-self: start; margin-left: -36px }
+.frame .frame-side.right { justify-self: end; margin-right: -36px }
+.frame-side i { position: absolute; border-radius: 2px; background: var(--line-strong) }
+.frame-side.top i, .frame-side.bottom i { inset: 24px -12px }
+.frame-side.left i, .frame-side.right i { inset: -12px 24px }
+.frame-side :checked ~ i { background: var(--accent) }
+.frame-knob { position: relative; display: grid; place-content: center; justify-items: center; width: 52px; height: 52px; border: 1px solid var(--line-field); border-radius: var(--r-full); background: var(--well); box-shadow: 0 0 0 5px var(--well); color: var(--muted) }
+.frame-knob svg { width: 22px; height: 22px }
+.frame-knob small { color: inherit; font: 700 .66rem/1 var(--font-body); letter-spacing: .04em }
+.frame-side input:not(:checked) ~ .frame-knob .strike { display: none }
+.frame-side:hover .frame-knob { border-color: var(--ink); color: var(--ink) }
+.frame-side :checked ~ .frame-knob, .frame-side:hover :checked ~ .frame-knob { background: var(--accent); border-color: var(--accent); color: var(--on-light) }
+.frame-side :focus-visible ~ .frame-knob { outline: 2px solid var(--focus); outline-offset: 3px }
+.frame .frame-side.top:has(input:not(:checked)) { transform: translateY(calc(var(--away) * -1)) }
+.frame .frame-side.bottom:has(input:not(:checked)) { transform: translateY(var(--away)) }
+.frame .frame-side.left:has(input:not(:checked)) { transform: translateX(calc(var(--away) * -1)) }
+.frame .frame-side.right:has(input:not(:checked)) { transform: translateX(var(--away)) }
+
+/* Legend: only what applies now; it leans against its side of the frame. */
+.frame .frame-legend { display: grid; gap: 2px; color: var(--muted); font-size: .84rem; font-weight: 400; line-height: 1.35; cursor: pointer }
+.frame-legend strong { font: 650 1rem/1.3 var(--font-display) }
+.frame-legend.on strong { color: var(--ink) }
+.frame-legend.top, .frame-legend.bottom { justify-self: center; text-align: center }
+.frame-legend.top { grid-area: 1 / 1 / 2 / -1 }
+.frame-legend.bottom { grid-area: 3 / 1 / 4 / -1 }
+.frame-legend.left { grid-area: 2 / 1; text-align: right }
+.frame-legend.right { grid-area: 2 / 3 }
+
+.license-note { min-height: 1.6em; text-align: center }
+.license-note:empty { display: block }
+.license .license-others legend { margin-bottom: 6px; color: var(--muted); font: 600 .84rem/1.6 var(--font-body) }
+.license-others > div { overflow: hidden; border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink) }
+.license-others label { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0; padding: 9px 12px; color: var(--ink); cursor: pointer }
+.license-others label + label { border-top: 1px solid var(--line) }
+.license-others label:has(:checked) { background: var(--accent-soft) }
+.license-others input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--accent); box-shadow: none }
+.license-others input:focus-visible { outline-offset: 2px }
+.license-others strong { display: block; font: 650 1rem/1.35 var(--font-display) }
+.license-others small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.35 }
+
+/* Player: the elements as small discs, then the name. */
+.license-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px }
+.license-line > span { display: flex; gap: 4px }
+.license-line i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-full); background: var(--accent); color: var(--on-light) }
+.license-line svg { width: 17px; height: 17px }
+
+/* Phones: the switches move from the sides to the corners, each with its legend right above or below.
+   No frame inside the frame: no recessed field, and the amber line is the edge of the slide itself, one
+   quarter per corner; the whole quarter of the slide takes the tap.
+   Above BY and NC, below SA and ND: the order of the name, and the two that exclude each other side by side. */
+@media (max-width: 640px) {
+  .frame { --away: 0px; grid-template: auto auto auto / 1fr 1fr; gap: 34px 12px; padding: 0; border-radius: 0; background: none; box-shadow: none }
+  .frame-knob { position: absolute; background: var(--raised); box-shadow: 0 0 0 5px var(--raised) }
+  .frame-slide { grid-area: 2 / 1 / 3 / -1; margin-inline: 26px; padding: 30px 12px; border-radius: 0 }
+  .frame-slide strong { font-size: 1rem }
+  .frame .frame-side { width: auto; height: 50%; place-items: normal }
+  .frame .frame-side.bottom { grid-area: 2 / 1; place-self: start stretch; margin: 0 -6px 0 26px }
+  .frame .frame-side.top { grid-area: 2 / 2; place-self: start stretch; margin: 0 26px 0 -6px }
+  .frame .frame-side.left { grid-area: 2 / 1; place-self: end stretch; margin: 0 -6px 0 26px }
+  .frame .frame-side.right { grid-area: 2 / 2; place-self: end stretch; margin: 0 26px 0 -6px }
+  .frame .frame-side i { border: 0 solid transparent; border-radius: 0; background: none }
+  .frame .frame-side :checked ~ i { border-color: var(--accent) }
+  .frame .frame-side.bottom i { inset: -4px 0 0 -4px; border-width: 4px 0 0 4px }
+  .frame .frame-side.top i { inset: -4px -4px 0 0; border-width: 4px 4px 0 0 }
+  .frame .frame-side.left i { inset: 0 0 -4px -4px; border-width: 0 0 4px 4px }
+  .frame .frame-side.right i { inset: 0 -4px -4px 0; border-width: 0 4px 4px 0 }
+  .bottom > .frame-knob { top: -26px; left: -26px }
+  .top > .frame-knob { top: -26px; right: -26px }
+  .left > .frame-knob { bottom: -26px; left: -26px }
+  .right > .frame-knob { bottom: -26px; right: -26px }
+  .frame .frame-legend { justify-self: stretch; align-content: start; min-height: 3.9rem; font-size: .8rem }
+  .frame .frame-legend.bottom, .frame .frame-legend.top { align-self: end; align-content: end }
+  .frame .frame-legend.left, .frame .frame-legend.right { align-self: start }
+  .frame .frame-legend.bottom { grid-area: 1 / 1; text-align: left }
+  .frame .frame-legend.top { grid-area: 1 / 2; text-align: right }
+  .frame .frame-legend.left { grid-area: 3 / 1; text-align: left }
+  .frame .frame-legend.right { grid-area: 3 / 2; text-align: right }
+}
+@keyframes license-gold { 0%, 65% { color: var(--gold) } }
+@media (prefers-reduced-motion: no-preference) {
+  .frame-slide .new { animation: license-gold 2.1s ease }
+  .frame-side { transition: transform .3s ease }
+  .frame-knob, .frame-side i, .frame-slide { transition: background-color .18s ease, color .18s ease, border-color .18s ease }
+}

@@ -1,0 +1,90 @@
+/* Mockup of the single frame. Values only from static/app.css. */
+.lp-set > .fr-call { margin-bottom: 12px; color: var(--ink); font: 650 1.15rem/1.3 var(--font-display) }
+.fr { --away: 10px; position: relative; display: grid; grid-template: auto auto auto / minmax(0, 1fr) 216px minmax(0, 1fr); gap: 56px 58px; align-items: center; margin-top: 12px; padding: 28px 16px; border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink) }
+.fr-slide { grid-area: 2 / 2; display: grid; place-content: center; aspect-ratio: 16 / 10; padding: 24px; border-radius: 4px; background: var(--ink); color: var(--on-light); text-align: center }
+.fr-slide strong { font: 700 1.15rem/1.2 var(--font-display); letter-spacing: -.01em; text-wrap: balance }
+.fr-slide { --gold: color-mix(in srgb, var(--accent) 70%, var(--on-light)) } /* the accent itself is too pale on the light slide */
+.fr-slide strong.parts { display: flex; justify-content: center; white-space: pre }
+.fr-slide .parts span { display: flex; flex: none; justify-content: flex-end; overflow: clip }
+.fr-slide strong.long { font-size: .9rem }
+
+/* A side lies against the slide when on; when off it moves away and fades to a hairline. */
+.lp-set .fr-side { position: relative; grid-area: 2 / 2; place-self: center; display: grid; place-items: center; z-index: 1; cursor: pointer }
+.fr-side.top, .fr-side.bottom { width: 100%; height: 52px }
+.fr-side.left, .fr-side.right { width: 52px; height: 100% }
+.lp-set .fr-side.top { align-self: start; margin-top: -36px }
+.lp-set .fr-side.bottom { align-self: end; margin-bottom: -36px }
+.lp-set .fr-side.left { justify-self: start; margin-left: -36px }
+.lp-set .fr-side.right { justify-self: end; margin-right: -36px }
+.fr-side i { position: absolute; border-radius: 2px; background: var(--line-strong) }
+.fr-side.top i, .fr-side.bottom i { inset: 24px -12px }
+.fr-side.left i, .fr-side.right i { inset: -12px 24px }
+.fr-side :checked ~ i { background: var(--accent) }
+.fr-knob { position: relative; display: grid; place-content: center; justify-items: center; width: 52px; height: 52px; border: 1px solid var(--line-field); border-radius: var(--r-full); background: var(--well); box-shadow: 0 0 0 5px var(--well); color: var(--muted) }
+.fr-knob svg { width: 22px; height: 22px }
+.fr-knob small { color: inherit; font: 700 .66rem/1 var(--font-body); letter-spacing: .04em }
+.fr-side input:not(:checked) ~ .fr-knob .strike { display: none }
+.fr-side:hover .fr-knob { border-color: var(--ink); color: var(--ink) }
+.fr-side :checked ~ .fr-knob, .fr-side:hover :checked ~ .fr-knob { background: var(--accent); border-color: var(--accent); color: var(--on-light) }
+.fr-side :focus-visible ~ .fr-knob { outline: 2px solid var(--focus); outline-offset: 3px }
+.fr .fr-side.top:has(input:not(:checked)) { transform: translateY(calc(var(--away) * -1)) }
+.fr .fr-side.bottom:has(input:not(:checked)) { transform: translateY(var(--away)) }
+.fr .fr-side.left:has(input:not(:checked)) { transform: translateX(calc(var(--away) * -1)) }
+.fr .fr-side.right:has(input:not(:checked)) { transform: translateX(var(--away)) }
+
+/* Legend: only what applies now; it leans against its side of the frame. */
+.lp-set .fr-legend { display: grid; gap: 2px; color: var(--muted); font-size: .84rem; font-weight: 400; line-height: 1.35; cursor: pointer }
+.fr-legend strong { font: 650 1rem/1.3 var(--font-display) }
+.fr-legend.on strong { color: var(--ink) }
+.fr-legend.top { grid-area: 1 / 1 / 2 / -1; justify-self: center; text-align: center }
+.fr-legend.bottom { grid-area: 3 / 1 / 4 / -1; justify-self: center; text-align: center }
+.fr-legend.left { grid-area: 2 / 1; text-align: right }
+.fr-legend.right { grid-area: 2 / 3 }
+
+.fr-note { min-height: 1.6em; margin-block: 8px 0; text-align: center }
+.fr-note:empty { display: block }
+.fr-says strong { white-space: normal }
+.fr-says { margin-top: 4px }
+.fr-variants { margin-top: 12px }
+.fr-row { grid-template-columns: 20px 1fr }
+.fr-row .lp-name small { display: block }
+
+/* Phones: the switches move from the sides to the corners, each with its legend right above or below.
+   No frame inside the frame: no recessed field, and the amber line is the edge of the slide itself, one
+   quarter per corner; the whole quarter of the slide takes the tap.
+   Above BY and NC, below SA and ND: the order of the name, and the two that exclude each other side by side. */
+@media (max-width: 640px) {
+  .fr { --away: 0px; grid-template: auto auto auto / 1fr 1fr; gap: 34px 12px; margin-top: 0; padding: 0; border-radius: 0; background: none; box-shadow: none }
+  .fr-knob { background: var(--raised); box-shadow: 0 0 0 5px var(--raised) }
+  .fr-slide { grid-area: 2 / 1 / 3 / -1; margin-inline: 26px; padding: 30px 12px; border-radius: 0 }
+  .lp-set .fr-side { width: auto; height: 50%; margin: 0; place-self: stretch; place-items: normal }
+  .lp-set .fr-side.bottom { grid-area: 2 / 1; place-self: start stretch; margin: 0 -6px 0 26px }
+  .lp-set .fr-side.top { grid-area: 2 / 2; place-self: start stretch; margin: 0 26px 0 -6px }
+  .lp-set .fr-side.left { grid-area: 2 / 1; place-self: end stretch; margin: 0 -6px 0 26px }
+  .lp-set .fr-side.right { grid-area: 2 / 2; place-self: end stretch; margin: 0 26px 0 -6px }
+  .fr .fr-side i { inset: 0; border: 0 solid transparent; border-radius: 0; background: none }
+  .fr .fr-side :checked ~ i { border-color: var(--accent) }
+  .fr .fr-side.bottom i { inset: -4px 0 0 -4px; border-width: 4px 0 0 4px; border-top-left-radius: 6px }
+  .fr .fr-side.top i { inset: -4px -4px 0 0; border-width: 4px 4px 0 0; border-top-right-radius: 6px }
+  .fr .fr-side.left i { inset: 0 0 -4px -4px; border-width: 0 0 4px 4px; border-bottom-left-radius: 6px }
+  .fr .fr-side.right i { inset: 0 -4px -4px 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 6px }
+  .fr-knob { position: absolute }
+  .bottom > .fr-knob { top: -26px; left: -26px }
+  .top > .fr-knob { top: -26px; right: -26px }
+  .left > .fr-knob { bottom: -26px; left: -26px }
+  .right > .fr-knob { bottom: -26px; right: -26px }
+  .fr-legend.bottom, .fr-legend.top { align-self: end; justify-self: stretch }
+  .fr-legend.left, .fr-legend.right { align-self: start; justify-self: stretch }
+  .fr-legend.bottom { grid-area: 1 / 1; text-align: left }
+  .fr-legend.top { grid-area: 1 / 2; text-align: right }
+  .fr-legend.left { grid-area: 3 / 1; text-align: left }
+  .fr-legend.right { grid-area: 3 / 2; text-align: right }
+  .lp-set .fr-legend { min-height: 3.9rem; align-content: start; font-size: .8rem }
+  .lp-set .fr-legend.bottom, .lp-set .fr-legend.top { align-content: end }
+}
+@keyframes fr-gold { 0%, 65% { color: var(--gold) } }
+@media (prefers-reduced-motion: no-preference) {
+  .fr-slide .new { animation: fr-gold 2.1s ease }
+  .fr-side { transition: transform .3s ease }
+  .fr-knob, .fr-side i, .fr-slide { transition: background-color .18s ease, color .18s ease, border-color .18s ease }
+}

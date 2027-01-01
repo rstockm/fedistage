@@ -423,6 +423,59 @@ def touch_rail(browser, address: str) -> None:
     context.close()
 
 
+def license_picker(run: Run, page) -> None:
+    """The four sides of the frame, by mouse, keyboard and finger width. Leaves the preset."""
+    shown, posted = page.locator("[data-spoken]"), page.locator("#license")
+    expect(posted).to_be_hidden()
+
+    def expect_license(name: str, key: str, note: str = "") -> None:
+        expect(shown).to_have_text(name)
+        expect(page.locator("[data-written]")).to_have_text(name)
+        expect(posted).to_have_value(key)
+        expect(page.locator("[data-license-name]")).to_have_text(name)
+        expect(page.locator("[data-note]")).to_have_text(re.compile(note) if note else "")
+
+    expect_license("CC BY-SA 4.0", "by-sa-4.0")
+    for size in (DESKTOP, MOBILE):
+        page.set_viewport_size(size)
+        page.locator(".frame-side.top .frame-knob").click()
+        expect_license("CC BY-NC-SA 4.0", "by-nc-sa-4.0")
+        page.locator(".frame-side.right .frame-knob").click()
+        expect_license("CC BY-NC-ND 4.0", "by-nc-nd-4.0", "Gleiche Lizenz")
+        page.locator(".frame-side.bottom .frame-knob").click()
+        expect_license("CC0 1.0", "cc0-1.0", "Name nennen")
+        page.locator(".frame-legend.left").click()
+        expect_license("CC BY-SA 4.0", "by-sa-4.0", "Name nennen")
+    # On a phone every quarter of the slide switches.
+    slide = page.locator(".frame-slide").bounding_box()
+    page.mouse.click(slide["x"] + slide["width"] * 0.7, slide["y"] + slide["height"] * 0.7)
+    expect_license("CC BY-ND 4.0", "by-nd-4.0", "Gleiche Lizenz")
+    page.set_viewport_size(DESKTOP)
+    page.locator("#license-sa").focus()
+    page.keyboard.press("Space")
+    page.locator("[name=license_variant][value='lal-1.3']").check()
+    expect_license("Lizenz Freie Kunst 1.3", "lal-1.3")
+    page.locator("[name=license_variant][value='by-sa-4.0']").check()
+    expect_license("CC BY-SA 4.0", "by-sa-4.0")
+    # Neither knobs nor legends nor the name may touch each other.
+    for width in (1440, 1024, 768, 641, 640, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.wait_for_timeout(350)
+        touching = page.evaluate(
+            """() => {
+              const parts = [...document.querySelectorAll(".frame-knob, .frame-legend, [data-written]")];
+              const boxes = parts.map((part) => part.getBoundingClientRect());
+              const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+                && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+              return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => meet(a, b))).length;
+            }"""
+        )
+        assert not touching, f"parts of the license frame overlap at {width} px"
+    page.set_viewport_size(DESKTOP)
+    if run.shots:
+        page.locator(".frame").screenshot(path=run.shots / "lizenz.png")
+
+
 def phone_menu(run: Run, page) -> None:
     """On phones, own talks and upload sit in the menu that grows out of the picture."""
     page.set_viewport_size(MOBILE)
@@ -516,12 +569,15 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     page.locator("#event").fill(event)
     page.locator("#event").press("Enter")
     page.locator("#tags-search").fill(", ".join(f"Schlagwort {n}" for n in range(1, 17)))
+    license_picker(run, page)
     run.shot(page, "vorschau")
     run.narrow_ok(page, "draft")
     draft_url = page.url
     stranger = sam_page.request.get(draft_url)
     assert "Nur für dich" not in stranger.text(), "draft visible to strangers"
-    page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
+    page.get_by_label(
+        "Ich darf diese Inhalte veröffentlichen, und zwar unter dieser Lizenz: CC BY-SA 4.0"
+    ).check()
     page.get_by_role("button", name="Veröffentlichen").click()
     page.wait_for_url("**/p/**")
     talk_url = page.url
@@ -760,7 +816,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     page.get_by_text("Neue Fassung hochladen").click()
     page.locator("#file").set_input_files(DECK_V2)
     expect(page.locator("#alt-21")).to_be_attached(timeout=180000)
-    page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
+    page.get_by_label("Ich darf diese Inhalte veröffentlichen").check()
     page.get_by_role("button", name="Veröffentlichen").click()
     page.wait_for_url("**/p/**")
     page.goto(ORIGIN)
@@ -1053,7 +1109,7 @@ def co_speakers(run: Run, browser, lea, sam) -> None:
     }
 
     def publish():
-        page.get_by_label("Ich darf diese Inhalte veröffentlichen.").check()
+        page.get_by_label("Ich darf diese Inhalte veröffentlichen").check()
         page.get_by_role("button", name="Veröffentlichen").click()
 
     publish()

@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from . import dates
+from . import dates, licenses
 
 
 class Event(models.Model):
@@ -122,7 +122,7 @@ class DeletedOrigin(models.Model):
 class Version(models.Model):
     """A draft until `number` is set; then file, slides and reading text are immutable.
 
-    Title, language and image descriptions can be corrected, see `publishing.correct`.
+    Title, language, license and image descriptions can be corrected, see `publishing.correct`.
     """
 
     class State(models.TextChoices):
@@ -137,6 +137,9 @@ class Version(models.Model):
     number = models.PositiveIntegerField(null=True, blank=True)
     title = models.CharField(max_length=200)
     language = models.CharField(max_length=2, default="de")
+    # A key of licenses.BY_KEY. Empty: none given, as for talks from before this field and for imports.
+    # The default is also in the database, so that the previous release can still insert versions.
+    license = models.CharField(max_length=16, blank=True, default="", db_default="")
     source_name = models.CharField(max_length=255)
     state = models.CharField(max_length=12, choices=State.choices, default=State.QUEUED)
     error = models.CharField(max_length=300, blank=True)
@@ -145,6 +148,10 @@ class Version(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["talk", "number"], name="unique_version_number")]
+
+    @property
+    def terms(self) -> licenses.License | None:
+        return licenses.BY_KEY.get(self.license)
 
 
 class Slide(models.Model):
