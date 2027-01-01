@@ -32,7 +32,7 @@ def test_find(text, found):
 def test_label_breaks_at_slashes_and_is_escaped():
     [(href, label, _)] = links.items(["www.a.example/x/y?q=<"])
     assert href == "https://www.a.example/x/y?q="
-    assert label == "www.a.example/<wbr>x/<wbr>y<wbr>?q="
+    assert label == "<b>www.a.example</b>/<wbr>x/<wbr>y<wbr>?q="
 
 
 @pytest.mark.parametrize(

@@ -291,7 +291,8 @@ details { border-top: 1px solid var(--line) }
 h3.apart { margin-top: 24px }
 .links.found { margin-top: 4px; font-size: .9rem }
 .links.found > li { padding: 0; border: 0 }
-.links.found > li > a { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; min-height: 0; padding-block: 4px }
+.links.found > li > a { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; min-height: 0; padding-block: 4px; font-weight: 400 }
+.links.found b { font-weight: 700 } /* the domain says where a link leads */
 .found svg { flex: none; margin-top: .25em; color: var(--muted) }
 .found span { min-width: 0 }
 @media (pointer: coarse) { .links.found > li > a { min-height: 44px; padding-block: 10px } }
@@ -380,6 +381,9 @@ body.presenting { overflow: hidden }
 .side { grid-column: 2; grid-row: 1 }
 /* Reading text beside the conversation is set like the other grey text: quiet, small, one block. */
 .side .reading, .side .card > p:not([class]) { color: var(--muted); font-size: .84rem; line-height: 1.4; hyphens: auto }
+/* Tags wrap into one block; only fingers need the full height of each. */
+.side .meta a { min-height: 0; padding-block: 2px }
+@media (pointer: coarse) { .side .meta a { min-height: 44px } }
 .side .reading p + p { margin-top: 1em } /* clearly more than a line break */
 .discussion { grid-column: 1; grid-row: 1 }
 #gespraech, #material { scroll-margin-top: 12px }
