@@ -209,7 +209,7 @@ input[type="file"] { padding: 6px }
   .drop .drop-pick { display: inline-flex; justify-self: stretch; min-height: 56px; font-size: 1.05rem }
   .drop-meta { justify-content: center; margin-top: 24px }
 }
-.drop-note { max-width: 34em; margin-top: 14px; color: var(--muted); font-size: .88rem; line-height: 1.45; text-wrap: pretty }
+.drop-note { max-width: 34em; margin-top: 14px; color: var(--muted); font-size: .88rem; text-wrap: pretty }
 /* While slides are processed: the newest one on a small pile, the count beside it. */
 .making { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(20px, 4vw, 40px); align-items: center }
 .pile-view { position: relative; aspect-ratio: 16 / 9; margin: 14px 14px 0 0 }
@@ -239,10 +239,11 @@ progress { width: 100%; accent-color: var(--accent) }
 /* Cards and notices */
 .card { background: var(--raised); border-radius: var(--r-xl); padding: clamp(16px, 3vw, 26px); margin-block: 18px; box-shadow: var(--lift) }
 .card > h2:first-child { margin-bottom: 10px }
-.subtitle { display: block; color: var(--muted); font: 400 .9rem/1.4 var(--font-body); overflow-wrap: anywhere }
+.subtitle { display: block; color: var(--muted); font: 400 .9rem/1.45 var(--font-body); overflow-wrap: anywhere }
 .kicker { color: var(--muted); font: 600 .7rem/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase }
-/* Small grey text: tighter than running text (1.6), so its lines stay one block with what they explain. */
-.hint { color: var(--muted); font-size: .84rem; line-height: 1.4; text-wrap: pretty }
+/* Grey text: tighter than running text (1.6), so its lines stay one block with what they explain. */
+.hint, small, .drop-note, .subtitle, .empty, .byline-talk, .meta, .counts, .nums { line-height: 1.45 }
+.hint { color: var(--muted); font-size: .84rem; text-wrap: pretty }
 .hint:empty { display: none }
 
 /* Sign-in: one axis without a card; large heading, field with its button, rights as a table. */
@@ -258,7 +259,7 @@ progress { width: 100%; accent-color: var(--accent) }
 .join { font-size: 1.15rem }
 .join a { display: inline-block; padding-block: 10px }
 .empty { color: var(--muted); padding-block: 10px }
-small { display: block; color: var(--muted); font-size: .8rem; line-height: 1.4 }
+small { display: block; color: var(--muted); font-size: .8rem }
 .badge { display: inline-block; padding: 3px 12px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font: 600 .72rem/1.6 var(--font-mono); letter-spacing: .08em; text-transform: uppercase }
 .notice, .message { padding: 12px 16px; border-radius: var(--r-l); background: var(--well); box-shadow: inset 3px 0 0 var(--accent) }
 .messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
@@ -377,6 +378,8 @@ body.presenting { overflow: hidden }
 /* Player: conversation left, details right */
 .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr); gap: 0 22px; align-items: start }
 .side { grid-column: 2; grid-row: 1 }
+/* Reading text beside the conversation is set like the other grey text: quiet, small, one block. */
+.side .reading, .side .card > p:not([class]) { color: var(--muted); font-size: .84rem; line-height: 1.45; hyphens: auto }
 .discussion { grid-column: 1; grid-row: 1 }
 #gespraech, #material { scroll-margin-top: 12px }
 
