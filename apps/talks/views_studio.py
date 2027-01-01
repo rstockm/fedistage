@@ -16,7 +16,7 @@ from django.utils.dates import MONTHS
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import dates, hashtags, publishing, storage, suggest, vectors
+from . import dates, hashtags, licenses, publishing, storage, suggest, vectors
 from .access import known_talks
 from .models import MaterialOffer, Speaker, Talk, Version
 from .views_public import vector_response
@@ -28,6 +28,17 @@ ANNOUNCEMENT = 450  # characters, as in the form and in views_actions.announce
 
 def _own_version(request, version_id) -> Version:
     return get_object_or_404(Version.objects.select_related("talk"), pk=version_id, talk__owner=request.user)
+
+
+def _last_license(versions) -> str:
+    """The license of the newest upload for which one was chosen; empty if there is none."""
+    chosen = versions.exclude(license="").order_by("-created_at")
+    return chosen.values_list("license", flat=True).first() or ""
+
+
+def _license_form(chosen: str, **more) -> dict:
+    """Context for `_license.html`."""
+    return {"licenses": licenses.ALL, "license_elements": licenses.ELEMENTS, "license_chosen": chosen} | more
 
 
 def _accept_upload(request, talk=None) -> Version | None:
@@ -156,8 +167,10 @@ def _speakers(talk) -> list[Speaker]:
 
 
 def _correct(request, talk) -> bool:
-    """Store the corrections to title, language or image descriptions of the current version."""
-    language = request.POST.get("language", "")
+    """Store the corrections to title, language, license or image descriptions of the current version."""
+    language, license = request.POST.get("language", ""), request.POST.get("license", "")
+    if license not in licenses.BY_KEY or license == request.POST.get("license_was"):
+        license = ""  # left as it was shown: an old tab must not bring back a license changed since
     alts = {
         position: request.POST[f"alt-{position}"]
         for position in talk.current.slides.values_list("position", flat=True)
@@ -169,6 +182,7 @@ def _correct(request, talk) -> bool:
             request.POST.get("version", ""),
             title=request.POST.get("title", ""),
             language=language if language in LANGUAGES else "",
+            license=license,
             alts=alts,
         )
     except publishing.Outdated:
@@ -190,6 +204,7 @@ def _save_all(request, form: dict, talk) -> bool:
         if talk.current:
             form |= {"title": talk.current.title, "language": talk.current.language}
             form["version"] = talk.current_id
+            form["license"] = form["license_was"] = talk.current.license
         return False
     return True
 
@@ -248,7 +263,9 @@ def draft(request, version_id):
         version.title = request.POST.get("title", "").strip()[:200] or version.title
         language = request.POST.get("language")
         version.language = language if language in LANGUAGES else version.language
-        version.save(update_fields=["title", "language"])
+        if request.POST.get("license") in licenses.BY_KEY:
+            version.license = request.POST["license"]
+        version.save(update_fields=["title", "language", "license"])
         for slide in version.slides.all():
             alt = request.POST.get(f"alt-{slide.position}", "").strip()[:1000]
             if alt != slide.alt_text:
@@ -267,6 +284,8 @@ def draft(request, version_id):
         if "publish" in request.POST:
             if not request.POST.get("rights"):
                 messages.error(request, _("Bitte bestätige, dass du die Inhalte veröffentlichen darfst."))
+            elif request.POST.get("license") not in licenses.BY_KEY:
+                messages.error(request, _("Bitte wähle eine Lizenz."))  # never publish under an unseen one
             else:
                 try:
                     publishing.publish(version)
@@ -300,7 +319,10 @@ def _draft_context(version, details) -> dict:
     slides, sharp = list(version.slides.all()), vectors.positions(version)
     for slide in slides:
         slide.vector = slide.position in sharp
-    return {
+    # The preset is only shown; it is stored when the person saves or publishes it.
+    last = _last_license(Version.objects.filter(talk__owner=version.talk.owner_id).exclude(pk=version.pk))
+    chosen = version.license or _last_license(version.talk.versions) or last or licenses.PRESET
+    return _license_form(chosen, license_again=not version.talk.current_id and chosen == last) | {
         "version": version,
         "slides": slides,
         "details": details,
@@ -382,6 +404,9 @@ def manage(request, talk_id):
         details["version"] = request.POST.get("version", talk.current_id)
         details["title"] = request.POST.get("title", talk.current.title)
         details["language"] = request.POST.get("language", talk.current.language)
+        entered = request.POST.get("license", "")
+        details["license"] = entered if entered in licenses.BY_KEY else talk.current.license
+        details["license_was"] = request.POST.get("license_was", talk.current.license)
     published = talk.versions.filter(state=Version.State.PUBLISHED)
     if request.method == "POST" and "sharpness" in request.POST:
         for version in published:
@@ -427,5 +452,9 @@ def manage(request, talk_id):
         "offers": talk.offers.select_related("slide__version").order_by("state", "-created_at"),
         "announcement": request.session.get("drafts", {}).get(f"announce:{talk.pk}") or _announcement(talk),
     }
+    if details:
+        context |= _license_form(
+            details["license"], license_was=talk.current.terms, license_shown=details["license_was"]
+        )
     status = 400 if details and details["error"] else 200
     return render(request, "talks/manage.html", context, status=status)

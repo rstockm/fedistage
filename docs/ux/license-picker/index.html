@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entwurf: Lizenz wählen · FediStage</title>
+  <link rel="icon" href="../../../static/favicon.svg">
+  <link rel="stylesheet" href="../../../static/app.css">
+  <link rel="stylesheet" href="license.css">
+  <script src="data.js" defer></script>
+  <script src="license.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+<div class="narrow">
+  <p class="kicker">Entwurf, nichts wird gespeichert</p>
+  <h1>Lizenz der Folien wählen</h1>
+  <p>Drei Varianten für dasselbe Feld. Sie sind gekoppelt: Eine Auswahl gilt in allen dreien und unten im Player. Zum Ansehen ist hier CC BY-SA gewählt; in der App wäre „Keine Angabe“ voreingestellt.</p>
+  <fieldset class="lp-set lp-state">
+    <legend>Zustand des Vortrags</legend>
+    <div class="lp-seg">
+      <label><input class="lp-radio" type="radio" name="state" value="" checked><span>Neu angelegt</span></label>
+      <label><input class="lp-radio" type="radio" name="state" value="by-4.0"><span>Schon unter CC BY veröffentlicht</span></label>
+    </div>
+  </fieldset>
+
+  <nav class="lp-jump" aria-label="Varianten"><a href="#a">A Baukasten</a><a href="#b">B Rahmen</a><a href="#c">C Vergleich</a><a href="#player">Im Player</a><a href="frame.html">Weiterentwickelt: Rahmen zum Anklicken</a></nav>
+
+  <section class="card" id="a">
+    <p class="kicker">Variante A</p>
+    <h2>Baukasten</h2>
+    <fieldset class="lp-set">
+      <legend>Lizenz der Folien (optional)</legend>
+      <div class="lp-seg">
+        <label><input class="lp-radio" type="radio" name="a-free" value="no"><span>Keine Angabe</span></label>
+        <label><input class="lp-radio" type="radio" name="a-free" value="yes"><span>Weiterverwenden erlauben</span></label>
+      </div>
+      <div class="lp-well" id="a-result" aria-live="polite"></div>
+      <fieldset class="lp-set lp-parts" id="a-parts">
+        <legend class="sr">Bedingungen</legend>
+        <label class="lp-part"><span class="lp-glyph" data-icon="by"></span><span>Mein Name muss genannt werden</span><input class="lp-switch" type="checkbox" id="a-by" name="a-by"></label>
+        <fieldset class="lp-set" id="a-rest">
+          <legend class="sr">Weitere Bedingungen</legend>
+          <label class="lp-part"><span class="lp-glyph" data-icon="nc"></span><span>Nur nicht kommerziell</span><input class="lp-switch" type="checkbox" id="a-nc" name="a-nc"></label>
+          <div class="lp-part lp-change" role="radiogroup" aria-labelledby="a-change-label">
+            <span id="a-change-label">Veränderte Folien weitergeben</span>
+            <div class="lp-seg">
+              <label><input class="lp-radio" type="radio" name="a-change" value=""><span>Erlaubt</span></label>
+              <label><input class="lp-radio" type="radio" name="a-change" value="sa"><span><span class="lp-glyph" data-icon="sa"></span>Gleiche Lizenz</span></label>
+              <label><input class="lp-radio" type="radio" name="a-change" value="nd"><span><span class="lp-glyph" data-icon="nd"></span>Nicht erlaubt</span></label>
+            </div>
+          </div>
+        </fieldset>
+      </fieldset>
+    </fieldset>
+    <p class="lp-says" data-says></p>
+    <p class="notice" data-narrower hidden></p>
+  </section>
+
+  <section class="card" id="b">
+    <p class="kicker">Variante B</p>
+    <h2>Rahmen</h2>
+    <fieldset class="lp-set">
+      <legend>Lizenz der Folien (optional)</legend>
+      <p class="hint">Jede Bedingung schließt eine Seite. Je offener der Rahmen, desto freier die Folien.</p>
+      <div class="lp-tiles" id="b-tiles"></div>
+    </fieldset>
+    <ul class="lp-legend" id="b-legend"></ul>
+    <p class="lp-says" data-says aria-live="polite"></p>
+    <p class="notice" data-narrower hidden></p>
+  </section>
+
+  <section class="card" id="c">
+    <p class="kicker">Variante C</p>
+    <h2>Vergleich</h2>
+    <fieldset class="lp-set">
+      <legend>Lizenz der Folien (optional)</legend>
+      <div class="lp-head" id="c-head" aria-hidden="true"></div>
+      <div class="lp-rows" id="c-rows"></div>
+    </fieldset>
+    <p class="notice" data-narrower hidden></p>
+  </section>
+
+  <p class="hint">Hinweis unter dem Feld, in jeder Variante: Die Lizenz gilt für deine eigenen Inhalte. Nenne fremde Fotos und Logos in der Beschreibung.</p>
+
+  <section class="card" id="player">
+    <p class="kicker">Anzeige</p>
+    <h2>Über den Vortrag</h2>
+    <p>So steht die gewählte Lizenz im Player. Der Name führt zum Lizenztext.</p>
+    <p class="lp-shown" id="player-license"></p>
+  </section>
+</div>
+</main>
+</body>
+</html>

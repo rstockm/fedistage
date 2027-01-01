@@ -46,6 +46,7 @@
           <option value="en"{% if details.language == "en" %} selected{% endif %}>English</option>
         </select>
         {% include "talks/_details.html" %}
+        {% include "talks/_license.html" %}
         <button class="btn light" type="submit" name="details" value="1">{% trans "Speichern" %}</button>
       </form>
     </section>

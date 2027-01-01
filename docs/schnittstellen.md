@@ -13,6 +13,7 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 ## Date and details of a talk
 
 - `dates.parse(year, month, day) -> str`: check the form fields, return `2009`, `2009-03`, `2009-03-25` or empty; `InvalidDate` with a German message. `dates.label(value)` writes it out in the page language.
+- `licenses.ALL`, `licenses.BY_KEY`: the licenses a speaker can choose; `Version.license` stores the key, `Version.terms` is the entry or `None`. Changed after publication only through `publishing.correct`. Publishing from the draft needs one; `publishing.publish` itself does not check, for the archive import.
 - `publishing.save_details(talk, date, event, description, tags, hashtag=None)`: the only place that changes them; valid for all versions.
 - `Talk.when`: shown date; `uploaded` is true if only the upload is known (`Origin.published_at`, otherwise publication).
 

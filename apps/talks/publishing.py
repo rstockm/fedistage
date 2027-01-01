@@ -135,7 +135,13 @@ def answer(speaker_id, reply: str, acct: str) -> None:
 
 
 def correct(
-    talk: Talk, version_id: str, *, title: str = "", language: str = "", alts: dict[int, str] | None = None
+    talk: Talk,
+    version_id: str,
+    *,
+    title: str = "",
+    language: str = "",
+    license: str = "",
+    alts: dict[int, str] | None = None,
 ) -> None:
     """Correct the current version without a new one. Empty values stay; `alts` is by slide position.
 
@@ -147,13 +153,13 @@ def correct(
     if not version or str(version.pk) != version_id:
         raise Outdated
     drafts = talk.versions.exclude(state=Version.State.PUBLISHED)
-    for field, value in (("title", title.strip()[:200]), ("language", language)):
+    for field, value in (("title", title.strip()[:200]), ("language", language), ("license", license)):
         old = getattr(version, field)
         if value and value != old:
             # A draft copied the old value; publishing it must not bring the mistake back.
             drafts.filter(**{field: old}).update(**{field: value})
             setattr(version, field, value)
-    version.save(update_fields=["title", "language"])
+    version.save(update_fields=["title", "language", "license"])
     for slide in version.slides.filter(position__in=alts or {}):
         alt = alts[slide.position].strip()[:1000]
         if alt != slide.alt_text:

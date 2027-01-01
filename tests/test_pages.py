@@ -27,7 +27,9 @@ def owner():
 
 
 def make_version(talk, title="Licht über dem Hackspace", texts=("Titel", "Polarlicht am Dach"), publish=True):
-    version = Version.objects.create(talk=talk, title=title, source_name="a.pdf", state=Version.State.READY)
+    version = Version.objects.create(
+        talk=talk, title=title, license="by-4.0", source_name="a.pdf", state=Version.State.READY
+    )
     storage.version_dir(version).mkdir(parents=True)
     for position, text in enumerate(texts, start=1):
         Slide.objects.create(version=version, position=position, text=text)
@@ -275,7 +277,7 @@ def test_language_is_chosen_in_the_preview(client, owner, language):
     client.force_login(owner)
     url = f"/entwurf/{version.pk}/"
     assert 'id="language"' in html(client.get(url))
-    post = {"title": "Licht", "language": language, "publish": "1", "rights": "1"}
+    post = {"title": "Licht", "language": language, "publish": "1", "rights": "1", "license": "by-4.0"}
     post |= dict.fromkeys(("day", "month", "year", "event", "description", "tags"), "")
     assert client.post(url, post).status_code == 302
     version.refresh_from_db()
@@ -351,7 +353,8 @@ def test_draft_with_pictures_only(client, owner):
     assert address in html(client.get(f"/entwurf/{version.pk}/"))
     assert client.get(address)["Cache-Control"] == "private, no-store"
     client.post(
-        f"/entwurf/{version.pk}/", {"title": "T", "pictures_only": "1", "rights": "1", "publish": "1"}
+        f"/entwurf/{version.pk}/",
+        {"title": "T", "pictures_only": "1", "rights": "1", "publish": "1", "license": "by-4.0"},
     )
     version.refresh_from_db()
     assert version.state == Version.State.PUBLISHED and not vectors.exist(version)

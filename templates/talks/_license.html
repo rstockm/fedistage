@@ -1,0 +1,41 @@
+{% load i18n static %}
+{# The list is the posted value; license.js hides it and operates it through the frame. #}
+<link rel="stylesheet" href="{% static 'license.css' %}">
+<script src="{% static 'license.js' %}" defer></script>
+<div class="license" id="lizenz" data-license
+  data-rivals="{% trans '„{name}“ ist jetzt aus: Beides zusammen geht nicht.' %}"
+  data-needs="{% trans '„{name}“ ist jetzt auch an: Es gehört zu jeder anderen Bedingung.' %}"
+  data-alone="{% trans 'Ohne „{name}“ gibt es keine anderen Bedingungen. Sie sind jetzt auch aus.' %}"
+  data-moot="{% trans 'Entfällt ohne Bearbeitungen' %}"
+  data-free="{% trans 'Ohne Bedingungen gilt CC0: Andere müssen dich nicht einmal nennen.' %}"
+  data-unset="{% trans 'Noch keine Lizenz' %}">
+  {% if license_shown is not None %}<input type="hidden" name="license_was" value="{{ license_shown }}">{% endif %}
+  <div data-license-list>
+    <label for="license">{% trans "Lizenz der Folien" %}</label>
+    <select id="license" name="license">
+      {% if not license_chosen %}<option value="" selected>{% trans "Noch keine Lizenz" %}</option>{% endif %}
+      {% for item in licenses %}<option value="{{ item.key }}" data-name="{{ item.name }}" data-elements="{{ item.elements|join:' ' }}" data-text="{{ item.text }}" data-url="{{ item.deed }}" data-about="{{ item.about }}" data-differs="{{ item.differs }}"{% if item.key == license_chosen %} selected{% endif %}>{{ item.name }} · {{ item.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <fieldset data-license-frame hidden>
+    <legend>{% trans "Wähle die Elemente deiner Lizenz" %}</legend>
+    <div class="frame">
+      <div class="frame-slide"><strong aria-hidden="true" data-written></strong><span class="sr" role="status" data-spoken></span></div>
+      {% for element in license_elements %}
+        <label class="frame-side {{ element.place }}"><input class="seen-not" type="checkbox" id="license-{{ element.key }}" value="{{ element.key }}" aria-label="{{ element.on.0 }}" aria-describedby="license-{{ element.key }}-means">
+          <i></i><span class="frame-knob">{% include "talks/_license_icon.html" with key=element.key only %}<small aria-hidden="true">{{ element.key|upper }}</small></span></label>
+        <label class="frame-legend {{ element.place }}" for="license-{{ element.key }}" id="license-{{ element.key }}-means" data-on="{{ element.on.0 }}" data-on-text="{{ element.on.1 }}" data-off="{{ element.off.0 }}" data-off-text="{{ element.off.1 }}"><strong></strong><span></span></label>
+      {% endfor %}
+    </div>
+    <p class="license-note hint" role="status" data-note></p>
+    <p data-says><span></span> <strong data-differs data-text="{% trans 'Anders als bei {name}:' %}"></strong> <span></span> <a rel="noopener noreferrer">{% trans "Lizenz lesen" %}</a></p>
+    <fieldset class="license-others" data-others data-about="{% trans 'Creative Commons, für Folien empfohlen' %}" hidden>
+      <legend>{% trans "Variante mit fast denselben Spielregeln" %}</legend>
+      <div></div>
+    </fieldset>
+  </fieldset>
+  {% if license_again %}<p class="hint" data-again>{% trans "Wie bei deinem letzten Upload." %}</p>{% endif %}
+  {% if license_was %}<p class="hint" data-was="{{ license_was.key }}">{% blocktrans with name=license_was.name %}Wer die Folien schon unter {{ name }} bekommen hat, darf sie weiter so nutzen.{% endblocktrans %}</p>{% endif %}
+  <p class="hint">{% trans "Die Lizenz gilt für deine eigenen Inhalte. Nenne fremde Fotos und Logos in der Beschreibung." %}</p>
+</div>

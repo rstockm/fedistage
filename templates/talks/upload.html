@@ -5,5 +5,6 @@
   <p class="kicker">{% trans "Schritt 1 von 2" %}</p>
   <h1>{% trans "Deine Folien" %}</h1>
   {% url 'upload' as action %}{% include "talks/_uploadform.html" %}
+  <p class="hint">{% trans "Jeder Vortrag erscheint unter einer Lizenz, die anderen das Weitergeben erlaubt. Du wählst sie im nächsten Schritt." %}</p>
 </section>
 {% endblock %}

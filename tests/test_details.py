@@ -163,7 +163,13 @@ def test_first_draft_takes_details(client, owner):  # noqa: F811
     url = f"/entwurf/{version.pk}/"
     assert 'name="year"' in html(client.get(url))
 
-    post = EMPTY | {"title": "Neuer Titel", "alt-1": "Bild", "publish": "1", "rights": "1"}
+    post = EMPTY | {
+        "title": "Neuer Titel",
+        "alt-1": "Bild",
+        "publish": "1",
+        "rights": "1",
+        "license": "by-4.0",
+    }
     page = html(client.post(url, post | {"day": "3", "year": "2009"}), 400)
     assert "Zum Tag fehlt der Monat." in page
     assert 'value="Neuer Titel"' in page and ">Bild</textarea>" in page  # nothing typed is lost
@@ -189,5 +195,6 @@ def test_later_draft_cannot_change_public_details(client, owner, talk):  # noqa:
 
 
 @pytest.mark.django_db
-def test_talk_without_details_shows_no_empty_section(client, talk):  # noqa: F811
-    assert "Über den Vortrag" not in html(client.get(f"/p/{talk.pk}/"))
+def test_talk_without_details_shows_only_its_license(client, talk):  # noqa: F811
+    section = html(client.get(f"/p/{talk.pk}/")).split("Über den Vortrag")[1].split("</section>")[0]
+    assert "CC BY 4.0</a>" in section and "Schlagwörter:" not in section
