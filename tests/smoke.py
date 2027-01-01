@@ -420,20 +420,35 @@ def touch_rail(browser, address: str) -> None:
     page.locator(".touch-top").tap()
     page.wait_for_function("scrollY === 0")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    # To the other edge: mirrored, still open, and remembered.
-    grip.press("Enter")
+    # As wide as the names need, and at the edge where the thumb scrolls.
     panel = page.locator(".touch-panel")
+    grip.press("Enter")
     page.wait_for_function("() => !document.querySelector('.touch-panel').getAnimations().length")
     rect = panel.bounding_box()
     assert rect["x"] + rect["width"] == MOBILE["width"] and rect["width"] < 200, rect
-    page.locator(".touch-side").tap()
-    expect(grip).to_have_attribute("aria-expanded", "true")
-    assert panel.bounding_box()["x"] == 0 and grip.bounding_box()["x"] == 0
     page.keyboard.press("Escape")
-    page.reload()
-    page.evaluate(FILL)
-    page.evaluate("fill(300, (group) => (group % 50 ? 1 : 30))")
+    expect(panel).to_be_hidden()
     page.evaluate("scrollTo(0, 5000)")
+
+    def swipe(x: float) -> None:
+        before = page.evaluate("scrollY")
+        finger("Start", x, 700)
+        for step in range(1, 8):
+            finger("Move", x, 700 - step * 20)
+        finger("End")
+        page.wait_for_function("before => scrollY > before", arg=before)
+
+    right = MOBILE["width"] - 56
+    for x, place in ((100, 0), (195, 0), (300, right), (195, right), (100, 0)):
+        swipe(x)
+        assert grip.bounding_box()["x"] == place, x
+    finger("Start", 300, 700)  # sideways
+    for step in range(1, 8):
+        finger("Move", 300 - step * 15, 700)
+    finger("End")
+    assert grip.bounding_box()["x"] == 0
+    page.evaluate("() => setupRail(document.querySelector('[data-results]'))")  # as after a search
+    assert grip.bounding_box()["x"] == 0
     edge = 18
     drag(400)
     finger("Move", edge + 60, 401)

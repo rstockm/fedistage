@@ -8,7 +8,7 @@ Mockup: [`mockup/index.html`](mockup/index.html) shows a phone in a frame, the m
 
 ## Decisions
 
-**A grip instead of a permanent strip.** The margin of a phone is 12 px: too narrow to see or hit. The grip is 56 × 72 px and shows only while the page moves.
+**A grip instead of a permanent strip.** The margin of a phone is 12 px: too narrow to see or hit. The grip is 56 × 72 px to touch, 36 × 64 px of frosted glass to see, and shows only while the page moves.
 
 **The same two gears as on the desktop,** changed by the side the finger is on. The strip stands at the edge and the names inwards of it, so that the thumb never covers the name.
 
@@ -22,7 +22,7 @@ Mockup: [`mockup/index.html`](mockup/index.html) shows a phone in a frame, the m
 
 **Everything that is not the desktop rail gets the grip:** tablets and narrow windows with a mouse too. No third case.
 
-**Either edge.** Left hands reach the left edge better. The choice belongs to the device, so it lies in `localStorage` and not in the account; without storage it holds for the page. The button stands above the names, apart from the way to the top above the strip.
+**The edge of the thumb.** Browsers do not tell which hand holds the phone, but where the finger goes down to scroll. Left of the middle fifth puts the grip left, right of it right; in the middle it stays. Only a finger that moves up or down counts, not a tap or a sideways swipe. Plain touch events, the same on iOS and Android. A button with a remembered side came first and was dropped: the next swipe would overrule it.
 
 **System gestures.** Android goes back on a swipe inwards from the edge. The drag starts on the grip and only counts as ours with `touch-action: none`; if the system takes over, `pointercancel` calls it off.
 
