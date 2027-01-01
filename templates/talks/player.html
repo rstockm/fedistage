@@ -56,7 +56,7 @@
       {% if talk.subtitle %}<p class="subtitle" lang="{{ version.language }}">{{ talk.subtitle }}</p>{% endif %}
       <p class="byline-talk">{% include "talks/_people.html" %}
         <span>{% include "talks/_date.html" with when=talk.when %}{% if talk.occasion %} · <a class="event-link" href="{% url 'event' talk.occasion.pk %}">{{ talk.event }}</a>{% elif talk.event %} · {{ talk.event }}{% endif %} · {% blocktrans with number=version.number %}Fassung {{ number }}{% endblocktrans %}</span>
-        {% with terms=version.terms %}{% if terms %}<a class="license-mark" rel="license noopener noreferrer" href="{{ terms.deed }}" title="{{ terms.title }}">{% if terms.elements %}<span aria-hidden="true">{% for key in terms.elements %}{% include "talks/_license_icon.html" with key=key only %}{% endfor %}</span>{% endif %}{{ terms.name }}</a>{% endif %}{% endwith %}</p>
+        {% with terms=version.terms %}{% if terms %}<span class="license-mark">{% trans "Lizenz:" %} <a rel="license noopener noreferrer" href="{{ terms.deed }}" title="{{ terms.title }}">{{ terms.name }}</a></span>{% endif %}{% endwith %}</p>
       {% if hashtags %}<p class="meta">{% for tag, url in hashtags %}{% if url %}<a href="{{ url }}" rel="noopener noreferrer">#{{ tag }}</a>{% else %}<span>#{{ tag }}</span>{% endif %}{% endfor %}</p>{% endif %}
     </div>
     {% if owner %}<a class="btn light" href="{% url 'manage' talk.pk %}">{% trans "Verwalten" %}</a>{% endif %}
