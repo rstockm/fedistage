@@ -36,6 +36,13 @@ The link SHALL show the title, the owner and, until the talk is published, a pri
 - **WHEN** the talk is withdrawn
 - **THEN** the link answers `410`
 
+### Requirement: Consequences of an answer
+The page SHALL say beside each answer what follows from it, in particular that a refusal keeps the talk unpublished, or after publication only removes the name. After signing in, it SHALL say that the answer is still missing.
+
+#### Scenario: Consequence of a refusal
+- **WHEN** Kim opens the link before publication
+- **THEN** the page says that the talk stays unpublished until Lea removes Kim or Kim agrees
+
 ### Requirement: Linking an account
 An account SHALL only be linked after its control was proven in the same browser by one of the existing ways to sign in, with no permission beyond the profile. The person MUST see which account will be linked before confirming. The same account MUST NOT appear twice in one talk, and the owner's account MUST NOT be linked as co-speaker. Once an account is linked, only that account SHALL change the answer through the link.
 

@@ -1318,14 +1318,18 @@ def co_speakers(run: Run, browser, lea, sam) -> None:
     kim.wait_for_function("document.querySelector('.proof img').naturalWidth > 0")
     run.shot(kim, "einladung")
     run.narrow_ok(kim, "invitation")
-    kim.get_by_role("button", name="Zustimmen, nur mein Name").click()
+    tops = [button.bounding_box()["y"] for button in kim.locator(".answers .btn").all()]
+    assert len(tops) == 3 and abs(tops[0] - 2 * tops[1] + tops[2]) < 1, f"answers unevenly spaced: {tops}"
+    kim.get_by_role("button", name="Ja, nur mit Namen").click()
     expect(kim.get_by_text("Du hast zugestimmt.")).to_be_visible()
 
     guest = run.new_page(browser)
     guest.goto(links["Sam"])
-    guest.get_by_role("link", name="Mit Fediverse-Konto zustimmen").click()
+    guest.get_by_role("link", name="Ja, mit Fediverse-Konto").click()
     connect(guest, sam.handle("sam"))
-    guest.get_by_role("button", name="Zustimmen und").click()
+    expect(guest.get_by_text("Jetzt fehlt noch deine Antwort.")).to_be_visible()
+    run.shot(guest, "einladung-angemeldet", full=True)
+    guest.get_by_role("button", name="Ja, mit diesem Konto").click()
     expect(guest.get_by_text(f"Verknüpft mit @{sam.handle('sam')}.")).to_be_visible()
     run.narrow_ok(guest, "linked invitation")
 
