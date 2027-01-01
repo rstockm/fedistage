@@ -610,7 +610,57 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
         expect(page.locator("[data-folio]")).to_have_text("16")
         if run.shots:
             page.screenshot(path=run.shots / f"buehne-{size['width']}x{size['height']}.png")
+    # Sharing opens at the stage, inside the window, and keeps the slide.
+    share, sheet = page.locator("[data-sharing] summary"), page.locator("[data-sharing] .sheet")
+    code = sheet.locator(".qr img")
+    large = page.locator("#qr-panel")
+    sizes = (DESKTOP, {"width": 1024, "height": 900}, {"width": 768, "height": 1024}, MOBILE)
+    for size in (*sizes, {"width": 320, "height": 640}, {"width": 844, "height": 390}):
+        page.set_viewport_size(size)
+        page.evaluate("window.scrollTo(0, 0)")
+        share.click()
+        expect(code).to_have_js_property("complete", True)
+        box = sheet.bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= size["width"] + 0.5, (size, box)
+        assert box["y"] >= 0 and box["y"] + box["height"] <= size["height"] + 0.5, (size, box)
+        assert sheet.evaluate("el => el.scrollWidth <= el.clientWidth"), size
+        if run.shots:
+            page.screenshot(path=run.shots / f"teilen-{size['width']}x{size['height']}.png")
+        page.keyboard.press("ArrowRight")
+        expect(page.locator("[data-folio]")).to_have_text("16")
+        page.keyboard.press("Escape")
+        expect(sheet).to_be_hidden()
     page.set_viewport_size(DESKTOP)
+    # In full screen too; the large code closes first, then the panel.
+    page.locator("[data-full]").click()
+    expect(page.locator(".theater.full")).to_be_visible()
+    expect(page.locator(".pager")).to_be_hidden()
+    page.mouse.move(690, DESKTOP["height"] - 20)
+    share.click()
+    expect(sheet.locator("input")).to_have_value(re.compile(r"/s/16/$"))
+    sheet.locator("h2").click()
+    expect(sheet).to_be_visible()
+    sheet.locator(".qr").click()
+    expect(large.locator("img")).to_be_visible()
+    if run.shots:
+        page.screenshot(path=run.shots / "teilen-qr-gross.png")
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("[data-folio]")).to_have_text("16")
+    page.mouse.click(20, 20)  # anywhere, also beside the code
+    expect(large).to_be_hidden()
+    expect(sheet).to_be_visible()
+    if run.shots:
+        page.screenshot(path=run.shots / "teilen-vollbild.png")
+    page.mouse.click(100, 100)  # beside the panel: closes it, without paging
+    expect(sheet).to_be_hidden()
+    expect(page.locator("[data-folio]")).to_have_text("16")
+    page.locator("[data-full]").click(force=True)
+    expect(page.locator(".theater.full")).to_have_count(0)
+    # Paging renews the panel.
+    page.keyboard.press("ArrowRight")
+    expect(sheet.locator("input")).to_have_value(re.compile(r"/s/17/$"))
+    page.keyboard.press("ArrowLeft")
+    expect(sheet.locator("input")).to_have_value(re.compile(r"/s/16/$"))
     page.locator("[data-full]").click()
     expect(page.locator(".theater.full")).to_be_visible()
     # Presenting is undisturbed: no controls when paging by key or moving the mouse above.

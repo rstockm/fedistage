@@ -1,0 +1,37 @@
+{% load i18n %}{% comment %}Sharing one slide. Used twice on the player: card below (uid empty) and panel at the stage.{% endcomment %}
+<div class="share-body">
+  <div class="share-fields">
+    <label for="permalink{{ uid }}">{% trans "Fester Link zu dieser Folie und Fassung" %}</label>
+    <input id="permalink{{ uid }}" type="url" value="{{ permalink }}" readonly>
+    <div class="actions">
+      <button class="btn light" type="button" data-copy="permalink{{ uid }}" data-done="{% trans 'Link kopiert.' %}" data-manual="{% trans 'Link markiert. Bitte selbst kopieren.' %}" hidden>{% trans "Link kopieren" %}</button>
+      {% if owner and talk.status_id %}
+        {% if image_post %}
+          <a class="btn light" href="{{ image_post.url|default:image_post.uri }}" rel="noopener noreferrer">{% trans "Bildbeitrag öffnen" %}</a>
+        {% else %}
+          <form method="post" action="{% url 'post-image' talk.pk version.number slide.position %}">
+            {% csrf_token %}
+            <button class="btn" type="submit">{% trans "Als Bild posten" %}</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% if owner and talk.status_id and not image_post %}
+      <p class="hint">{% trans "Postet diese Folie mit Beschreibung und Link öffentlich unter deiner Ankündigung." %}</p>
+    {% endif %}
+    <p class="hint" data-copy-status role="status"></p>
+  </div>
+  <div class="share-qr">
+    <button class="qr" type="button" popovertarget="qr{{ uid }}" title="{% trans 'QR-Code groß anzeigen' %}">
+      <img src="{% url 'slide-qr' talk.pk version.number slide.position %}" alt="{% trans 'QR-Code groß anzeigen' %}" width="144" height="144" loading="lazy">
+    </button>
+    <a class="plain" href="{% url 'slide-qr-png' talk.pk version.number slide.position %}" download="fedistage-qr-{{ slide.position }}.png">{% trans "QR-Code speichern" %}</a>
+  </div>
+</div>
+<div class="qr-big" id="qr{{ uid }}" popover>
+  <button type="button" popovertarget="qr{{ uid }}" popovertargetaction="hide" title="{% trans 'Schließen' %}">
+    <img src="{% url 'slide-qr' talk.pk version.number slide.position %}" alt="{% trans 'QR-Code: Link zu dieser Folie' %}" width="640" height="640" loading="lazy">
+    <span>{{ permalink }}</span>
+    <span class="sr">{% trans "Schließen" %}</span>
+  </button>
+</div>

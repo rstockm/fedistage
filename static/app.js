@@ -41,6 +41,8 @@ if (player) {
   const spoken = player.querySelector(".folio .sr");
   const scrub = player.querySelector("[data-scrub]");
   const full = player.querySelector("[data-full]");
+  const sharing = player.querySelector("[data-sharing]");
+  const sheet = sharing.querySelector(".sheet");
   const steps = [player.querySelector("[data-prev]"), player.querySelector("[data-next]")];
   const total = slides.length;
   const address = (url, n) => url.replace(/\/s\/\d+\//, `/s/${n}/`);
@@ -106,6 +108,10 @@ if (player) {
       side.replaceWith(next);
       setKeys(next);
       setCopy(next);
+      // The panel keeps its element, so it stays as it is while its content changes.
+      sheet.replaceChildren(...page.querySelector(".viewer [data-sharing] .sheet").childNodes);
+      setCopy(sheet);
+      sheet.inert = false;
       document.title = page.title;
       document.querySelector("link[rel=canonical]").href = page.querySelector("link[rel=canonical]").href;
       retarget();
@@ -141,6 +147,7 @@ if (player) {
     // What still shows the previous slide must not be used: "post as image" would post it.
     request.abort();
     document.querySelector(".viewer .side").inert = true;
+    sheet.inert = true;
     // Only once the paging has come to rest.
     timer = window.setTimeout(() => {
       window.history.replaceState(null, "", address(here, current));
@@ -256,6 +263,11 @@ if (player) {
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (document.querySelector(":popover-open")) return; // a large QR code is on show
+    if (sharing.open) { // the keys belong to the panel, the slide stays
+      if (event.key === "Escape") sharing.open = false;
+      return;
+    }
     if (event.key === "Tab") { // brings the hidden controls within reach
       if (player.classList.contains("full")) controls(true);
       return;
@@ -288,7 +300,7 @@ function setCopy(root) {
     button.hidden = false;
     button.addEventListener("click", async () => {
       const field = document.getElementById(button.dataset.copy);
-      const status = document.querySelector("[data-copy-status]");
+      const status = (button.closest("[data-share]") ?? document).querySelector("[data-copy-status]");
       try {
         await navigator.clipboard.writeText(field.value);
         status.textContent = button.dataset.done;
@@ -483,22 +495,27 @@ if (poll) {
   check();
 }
 
-// Account menu: close on Escape, on a click or focus elsewhere and once scrolled out of sight.
-// The dimming needs this script, so it only appears with it.
-const menu = document.querySelector("[data-menu]");
-if (menu) {
+// Account menu and share panel: close on Escape, on a click or focus elsewhere and once scrolled
+// out of sight. The dimming needs this script, so it only appears with it.
+for (const menu of document.querySelectorAll("[data-menu], [data-sharing]")) {
   menu.querySelector("[data-menu-close]").hidden = false;
+  const panel = menu.querySelector(".menu, .sheet");
   menu.addEventListener("focusout", (event) => {
     if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
   });
+  // Opened above its button, the panel may start outside the window.
+  menu.addEventListener("toggle", () => { if (menu.open) panel.scrollIntoView({ block: "nearest" }); });
   window.addEventListener("scroll", () => {
-    if (menu.open && menu.querySelector(".menu").getBoundingClientRect().bottom < 0) menu.open = false;
+    const { top, bottom } = panel.getBoundingClientRect();
+    if (menu.open && (bottom < 0 || top > window.innerHeight)) menu.open = false;
   }, { passive: true });
   document.addEventListener("click", (event) => {
     if (!menu.contains(event.target) || event.target.matches("[data-menu-close]")) menu.open = false;
   });
   menu.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !menu.open) return;
+    // A large QR code on top closes first, by itself.
+    if (event.key !== "Escape" || !menu.open || document.querySelector(":popover-open")) return;
+    event.preventDefault();
     menu.open = false;
     menu.querySelector("summary").focus();
   });
