@@ -24,6 +24,7 @@ urlpatterns = [
     path(slide, public.player, name="slide"),
     path(slide + "thumb.webp", public.slide_image, {"kind": "thumb"}, name="slide-thumb"),
     path(slide + "image.png", public.slide_image, {"kind": "image"}, name="slide-image"),
+    path(slide + "image.webp", public.slide_image, {"kind": "light"}, name="slide-light"),
     path(slide + "image.svg", public.slide_vector, name="slide-vector"),
     path(slide + "card.png", public.slide_image, {"kind": "card"}, name="slide-card"),
     path(slide + "qr.svg", public.slide_qr, {"kind": "svg"}, name="slide-qr"),

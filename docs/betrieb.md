@@ -97,6 +97,7 @@ python manage.py import_archive ARCHIVE --owner name@domain --publish   # publis
 - `--only ID …` limits the run. Running the command again is safe: finished talks are skipped, deleted ones stay deleted, changes by the owner stay, failed ones are tried again.
 - With the consent of the owner, `manage.py vector_slides --owner name@domain` requests vector graphics for published talks from before 0.2.30. The import worker makes them.
 - Do not run it twice at the same time, and do not restart `run_imports` meanwhile. Check the free space first: every slide is stored as image, vector graphic and link card.
+- After the update that introduced small pictures inside vector graphics, the import worker makes the graphics of published talks again once, from the stored files. New uploads go first. The file `vector-light` beside the slides says that a version is done.
 
 The directory holds `manifest.json` and `pdf/<id>.pdf`. The manifest has `format` (`slideshare-archive/1`), `collected_at` and `talks`, each with:
 

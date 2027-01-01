@@ -137,7 +137,7 @@ def player(request, talk_id, number=None, position=1):
     every = list(version.slides.all())
     for each in every:
         vector = storage.vector_path(version, each.position).exists()
-        name = "slide-vector" if vector else "slide-image"
+        name = "slide-vector" if vector else "slide-light"
         number_of = gettext("Folie %(position)s") % {"position": each.position}
         alt = each.alt_text or f"{version.title}, {number_of}"
         reel.append({"src": reverse(name, args=[*args, each.position]), "alt": alt})
@@ -253,6 +253,9 @@ def slide_image(request, talk_id, number, position, kind):
     else:
         if kind == "thumb":
             path, content_type = storage.thumbnail(version, slide.position), "image/webp"
+        elif kind == "light":
+            path = storage.light_path(version, slide.position)
+            content_type = f"image/{path.suffix[1:]}"
         else:
             path = (storage.card_path if kind == "card" else storage.image_path)(version, slide.position)
             content_type = "image/png"

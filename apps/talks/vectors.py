@@ -4,6 +4,9 @@ They are optional: a slide without one is shown as PNG. Published talks get them
 of their owner; requests are empty files in one directory, worked off by the import worker.
 """
 
+import base64
+import binascii
+import functools
 import gzip
 import logging
 import re
@@ -21,7 +24,45 @@ log = logging.getLogger(__name__)
 
 MAX_SVG_BYTES = 10 * sandbox.MiB
 MAX_STORED_BYTES = 2 * sandbox.MiB  # compressed; larger ones page too slowly
+MAX_PAGE_PIXELS = 30_000_000  # packed per slide, which bounds the time
 TIMEOUT = 30
+PICTURE = re.compile(rb"data:image/png;base64,([A-Za-z0-9+/=\s]+)")
+
+
+@functools.lru_cache(maxsize=4)
+def _lighter(address: bytes) -> bytes:
+    """An embedded PNG as WebP. The cache is for backgrounds that come back on every slide."""
+    try:
+        picture = storage.light(base64.b64decode(PICTURE.fullmatch(address)[1]))
+    except binascii.Error:
+        return address
+    return b"data:image/webp;base64," + base64.b64encode(picture) if picture else address
+
+
+def forget_pictures() -> None:
+    """After a talk: its backgrounds do not come back, and the worker runs for weeks."""
+    _lighter.cache_clear()
+
+
+def _pixels(address: bytes) -> int:
+    """From the header of an embedded PNG, without decoding the picture."""
+    try:
+        head = base64.b64decode(PICTURE.fullmatch(address)[1][:32])
+    except binascii.Error:
+        return 0
+    return int.from_bytes(head[16:20]) * int.from_bytes(head[20:24])
+
+
+def _lighten(data: bytes) -> bytes:
+    """The vector graphic with its pictures as WebP, as far as the limit for one slide allows."""
+    left = MAX_PAGE_PIXELS
+
+    def replace(match):
+        nonlocal left
+        left -= _pixels(match[0])
+        return _lighter(match[0]) if left >= 0 else match[0]
+
+    return PICTURE.sub(replace, data)
 
 
 def make(work: Path, page: int) -> bytes | None:
@@ -48,6 +89,7 @@ def make(work: Path, page: int) -> bytes | None:
     # At the size limit pdftocairo may stop writing and still report success.
     if not found or not data.rstrip().endswith(b"</svg>"):
         return None
+    data = _lighten(data)
     packed = gzip.compress(data, mtime=0)
     return packed if len(packed) <= MAX_STORED_BYTES else None
 
@@ -67,6 +109,34 @@ def _requests() -> Path:
 
 def _failed(version) -> Path:
     return storage.version_dir(version) / "vector-failed"
+
+
+def _light(version) -> Path:
+    """Says that the vector graphics were made with small pictures inside."""
+    return storage.version_dir(version) / "vector-light"
+
+
+def mark_light(version) -> None:
+    try:
+        _light(version).touch()
+    except OSError:
+        log.warning("Files of version %s are missing", version.pk)
+
+
+def request_light() -> int:
+    """Have older vector graphics made again, once. Talks shown as pictures only stay so."""
+    published = Version.objects.filter(state=Version.State.PUBLISHED, talk__withdrawn_at__isnull=True)
+    count = 0
+    for version in published:
+        if not exist(version) or _light(version).exists():
+            continue
+        try:
+            request(version)
+        except OSError:  # must not keep the worker from starting
+            log.warning("Cannot request lighter slides for version %s", version.pk)
+            continue
+        count += 1
+    return count
 
 
 def requested(version) -> bool:
@@ -110,12 +180,18 @@ def run_pending() -> bool:
         version = Version.objects.filter(pk=waiting.name, talk__withdrawn_at__isnull=True).first()
     except ValidationError:  # not one of our files
         version = None
-    if version is not None and not _upgrade(version) and requested(version):
-        remove(version)
-        try:
-            _failed(version).touch()
-        except OSError:
-            log.warning("Files of version %s are missing", version.pk)
+    if version is not None:
+        replacing = exist(version)
+        # If it fails the earlier ones stay, without a new try at every start.
+        if _upgrade(version) or replacing:
+            if exist(version):
+                mark_light(version)
+        elif requested(version):
+            remove(version)
+            try:
+                _failed(version).touch()
+            except OSError:
+                log.warning("Files of version %s are missing", version.pk)
     waiting.unlink(missing_ok=True)
     return True
 
@@ -152,4 +228,6 @@ def _upgrade(version) -> bool:
     except Exception as error:  # the message could quote the document
         log.warning("No vector graphics for version %s: %s", version.pk, type(error).__name__)
         return False
+    finally:
+        forget_pictures()
     return True

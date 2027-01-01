@@ -280,6 +280,8 @@ def _extract(version: Version) -> tuple[list[str], str, tuple[str, str]]:
             _check_wanted(version)
             if vector:
                 storage.write(storage.vector_path(version, page), vector)
+        vectors.mark_light(version)
+        vectors.forget_pictures()
     return texts, info, headings
 
 
@@ -317,7 +319,7 @@ def _suggest_details(version: Version, texts: list[str], info: str, headings: tu
 
 def _remove_outputs(version: Version) -> None:
     storage.total_path(version).unlink(missing_ok=True)
-    for pattern in ("slide-*.png", "slide-*.svgz", "card-*.png"):
+    for pattern in ("slide-*.png", "slide-*.webp", "slide-*.svgz", "card-*.png"):
         for path in storage.version_dir(version).glob(pattern):
             path.unlink(missing_ok=True)
 
