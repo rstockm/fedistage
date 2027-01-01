@@ -378,6 +378,8 @@ body.presenting { overflow: hidden }
 /* Player: conversation left, details right */
 .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr); gap: 0 22px; align-items: start }
 .side { grid-column: 2; grid-row: 1 }
+/* Reading text beside the conversation is set like the other grey text: quiet, small, one block. */
+.side .reading { color: var(--muted); font-size: .84rem; line-height: 1.45; hyphens: auto }
 .discussion { grid-column: 1; grid-row: 1 }
 #gespraech, #material { scroll-margin-top: 12px }
 

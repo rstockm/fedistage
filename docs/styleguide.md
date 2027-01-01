@@ -96,7 +96,7 @@ As in Fediwings.
 | h1 | 1.8–2.6 rem | 700, −0.02 em |
 | h2 | 1.15 rem | 650 |
 | Text | 1 rem, line height 1.6 | 400 |
-| Grey text (`.hint`, `small`, subtitle, meta lines) | 0.8–0.9 rem, line height 1.45 | 400 |
+| Grey text (`.hint`, `small`, subtitle, meta lines, reading text and description beside the conversation) | 0.8–0.9 rem, line height 1.45 | 400 |
 | Button | 0.9 rem | 600 |
 | Label, hint, meta | 0.8–0.86 rem | 400–600, `--muted` |
 | Subtitle of a talk (`.subtitle`) | 0.9 rem, below the title | 400, `--muted` |
