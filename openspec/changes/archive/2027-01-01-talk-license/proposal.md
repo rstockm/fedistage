@@ -10,6 +10,7 @@ Whoever finds a talk on FediStage cannot see whether the slides may be reused. A
 - The confirmation before publishing names the license.
 - "Manage" changes the license of the current version at any time, without a new version.
 - The player shows the license of the opened version with a link to its text.
+- The personal link of a co-speaker shows the license before they answer; a later change needs no new consent.
 - One migration (additive, empty default).
 
 This deviates from #14, which asked for "not specified" as the preset: the maintainer decided that every talk shall have a license.

@@ -10,6 +10,7 @@ from apps.talks import interactions, publishing, search
 from apps.talks.models import Speaker, Talk, Version
 from config.accesslog import masked
 
+from .test_details import EMPTY
 from .test_pages import files, html, make_version, owner, talk  # noqa: F401
 from .test_session import fedi, fedi_settings  # noqa: F401
 
@@ -195,6 +196,32 @@ def test_no_preview_after_a_refusal(draft):
     assert person.state == State.DECLINED
     assert draft.title not in html(client.get(url(person)))
     assert client.get(f"{url(person)}bild/1.png").status_code == 404
+
+
+def test_the_license_is_shown_before_agreeing(draft):
+    person, client = add(draft.talk), visitor()
+    Version.objects.filter(pk=draft.pk).update(license="")
+    assert "Noch keine Lizenz" in html(client.get(url(person)))
+    Version.objects.filter(pk=draft.pk).update(license="by-sa-4.0")
+    page = html(client.get(url(person)))
+    assert "CC BY-SA 4.0</a>" in page and "@lea@social.example kann die Lizenz später ändern." in page
+    assert page.index("CC BY-SA 4.0</a>") < page.index('name="answer"')
+    reply(client, person, "decline")
+    assert "CC BY-SA" not in html(client.get(url(person)))
+
+
+def test_a_new_license_keeps_the_answer(client, owner, talk):
+    person = add(talk, state=State.AGREED)
+    correction = make_version(talk, publish=False)
+    Version.objects.filter(pk=correction.pk).update(license="by-nd-4.0")
+    assert "CC BY 4.0</a>" in html(visitor().get(url(person)))
+    client.force_login(owner)
+    data = EMPTY | {"details": "1", "version": str(talk.current_id), "title": "Licht"}
+    data |= {"license": "cc0-1.0", "license_was": "by-4.0"}
+    assert client.post(f"/p/{talk.pk}/verwalten/", data).status_code == 302
+    person.refresh_from_db()
+    assert person.state == State.AGREED
+    assert "CC0 1.0</a>" in html(visitor().get(url(person)))
 
 
 def test_drafts_of_corrections_stay_private(talk):

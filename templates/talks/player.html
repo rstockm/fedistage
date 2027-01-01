@@ -96,8 +96,7 @@
         {% if talk.tags %}<p class="meta">{% trans "Schlagwörter:" %} {% for tag in talk.tag_list %}<a href="{% url 'home' %}?schlagwort={{ tag|urlencode:'' }}">{{ tag }}</a>{% endfor %}</p>{% endif %}
         {% if talk.origin %}{% include "talks/_origin.html" with origin=talk.origin %}{% endif %}
         {% if version.terms %}
-          <p><a class="license-line" rel="license noopener noreferrer" href="{{ version.terms.deed }}">{% if version.terms.elements %}<span aria-hidden="true">{% for key in version.terms.elements %}<i>{% include "talks/_license_icon.html" with key=key only %}</i>{% endfor %}</span>{% endif %}{{ version.terms.name }}</a><br>
-            <small>{{ version.terms.title }}</small></p>
+          {% include "talks/_license_line.html" with terms=version.terms only %}
         {% else %}<p class="hint">{% trans "Keine Lizenz angegeben" %}</p>{% endif %}
       </section>
 

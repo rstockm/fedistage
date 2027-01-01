@@ -1,4 +1,10 @@
-## ADDED Requirements
+# talk-license Specification
+
+## Purpose
+
+Every talk says under which license its slides may be reused: the presenter chooses it before publication, can change it at any time, and readers and co-speakers see it.
+
+## Requirements
 
 ### Requirement: License before publication
 The presenter SHALL choose the license of the slides in the draft, from CC0 1.0, the six Creative Commons 4.0 licenses and the Free Art License 1.3. Publishing from the draft MUST be refused if the form sends no offered license. A preset MUST NOT be stored before the presenter saves or publishes it. The confirmation before publishing SHALL name the license; without script it SHALL refer to the list.
@@ -55,6 +61,21 @@ The player SHALL show the license of the opened version with its name and a link
 #### Scenario: No license
 - **WHEN** a visitor opens a version without a license
 - **THEN** the player says "Keine Lizenz angegeben"
+
+### Requirement: License on the invitation of a co-speaker
+The personal link of a co-speaker SHALL show the license of the published version or, before the first publication, of the previewed draft, and SHALL say that the owner can change it later. Without a license it SHALL say so. The license of a draft correction MUST NOT be shown. A later change of the license MUST NOT reset an answer.
+
+#### Scenario: Before agreeing
+- **WHEN** Kim opens the personal link of a draft with the license CC BY-SA 4.0
+- **THEN** the page shows "CC BY-SA 4.0" as a link to the license above the answers
+
+#### Scenario: Changed after agreeing
+- **WHEN** Kim agreed and the owner changes the license under "Manage"
+- **THEN** Kim still counts as agreed, and the personal link shows the new license
+
+#### Scenario: Declined before publication
+- **WHEN** Kim declined and the talk is not published
+- **THEN** the page shows no license
 
 ### Requirement: Picker that shows the elements
 With script, the picker SHALL show one switch per element (BY, NC, SA, ND) around a slide that carries the name of the resulting license. Every switch MUST be usable by mouse, touch and keyboard. Switching on NC, SA or ND SHALL switch on BY; SA and ND SHALL switch each other off; switching off BY SHALL switch off all others. Each such automatic change SHALL be explained. Without script, a plain list with the same choices SHALL remain.

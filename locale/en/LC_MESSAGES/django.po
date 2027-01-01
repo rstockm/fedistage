@@ -2078,6 +2078,9 @@ msgstr "as chosen above"
 msgid "Jeder Vortrag erscheint unter einer Lizenz, die anderen das Weitergeben erlaubt. Du wählst sie im nächsten Schritt."
 msgstr "Every talk appears under a license that allows others to share it. You choose it in the next step."
 
+msgid "@%(acct)s kann die Lizenz später ändern."
+msgstr "@%(acct)s can change the license later."
+
 msgid "Keine Lizenz angegeben"
 msgstr "No license given"
 
