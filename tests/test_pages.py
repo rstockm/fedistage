@@ -1,6 +1,7 @@
 """The pages render from ORM data and keep the public promises."""
 
 import gzip
+import io
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -312,7 +313,7 @@ def add_vectors(version, positions=(1, 2)):
 
 def test_player_shows_vector_graphics_where_they_exist(client, talk):
     add_vectors(talk.current, [2])
-    assert "/s/1/image.png" in html(client.get(f"/p/{talk.pk}/v/1/s/1/"))
+    assert "/s/1/image.webp" in html(client.get(f"/p/{talk.pk}/v/1/s/1/"))
     page = html(client.get(f"/p/{talk.pk}/v/1/s/2/"))
     assert "/s/2/image.svg" in page and "/s/2/card.png" in page
     response = client.get(f"/p/{talk.pk}/v/1/s/2/image.svg")
@@ -328,6 +329,19 @@ def test_player_shows_vector_graphics_where_they_exist(client, talk):
     assert client.get(f"/p/{talk.pk}/v/1/s/2/image.svg", headers=cached).status_code == 404
     publishing.withdraw(talk)
     assert client.get(f"/p/{talk.pk}/v/1/s/2/image.svg").status_code == 410
+
+
+def test_player_gets_a_light_picture_and_others_the_png(client, talk):
+    Image.effect_noise((320, 180), 60).convert("RGB").save(storage.image_path(talk.current, 1))
+    png = storage.image_path(talk.current, 1).read_bytes()
+    response = client.get(f"/p/{talk.pk}/v/1/s/1/image.webp")
+    picture = b"".join(response.streaming_content)
+    assert response["Content-Type"] == "image/webp" and len(picture) < len(png)
+    with Image.open(io.BytesIO(picture), formats=["WEBP"]) as image:
+        assert image.size == (320, 180)
+    assert b"".join(client.get(f"/p/{talk.pk}/v/1/s/1/image.png").streaming_content) == png
+    publishing.withdraw(talk)
+    assert client.get(f"/p/{talk.pk}/v/1/s/1/image.webp").status_code == 410
 
 
 def test_owner_switches_between_vector_graphics_and_pictures(client, talk, owner):
