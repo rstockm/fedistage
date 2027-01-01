@@ -572,9 +572,9 @@ form.hide > .btn { margin: 0 }
    thing over the content. */
 .touch-grip { position: fixed; z-index: 7; top: 0; right: 0; width: 56px; height: 72px; min-width: 0; padding: 0 0 0 20px; border: 0; background: transparent; color: color-mix(in srgb, var(--soft) 80%, #000); pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
 .touch-grip:hover { background: transparent }
-/* Frosted glass, darkened so that the arrows stay readable over white slides. It fades by itself: inside a
-   see-through button the browser would have nothing to blur. */
-.touch-grip::before { content: ""; position: absolute; z-index: -1; inset: 4px 0 4px 20px; border-radius: var(--r-l) 0 0 var(--r-l); background: color-mix(in srgb, var(--control) 50%, transparent); -webkit-backdrop-filter: blur(10px) brightness(.45); backdrop-filter: blur(10px) brightness(.45); box-shadow: var(--lift) }
+/* Frosted glass: a thin light veil, so that it stands out from the dark ground and slides shine through. It
+   fades by itself: inside a see-through button the browser would have nothing to blur. */
+.touch-grip::before { content: ""; position: absolute; z-index: -1; inset: 4px 0 4px 20px; border-radius: var(--r-l) 0 0 var(--r-l); background: color-mix(in srgb, var(--soft) 20%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: var(--lift) }
 .touch-grip::before, .touch-grip svg { opacity: 0 }
 .touchrail.moving .touch-grip, .touchrail.open .touch-grip, .touch-grip:focus-visible { pointer-events: auto }
 :is(.touchrail.moving, .touchrail.open) .touch-grip::before, :is(.touchrail.moving, .touchrail.open) .touch-grip svg, .touch-grip:focus-visible::before, .touch-grip:focus-visible svg { opacity: 1 }
