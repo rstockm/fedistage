@@ -117,7 +117,7 @@ def test_hostile_input_stays_fast(text):
         # Numbers that do not count anything.
         ("2. Schritt\nSpeicher\n• Platte\n• Band", "# 2\\. Schritt\n\nSpeicher\n\n- Platte\n- Band"),
         ("Debatten\n\n1. Juni 2022 · Seite 12", "# Debatten\n\n1\\. Juni 2022 · Seite 12"),
-        ("§ 5 Urheberrecht\n§ 6 Werke", "§ 5 Urheberrecht\n§ 6 Werke"),
+        ("§ 5 Urheberrecht\n§ 6 Werke", "# § 5 Urheberrecht\n\n§ 6 Werke"),
         # Labels stay apart, sentences flow.
         ("Projekte managen\nDokumente erstellen", "# Projekte managen\n\nDokumente erstellen"),
         ("Daten\n\nKarten", "Daten\n\nKarten"),
@@ -126,7 +126,7 @@ def test_hostile_input_stays_fast(text):
         # Slides are not written in Markdown.
         ("a * b * c und *so* [x](y) `z` <b>", "a \\* b \\* c und \\*so\\* \\[x](y) \\`z\\` \\<b>"),
         ("Titel in C #\nText hier", "# Titel in C \\#\n\nText hier"),
-        ("Zwei\n1.", "Zwei\n\n1\\."),
+        ("Zwei\n1.", "Zwei\n1\\."),
         ("o gato preto\no rato azul", "o gato preto o rato azul"),
         ("", ""),
         ("•", ""),
