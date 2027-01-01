@@ -438,7 +438,7 @@ def touch_rail(browser, address: str) -> None:
         finger("End")
         page.wait_for_function("before => scrollY > before", arg=before)
 
-    right = MOBILE["width"] - 56
+    right = MOBILE["width"] - 84
     for x, place in ((100, 0), (195, 0), (300, right), (195, right), (100, 0)):
         swipe(x)
         assert grip.bounding_box()["x"] == place, x
@@ -447,6 +447,26 @@ def touch_rail(browser, address: str) -> None:
         finger("Move", 300 - step * 15, 700)
     finger("End")
     assert grip.bounding_box()["x"] == 0
+    # Caught beside the glass it runs along the edge too; only further in the names stand still.
+    edge = 78
+    place = "() => document.querySelector('.touch-names').firstElementChild.style.translate"
+    drag(400)
+    before = page.evaluate(place)
+    finger("Move", edge + 4, 500)
+    page.wait_for_function(
+        "before => document.querySelector('.touch-names').firstElementChild.style.translate !== before",
+        arg=before,
+    )
+    page.wait_for_timeout(100)
+    before = page.evaluate(place)
+    finger("Move", edge + 30, 505)
+    finger("Move", edge + 32, 530)
+    page.wait_for_timeout(100)
+    assert page.evaluate(place) == before
+    group = aimed.inner_text()
+    finger("End")
+    expect(page.locator(".stuck h2")).to_have_text(group)
+    expect(panel).to_be_hidden()
     page.evaluate("() => setupRail(document.querySelector('[data-results]'))")  # as after a search
     assert grip.bounding_box()["x"] == 0
     edge = 18

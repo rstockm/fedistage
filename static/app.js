@@ -894,9 +894,12 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
     start.x = event.clientX;
     start.y = event.clientY;
     hold(y);
-    const over = inward(event.clientX) - strip.offsetWidth; // onto the names at rest: the panel may still be moving
+    // The grip may be caught further in than the strip is wide: from there on, too, it first runs along the edge.
+    const at = inward(event.clientX);
+    start.free = Math.max(strip.offsetWidth, Math.min(start.free, at + 16));
+    const over = at - start.free; // onto the names at rest: the panel may still be moving
     const inside = event.clientY >= above && event.clientY < above + height;
-    if (over > names.offsetWidth) aim(null); // called off
+    if (at > strip.offsetWidth + names.offsetWidth) aim(null); // called off
     else if (over > 0) aim(inside && groups[Math.floor((event.clientY - above - offset) / PITCH)]);
     else if (!across || !aimed) { // on the way over to the names they already stand still
       const group = groupAt(y);
@@ -912,7 +915,7 @@ const setupGrip = (box, { groups, signal, groupAt, land, paint }) => {
   };
   const press = (event) => {
     if (start || event.button) return;
-    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY, free: inward(event.clientX) + 16 };
     dragged = false;
     event.currentTarget.setPointerCapture(event.pointerId);
     if (event.currentTarget !== strip) return;
