@@ -239,10 +239,10 @@ progress { width: 100%; accent-color: var(--accent) }
 /* Cards and notices */
 .card { background: var(--raised); border-radius: var(--r-xl); padding: clamp(16px, 3vw, 26px); margin-block: 18px; box-shadow: var(--lift) }
 .card > h2:first-child { margin-bottom: 10px }
-.subtitle { display: block; color: var(--muted); font: 400 .9rem/1.45 var(--font-body); overflow-wrap: anywhere }
+.subtitle { display: block; color: var(--muted); font: 400 .9rem/1.4 var(--font-body); overflow-wrap: anywhere }
 .kicker { color: var(--muted); font: 600 .7rem/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase }
 /* Grey text: tighter than running text (1.6), so its lines stay one block with what they explain. */
-.hint, small, .drop-note, .subtitle, .empty, .byline-talk, .meta, .counts, .nums { line-height: 1.45 }
+.hint, small, .drop-note, .subtitle, .empty, .byline-talk, .meta, .counts, .nums { line-height: 1.4 }
 .hint { color: var(--muted); font-size: .84rem; text-wrap: pretty }
 .hint:empty { display: none }
 
@@ -379,7 +379,8 @@ body.presenting { overflow: hidden }
 .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr); gap: 0 22px; align-items: start }
 .side { grid-column: 2; grid-row: 1 }
 /* Reading text beside the conversation is set like the other grey text: quiet, small, one block. */
-.side .reading, .side .card > p:not([class]) { color: var(--muted); font-size: .84rem; line-height: 1.45; hyphens: auto }
+.side .reading, .side .card > p:not([class]) { color: var(--muted); font-size: .84rem; line-height: 1.4; hyphens: auto }
+.side .reading p + p { margin-top: 1em } /* clearly more than a line break */
 .discussion { grid-column: 1; grid-row: 1 }
 #gespraech, #material { scroll-margin-top: 12px }
 
