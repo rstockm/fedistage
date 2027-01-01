@@ -7,7 +7,7 @@ without scrolling, also in full screen.
 
 #### Scenario: Open and close
 - **WHEN** the button is pressed
-- **THEN** a panel shows the permanent link, copying it and its QR code; Escape or a click beside it closes it
+- **THEN** a panel shows the permanent link, copying it and the symbol of its QR code; Escape or a click beside it closes it
 
 #### Scenario: Keys while open
 - **WHEN** the panel is open and an arrow key is pressed
@@ -19,8 +19,8 @@ without scrolling, also in full screen.
 
 ### Requirement: QR code
 
-Every place that shares a slide SHALL show a QR code of its permanent link, which MUST be
-showable large and savable as PNG. The code MUST NOT be available for a withdrawn talk or a draft.
+Every place that shares a slide SHALL offer a QR code of its permanent link from a symbol beside
+the link, which unfolds it; it MUST be showable as large as the window and savable as PNG. The code MUST NOT be available for a withdrawn talk or a draft.
 
 #### Scenario: Scan from the screen
 - **WHEN** the code is tapped

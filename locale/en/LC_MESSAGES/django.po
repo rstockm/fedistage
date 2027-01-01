@@ -2120,8 +2120,8 @@ msgstr "Post now"
 msgid "Kopieren"
 msgstr "Copy"
 
-msgid "Groß zeigen"
-msgstr "Show large"
-
 msgid "Öffentlich unter deiner Ankündigung. Du siehst den Beitrag vorher."
 msgstr "Public, below your announcement. You see the post first."
+
+msgid "QR-Code"
+msgstr "QR code"

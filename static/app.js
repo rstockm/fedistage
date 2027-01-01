@@ -296,6 +296,17 @@ if (player) {
 }
 
 function setCopy(root) {
+  // The QR code unfolds below its symbol.
+  for (const button of root.querySelectorAll("[data-unfold]")) {
+    const code = root.querySelector(`#${button.dataset.unfold}`);
+    button.hidden = false;
+    code.hidden = true;
+    button.addEventListener("click", () => {
+      code.hidden = !code.hidden;
+      button.setAttribute("aria-expanded", !code.hidden);
+      if (!code.hidden) code.scrollIntoView({ block: "nearest" });
+    });
+  }
   for (const button of root.querySelectorAll("[data-copy]")) {
     button.hidden = false;
     button.addEventListener("click", async () => {
@@ -505,6 +516,10 @@ for (const menu of document.querySelectorAll("[data-menu], [data-sharing]")) {
   });
   // Opened above its button, the panel may start outside the window.
   menu.addEventListener("toggle", () => { if (menu.open) panel.scrollIntoView({ block: "nearest" }); });
+  // A closed panel starts over: the QR code folds up again.
+  menu.addEventListener("toggle", () => {
+    if (!menu.open) menu.querySelector('[data-unfold][aria-expanded="true"]')?.click();
+  });
   window.addEventListener("scroll", () => {
     const { top, bottom } = panel.getBoundingClientRect();
     if (menu.open && (bottom < 0 || top > window.innerHeight)) menu.open = false;

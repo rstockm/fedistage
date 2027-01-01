@@ -96,6 +96,7 @@ As in Fediwings.
 | h1 | 1.8–2.6 rem | 700, −0.02 em |
 | h2 | 1.15 rem | 650 |
 | Text | 1 rem, line height 1.6 | 400 |
+| Small grey text (`.hint`, `small`) | 0.8–0.88 rem, line height 1.4–1.45 | 400 |
 | Button | 0.9 rem | 600 |
 | Label, hint, meta | 0.8–0.86 rem | 400–600, `--muted` |
 | Subtitle of a talk (`.subtitle`) | 0.9 rem, below the title | 400, `--muted` |
@@ -129,7 +130,7 @@ A `button` without a class looks like the primary action, so always choose delib
 |---|---|---|
 | Card | `section.card` with `h2` | level 1, `--r-xl`, `--lift` |
 | Stage | `div.theater` > `figure.stage`, `nav.pager` (arrow, `p.folio`, `input.scrub`, arrow, share, full screen) | one recessed block that fits the window together with its controls; all slides side by side (`.reel`, scroll snap), so paging is a cut and swiping follows the finger. Full screen: the slide alone; the controls show only while the mouse is near the bottom edge (touch: tap the middle, shown for 2.5 s), never when paging. Phones upright: edge to edge; sideways: controls beside the slide |
-| Share panel | `details.share` > `summary.step`; `span.scrim`, `span.tab`; `div.sheet` > `h2`, `talks/_share.html` | grows up out of the share button as the account menu grows down out of the picture (tab, concave necks, `--seam-raised`, `--scrim`); also in full screen. Phones: sheet from the bottom, sideways from the right. While open, keys do not page. Card “Share this slide” below, same content, one column with one left edge: `div.share-link` (field and “Copy” joined, the only primary button), hairline, code with its actions (`.act`, text rows) flush to its bottom edge; in the card only, last and quiet: posting the slide |
+| Share panel | `details.share` > `summary.step`; `span.scrim`, `span.tab`; `div.sheet` > `h2`, `talks/_share.html` | grows up out of the share button as the account menu grows down out of the picture (tab, concave necks, `--seam-raised`, `--scrim`); also in full screen. Phones: sheet from the bottom, sideways from the right. While open, keys do not page. Card “Share this slide” below, same content: one element `div.share-box` (QR symbol, link, “Copy” as the only primary button); the symbol unfolds the code inside it, with “Save as PNG”. In the card only, last and quiet: posting the slide |
 | QR code | `button.qr` > `img`, download link; `div.qr-big[popover]` | black on white with quiet zone, the only place outside the slides with pure white ground; a tap shows it as large as the window allows, another tap closes |
 | Talk caption | `div.caption` > `h1`, `p.byline-talk` | below the stage, on its left edge; the `h1` is smaller here (1.15–1.5 rem), because the slide is the headline |
 | Gallery | `ul.grid` > `li.talk` > `a.deck`, `a.pile` | the list entry is the card; image in 16 : 9 format. Two hit areas, no button on the slide: the cover opens the talk, the pile (card foot: slide count flush left, arrow in the middle, icons with likes, boosts and comments flush right; zeros are left out) unrolls all slides; while open, every icon of the foot is upside down (ADR 0016) |

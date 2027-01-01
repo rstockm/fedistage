@@ -209,7 +209,7 @@ input[type="file"] { padding: 6px }
   .drop .drop-pick { display: inline-flex; justify-self: stretch; min-height: 56px; font-size: 1.05rem }
   .drop-meta { justify-content: center; margin-top: 24px }
 }
-.drop-note { max-width: 34em; margin-top: 14px; color: var(--muted); font-size: .88rem; line-height: 1.55; text-wrap: pretty }
+.drop-note { max-width: 34em; margin-top: 14px; color: var(--muted); font-size: .88rem; line-height: 1.45; text-wrap: pretty }
 /* While slides are processed: the newest one on a small pile, the count beside it. */
 .making { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(20px, 4vw, 40px); align-items: center }
 .pile-view { position: relative; aspect-ratio: 16 / 9; margin: 14px 14px 0 0 }
@@ -241,7 +241,8 @@ progress { width: 100%; accent-color: var(--accent) }
 .card > h2:first-child { margin-bottom: 10px }
 .subtitle { display: block; color: var(--muted); font: 400 .9rem/1.4 var(--font-body); overflow-wrap: anywhere }
 .kicker { color: var(--muted); font: 600 .7rem/1.6 var(--font-mono); letter-spacing: .1em; text-transform: uppercase }
-.hint { color: var(--muted); font-size: .84rem }
+/* Small grey text: tighter than running text (1.6), so its lines stay one block with what they explain. */
+.hint { color: var(--muted); font-size: .84rem; line-height: 1.4; text-wrap: pretty }
 .hint:empty { display: none }
 
 /* Sign-in: one axis without a card; large heading, field with its button, rights as a table. */
@@ -257,7 +258,7 @@ progress { width: 100%; accent-color: var(--accent) }
 .join { font-size: 1.15rem }
 .join a { display: inline-block; padding-block: 10px }
 .empty { color: var(--muted); padding-block: 10px }
-small { display: block; color: var(--muted); font-size: .8rem }
+small { display: block; color: var(--muted); font-size: .8rem; line-height: 1.4 }
 .badge { display: inline-block; padding: 3px 12px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font: 600 .72rem/1.6 var(--font-mono); letter-spacing: .08em; text-transform: uppercase }
 .notice, .message { padding: 12px 16px; border-radius: var(--r-l); background: var(--well); box-shadow: inset 3px 0 0 var(--accent) }
 .messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
@@ -335,22 +336,23 @@ body:has(.viewer) main { padding-top: 12px }
 .share .tab::before { right: 54px; background: radial-gradient(circle at 0 100%, transparent 13px, var(--seam-raised) 13px 14px, var(--raised) 14px) }
 .share .tab::after { left: 54px; background: radial-gradient(circle at 100% 100%, transparent 13px, var(--seam-raised) 13px 14px, var(--raised) 14px) }
 .sheet { position: absolute; bottom: calc(100% + 12px); right: -48px; z-index: 11; box-sizing: border-box; width: min(22rem, 100vw - 24px); max-height: calc(100svh - 7rem); overflow: auto; padding: 16px 18px; background: var(--raised); border: 1px solid var(--seam-raised); border-radius: var(--r-stage); box-shadow: var(--stage-shadow); color: var(--ink); font-size: 1rem; font-variant-numeric: normal; text-align: left }
-/* One column, one left and one right edge: link and its button as one piece, the code with its actions, what publishes last. */
-.share-link { display: flex; margin-top: 12px }
-.share-link input { flex: 1; min-width: 0; min-height: 44px; margin: 0; border-radius: var(--r-m) 0 0 var(--r-m); color: var(--muted); font-size: .84rem; text-overflow: ellipsis }
-.share-link input:not(:has(+ [hidden])) { border-right: 0 }
-.share-link input:has(+ [hidden]) { border-radius: var(--r-m) }
-.share-link .btn { flex: none; min-height: 44px; margin: 0; border-radius: 0 var(--r-m) var(--r-m) 0 }
-.share-qr { display: flex; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line) }
-.share-acts { display: grid; align-content: end; justify-items: start }
-.share-acts .act:last-child { align-items: flex-end; line-height: 1 } /* stands on the code's bottom edge */
+/* One element for link and code (radius of the parts is concentric), what publishes comes last. */
+.share-box { margin-top: 12px; padding: 3px; background: var(--well); border: 1px solid var(--line-field); border-radius: var(--r-l) }
+.share-link { display: flex; align-items: center; gap: 4px }
+.share-link input { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding-inline: 6px; border: 0; background: transparent; box-shadow: none; color: var(--muted); font-size: .84rem; text-overflow: ellipsis }
+.share-toggle, .share-toggle:hover { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--r-s); background: transparent; box-shadow: none; color: var(--ink) }
+.share-toggle:hover { background: var(--raised) }
+.share-toggle[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent) }
+.share-link .btn { flex: none; min-height: 44px; margin: 0; border-radius: var(--r-s) }
+.share-code { display: grid; grid-template-rows: 1fr }
+.share-code > div { display: grid; justify-items: center; min-height: 0; overflow: hidden }
 .act, .act:hover { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--r-s); background: transparent; box-shadow: none; color: var(--accent); font: 600 .9rem/1.3 var(--font-body); text-align: left }
 .act:hover { text-decoration: underline }
 .share-post { margin-top: 16px; padding-top: 6px; border-top: 1px solid var(--line) }
 .share-post .act { color: var(--ink) }
-.share-post .hint { margin: 0 }
-.qr, .qr:hover { display: block; flex: none; margin: 0; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; background: transparent; cursor: zoom-in }
-.qr img { display: block; width: 128px; height: 128px }
+.share-post .hint { margin: -8px 0 0 } /* the link's touch area already gives the air */
+.qr, .qr:hover { display: grid; justify-items: center; width: 100%; margin: 6px 0 0; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; background: transparent; cursor: zoom-in }
+.qr img { display: block; border-radius: var(--r-s); width: min(20rem, 100%, max(9rem, 100svh - 20rem)); height: auto; aspect-ratio: 1 }
 .qr-big:popover-open { position: fixed; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; background: var(--well) }
 .qr-big button, .qr-big button:hover { display: grid; justify-items: center; align-content: center; gap: 14px; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink); font-weight: 400; overflow-wrap: anywhere; cursor: zoom-out }
 .qr-big img { width: min(100vw - 32px, 100svh - 7rem, 40rem); height: auto; border-radius: var(--r-s) }
@@ -708,6 +710,8 @@ form.hide > .btn { margin: 0 }
 @media (prefers-reduced-motion: no-preference) {
   .brand { transition: margin-left .32s cubic-bezier(.22, .8, .24, 1), translate .32s cubic-bezier(.22, .8, .24, 1) }
   .full:not(.idle) .pager { transition: opacity .2s ease } /* appears softly, leaves at once */
+  .share-code { animation: unfold .3s ease }
+  @keyframes unfold { from { grid-template-rows: 0fr } }
   .btn, button, .grid > .talk, .pile, .segments a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease }
   /* The rail comes in from the edge and leaves to it as one piece: ground and names share way, time and curve.
      Leaving, the names have faded before they reach the marks. */

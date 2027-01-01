@@ -612,20 +612,23 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
             page.screenshot(path=run.shots / f"buehne-{size['width']}x{size['height']}.png")
     # Sharing opens at the stage, inside the window, and keeps the slide.
     share, sheet = page.locator("[data-sharing] summary"), page.locator("[data-sharing] .sheet")
-    code = sheet.locator(".qr img")
+    code, symbol = sheet.locator(".qr img"), sheet.locator("[data-unfold]")
     large = page.locator("#qr-panel")
     sizes = (DESKTOP, {"width": 1024, "height": 900}, {"width": 768, "height": 1024}, MOBILE)
     for size in (*sizes, {"width": 320, "height": 640}, {"width": 844, "height": 390}):
         page.set_viewport_size(size)
         page.evaluate("window.scrollTo(0, 0)")
         share.click()
+        expect(code).to_be_hidden()
+        symbol.click()
         expect(code).to_have_js_property("complete", True)
+        page.wait_for_function("() => !document.getAnimations().length")
         box = sheet.bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= size["width"] + 0.5, (size, box)
         assert box["y"] >= 0 and box["y"] + box["height"] <= size["height"] + 0.5, (size, box)
         assert sheet.evaluate("el => el.scrollWidth <= el.clientWidth"), size
         # One left edge: heading, link field and code.
-        edges = [sheet.locator(part).bounding_box()["x"] for part in ("h2", "input", ".qr")]
+        edges = [sheet.locator(part).bounding_box()["x"] for part in ("h2", ".share-box")]
         assert max(edges) - min(edges) < 1, (size, edges)
         if run.shots:
             page.screenshot(path=run.shots / f"teilen-{size['width']}x{size['height']}.png")
@@ -643,6 +646,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     expect(sheet.locator("input")).to_have_value(re.compile(r"/s/16/$"))
     sheet.locator("h2").click()
     expect(sheet).to_be_visible()
+    symbol.click()
     sheet.locator(".qr").click()
     expect(large.locator("img")).to_be_visible()
     if run.shots:
