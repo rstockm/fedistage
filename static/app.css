@@ -695,6 +695,9 @@ form.hide > .btn { margin: 0 }
 .carpet a:hover img { box-shadow: 0 0 0 2px var(--accent) }
 .hit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start }
 .proof > li img { display: block; width: 100%; height: auto; margin-bottom: 8px; border-radius: var(--r-s); background: var(--well) }
+/* In a card the slide takes the whole width, edge to edge. */
+.proof > li.card { --pad: clamp(16px, 3vw, 26px); padding: var(--pad) }
+.proof > li.card img { width: calc(100% + 2 * var(--pad)); max-width: none; margin-inline: calc(-1 * var(--pad)); border-radius: 0; clip-path: inset(1px 1px 2px) } /* the white paper of a vector slide shines through at its edge */
 /* Room for two slides side by side: still readable, and the list is half as long. */
 @media (min-width: 861px) {
   .proof { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start }
