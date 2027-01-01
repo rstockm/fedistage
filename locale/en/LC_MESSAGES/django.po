@@ -508,12 +508,12 @@ msgid "Folie %(position)s"
 msgstr "Slide %(position)s"
 
 #: templates/talks/draft.html:37
-msgid "Lesetext prüfen"
-msgstr "Check reading text"
+msgid "Text der Folie prüfen"
+msgstr "Check slide text"
 
 #: templates/talks/draft.html:38 templates/talks/player.html:60
-msgid "Diese Folie enthält keinen Lesetext."
-msgstr "This slide has no reading text."
+msgid "Diese Folie enthält keinen Text."
+msgstr "This slide has no text."
 
 #: templates/talks/draft.html:40
 #, python-format
@@ -526,10 +526,10 @@ msgstr "What becomes public?"
 
 #: templates/talks/draft.html:47
 msgid ""
-"Die Folienbilder, Bildbeschreibungen und Lesetexte erscheinen unter deinem "
+"Die Folienbilder, Bildbeschreibungen und Folientexte erscheinen unter deinem "
 "Namen. Die Originaldatei bleibt privat."
 msgstr ""
-"Slide images, image descriptions and reading texts appear under your name. "
+"Slide images, image descriptions and slide texts appear under your name. "
 "The original file stays private."
 
 #: templates/talks/draft.html:50
@@ -861,8 +861,8 @@ msgid "Boosten"
 msgstr "Boost"
 
 #: templates/talks/player.html:58
-msgid "Lesetext"
-msgstr "Reading text"
+msgid "Text der Folie"
+msgstr "Slide text"
 
 #: templates/talks/player.html:64
 msgid "Diese Folie teilen"
@@ -1021,6 +1021,9 @@ msgstr "Event (optional)"
 
 msgid "Beschreibung (optional)"
 msgstr "Description (optional)"
+
+msgid "Du kannst Markdown verwenden: **fett**, *kursiv*, [Link](https://…), Zeilen mit „- “ als Liste und mit „# “ als Überschrift."
+msgstr "You can use Markdown: **bold**, *italic*, [link](https://…), lines starting with “- ” as a list and with “# ” as a heading."
 
 msgid "Schlagwörter, mit Komma getrennt (optional)"
 msgstr "Tags, separated by commas (optional)"

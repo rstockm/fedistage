@@ -1,6 +1,7 @@
 """Links written on the slides, read from their reading texts."""
 
 import re
+from collections.abc import Iterator
 
 from django.utils.html import format_html_join
 from django.utils.safestring import SafeString
@@ -8,8 +9,9 @@ from django.utils.safestring import SafeString
 # With a scheme, with "www.", or a bare domain followed by a path. A domain alone ("Node.js") is
 # too often just a word. The lookbehind leaves out mail addresses and Fediverse handles.
 URL = re.compile(
-    r"(?<![\w@./-])(?:https?://|www\.|(?:[\w-]+\.)+[^\W\d_]{2,}/)[^\s<>\"“”„‘«»|]*", re.IGNORECASE
+    r"(?<![\w@./-])(?:https?://|www\.|(?:\w[\w-]*\.)+[^\W\d_]{2,}/)[^\s\\<>\"“”„‘«»|]*", re.IGNORECASE
 )
+MAX_JOINED = 2000  # no address is longer; keeps hostile texts from taking forever
 OPEN = ("/", "_", "=", "&", "?", "%", "#")  # an address rarely ends like this
 # Symbols in static/icons/links.svg, for the sites the talks link to most; all else is "web".
 # Matched against the host name, so nothing is ever asked of the linked sites.
@@ -30,6 +32,8 @@ ICONS = (
 
 def _continues(line: str, following: str) -> bool:
     """Whether the address at the end of `line` goes on in the next line of the slide."""
+    if len(line) > MAX_JOINED:
+        return False
     words, head = line.split(), following.split()
     if not words or not head or not URL.search(words[-1]):
         return False
@@ -45,27 +49,48 @@ def _continues(line: str, following: str) -> bool:
     return last.endswith(OPEN) and re.search(r"[\w%][/_=&?#-]|\.\w\w|\d", head) is not None
 
 
-def _trim(url: str) -> str:
+def trim(url: str) -> str:
     """Without the punctuation of the sentence around it; paired brackets belong to the address."""
     pairs = {")": "(", "]": "[", "}": "{"}
-    while url and url[-1] in ".,;:!?'’…)]}":
-        if url[-1] in pairs and url.count(pairs[url[-1]]) >= url.count(url[-1]):
-            break
-        url = url[:-1]
-    return url
+    counts = {sign: url.count(sign) for pair in pairs.items() for sign in pair}
+    end = len(url)
+    while end and url[end - 1] in ".,;:!?'’…)]}":
+        last = url[end - 1]
+        if last in pairs:
+            if counts[pairs[last]] >= counts[last]:
+                break
+            counts[last] -= 1
+        end -= 1
+    return url[:end]
 
 
-def find(text: str) -> list[str]:
-    """All addresses in the order they appear, repeats included, broken lines rejoined."""
+def rejoin(source: list[str]) -> list[str]:
+    """The lines, with addresses put together again that were broken over two of them."""
     lines: list[str] = []
-    for line in text.splitlines():
+    for line in source:
         if lines and _continues(lines[-1], line):
             lines[-1] = lines[-1].rstrip() + line.lstrip()
         else:
             lines.append(line)
-    found = (_trim(match.group()) for line in lines for match in URL.finditer(line))
-    # A scheme or "www." with nothing behind it is not an address.
-    return [url for url in found if not re.fullmatch(r"(?i)(https?:/{0,2}|www)", url)]
+    return lines
+
+
+def is_address(url: str) -> bool:
+    """A scheme or "www." with nothing behind it is not an address."""
+    return not re.fullmatch(r"(?i)(https?:/{0,2}|www)", url)
+
+
+def locate(line: str) -> Iterator[tuple[int, str]]:
+    """Position and text of every address in a line."""
+    for match in URL.finditer(line):
+        url = trim(match.group())
+        if is_address(url):
+            yield match.start(), url
+
+
+def find(text: str) -> list[str]:
+    """All addresses in the order they appear, repeats included, broken lines rejoined."""
+    return [url for line in rejoin(text.splitlines()) for _, url in locate(line)]
 
 
 def _label(url: str) -> SafeString:

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load formatted i18n static %}
 {% block title %}{{ version.title }} · {% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %} · FediStage{% endblock %}
 {% block head %}
   <link rel="stylesheet" href="{% static 'license.css' %}">
@@ -86,14 +86,14 @@
   <div class="columns">
     <div class="side">
       <section class="card">
-        <h2>{% trans "Lesetext" %}</h2>
-        {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|linebreaks }}</div>
-        {% else %}<p>{% trans "Diese Folie enthält keinen Lesetext." %}</p>{% endif %}
+        <h2>{% trans "Text der Folie" %}</h2>
+        {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|slide_text }}</div>
+        {% else %}<p>{% trans "Diese Folie enthält keinen Text." %}</p>{% endif %}
       </section>
 
       <section class="card">
         <h2>{% trans "Über den Vortrag" %}</h2>
-        {% if talk.description %}<div class="reading" lang="{{ version.language }}">{{ talk.description|linebreaks }}</div>{% endif %}
+        {% if talk.description %}<div class="reading" lang="{{ version.language }}">{{ talk.description|markdown }}</div>{% endif %}
         {% if talk.tags %}<p class="meta">{% trans "Schlagwörter:" %} {% for tag in talk.tag_list %}<a href="{% url 'home' %}?schlagwort={{ tag|urlencode:'' }}">{{ tag }}</a>{% endfor %}</p>{% endif %}
         {% if talk.origin %}{% include "talks/_origin.html" with origin=talk.origin %}{% endif %}
         {% if version.terms %}
