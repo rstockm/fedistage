@@ -2081,6 +2081,9 @@ msgstr "Every talk appears under a license that allows others to share it. You c
 msgid "@%(acct)s kann die Lizenz später ändern."
 msgstr "@%(acct)s can change the license later."
 
+msgid "Lizenz:"
+msgstr "License:"
+
 msgid "Keine Lizenz angegeben"
 msgstr "No license given"
 
