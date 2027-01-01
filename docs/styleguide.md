@@ -37,7 +37,7 @@ A dark hall in which the slide glows.
 | `--r-stage` | 18 px | the stage and the slide carpet |
 | `--r-full` | round | avatars, badges |
 
-**Nesting:** The radius is smaller inside than outside, roughly *outer minus padding* (card 16 px, spacing 8 px, image 8 px). The cover of a gallery card has no spacing: it runs flush into the top corners and is square below. No square elements, no pill buttons.
+**Nesting:** The radius is smaller inside than outside, roughly *outer minus padding* (card 16 px, spacing 8 px, image 8 px). The cover of a gallery card has no spacing: it runs flush into the top corners and keeps the same radius below. No square elements, no pill buttons.
 
 ## 4. Edges, light and shadow
 

@@ -443,10 +443,10 @@ body:has(.grid, [data-results]) { --width: var(--width-gallery) }
 .grid small { margin: 4px 16px 0 }
 .deck { display: block; color: var(--ink) }
 .deck:hover { text-decoration: none }
-/* The cover runs flush into the top corners of the card: no frame within a frame. */
+/* The cover runs flush into the top corners of the card: no frame within a frame. Below, it is rounded alike. */
 .grid .deck { border-radius: var(--r-xl) var(--r-xl) 0 0 }
 .grid .deck:focus-visible { outline-offset: -3px }
-.grid .deck img { border-radius: inherit }
+.grid .deck img { border-radius: var(--r-xl) }
 /* Grouping: a switch beside the heading, and a strip across the grid before each group. */
 .segments { position: relative; z-index: 0; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--well); box-shadow: var(--sink) }
 /* A tab at an end of the switch continues its side: square corner, no concave joint. */
