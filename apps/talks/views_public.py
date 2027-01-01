@@ -1,3 +1,6 @@
+import io
+
+import segno
 from django.conf import settings
 from django.db import connection
 from django.db.models import Case, CharField, Count, When
@@ -158,7 +161,7 @@ def player(request, talk_id, number=None, position=1):
         "height": height,
         "previous": reverse("slide", args=[*args, position - 1]) if position > 1 else None,
         "next": reverse("slide", args=[*args, position + 1]) if position < total else None,
-        "permalink": settings.PUBLIC_ORIGIN + reverse("slide", args=[*args, slide.position]),
+        "permalink": _permalink(*args, slide.position),
         "card_url": settings.PUBLIC_ORIGIN + reverse("slide-card", args=[*args, slide.position]),
         "slide_links": links.items([slide.text]),
         "talk_links": links.items([each.text for each in every]),
@@ -255,6 +258,26 @@ def slide_image(request, talk_id, number, position, kind):
             content_type = "image/png"
         response = FileResponse(path.open("rb"), content_type=content_type)
     response["ETag"] = etag
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+def _permalink(talk_id, number, position):
+    return settings.PUBLIC_ORIGIN + reverse("slide", args=[talk_id, number, position])
+
+
+def slide_qr(request, talk_id, number, position, kind):
+    """The permalink as a QR code: black on white with its quiet zone, so any camera reads it."""
+    try:
+        talk, version, slide = access.public_slide(talk_id, number, position)
+    except access.Gone:
+        return HttpResponse(status=410)
+    code = segno.make(_permalink(talk.pk, version.number, slide.position), error="m", micro=False)
+    out = io.BytesIO()
+    # Without a fixed size the SVG has a viewBox and scales with the image element.
+    options = {"xmldecl": False, "omitsize": True} if kind == "svg" else {"scale": 24}
+    code.save(out, kind=kind, border=4, dark="#000", light="#fff", **options)
+    response = HttpResponse(out.getvalue(), content_type="image/svg+xml" if kind == "svg" else "image/png")
     response["Cache-Control"] = "no-cache"
     return response
 

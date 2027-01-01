@@ -1937,3 +1937,15 @@ msgstr "Image descriptions saved."
 
 msgid "Untertitel (optional)"
 msgstr "Subtitle (optional)"
+
+msgid "QR-Code groß anzeigen"
+msgstr "Show QR code large"
+
+msgid "QR-Code speichern"
+msgstr "Save QR code"
+
+msgid "QR-Code: Link zu dieser Folie"
+msgstr "QR code: link to this slide"
+
+msgid "Schließen"
+msgstr "Close"
