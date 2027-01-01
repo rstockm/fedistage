@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Grip on touch devices
-Where the rail in the margin is not offered, a grouped overview of at least two groups and four window heights SHALL show a grip at the right edge while it scrolls. The grip SHALL stand at the height that matches the place in the list, and SHALL disappear when nothing moves.
+Where the rail in the margin is not offered, a grouped overview of at least two groups and four window heights SHALL show a grip at the right edge, or at the left one if chosen, while it scrolls. The grip SHALL stand at the height that matches the place in the list, and SHALL disappear when nothing moves.
 
 #### Scenario: Scrolling
 - **WHEN** a visitor scrolls on a phone
@@ -25,7 +25,7 @@ Dragging the grip SHALL open the names and the heat strip. While the finger is a
 - **THEN** the page shows the start of that group
 
 #### Scenario: Called off
-- **WHEN** the finger is lifted left of the names, or the system takes over the gesture
+- **WHEN** the finger is lifted beyond the names, or the system takes over the gesture
 - **THEN** the names close and the page stays where it was
 
 #### Scenario: Back
@@ -42,6 +42,17 @@ Tapping the grip SHALL open the names to scroll and tap, with the current group 
 #### Scenario: Screen reader
 - **WHEN** a visitor uses a screen reader or an attached keyboard
 - **THEN** the grip can be reached as a button that says whether the names are open
+
+### Requirement: Either edge
+The opened names SHALL offer a button that moves grip, names and strip to the other edge, mirrored. The browser SHALL remember the edge. The names SHALL take no more width than they need.
+
+#### Scenario: To the left
+- **WHEN** a visitor presses the button
+- **THEN** the names stay open at the left edge, and both gears of the drag work from there
+
+#### Scenario: Coming back
+- **WHEN** the visitor opens an overview again in the same browser
+- **THEN** the grip appears at the edge chosen last
 
 ### Requirement: Current heading on every device
 A long grouped overview SHALL keep the heading of the current group at the top of the window on touch devices too.

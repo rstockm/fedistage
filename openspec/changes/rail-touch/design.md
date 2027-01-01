@@ -8,9 +8,9 @@ Mockup: [`mockup/index.html`](mockup/index.html) shows a phone in a frame, the m
 
 ## Decisions
 
-**A grip instead of a permanent strip.** The margin of a phone is 12 px: too narrow to see or hit. The grip is 44 × 56 px and shows only while the page moves.
+**A grip instead of a permanent strip.** The margin of a phone is 12 px: too narrow to see or hit. The grip is 56 × 72 px and shows only while the page moves.
 
-**The same two gears as on the desktop,** changed by the side the finger is on. The names stand left and the strip at the edge, so that the thumb never covers the name.
+**The same two gears as on the desktop,** changed by the side the finger is on. The strip stands at the edge and the names inwards of it, so that the thumb never covers the name.
 
 **One look for every length.** A phone has room for about 16 names of 44 px, so marks and the stages of the desktop would not help. If all names fit, they simply do not move.
 
@@ -21,6 +21,8 @@ Mockup: [`mockup/index.html`](mockup/index.html) shows a phone in a frame, the m
 **Tapping as a full second way,** because dragging is not possible for everyone (WCAG 2.5.7) and is not found by everyone.
 
 **Everything that is not the desktop rail gets the grip:** tablets and narrow windows with a mouse too. No third case.
+
+**Either edge.** Left hands reach the left edge better. The choice belongs to the device, so it lies in `localStorage` and not in the account; without storage it holds for the page. The button stands above the names, apart from the way to the top above the strip.
 
 **System gestures.** Android goes back on a swipe inwards from the edge. The drag starts on the grip and only counts as ours with `touch-action: none`; if the system takes over, `pointercancel` calls it off.
 

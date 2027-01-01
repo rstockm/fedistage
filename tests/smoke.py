@@ -420,6 +420,41 @@ def touch_rail(browser, address: str) -> None:
     page.locator(".touch-top").tap()
     page.wait_for_function("scrollY === 0")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # To the other edge: mirrored, still open, and remembered.
+    grip.press("Enter")
+    panel = page.locator(".touch-panel")
+    page.wait_for_function("() => !document.querySelector('.touch-panel').getAnimations().length")
+    rect = panel.bounding_box()
+    assert rect["x"] + rect["width"] == MOBILE["width"] and rect["width"] < 200, rect
+    page.locator(".touch-side").tap()
+    expect(grip).to_have_attribute("aria-expanded", "true")
+    assert panel.bounding_box()["x"] == 0 and grip.bounding_box()["x"] == 0
+    page.keyboard.press("Escape")
+    page.reload()
+    page.evaluate(FILL)
+    page.evaluate("fill(300, (group) => (group % 50 ? 1 : 30))")
+    page.evaluate("scrollTo(0, 5000)")
+    edge = 18
+    drag(400)
+    finger("Move", edge + 60, 401)
+    finger("Move", edge + 90, 402)
+    group = aimed.inner_text()
+    finger("End")
+    expect(page.locator(".stuck h2")).to_have_text(group)
+    drag(300)
+    before = page.evaluate("scrollY")
+    finger("Move", MOBILE["width"] - 10, 300)
+    expect(aimed).to_have_count(0)
+    finger("End")
+    expect(panel).to_be_hidden()
+    assert page.evaluate("scrollY") == before
+    # At the start of the list the grip leaves the way to the top free.
+    grip.press("Enter")
+    names.first.tap()
+    grip.press("Enter")
+    page.locator(".touch-top").tap()
+    page.wait_for_function("() => scrollY === 0")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     context.close()
 
 
