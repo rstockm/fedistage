@@ -624,6 +624,9 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
         assert box["x"] >= 0 and box["x"] + box["width"] <= size["width"] + 0.5, (size, box)
         assert box["y"] >= 0 and box["y"] + box["height"] <= size["height"] + 0.5, (size, box)
         assert sheet.evaluate("el => el.scrollWidth <= el.clientWidth"), size
+        # One left edge: heading, link field and code.
+        edges = [sheet.locator(part).bounding_box()["x"] for part in ("h2", "input", ".qr")]
+        assert max(edges) - min(edges) < 1, (size, edges)
         if run.shots:
             page.screenshot(path=run.shots / f"teilen-{size['width']}x{size['height']}.png")
         page.keyboard.press("ArrowRight")
@@ -694,6 +697,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     page.wait_for_url(talk_url)
     page.goto(slide17)
     expect(page.locator("[data-sharing]").get_by_text("Folie zur Diskussion posten")).to_have_count(0)
+    if run.shots:
+        page.locator(".side [data-share]").screenshot(path=run.shots / "teilen-karte.png")
     page.get_by_role("link", name="Folie zur Diskussion posten").click()
     page.wait_for_url("**/als-bild/")
     preview = page.url

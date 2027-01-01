@@ -1,27 +1,30 @@
 {% load i18n %}{% comment %}Sharing one slide. Used twice on the player: card below (uid empty) and panel at the stage.{% endcomment %}
-<div class="share-body">
-  <div class="share-fields">
-    <label for="permalink{{ uid }}">{% trans "Fester Link zu dieser Folie und Fassung" %}</label>
-    <input id="permalink{{ uid }}" type="url" value="{{ permalink }}" readonly>
-    <div class="actions">
-      <button class="btn" type="button" data-copy="permalink{{ uid }}" data-done="{% trans 'Link kopiert.' %}" data-manual="{% trans 'Link markiert. Bitte selbst kopieren.' %}" hidden>{% trans "Link kopieren" %}</button>
-      {% if not uid and owner and talk.status_id %}{# in the card only: never at the stage #}
-        {% if image_post %}
-          <a class="btn light" href="{{ image_post.url|default:image_post.uri }}" rel="noopener noreferrer">{% trans "Bildbeitrag öffnen" %}</a>
-        {% else %}
-          <a class="btn light" href="{% url 'post-image' talk.pk version.number slide.position %}">{% trans "Folie zur Diskussion posten" %}</a>
-        {% endif %}
-      {% endif %}
-    </div>
-    <p class="hint" data-copy-status role="status"></p>
-  </div>
-  <div class="share-qr">
-    <button class="qr" type="button" popovertarget="qr{{ uid }}" title="{% trans 'QR-Code groß anzeigen' %}">
-      <img src="{% url 'slide-qr' talk.pk version.number slide.position %}" alt="{% trans 'QR-Code groß anzeigen' %}" width="144" height="144" loading="lazy">
-    </button>
-    <a class="plain" href="{% url 'slide-qr-png' talk.pk version.number slide.position %}" download="fedistage-qr-{{ slide.position }}.png">{% trans "QR-Code speichern" %}</a>
+{# By weight: the link, then the code, and last and only in the card what publishes something. #}
+<div class="share-link">
+  <label class="sr" for="permalink{{ uid }}">{% trans "Fester Link zu dieser Folie und Fassung" %}</label>
+  <input id="permalink{{ uid }}" type="url" value="{{ permalink }}" readonly>
+  <button class="btn" type="button" data-copy="permalink{{ uid }}" data-done="{% trans 'Link kopiert.' %}" data-manual="{% trans 'Link markiert. Bitte selbst kopieren.' %}" hidden>{% trans "Kopieren" %}</button>
+</div>
+<p class="hint" data-copy-status role="status"></p>
+<div class="share-qr">
+  <button class="qr" type="button" popovertarget="qr{{ uid }}" title="{% trans 'QR-Code groß anzeigen' %}">
+    <img src="{% url 'slide-qr' talk.pk version.number slide.position %}" alt="{% trans 'QR-Code groß anzeigen' %}" width="128" height="128" loading="lazy">
+  </button>
+  <div class="share-acts">
+    <button class="act" type="button" popovertarget="qr{{ uid }}">{% trans "Groß zeigen" %}</button>
+    <a class="act" href="{% url 'slide-qr-png' talk.pk version.number slide.position %}" download="fedistage-qr-{{ slide.position }}.png">{% trans "Als PNG speichern" %}</a>
   </div>
 </div>
+{% if not uid and owner and talk.status_id %}{# never at the stage #}
+  <div class="share-post">
+    {% if image_post %}
+      <a class="act" href="{{ image_post.url|default:image_post.uri }}" rel="noopener noreferrer">{% trans "Bildbeitrag öffnen" %} →</a>
+    {% else %}
+      <a class="act" href="{% url 'post-image' talk.pk version.number slide.position %}">{% trans "Folie zur Diskussion posten" %} →</a>
+      <p class="hint">{% trans "Öffentlich unter deiner Ankündigung. Du siehst den Beitrag vorher." %}</p>
+    {% endif %}
+  </div>
+{% endif %}
 <div class="qr-big" id="qr{{ uid }}" popover>
   <button type="button" popovertarget="qr{{ uid }}" popovertargetaction="hide" title="{% trans 'Schließen' %}">
     <img src="{% url 'slide-qr' talk.pk version.number slide.position %}" alt="{% trans 'QR-Code: Link zu dieser Folie' %}" width="640" height="640" loading="lazy">

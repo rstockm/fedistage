@@ -334,14 +334,23 @@ body:has(.viewer) main { padding-top: 12px }
 .share .tab::before, .share .tab::after { content: ""; position: absolute; bottom: 48px; width: 14px; height: 14px; pointer-events: none }
 .share .tab::before { right: 54px; background: radial-gradient(circle at 0 100%, transparent 13px, var(--seam-raised) 13px 14px, var(--raised) 14px) }
 .share .tab::after { left: 54px; background: radial-gradient(circle at 100% 100%, transparent 13px, var(--seam-raised) 13px 14px, var(--raised) 14px) }
-.sheet { position: absolute; bottom: calc(100% + 12px); right: -48px; z-index: 11; box-sizing: border-box; width: min(30rem, 100vw - 24px); max-height: calc(100svh - 7rem); overflow: auto; padding: 16px 18px; background: var(--raised); border: 1px solid var(--seam-raised); border-radius: var(--r-stage); box-shadow: var(--stage-shadow); color: var(--ink); font-size: 1rem; font-variant-numeric: normal; text-align: left }
-.share-body { display: flex; flex-wrap: wrap; gap: 14px 18px }
-.share-fields { flex: 1 1 13rem; min-width: 0 }
-.share-fields label { margin-top: 10px }
-.share-qr { display: grid; justify-items: center; align-content: start; gap: 4px; margin-inline: auto; padding-top: 10px; font-size: .84rem }
-.share-qr a { display: inline-flex; align-items: center; min-height: 44px }
-.qr, .qr:hover { display: block; margin: 0; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; background: transparent; cursor: zoom-in }
-.qr img { display: block; width: 144px; height: 144px }
+.sheet { position: absolute; bottom: calc(100% + 12px); right: -48px; z-index: 11; box-sizing: border-box; width: min(22rem, 100vw - 24px); max-height: calc(100svh - 7rem); overflow: auto; padding: 16px 18px; background: var(--raised); border: 1px solid var(--seam-raised); border-radius: var(--r-stage); box-shadow: var(--stage-shadow); color: var(--ink); font-size: 1rem; font-variant-numeric: normal; text-align: left }
+/* One column, one left and one right edge: link and its button as one piece, the code with its actions, what publishes last. */
+.share-link { display: flex; margin-top: 12px }
+.share-link input { flex: 1; min-width: 0; min-height: 44px; margin: 0; border-radius: var(--r-m) 0 0 var(--r-m); color: var(--muted); font-size: .84rem; text-overflow: ellipsis }
+.share-link input:not(:has(+ [hidden])) { border-right: 0 }
+.share-link input:has(+ [hidden]) { border-radius: var(--r-m) }
+.share-link .btn { flex: none; min-height: 44px; margin: 0; border-radius: 0 var(--r-m) var(--r-m) 0 }
+.share-qr { display: flex; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line) }
+.share-acts { display: grid; align-content: end; justify-items: start }
+.share-acts .act:last-child { align-items: flex-end; line-height: 1 } /* stands on the code's bottom edge */
+.act, .act:hover { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--r-s); background: transparent; box-shadow: none; color: var(--accent); font: 600 .9rem/1.3 var(--font-body); text-align: left }
+.act:hover { text-decoration: underline }
+.share-post { margin-top: 16px; padding-top: 6px; border-top: 1px solid var(--line) }
+.share-post .act { color: var(--ink) }
+.share-post .hint { margin: 0 }
+.qr, .qr:hover { display: block; flex: none; margin: 0; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; background: transparent; cursor: zoom-in }
+.qr img { display: block; width: 128px; height: 128px }
 .qr-big:popover-open { position: fixed; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; background: var(--well) }
 .qr-big button, .qr-big button:hover { display: grid; justify-items: center; align-content: center; gap: 14px; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink); font-weight: 400; overflow-wrap: anywhere; cursor: zoom-out }
 .qr-big img { width: min(100vw - 32px, 100svh - 7rem, 40rem); height: auto; border-radius: var(--r-s) }
