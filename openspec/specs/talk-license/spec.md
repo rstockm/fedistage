@@ -52,7 +52,7 @@ The presenter SHALL be able to change the license of the current version under "
 - **THEN** the request is refused and nothing changes
 
 ### Requirement: License in the player
-The player SHALL show the license of the opened version with its name and a link marked `rel="license"` to its text, also without script. Without a license it SHALL say that none is given.
+The player SHALL show the license of the opened version with its name and a link marked `rel="license"` to its text, also without script. Without a license it SHALL say that none is given. The facts below the title SHALL also carry the name as a small `rel="license"` link; without a license they carry nothing.
 
 #### Scenario: Reading the license
 - **WHEN** a visitor opens a version with the license CC BY-SA 4.0

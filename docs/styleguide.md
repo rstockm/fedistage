@@ -159,6 +159,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Sign-in | `section.narrow.login` > `h1`, `div.entry`, `dl.facts`, `p.join` | no card and no kicker: one left axis, a large heading (2.4–4.5 rem) that names the action, field and button in one row, the requested rights as a table under a 2 px rule, then where to get an account |
 | License picker | `{% include "talks/_license.html" %}` (`static/license.js`, `license.css`) | a small light slide with the name of the license in the middle of a recessed field; each side is a switch for one element (round knob with symbol and code) and an amber line when on. Legends lean against their side and say only what applies now. Up to 640 px no recessed field: the switches sit in the corners, and the amber line is the edge of the slide. New parts of the name are gold for about a second. Without script a plain list |
 | License in the player and on an invitation | `{% include "talks/_license_line.html" with terms=version.terms only %}` | amber discs with the elements, then the name; below it the meaning in `small` |
+| License among the facts of a talk | `a.license-mark[rel=license]` | last item of `p.byline-talk`: muted line drawings of the elements, then the short name; nothing without a license |
 | Notice | `p.notice`, `li.message.success/.error` | recessed with marker on the left |
 | Label | `p.kicker`, `span.badge` | monospace |
 

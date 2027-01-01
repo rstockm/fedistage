@@ -67,6 +67,12 @@
 .license-line i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-full); background: var(--accent); color: var(--on-light) }
 .license-line svg { width: 17px; height: 17px }
 
+/* Under the title, among the other facts: the elements as bare line drawings, as quiet as the text around them. */
+.license-mark { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .22em }
+.license-mark:hover { color: var(--ink) }
+.license-mark > span { display: flex; gap: 3px }
+.license-mark svg { width: 14px; height: 14px }
+
 /* Phones: the switches move from the sides to the corners, each with its legend right above or below.
    No frame inside the frame: no recessed field, and the amber line is the edge of the slide itself, one
    quarter per corner; the whole quarter of the slide takes the tap.
