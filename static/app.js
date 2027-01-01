@@ -120,10 +120,13 @@ if (player) {
     }
   };
 
+  player.slides = slides;
+  player.position = () => current - 1;
   const mark = () => {
     folio.textContent = current;
     scrub.value = current;
     pictures.forEach((img, index) => img.parentElement.setAttribute("aria-hidden", index !== current - 1));
+    player.dispatchEvent(new Event("slide"));
     scrub.style.setProperty("--done", `${total > 1 ? ((current - 1) / (total - 1)) * 100 : 100}%`);
     steps.forEach((link, index) => {
       const n = current + (index ? 1 : -1);
@@ -293,6 +296,101 @@ if (player) {
     }
     go(Math.min(total, Math.max(1, n)));
   });
+}
+
+// A talk on the phone: scrolling down, the slide shrinks into a bar with the sections of the page, and grows back on
+// the way up. Its place follows from the scroll position alone, so it stops and turns with the finger.
+const sections = document.querySelector("[data-talknav]");
+if (player && sections) {
+  const phone = window.matchMedia("(max-width: 640px)");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const stage = player.querySelector("[data-stage]");
+  const flyer = sections.querySelector(".flyer");
+  const strip = flyer.firstElementChild; // moves sideways with the stage
+  const images = new Map(); // the slide on show and its neighbours, by position
+  const list = sections.querySelector(".talknav-links");
+  const back = list.querySelector(".to-slide");
+  const small = { left: 12, top: 11, height: 30 }; // in the bar, 52px high
+  const links = [...document.querySelectorAll("[data-part]")].map((part) => {
+    const link = document.createElement("a");
+    link.href = `#${part.id}`;
+    link.textContent = part.dataset.part;
+    list.append(link);
+    return link;
+  });
+  let marked = null;
+  let tapped = null;
+  const update = () => {
+    sections.hidden = !phone.matches;
+    const box = stage.getBoundingClientRect();
+    if (!phone.matches || !box.height || player.classList.contains("full")) return document.body.classList.remove("flying");
+    const end = small.height / box.height;
+    // The slide fills what the page leaves of it: its lower edge stays on the controls below.
+    const size = (height) => (height - small.top) / (box.height - small.top);
+    const way = Math.max(0, Math.min(1, (1 - size(box.bottom)) / (1 - size(small.top + small.height))));
+    const scale = 1 - way * (1 - end);
+    const ready = images.get(player.position())?.naturalWidth > 0;
+    const flying = ready && way > 0 && (way === 1 || !calm.matches);
+    document.body.classList.toggle("flying", flying && way < 1);
+    flyer.hidden = !flying;
+    flyer.classList.toggle("landed", way === 1);
+    flyer.style.width = `${box.width}px`;
+    flyer.style.height = `${box.height}px`;
+    flyer.style.transform = `translate(${box.left + way * (small.left - box.left)}px, ${way * small.top}px) scale(${scale})`;
+    flyer.style.borderRadius = `${way * 4 / scale}px`;
+    strip.style.transform = `translateX(${-stage.scrollLeft}px)`;
+    back.style.width = `${Math.max(44, small.left + box.width * end + 6)}px`;
+    sections.style.setProperty("--shown", calm.matches ? Math.floor(way) : Math.max(0, way * 2 - 1));
+    sections.classList.toggle("on", way === 1);
+    // Looked up anew: paging replaces the side column.
+    // At the end of the page a short last section cannot reach the top.
+    const ended = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    if (!ended) tapped = null;
+    const reached = ended ? tapped ?? links.at(-1)
+      : links.findLast((link) => document.querySelector(link.hash).getBoundingClientRect().top <= 72);
+    if (reached === marked) return;
+    marked?.removeAttribute("aria-current");
+    reached?.setAttribute("aria-current", "location");
+    marked = reached;
+    list.scrollLeft = reached ? reached.offsetLeft - (list.clientWidth - reached.offsetWidth) / 2 : 0; // narrow phones
+  };
+  const picture = () => {
+    if (!phone.matches) return;
+    const now = player.position();
+    for (const [n, image] of images) {
+      if (Math.abs(n - now) < 2) continue;
+      image.remove();
+      images.delete(n);
+    }
+    for (const n of [now, now + 1, now - 1]) {
+      if (images.has(n) || !player.slides[n]) continue;
+      const image = new Image();
+      image.alt = "";
+      image.style.left = `${n * 100}%`;
+      image.addEventListener("load", update);
+      image.src = player.slides[n].src;
+      images.set(n, image);
+      strip.append(image);
+    }
+    update();
+  };
+  list.addEventListener("click", (event) => {
+    tapped = links.find((link) => link === event.target) ?? null;
+    if (tapped) window.requestAnimationFrame(update); // the page may already be at its end
+  });
+  back.addEventListener("click", (event) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+    player.tabIndex = -1; // the link disappears on the way
+    player.focus({ preventScroll: true });
+  });
+  player.addEventListener("slide", picture);
+  window.addEventListener("scroll", update, { passive: true });
+  stage.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(document.body);
+  new ResizeObserver(update).observe(stage);
+  phone.addEventListener("change", () => { picture(); update(); });
+  picture();
 }
 
 function setCopy(root) {

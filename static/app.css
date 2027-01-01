@@ -401,6 +401,30 @@ body.presenting { overflow: hidden }
 .reading hr { margin: 14px 0; border: 0; border-top: 1px solid var(--line) }
 .discussion { grid-column: 1; grid-row: 1 }
 #gespraech, #material { scroll-margin-top: 12px }
+/* A talk on the phone: the sections in a bar, and the slide on its way there (app.js sets its place). */
+.talknav { position: fixed; z-index: 6; inset: 0 0 auto; height: 52px; visibility: hidden; pointer-events: none }
+.talknav::before { content: ""; position: absolute; inset: 0; background: var(--base) url("grain.svg"); box-shadow: var(--lift); visibility: visible; opacity: var(--shown, 0) }
+.talknav.on { visibility: visible; pointer-events: auto }
+.talknav-links { position: relative; isolation: isolate; display: flex; height: 100%; padding-right: 8px; overflow: auto hidden; scrollbar-width: none; opacity: var(--shown, 0); visibility: visible }
+.talknav:not(.on) a { visibility: hidden }
+.talknav-links::-webkit-scrollbar { display: none }
+.talknav-links a { position: relative; flex: 1 0 auto; display: grid; place-items: center; min-width: 44px; padding-inline: 8px; color: var(--muted); font-size: .9rem; font-weight: 600 }
+.talknav-links a:hover { text-decoration: none }
+.talknav-links a:focus-visible { outline-offset: -4px }
+.talknav-links .to-slide { position: sticky; left: 0; z-index: 1; flex: none; padding: 0; background: var(--base) }
+.talknav-links a[aria-current] { color: var(--accent) }
+.talknav-links a[aria-current]::after { content: ""; position: absolute; inset: auto 8px 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent) }
+.flyer { position: absolute; z-index: 1; top: 0; left: 0; overflow: hidden; visibility: visible; transform-origin: 0 0; will-change: transform; pointer-events: none }
+.flyer.landed { will-change: auto; box-shadow: 0 0 0 7px var(--line-field) } /* drawn anew at its small size, so that it is sharp; the edge is 1px there */
+.flyer[hidden] { display: none }
+.flyer span { display: block; height: 100% }
+.flyer img { position: absolute; top: 0; width: 100%; height: 100%; object-fit: contain }
+.flying .theater:not(.full) .stage { opacity: 0 } /* still takes the swipes */
+.presenting .talknav { display: none }
+@media (max-width: 640px) {
+  [data-part], #material { scroll-margin-top: 60px }
+  #gespraech { scroll-margin-top: 104px }
+}
 
 /* Listen in Karten */
 .grid, .hits, .links, .thread, .proof { list-style: none; margin: 16px 0 0; padding: 0 }

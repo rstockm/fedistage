@@ -1603,6 +1603,18 @@ msgstr "Details filled in from Wikidata. Please check and save."
 msgid "Auswahlfenster zum Springen"
 msgstr "Selection window for jumping"
 
+#: templates/talks/player.html
+msgid "Text"
+msgstr "Text"
+
+#: templates/talks/player.html
+msgid "Über"
+msgstr "About"
+
+#: templates/talks/player.html
+msgid "Zur Folie"
+msgstr "To the slide"
+
 #: templates/talks/_rail.html
 msgid "Abschnitte"
 msgstr "Sections"
