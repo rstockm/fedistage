@@ -1,5 +1,4 @@
-{% extends "base.html" %}{% load i18n static %}
-{% block head %}<link rel="stylesheet" href="{% static 'license.css' %}">{% endblock %}
+{% extends "base.html" %}{% load i18n %}
 {% block title %}{% trans "Einladung" %} · FediStage{% endblock %}
 {% block content %}
 <section class="narrow wide">
@@ -9,43 +8,53 @@
   <p>{% blocktrans with acct=talk.owner.username name=speaker.name %}@{{ acct }} möchte dich als „{{ name }}“ bei diesem Vortrag nennen.{% endblocktrans %}</p>
   {% if talk.current %}<p><a href="{% url 'talk' talk.pk %}">{% trans "Vortrag öffnen" %}</a></p>{% endif %}
 
-  <section class="card">
+  <section class="card consent">
     <h2>{% if speaker.state == "open" %}{% trans "Bist du einverstanden?" %}{% elif speaker.state == "declined" %}{% trans "Du bist nicht einverstanden." %}{% elif speaker.state == "vouched" %}{% blocktrans with acct=talk.owner.username %}@{{ acct }} hat deine Zustimmung bestätigt.{% endblocktrans %}{% else %}{% trans "Du hast zugestimmt." %}{% endif %}</h2>
-    {% if version %}
-      <h3>{% trans "Lizenz der Folien" %}</h3>
-      {% if version.terms %}
-        {% include "talks/_license_line.html" with terms=version.terms only %}
-        <p class="hint">{% blocktrans with acct=talk.owner.username %}@{{ acct }} kann die Lizenz später ändern.{% endblocktrans %}</p>
-      {% elif talk.current %}<p class="hint">{% trans "Keine Lizenz angegeben" %}</p>
-      {% else %}<p class="hint">{% trans "Noch keine Lizenz" %}</p>{% endif %}
-    {% endif %}
-    {% if speaker.acct %}<p>{% blocktrans with acct=speaker.acct %}Verknüpft mit @{{ acct }}.{% endblocktrans %}</p>{% endif %}
+    {% if speaker.state == "declined" %}<p>{% include "talks/_refusal.html" %}</p>{% endif %}
+    <dl class="facts">
+      <div><dt>{% trans "Dein Name" %}</dt><dd>{{ speaker.name }}
+        {% if speaker.acct %}<small>{% blocktrans with acct=speaker.acct %}Verknüpft mit @{{ acct }}.{% endblocktrans %}</small>{% endif %}
+        <small>{% trans "steht mit deiner Zustimmung öffentlich beim Vortrag" %}</small></dd></div>
+      <div><dt>{% trans "Gilt für" %}</dt><dd>{% trans "diesen Vortrag" %}<small>{% trans "auch in späteren Fassungen" %}</small></dd></div>
+      {% if version %}
+        <div><dt>{% trans "Lizenz" %}</dt><dd>
+          {% if version.terms %}<a rel="license noopener noreferrer" href="{{ version.terms.deed }}">{{ version.terms.name }}</a>
+            <span class="signs" aria-hidden="true">{% for key in version.terms.elements %}{% include "talks/_license_icon.html" with key=key only %}{% endfor %}</span>
+            <small>{{ version.terms.title }}</small>
+            <small>{% blocktrans with acct=talk.owner.username %}@{{ acct }} kann sie später ändern{% endblocktrans %}</small>
+          {% elif talk.current %}{% trans "Keine Lizenz angegeben" %}{% else %}{% trans "Noch keine Lizenz" %}{% endif %}</dd></div>
+      {% endif %}
+      <div><dt>{% trans "Widerruf" %}</dt><dd>{% trans "jederzeit" %}<small>{% trans "über diesen Link entfernst du deinen Namen" %}</small></dd></div>
+    </dl>
     {% if owner %}
       <p class="notice">{% blocktrans with name=speaker.name %}Dieser Link ist für {{ name }}. Schick ihn weiter.{% endblocktrans %}</p>
     {% elif locked %}
       <p>{% trans "Melde dich mit diesem Konto an, um deine Antwort zu ändern." %}</p>
       <p><a class="btn" href="{{ sign_in }}">{% trans "Anmelden" %}</a></p>
     {% else %}
-      {% if talk.current %}
-        <p>{% trans "Dein Name erscheint nur mit deiner Zustimmung. Entfernst du ihn, bleibt der Vortrag online. Beiträge, die schon im Fediverse stehen, ändern sich nicht." %}</p>
-      {% else %}
-        <p>{% trans "Mit deiner Zustimmung darf der Vortrag mit deinem Namen veröffentlicht werden, auch in späteren Fassungen. Über diesen Link kannst du deinen Namen jederzeit entfernen." %}</p>
-      {% endif %}
+      {% if identity and speaker.state != "agreed" %}<p class="notice">{% blocktrans with acct=identity.acct %}Angemeldet als @{{ acct }}. Jetzt fehlt noch deine Antwort.{% endblocktrans %}</p>{% endif %}
       <form method="post" action="{% url 'invitation' speaker.pk %}">
         {% csrf_token %}
-        <div class="actions">
+        {% if identity %}<input type="hidden" name="acct" value="{{ identity.acct }}">{% endif %}
+        <ul class="answers">
           {% if not identity %}
-            <a class="btn" href="{{ sign_in }}">{% trans "Mit Fediverse-Konto zustimmen" %}</a>
+            <li><a class="btn" href="{{ sign_in }}" aria-describedby="with-account">{% trans "Ja, mit Fediverse-Konto" %}</a>
+              <p id="with-account">{% trans "Du meldest dich an und bestätigst danach hier. Dein Name führt dann zu deinem Profil. FediStage postet nichts." %}</p></li>
           {% elif speaker.state != "agreed" or not speaker.acct %}
-            <input type="hidden" name="acct" value="{{ identity.acct }}">
-            <button class="btn" type="submit" name="answer" value="link">{% blocktrans with acct=identity.acct %}Zustimmen und @{{ acct }} verknüpfen{% endblocktrans %}</button>
+            <li><button class="btn" type="submit" name="answer" value="link" aria-describedby="with-account">{% trans "Ja, mit diesem Konto" %}</button>
+              <p id="with-account">{% blocktrans with acct=identity.acct %}Dein Name führt zu @{{ acct }}, und der Vortrag erscheint auch in deinem Profil. FediStage postet nichts.{% endblocktrans %}</p></li>
           {% endif %}
-          {% if speaker.state != "agreed" or speaker.acct %}<button class="btn light" type="submit" name="answer" value="name">{% trans "Zustimmen, nur mein Name" %}</button>{% endif %}
-          {% if speaker.state != "declined" %}<button class="btn light" type="submit" name="answer" value="decline">{% if talk.current and speaker.state != "open" %}{% trans "Meinen Namen entfernen" %}{% else %}{% trans "Nicht einverstanden" %}{% endif %}</button>{% endif %}
-        </div>
+          {% if speaker.state != "agreed" or speaker.acct %}
+            <li><button class="btn light" type="submit" name="answer" value="name" aria-describedby="name-only">{% trans "Ja, nur mit Namen" %}</button>
+              <p id="name-only">{% trans "Dein Name steht als Text beim Vortrag. Du brauchst kein Konto." %}</p></li>
+          {% endif %}
+          {% if speaker.state != "declined" %}
+            <li><button class="btn light" type="submit" name="answer" value="decline" aria-describedby="refusal">{% if speaker.state == "open" %}{% trans "Nein" %}{% elif talk.current %}{% trans "Meinen Namen entfernen" %}{% else %}{% trans "Zustimmung zurückziehen" %}{% endif %}</button>
+              <p id="refusal">{% include "talks/_refusal.html" %}</p></li>
+          {% endif %}
+        </ul>
       </form>
       {% if identity %}<p><a href="{{ sign_in }}">{% trans "Anderes Konto verwenden" %}</a></p>{% endif %}
-      <p class="hint">{% trans "Mit Konto führt dein Name zu deinem Profil, und der Vortrag erscheint auch dort. FediStage postet nichts." %}</p>
     {% endif %}
   </section>
 

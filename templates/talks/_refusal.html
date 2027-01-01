@@ -1,0 +1,1 @@
+{% load i18n %}{% if talk.current %}{% trans "Der Vortrag bleibt online, aber ohne deinen Namen. Beiträge, die schon im Fediverse stehen, ändern sich nicht." %}{% else %}{% blocktrans with acct=talk.owner.username %}Der Vortrag bleibt unveröffentlicht, bis @{{ acct }} dich aus der Liste nimmt oder du doch zustimmst.{% endblocktrans %}{% endif %}

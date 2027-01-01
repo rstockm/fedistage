@@ -190,6 +190,24 @@ def test_kim_agrees_without_an_account(draft):
     assert (person.state, person.acct) == (State.AGREED, "")
 
 
+def test_the_page_says_what_a_refusal_means(draft):
+    person, client = add(draft.talk), visitor()
+    blocked, online = (
+        "Der Vortrag bleibt unveröffentlicht, bis @lea@social.example",
+        "Der Vortrag bleibt online",
+    )
+    page = html(client.get(url(person)))
+    assert blocked in page and online not in page
+    assert "Jetzt fehlt noch deine Antwort" in html(visitor(SAM).get(url(person)))
+    reply(client, person, "decline")
+    assert blocked in html(client.get(url(person)))
+    reply(client, person, "name")
+    assert "Zustimmung zurückziehen" in html(client.get(url(person)))
+    publishing.publish(draft)
+    page = html(client.get(url(person)))
+    assert online in page and blocked not in page and "Meinen Namen entfernen" in page
+
+
 def test_no_preview_after_a_refusal(draft):
     person, client = add(draft.talk), visitor()
     reply(client, person, "decline")
@@ -204,7 +222,7 @@ def test_the_license_is_shown_before_agreeing(draft):
     assert "Noch keine Lizenz" in html(client.get(url(person)))
     Version.objects.filter(pk=draft.pk).update(license="by-sa-4.0")
     page = html(client.get(url(person)))
-    assert "CC BY-SA 4.0</a>" in page and "@lea@social.example kann die Lizenz später ändern." in page
+    assert "CC BY-SA 4.0</a>" in page and "@lea@social.example kann sie später ändern" in page
     assert page.index("CC BY-SA 4.0</a>") < page.index('name="answer"')
     reply(client, person, "decline")
     assert "CC BY-SA" not in html(client.get(url(person)))

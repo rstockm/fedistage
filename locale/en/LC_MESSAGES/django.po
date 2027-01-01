@@ -1833,9 +1833,6 @@ msgstr "Agreed"
 msgid "Zustimmung von dir bestätigt"
 msgstr "Agreement confirmed by you"
 
-msgid "Nicht einverstanden"
-msgstr "I do not agree"
-
 #, python-format
 msgid "Persönlicher Link für %(name)s"
 msgstr "Personal link for %(name)s"
@@ -1887,27 +1884,8 @@ msgstr "This link is for %(name)s. Pass it on."
 msgid "Melde dich mit diesem Konto an, um deine Antwort zu ändern."
 msgstr "Sign in with this account to change your answer."
 
-msgid "Dein Name erscheint nur mit deiner Zustimmung. Entfernst du ihn, bleibt der Vortrag online. Beiträge, die schon im Fediverse stehen, ändern sich nicht."
-msgstr "Your name only appears with your consent. If you remove it, the talk stays online. Posts already in the Fediverse do not change."
-
-msgid "Mit deiner Zustimmung darf der Vortrag mit deinem Namen veröffentlicht werden, auch in späteren Fassungen. Über diesen Link kannst du deinen Namen jederzeit entfernen."
-msgstr "With your consent the talk may be published with your name, later versions included. You can remove your name through this link at any time."
-
-msgid "Mit Fediverse-Konto zustimmen"
-msgstr "Agree with a Fediverse account"
-
-#, python-format
-msgid "Zustimmen und @%(acct)s verknüpfen"
-msgstr "Agree and link @%(acct)s"
-
-msgid "Zustimmen, nur mein Name"
-msgstr "Agree, my name only"
-
 msgid "Meinen Namen entfernen"
 msgstr "Remove my name"
-
-msgid "Mit Konto führt dein Name zu deinem Profil, und der Vortrag erscheint auch dort. FediStage postet nichts."
-msgstr "With an account your name leads to your profile, and the talk appears there too. FediStage posts nothing."
 
 msgid "Die Folien werden noch verarbeitet. Schau später noch einmal vorbei."
 msgstr "The slides are still being processed. Please come back later."
@@ -2097,9 +2075,6 @@ msgstr "as chosen above"
 msgid "Jeder Vortrag erscheint unter einer Lizenz, die anderen das Weitergeben erlaubt. Du wählst sie im nächsten Schritt."
 msgstr "Every talk appears under a license that allows others to share it. You choose it in the next step."
 
-msgid "@%(acct)s kann die Lizenz später ändern."
-msgstr "@%(acct)s can change the license later."
-
 msgid "Lizenz:"
 msgstr "License:"
 
@@ -2147,3 +2122,70 @@ msgstr "Public, below your announcement. You see the post first."
 
 msgid "QR-Code"
 msgstr "QR code"
+
+msgid "Dein Name"
+msgstr "Your name"
+
+msgid "steht mit deiner Zustimmung öffentlich beim Vortrag"
+msgstr "is public with the talk if you agree"
+
+msgid "Gilt für"
+msgstr "Applies to"
+
+msgid "diesen Vortrag"
+msgstr "this talk"
+
+msgid "auch in späteren Fassungen"
+msgstr "later versions included"
+
+msgid "Lizenz"
+msgstr "License"
+
+#, python-format
+msgid "@%(acct)s kann sie später ändern"
+msgstr "@%(acct)s can change it later"
+
+msgid "Widerruf"
+msgstr "Withdrawal"
+
+msgid "jederzeit"
+msgstr "at any time"
+
+msgid "über diesen Link entfernst du deinen Namen"
+msgstr "remove your name through this link"
+
+#, python-format
+msgid "Angemeldet als @%(acct)s. Jetzt fehlt noch deine Antwort."
+msgstr "Signed in as @%(acct)s. Only your answer is missing now."
+
+msgid "Ja, mit Fediverse-Konto"
+msgstr "Yes, with a Fediverse account"
+
+msgid "Du meldest dich an und bestätigst danach hier. Dein Name führt dann zu deinem Profil. FediStage postet nichts."
+msgstr "You sign in and then confirm here. Your name then leads to your profile. FediStage posts nothing."
+
+msgid "Ja, mit diesem Konto"
+msgstr "Yes, with this account"
+
+#, python-format
+msgid "Dein Name führt zu @%(acct)s, und der Vortrag erscheint auch in deinem Profil. FediStage postet nichts."
+msgstr "Your name leads to @%(acct)s, and the talk also appears in your profile. FediStage posts nothing."
+
+msgid "Ja, nur mit Namen"
+msgstr "Yes, by name only"
+
+msgid "Dein Name steht als Text beim Vortrag. Du brauchst kein Konto."
+msgstr "Your name appears as text with the talk. You need no account."
+
+msgid "Nein"
+msgstr "No"
+
+msgid "Zustimmung zurückziehen"
+msgstr "Withdraw my consent"
+
+msgid "Der Vortrag bleibt online, aber ohne deinen Namen. Beiträge, die schon im Fediverse stehen, ändern sich nicht."
+msgstr "The talk stays online, but without your name. Posts already in the Fediverse do not change."
+
+#, python-format
+msgid "Der Vortrag bleibt unveröffentlicht, bis @%(acct)s dich aus der Liste nimmt oder du doch zustimmst."
+msgstr "The talk stays unpublished until @%(acct)s takes you off the list or you agree after all."
