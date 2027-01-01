@@ -57,7 +57,11 @@ def test_chosen_in_the_draft_and_shown_in_the_player(client, draft):
     page = html(client.get(f"/p/{draft.talk_id}/"))
     assert "CC BY-NC 4.0</a>" in page and 'rel="license ' in page
     facts = page.split('<p class="byline-talk">')[1].split("</p>")[0]
-    assert 'class="license-mark"' in facts and "CC BY-NC 4.0</a>" in facts
+    assert (
+        'class="license-mark">Lizenz: <a ' in facts
+        and "CC BY-NC 4.0</a>" in facts
+        and "<svg" not in facts.split("license-mark")[1]
+    )
     assert 'href="https://creativecommons.org/licenses/by-nc/4.0/deed.de"' in page
 
 
