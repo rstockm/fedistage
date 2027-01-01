@@ -311,7 +311,8 @@ body:has(.viewer) main { padding-top: 12px }
 .folio { flex: none; min-width: 6ch; margin: 0; text-align: center; white-space: nowrap }
 .folio b { color: var(--ink); font-weight: 650 }
 .pager [data-next] { order: 1 }
-.pager [data-full] { order: 2 }
+.pager .share { order: 2 }
+.pager [data-full] { order: 3 }
 .scrub { flex: 1; appearance: none; height: 44px; margin: 0 8px; padding: 0; border: 0; background: transparent; box-shadow: none; cursor: pointer }
 .scrub::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--accent) var(--done, 0%), var(--line-strong) 0) }
 .scrub::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: var(--r-full); background: var(--accent) }
@@ -322,6 +323,28 @@ body:has(.viewer) main { padding-top: 12px }
 .scrub[hidden] + [data-next] { margin-left: auto }
 .pager .leave, .full .pager .enter { display: none }
 .full .pager .leave { display: block }
+/* Sharing: the panel grows up out of its button, like the account menu grows down out of the picture. */
+.share { position: relative; flex: none; border: 0 }
+.share summary { list-style: none; cursor: pointer }
+.share summary::-webkit-details-marker { display: none }
+.share[open] summary { position: relative; z-index: 13; color: var(--accent) }
+.share[open] summary:hover { background: transparent }
+.share .tab { position: absolute; z-index: 12; box-sizing: border-box; left: -6px; bottom: -6px; width: 56px; height: 63px; background: var(--raised); border: 1px solid var(--seam-raised); border-top: 0; border-radius: 0 0 var(--r-full) var(--r-full) }
+.share .tab::before, .share .tab::after { content: ""; position: absolute; bottom: 48px; width: 14px; height: 14px; pointer-events: none }
+.share .tab::before { right: 54px; background: radial-gradient(circle at 0 100%, transparent 13px, var(--seam-raised) 13px 14px, var(--raised) 14px) }
+.share .tab::after { left: 54px; background: radial-gradient(circle at 100% 100%, transparent 13px, var(--seam-raised) 13px 14px, var(--raised) 14px) }
+.sheet { position: absolute; bottom: calc(100% + 12px); right: -48px; z-index: 11; box-sizing: border-box; width: min(30rem, 100vw - 24px); max-height: calc(100svh - 7rem); overflow: auto; padding: 16px 18px; background: var(--raised); border: 1px solid var(--seam-raised); border-radius: var(--r-stage); box-shadow: var(--stage-shadow); color: var(--ink); font-size: 1rem; font-variant-numeric: normal; text-align: left }
+.share-body { display: flex; flex-wrap: wrap; gap: 14px 18px }
+.share-fields { flex: 1 1 13rem; min-width: 0 }
+.share-fields label { margin-top: 10px }
+.share-qr { display: grid; justify-items: center; align-content: start; gap: 4px; margin-inline: auto; padding-top: 10px; font-size: .84rem }
+.share-qr a { display: inline-flex; align-items: center; min-height: 44px }
+.qr, .qr:hover { display: block; margin: 0; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; background: transparent; cursor: zoom-in }
+.qr img { display: block; width: 144px; height: 144px }
+.qr-big:popover-open { position: fixed; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; background: var(--well) }
+.qr-big button, .qr-big button:hover { display: grid; justify-items: center; align-content: center; gap: 14px; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink); font-weight: 400; overflow-wrap: anywhere; cursor: zoom-out }
+.qr-big img { width: min(100vw - 32px, 100svh - 7rem, 40rem); height: auto; border-radius: var(--r-s) }
+
 .caption { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-top: 14px }
 .caption h1 { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 650; letter-spacing: -.01em }
 .caption .btn { flex: none; margin: 0 }
@@ -332,9 +355,9 @@ body.presenting { overflow: hidden }
 .theater.full { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100dvh; padding: 0; border-radius: 0 }
 .full .stage.reel { width: 100%; height: 100%; aspect-ratio: auto; touch-action: pan-x pinch-zoom; overscroll-behavior: none }
 .full .stage img { border-radius: 0 }
-.full .pager { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); width: min(40rem, 100% - 24px); margin: 0; padding: 2px 6px; translate: -50% 0; border-radius: var(--r-l); background: var(--well); box-shadow: var(--lift) }
-.full.still { cursor: none }
-.full.idle .pager:not(:has(:focus-visible)) { opacity: 0; visibility: hidden }
+.full .pager { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); width: min(40rem, 100% - 24px); margin: 0 auto; padding: 2px 6px; border-radius: var(--r-l); background: var(--well); box-shadow: var(--lift) }
+.full.still:not(:has(.share[open])) { cursor: none }
+.full.idle .pager:not(:has(:focus-visible, .share[open])) { opacity: 0; visibility: hidden }
 
 .reactbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px }
 .reactbar > span { color: var(--muted); font-size: .86rem }
@@ -653,6 +676,15 @@ form.hide > .btn { margin: 0 }
   body:has(.viewer) main { padding-top: 0 }
   .viewer > .theater:not(.full) { width: auto; margin-inline: calc(-1 * var(--gap)); padding: 0 0 4px; border-radius: 0 }
   .viewer .stage img { border-radius: 0 }
+}
+/* Phones: a sheet from the edge instead of a panel at the button, upright from below, sideways from the right. */
+@media (max-width: 560px), (orientation: landscape) and (max-height: 520px) {
+  .share .tab { display: none }
+  .share[open] summary { z-index: auto } /* the sheet may lie over the button */
+  .sheet { position: fixed; inset: auto 0 0; z-index: 11; width: auto; max-height: 85svh; padding-bottom: max(16px, env(safe-area-inset-bottom)); border-radius: var(--r-stage) var(--r-stage) 0 0 }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet { inset: 0 0 0 auto; width: min(22rem, 100vw); max-height: none; border-radius: var(--r-stage) 0 0 var(--r-stage) }
 }
 /* Phones sideways: height is scarce, so the controls stand beside the slide. */
 @media (orientation: landscape) and (max-height: 520px) {

@@ -29,6 +29,18 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
         <span class="sr">{% trans "Nächste Folie" %}</span>
       </a>
+      <details class="share" data-sharing tabindex="-1">{# tabindex: a click on the panel keeps the focus inside #}
+        <summary class="step" title="{% trans 'Diese Folie teilen' %}">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+          <span class="sr">{% trans "Diese Folie teilen" %}</span>
+        </summary>
+        <span class="scrim" data-menu-close hidden></span>
+        <span class="tab" aria-hidden="true"></span>
+        <div class="sheet" data-share>
+          <h2>{% trans "Diese Folie teilen" %}</h2>
+          {% include "talks/_share.html" with uid="-panel" %}
+        </div>
+      </details>
       <button class="step" type="button" data-full data-enter="{% trans 'Vollbild' %}" data-leave="{% trans 'Vollbild beenden' %}" title="{% trans 'Vollbild' %}" aria-label="{% trans 'Vollbild' %}" hidden>
         <svg class="enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
         <svg class="leave" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
@@ -86,27 +98,9 @@
         </section>
       {% endif %}
 
-      <section class="card">
+      <section class="card" data-share>
         <h2>{% trans "Diese Folie teilen" %}</h2>
-        <label for="permalink">{% trans "Fester Link zu dieser Folie und Fassung" %}</label>
-        <input id="permalink" type="url" value="{{ permalink }}" readonly>
-        <div class="actions">
-          <button class="btn light" type="button" data-copy="permalink" data-done="{% trans 'Link kopiert.' %}" data-manual="{% trans 'Link markiert. Bitte selbst kopieren.' %}" hidden>{% trans "Link kopieren" %}</button>
-          {% if owner and talk.status_id %}
-            {% if image_post %}
-              <a class="btn light" href="{{ image_post.url|default:image_post.uri }}" rel="noopener noreferrer">{% trans "Bildbeitrag öffnen" %}</a>
-            {% else %}
-              <form method="post" action="{% url 'post-image' talk.pk version.number slide.position %}">
-                {% csrf_token %}
-                <button class="btn" type="submit">{% trans "Als Bild posten" %}</button>
-              </form>
-            {% endif %}
-          {% endif %}
-        </div>
-        {% if owner and talk.status_id and not image_post %}
-          <p class="hint">{% trans "Postet diese Folie mit Beschreibung und Link öffentlich unter deiner Ankündigung." %}</p>
-        {% endif %}
-        <p class="hint" data-copy-status role="status"></p>
+        {% include "talks/_share.html" with uid="" %}
       </section>
 
       <section class="card" id="material">

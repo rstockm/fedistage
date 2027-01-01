@@ -1,0 +1,3 @@
+- [x] QR addresses with tests
+- [x] Share panel and card, English texts, styleguide, README
+- [x] `make check`, `make smoke`, layout at desktop, tablet and phone
