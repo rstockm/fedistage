@@ -61,4 +61,5 @@ urlpatterns = [
     path(slide + "antworten/", actions.reply, name="reply"),
     path(slide + "vorschlagen/", actions.offer, name="offer"),
     path("vorschlag/<int:offer_id>/", actions.decide_offer, name="decide-offer"),
+    path("vorschlag/<int:offer_id>/vorschau/", public.video_picture, name="video-picture"),
 ]

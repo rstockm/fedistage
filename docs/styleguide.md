@@ -156,6 +156,7 @@ A `button` without a class looks like the primary action, so always choose delib
 | Date range | `div.range` > two `div`; `data-date-until="<id of end>"` on the start | one row, stacked up to 640 px; the end takes the date of the start unless a later end is set |
 | Date, event, tags | `static/pickers.js` + `pickers.css` | date picker with year, month and day; searchable list for the event, chips for tags; the plain fields remain without script |
 | Own talks in the header bar | `div.split` > `a.btn` + `a.btn.add` | only signed in: “My talks” and a “+” straight to the upload, as one button in two parts; up to 640 px both move into the account menu |
+| Video in card | `ul.videos` > `li` > `a.screen` > `img` + `svg`, `div[data-about]` | only videos of the whole talk; their material card then comes first beside the conversation. 16:9, `--r-s`, play mark in `--well`/`--ink`; on demand the platform's player takes the place of the picture and stays while paging |
 | List in card | `ul.links` | dividers, no sub-cards |
 | Links of the slides | `ul.links.found` > `li` > `a` > `svg` + `span` | dense, without dividers; a 16 px symbol of the site in `--muted` from `static/icons/links.svg`, never fetched from the site; 44 px targets on touch |
 | Date in varying precision | `fieldset.dates` > `legend`, three `div` with `label` and field | day, month (list) and year in one row; one hint and one error message for all three |

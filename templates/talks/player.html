@@ -89,6 +89,7 @@
 
   <div class="columns">
     <div class="side">
+      {% if videos %}{% include "talks/_material_card.html" %}{% endif %}
       <section class="card" id="text" data-part="{% trans 'Text' %}">
         <h2>{% trans "Text der Folie" %}</h2>
         {% if slide.text %}<div class="reading" lang="{{ version.language }}">{{ slide.text|slide_text }}</div>
@@ -110,33 +111,7 @@
         {% include "talks/_share.html" with uid="" %}
       </section>
 
-      <section class="card" id="material" data-part="{% trans 'Material' %}">
-        <h2>{% trans "Material" %}</h2>
-        {% if slide_offers %}
-          <h3>{% trans "Zu dieser Folie" %}</h3>
-          {% include "talks/_material.html" with offers=slide_offers %}
-        {% endif %}
-        {% if talk_offers %}
-          <h3>{% trans "Zum ganzen Vortrag" %}</h3>
-          {% include "talks/_material.html" with offers=talk_offers %}
-        {% endif %}
-        {% if not slide_offers and not talk_offers %}<p>{% trans "Noch kein Material verlinkt." %}</p>{% endif %}
-        <details{% if offer_draft %} open{% endif %}>
-          <summary>{% trans "Material vorschlagen" %}</summary>
-          <form method="post" action="{% url 'offer' talk.pk version.number slide.position %}">
-            {% csrf_token %}
-            <label for="link">{% trans "Öffentlicher Link (https)" %}</label>
-            <input id="link" type="url" name="link" value="{{ offer_draft }}" maxlength="1000" pattern="https://.*" required>
-            <label for="scope">{% trans "Gehört zu" %}</label>
-            <select id="scope" name="scope">
-              <option value="slide">{% trans "Dieser Folie" %}</option>
-              <option value="talk"{% if offer_scope == "talk" %} selected{% endif %}>{% trans "Dem ganzen Vortrag" %}</option>
-            </select>
-            <p class="hint">{% if owner %}{% trans "Der Link erscheint sofort öffentlich." %}{% else %}{% trans "Nur die Vortragenden sehen den Vorschlag. Öffentlich wird er erst, wenn sie ihn annehmen." %}{% endif %}</p>
-            <button class="btn" type="submit">{% if owner %}{% trans "Verlinken" %}{% else %}{% trans "Vorschlag senden" %}{% endif %}</button>
-          </form>
-        </details>
-      </section>
+      {% if not videos %}{% include "talks/_material_card.html" %}{% endif %}
 
       {% if talk_links %}
         <section class="card" id="links" data-part="{% trans 'Links' %}">

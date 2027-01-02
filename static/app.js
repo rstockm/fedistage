@@ -105,9 +105,9 @@ if (player) {
         next.querySelector("#scope").value = side.querySelector("#scope").value;
         next.querySelector("details").open = true;
       }
-      side.replaceWith(next);
       setKeys(next);
       setCopy(next);
+      replaceSide(side, next);
       // The panel keeps its element, so it stays as it is while its content changes.
       sheet.replaceChildren(...page.querySelector(".viewer [data-sharing] .sheet").childNodes);
       setCopy(sheet);
@@ -118,6 +118,26 @@ if (player) {
     } catch {
       if (!signal.aborted) window.location.assign(address(here, current));
     }
+  };
+
+  // The videos of the talk are the same on every slide. Their element stays where it is, because a frame
+  // that is moved or replaced starts over; everything around it comes from the new slide.
+  const replaceSide = (side, next) => {
+    const kept = side.querySelector("#material .videos");
+    const card = next.querySelector("#material");
+    const fresh = card?.querySelector(".videos");
+    if (!fresh) return side.replaceWith(next);
+    const which = (list) => [...(list?.children ?? [])].map((item) => item.dataset.video).join(" ");
+    // A video linked in the meantime: only a freshly loaded page is allowed to frame it.
+    if (which(kept) !== which(fresh)) return window.location.reload();
+    const about = fresh.querySelectorAll("[data-about]");
+    kept.querySelectorAll("[data-about]").forEach((old, index) => old.replaceWith(about[index]));
+    const section = kept.closest("#material");
+    section.querySelector("[data-rest]").replaceWith(card.querySelector("[data-rest]"));
+    card.remove();
+    while (section.nextSibling) section.nextSibling.remove();
+    section.after(...next.childNodes);
+    side.inert = false;
   };
 
   player.slides = slides;
@@ -422,6 +442,23 @@ function setCopy(root) {
   }
 }
 setCopy(document);
+
+// A video starts on the page only when asked for: until then nothing is loaded from its platform.
+document.addEventListener("click", (event) => {
+  const screen = event.target.closest(".videos a[data-embed]");
+  if (!screen || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const frame = document.createElement("iframe");
+  frame.className = "screen";
+  frame.title = screen.dataset.title;
+  frame.allow = "autoplay; fullscreen; picture-in-picture";
+  frame.allowFullscreen = true;
+  frame.sandbox = "allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation";
+  frame.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube refuses players without a referrer
+  frame.src = screen.dataset.embed;
+  screen.replaceWith(frame);
+  frame.focus();
+});
 
 const conversation = document.querySelector("#gespraech[data-src]");
 if (conversation) {

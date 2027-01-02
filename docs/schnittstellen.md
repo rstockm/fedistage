@@ -52,6 +52,12 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - A person's picture: anonymous `GET /api/v1/accounts/lookup?acct=<name>` at their home service (`status_base` of an announced talk, otherwise `https://<domain>`); shown through `GET /avatar/?ref=`.
 - `interactions.read() -> dict`: `STATE_DIR/interactions.json`, replaced atomically; empty if missing or unreadable. Format: `{"talks": {"<talk id>": {"n": 12, "status": "<status id>", "at": <unix time>}}, "people": {"<name@domain>": {"avatar": "<address or empty>", "at": <unix time>}}}`. A changed `status` makes the entry due at once.
 
+## Videos (`apps/talks/videos.py`)
+
+- `recognize(link) -> Source | None`: platform, player and description address, from the link alone.
+- `refresh_one() -> bool`: the worker asks about one accepted video of a whole talk and keeps title and picture in `STATE_DIR/videos/`; failures are retried after an hour. `preview(offer)` only reads that.
+- `GET /vorschlag/<id>/vorschau/`: the kept picture. The player page adds `frame-src` for the platforms of its videos.
+
 ## Fediverse (`apps/fedi/`)
 
 `api.py`, `oauth.py`, `tokens.py`, `conversation.py`, `http.py`. All network errors as `apps.fedi.errors.FediError(message)`.

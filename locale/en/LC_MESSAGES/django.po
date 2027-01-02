@@ -2192,3 +2192,11 @@ msgstr "The talk stays unpublished until @%(acct)s takes you off the list or you
 
 msgid "Die Folien sind noch nicht öffentlich. Ihr Text und ihre Bildbeschreibungen werden mit veröffentlicht."
 msgstr "The slides are not public yet. Their text and image descriptions are published with them."
+
+#, python-format
+msgid "Video „%(title)s“ hier abspielen, lädt von %(platform)s"
+msgstr "Play video “%(title)s” here, loads from %(platform)s"
+
+#, python-format
+msgid "Auf %(platform)s ansehen"
+msgstr "Watch on %(platform)s"
