@@ -2,6 +2,8 @@ from django.utils import timezone
 
 from apps.fedi import tokens
 
+POLICY = "default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+
 
 class KeepSignedInMiddleware:
     """Once a day of use, restart the lifetime of the session, its cookie and its token."""
@@ -24,8 +26,5 @@ class SecurityHeadersMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        response.setdefault(
-            "Content-Security-Policy",
-            "default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
-        )
+        response.setdefault("Content-Security-Policy", POLICY)
         return response

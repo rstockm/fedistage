@@ -5,6 +5,8 @@ Usage: uv run python tests/smoke.py [--screenshots docs/screenshots]
 
 import argparse
 import base64
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -633,7 +635,52 @@ def phone_menu(run: Run, page) -> None:
     expect(page.locator(".split")).to_be_visible()
 
 
-def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_admin):
+def talk_video(run: Run, page, slide_url: str, state: Path) -> None:
+    """A video of the whole talk: preview on top, started on demand, still there after paging."""
+    link = "https://video.example/w/oyuXhUk1XjLrWwdfAegR5p"
+    page.route(
+        "https://video.example/**",
+        lambda route: route.fulfill(body="<p>player</p>", content_type="text/html"),
+    )
+    page.goto(slide_url)
+    page.get_by_text("Material vorschlagen").click()
+    page.locator("#link").fill(link)
+    page.locator("#scope").select_option("talk")
+    page.get_by_role("button", name="Verlinken").click()
+    # The made-up platform does not answer the worker: put its answer where the worker keeps it.
+    key = state / "videos" / hashlib.sha256(link.encode()).hexdigest()
+    for _ in range(100):
+        if key.with_suffix(".json").is_file():
+            break
+        time.sleep(0.2)
+    key.with_suffix(".png").write_bytes(
+        base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDGwAAAABJRU5ErkJggg=="
+        )
+    )
+    key.with_suffix(".json").write_text(
+        json.dumps({"title": "Aufzeichnung", "picture": key.name + ".png", "at": time.time()})
+    )
+    page.goto(slide_url)
+    expect(page.locator(".side > *").first).to_have_id("material")
+    run.shot(page, "video", full=True)
+    run.narrow_ok(page, "video")
+    expect(page.locator("iframe")).to_have_count(0)
+    page.locator(".videos a.screen").click()
+    frame = page.locator(".videos iframe")
+    expect(frame).to_have_attribute("src", re.compile("/videos/embed/"))
+    frame.evaluate("frame => (frame.started = true)")
+    page.locator("[data-player] [data-next]").click()
+    page.wait_for_url("**/s/18/**")
+    expect(page.locator(".side")).not_to_have_attribute("inert", "")
+    assert frame.evaluate("frame => frame.started"), "paging restarted the video"
+    expect(page.locator("#material")).to_have_count(1)
+    expect(page.locator("#text")).to_have_count(1)
+    page.locator(".videos").get_by_role("button", name="Entfernen").click()
+    expect(page.locator(".videos")).to_have_count(0)
+
+
+def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_admin, state: Path):
     lea, sam, jo = (servers[name] for name in ("lea", "sam", "jo"))
     lea_page, sam_page, jo_page = (run.new_page(browser) for _ in range(3))
 
@@ -908,6 +955,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     arrow = page.locator(".grid > .talk .pile svg").first.bounding_box()
     assert abs(arrow["x"] + arrow["width"] / 2 - (pile["x"] + pile["width"] / 2)) < 1.5, "arrow not centred"
     run.shot(page, "zahlen")
+    talk_video(run, page, slide17, state)
+    page.goto(f"{ORIGIN}/")
     slides = page.locator(".grid > .talk .pile > span:first-child").first.bounding_box()
     numbers = page.locator(".grid > .talk .stats").first.bounding_box()
     assert abs(slides["x"] - pile["x"] - 16) < 1.5, "slide count not flush left"
@@ -1434,7 +1483,7 @@ def main() -> int:
                         subprocess.run([*manage, "set_admin", *args], env=env, cwd=ROOT, check=True)
 
                     profile_code(run, browser, servers["robin"])
-                    story(run, browser, fedi, servers, demo, admin)
+                    story(run, browser, fedi, servers, demo, admin, Path(env["STATE_DIR"]))
                     co_speakers(run, browser, servers["lea"], servers["sam"])
                 finally:
                     browser.close()

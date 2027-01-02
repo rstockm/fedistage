@@ -12,8 +12,9 @@ from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.translation import gettext
 
-from . import access, conversations, events, facets, grouping, hashtags, links, search, storage
+from . import access, conversations, events, facets, grouping, hashtags, links, search, storage, videos
 from .filters import Filters
+from .middleware import POLICY
 from .models import MaterialOffer, Slide, SlidePost, Talk
 
 
@@ -146,6 +147,10 @@ def player(request, talk_id, number=None, position=1):
     drafts = request.session.get("drafts", {})
     offers = MaterialOffer.objects.filter(talk=talk, state=MaterialOffer.State.ACCEPTED)
     base = (request.session.get("identity") or {}).get("base", "")
+    # Videos of the whole talk open the side column with their preview; the rest stays a link.
+    talk_offers = [o for o in offers if o.slide_id is None]
+    shown = [video for video in map(videos.preview, talk_offers) if video]
+    talk_offers = [o for o in talk_offers if o not in [video["offer"] for video in shown]]
     event_tag = talk.occasion.hashtag if talk.occasion else ""
     names = {tag.casefold(): tag for tag in (talk.hashtag, event_tag) if tag}
     context = {
@@ -165,7 +170,8 @@ def player(request, talk_id, number=None, position=1):
         "card_url": settings.PUBLIC_ORIGIN + reverse("slide-card", args=[*args, slide.position]),
         "slide_links": links.items([slide.text]),
         "talk_links": links.items([each.text for each in every]),
-        "talk_offers": [o for o in offers if o.slide_id is None],
+        "videos": shown,
+        "talk_offers": talk_offers,
         "slide_offers": [o for o in offers if o.slide_id == slide.pk],
         "image_post": slide.posts.filter(kind=SlidePost.Kind.IMAGE).first(),
         "owner": access.is_owner(request, talk),
@@ -174,7 +180,11 @@ def player(request, talk_id, number=None, position=1):
         "offer_draft": drafts.get(f"offer:{slide.pk}", ""),
         "offer_scope": drafts.get(f"offer-scope:{slide.pk}", "slide"),
     }
-    return render(request, "talks/player.html", context)
+    response = render(request, "talks/player.html", context)
+    if shown:  # the only frames the page may ever open: the players of these videos
+        frames = " ".join(sorted({video["source"].origin for video in shown}))
+        response["Content-Security-Policy"] = f"{POLICY}; frame-src {frames}"
+    return response
 
 
 def _current(talk_id):
@@ -267,6 +277,24 @@ def slide_image(request, talk_id, number, position, kind):
 
 def _permalink(talk_id, number, position):
     return settings.PUBLIC_ORIGIN + reverse("slide", args=[talk_id, number, position])
+
+
+def video_picture(request, offer_id):
+    """The kept preview picture of a video that is linked to a public talk."""
+    offer = get_object_or_404(
+        MaterialOffer,
+        pk=offer_id,
+        slide=None,
+        state=MaterialOffer.State.ACCEPTED,
+        talk__withdrawn_at__isnull=True,
+        talk__current__isnull=False,
+    )
+    found = videos.picture(offer.link)
+    if not found:
+        raise Http404
+    response = FileResponse(found[0].open("rb"), content_type=found[1])
+    response["Cache-Control"] = "no-cache"
+    return response
 
 
 def slide_qr(request, talk_id, number, position, kind):

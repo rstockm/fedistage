@@ -1,0 +1,3 @@
+- [x] Recognise videos, fetch title and picture in the worker, serve the picture (`tests/test_videos.py`)
+- [x] Card on top with preview, start on demand, keep playing while paging (`make smoke`)
+- [ ] Try YouTube, Vimeo, media.ccc.de and PeerTube players on the deployed instance
