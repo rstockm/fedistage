@@ -7,7 +7,7 @@
   {% if talk.subtitle and speaker.state != "declined" or talk.subtitle and talk.current %}<p class="subtitle">{{ talk.subtitle }}</p>{% endif %}
   {% if talk.current %}<p><a href="{% url 'talk' talk.pk %}">{% trans "Vortrag öffnen" %}</a></p>{% endif %}
 
-  <section class="consent">
+  <section class="card consent">
     <h2>{% if speaker.state == "open" %}{% trans "Bist du einverstanden?" %}{% elif speaker.state == "declined" %}{% trans "Du bist nicht einverstanden." %}{% elif speaker.state == "vouched" %}{% blocktrans with acct=talk.owner.username %}@{{ acct }} hat deine Zustimmung bestätigt.{% endblocktrans %}{% else %}{% trans "Du hast zugestimmt." %}{% endif %}</h2>
     <p>{% blocktrans with acct=talk.owner.username name=speaker.name %}@{{ acct }} möchte dich als „{{ name }}“ bei diesem Vortrag nennen.{% endblocktrans %}</p>
     {% if speaker.state == "declined" %}<p>{% include "talks/_refusal.html" %}</p>{% endif %}
