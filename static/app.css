@@ -430,7 +430,7 @@ body.presenting { overflow: hidden }
 .videos .screen > svg path { fill: var(--ink) }
 .videos .screen:hover > svg { opacity: 1 }
 .videos [data-about] { margin-top: 8px }
-.videos [data-about] > p { margin: 0 }
+.videos [data-about] > p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.4; hyphens: auto }
 .videos [data-about] > .plain { margin-right: 12px }
 .videos [data-about] > small { display: block }
 #gespraech, #material { scroll-margin-top: 12px }
