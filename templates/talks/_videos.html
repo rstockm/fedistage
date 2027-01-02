@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load accounts i18n %}
 <ul class="videos">
   {% for video in videos %}{% with title=video.title|default:video.source.platform %}
     <li data-video="{{ video.source.embed }}">
@@ -11,7 +11,7 @@
       <div data-about>
         {% if video.title %}<p>{{ video.title }}</p>{% endif %}
         <a class="plain" href="{{ video.offer.link }}" rel="noopener noreferrer">{% blocktrans with platform=video.source.platform %}Auf {{ platform }} ansehen{% endblocktrans %}</a>
-        <small>{% blocktrans with acct=video.offer.sender_acct %}von @{{ acct }}{% endblocktrans %}</small>
+        <small>{% trans "von" context "sender" %} {% account video.offer.sender_acct url=video.offer.sender_url talks=False %}</small>
         {% if owner or identity and identity.acct == video.offer.sender_acct %}
           <form method="post" action="{% url 'decide-offer' video.offer.pk %}">
             {% csrf_token %}

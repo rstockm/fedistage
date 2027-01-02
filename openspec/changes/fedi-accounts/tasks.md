@@ -2,4 +2,4 @@
 - [x] Accounts of co-speakers, names in headings, capsules, filter and profile, with tests
 - [x] Account panel for mouse, keyboard and touch
 - [x] English texts, README, styleguide, interfaces
-- [ ] `make check`, `make smoke`, review
+- [x] `make check`, `make smoke`, review

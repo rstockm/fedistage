@@ -286,7 +286,7 @@ if (player) {
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (document.querySelector(":popover-open")) return; // a large QR code is on show
+    if (document.querySelector(":popover-open:is(:not(#person), :focus-within)")) return; // a large QR code is on show, or an account in use
     if (sharing.open) { // the keys belong to the panel, the slide stays
       if (event.key === "Escape") sharing.open = false;
       return;
@@ -899,7 +899,7 @@ const setupGrid = (grid) => {
   }
 
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !open || document.querySelector("[data-menu][open], .touchrail.open")) return;
+    if (event.key !== "Escape" || !open || document.querySelector("[data-menu][open], .touchrail.open, :popover-open")) return;
     if (event.target.closest("[data-facets], .heading.results, [data-rail], [data-grip]")) return; // closes that one instead
     const link = open.card.querySelector("[data-pile]");
     wanted = null;
@@ -1026,7 +1026,7 @@ const setupFacets = (root) => {
     window.setTimeout(() => target.classList.remove("landed"), 2500);
   }, { signal });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !facetsOpen || document.querySelector(".touchrail.open")) return;
+    if (event.key !== "Escape" || !facetsOpen || document.querySelector(".touchrail.open, :popover-open")) return;
     // Safari leaves the focus on the page after a click.
     const at = document.activeElement;
     if (at !== document.body && !panel.contains(at) && !head.contains(at)) return;

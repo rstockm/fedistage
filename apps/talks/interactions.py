@@ -28,7 +28,8 @@ def _path():
 
 
 def read() -> dict:
-    """{"talks": {id: {"n", "status", "at"}}, "people": {acct: {"avatar", "name", "url", "at"}}}"""
+    """{"talks": {id: {"n", "status", "at"}},
+    "people": {acct: {"avatar", "name", "url", "fallback", "at"}}}"""
     try:
         data = json.loads(_path().read_text())
         return {"talks": dict(data["talks"]), "people": dict(data["people"])}
@@ -38,7 +39,11 @@ def read() -> dict:
 
 @lru_cache(maxsize=1)
 def _people(_stamp) -> dict:
-    return read()["people"]
+    people = read()["people"]
+    return {
+        acct: entry | {"name": entry.get("name") or entry.get("fallback", "")}
+        for acct, entry in people.items()
+    }
 
 
 def person(acct: str) -> dict:
@@ -143,7 +148,7 @@ def refresh_one() -> bool:
         kept[kind][key] = {"n": last if found is None else found, "status": status, "at": now}
     else:
         known = {"avatar": "", "name": "", "url": ""} | old | (found or {})
-        kept[kind][key] = known | {"name": known["name"] or names.get(key, ""), "at": now}
+        kept[kind][key] = known | {"fallback": names.get(key, ""), "at": now}
     _write(kept)
     _quiet_until = now + SPACING_SECONDS
     return True
