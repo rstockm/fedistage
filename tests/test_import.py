@@ -567,12 +567,36 @@ def test_packing_pictures_has_limits(monkeypatch):
     assert vectors._lighten(page) == page
 
 
+def test_heavy_jpegs_become_smaller(monkeypatch):
+    def jpeg(image, quality=95):
+        output = BytesIO()
+        image.save(output, "JPEG", quality=quality)
+        return b"data:image/jpeg;base64," + base64.b64encode(output.getvalue())
+
+    noise = Image.merge("RGB", [Image.effect_noise((2400, 1600), 20) for _ in range(3)])
+    heavy = jpeg(noise)
+    page = b'<svg><image width="2400" height="1600" xlink:href="' + heavy + b'"/></svg>'
+    light = vectors._lighten(page)
+    assert b'preserveAspectRatio="none" xlink:href="data:image/webp' in light
+    kind, image = decoded(vectors._lighter(heavy))
+    assert kind == b"data:image/webp" and image.size == (1920, 1280)
+    # Small ones and other colour spaces stay as they are.
+    for other in (jpeg(noise.resize((200, 100))), jpeg(noise.convert("CMYK")), jpeg(noise.convert("L"))):
+        assert vectors._lighter(other) == other
+    assert vectors._pixels(jpeg(noise.resize((200, 100)))) == 0
+    thin = jpeg(Image.merge("RGB", [Image.effect_noise((60000, 12), 90) for _ in range(3)]))
+    assert vectors._lighter(thin)
+    vectors.forget_pictures()
+    monkeypatch.setattr(storage, "MAX_PIXELS", 1000)
+    assert vectors._lighten(page) == page
+
+
 @conversion
 def test_older_vector_graphics_are_made_again_once(talk):
     version = imported(queue(talk, f"{NAME}.pdf"))
     publishing.publish(version)
     assert vectors.request_light() == 0  # new ones are light already
-    marker = storage.version_dir(version) / "vector-light"
+    marker = storage.version_dir(version) / "vector-light-2"
     marker.unlink()
     storage.vector_path(version, 1).write_bytes(gzip.compress(b"<svg>old</svg>"))
     assert vectors.request_light() == 1 and vectors.run_pending()

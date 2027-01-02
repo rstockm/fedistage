@@ -11,6 +11,8 @@ from PIL import Image
 
 THUMB_SIZE = (400, 400)
 MAX_PIXELS = 10_000_000  # larger pictures inside a slide stay as they are: packing them takes much memory
+MAX_SIDE = 1920  # of a heavy JPEG inside a slide; screens rarely show more
+HEAVY_JPEG = 150_000  # bytes; lighter ones stay, each conversion loses a little
 
 
 def version_dir(version) -> Path:
@@ -81,6 +83,29 @@ def light(png: bytes) -> bytes | None:
         return None
     best = min(made, key=len)
     return best if len(best) < len(png) else None
+
+
+def light_jpeg(jpeg: bytes) -> bytes | None:
+    """A heavy JPEG as smaller WebP, or None if that would not at least halve it."""
+    if len(jpeg) <= HEAVY_JPEG:
+        return None
+    try:
+        with Image.open(io.BytesIO(jpeg), formats=["JPEG"]) as image:
+            if image.mode != "RGB":  # grey and CMYK stay exact
+                return None
+            scale = min(1, MAX_SIDE / max(image.size))
+            size = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+            profile = image.info.get("icc_profile", b"")
+            image.draft("RGB", size)  # decodes large ones at a fraction of the memory
+            if image.width * image.height > MAX_PIXELS:
+                return None
+            picture = image if image.size == size else image.resize(size, Image.Resampling.LANCZOS)
+            output = io.BytesIO()
+            picture.save(output, "WEBP", quality=80, method=4, icc_profile=profile)
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return None
+    best = output.getvalue()
+    return best if len(best) <= len(jpeg) // 2 else None
 
 
 def light_path(version, position: int) -> Path:

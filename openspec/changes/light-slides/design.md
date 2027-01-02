@@ -17,7 +17,7 @@ Drawn at 1920 × 1080, the mean difference is 0.5 to 5 of 255 levels; side by si
 - **Masks stay exact.** Pictures with one channel decide what is visible; they are only packed without loss.
 - **The size limit counts afterwards.** Slides that were too large as vector graphics may now stay vectors.
 - **Limits.** Packing runs in the worker, outside the sandbox, like the decoding of the slide pictures. Pictures above 10 megapixels, and whatever exceeds 30 megapixels on one slide, stay PNG: memory and time stay bounded.
-- **Embedded JPEG stays as it is,** to avoid a second loss.
+- **Heavy JPEGs (above 150 kB, RGB) become WebP at quality 80,** longest side 1920, only if that halves them. One grey background of 2048 × 1536 made 46 of 61 MB of a talk. Lighter ones stay, to avoid a second loss. The maintainer chose 80 over 85 on 2 January 2027; the grain of such backgrounds gets weaker.
 - **The picture for the player is made on first request,** like the thumbnails. The PNG remains the reference for cards, posts and thumbnails.
 - **Existing talks are made again from the stored file,** by the way that already exists for requests. The worker asks for it at its start; a marker file says what is done. If it fails, the earlier graphics stay. Talks shown as pictures only keep that choice. Stored files, PNG, texts and addresses are not touched.
 
