@@ -424,7 +424,7 @@ body.presenting { overflow: hidden }
 .reading hr { margin: 14px 0; border: 0; border-top: 1px solid var(--line) }
 .discussion { grid-column: 1; grid-row: 1 }
 /* Videos of the talk: the preview picture with a play mark, on demand the platform's player in its place. */
-.videos { list-style: none; margin: 12px 0 0; padding: 0 }
+.videos { list-style: none; margin: 12px 0 14px; padding: 0 }
 .videos > li + li { margin-top: 18px }
 .videos .screen { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-s); overflow: hidden; background: var(--well) }
 .videos .screen > img, .videos .screen > svg { grid-area: 1 / 1 }
