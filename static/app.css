@@ -871,3 +871,33 @@ body:has(.studio) { --width: var(--width-gallery) }
 }
 /* Standalone links in cards and lists keep the full hit area. */
 h2 > a, .event-link, .links > li > p:not(.kicker) > a, .hit p > a, .narrow > p > a { display: inline-flex; align-items: center; min-height: 44px }
+/* Phones: headings and grey text one step (1px) larger, and one quiet setting for all running text:
+   card paragraphs, descriptions, conversation posts. Keep this block last, it overrides the rules above. */
+@media (max-width: 640px) {
+  :root { --up: 1px; --read: calc(.84rem + var(--up)) }
+
+  h1 { font-size: calc(1.8rem + var(--up)) }
+  .login h1 { font-size: calc(2.4rem + var(--up)) }
+  h2, .stuck h2 { font-size: calc(1.15rem + var(--up)) }
+  h3 { font-size: calc(1rem + var(--up)) }
+  .consent h2, .preview h2 { font-size: calc(1.35rem + var(--up)) }
+  .caption h1 { font-size: calc(1.15rem + var(--up)) }
+  .group h2 { font-size: calc(1.5rem + var(--up)) }
+  .drop strong { font-size: calc(1.6rem + var(--up)) }
+  .deck strong { font-size: calc(1.02rem + var(--up)) }
+  .foot h3 { font-size: calc(.9rem + var(--up)) }
+
+  main p, .post .body, .reading, .empty, .message { color: var(--muted); font-size: var(--read); line-height: 1.4 }
+  .side .reading, .side .card > p:not([class]), .sheets .reading, .videos [data-about] > p { color: var(--muted); font-size: var(--read); line-height: 1.4 }
+  .facts, .join, .links > li, .links.found, summary, .hint, .answers p, .consent dd small, .drop-note { font-size: var(--read) }
+  .byline a strong { font-size: var(--read) }
+
+  small, .meta, .pile, .nums, .reading code { font-size: calc(.8rem + var(--up)) }
+  .byline span, .tag { font-size: calc(.82rem + var(--up)) }
+  label, .dates legend, .byline a, .byline-talk, .menu .acct, .foot span, footer.site, .share-link input { font-size: calc(.84rem + var(--up)) }
+  label.check { color: var(--ink) }
+  .answer, .reactbar > span { font-size: calc(.86rem + var(--up)) }
+  .counts, .title p { font-size: calc(.88rem + var(--up)) }
+  .subtitle { font-size: calc(.9rem + var(--up)) }
+  .kicker { font-size: calc(.7rem + var(--up)) }
+}

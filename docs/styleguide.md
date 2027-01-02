@@ -105,6 +105,8 @@ As in Fediwings.
 
 No uppercase except in labels, no synthetic bold or italic.
 
+**Phones (up to 640 px):** headings, labels and grey text are 1 px larger than above (`--up`). All running text (card paragraphs, descriptions, conversation posts, notices) is set as grey text in one size, `--read` (0.84 rem + 1 px); `--ink` is left to headings, names, table values and what is typed or operated.
+
 ## 7. Controls
 
 **Button hierarchy**

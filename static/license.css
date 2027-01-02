@@ -95,7 +95,9 @@
   .top > .frame-knob { top: -26px; right: -26px }
   .left > .frame-knob { bottom: -26px; left: -26px }
   .right > .frame-knob { bottom: -26px; right: -26px }
-  .frame .frame-legend { justify-self: stretch; align-content: start; min-height: 3.9rem; font-size: .8rem }
+  .license legend { font-size: calc(1.15rem + var(--up)) }
+  .license-others small { font-size: calc(.8rem + var(--up)) }
+  .frame .frame-legend { justify-self: stretch; align-content: start; min-height: 3.9rem; font-size: calc(.8rem + var(--up)) }
   .frame .frame-legend.bottom, .frame .frame-legend.top { align-self: end; align-content: end }
   .frame .frame-legend.left, .frame .frame-legend.right { align-self: start }
   .frame .frame-legend.bottom { grid-area: 1 / 1; text-align: left }
