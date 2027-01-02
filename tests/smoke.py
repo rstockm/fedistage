@@ -500,20 +500,25 @@ def talk_sections(page) -> None:
     bar, flyer = page.locator("[data-talknav]"), page.locator(".flyer")
     links = bar.locator("a:not(.to-slide)")
     page.evaluate("scrollTo(0, 0)")
-    expect(flyer).to_be_hidden()
+    expect(flyer).to_have_css("opacity", "0")
     stage = page.locator("[data-stage]").bounding_box()
     widths = []
     ways = [0, 20, 60, 100, 140, 180, 400]
     for way in ways + ways[::-1]:  # the same places on the way back
         page.evaluate("y => scrollTo(0, y)", stage["y"] + way)
         page.wait_for_timeout(100)
-        rect = flyer.bounding_box() or stage
+        rect = flyer.bounding_box()
         widths.append(round(rect["width"]))
         if 0 < way < 180:  # it ends where the controls begin
             controls = page.locator(".theater .pager").bounding_box()
             assert 0 <= controls["y"] - rect["y"] - rect["height"] <= 5, (way, rect, controls)
     assert widths == widths[::-1] and widths[:7] == sorted(widths[:7], reverse=True), widths
     assert widths[0] >= MOBILE["width"] - 2 and widths[6] < 60, widths
+    # Tied to the scroll position by the browser, not moved by the script.
+    timelines = (
+        "() => document.querySelector('.flyer').getAnimations().map((way) => way.timeline.constructor.name)"
+    )
+    assert page.evaluate(timelines) == ["ScrollTimeline"] * 2
     page.evaluate("scrollTo(0, 400)")
     for index in range(links.count()):
         link = links.nth(index)
@@ -527,7 +532,7 @@ def talk_sections(page) -> None:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     bar.locator(".to-slide").click()
     page.wait_for_function("() => scrollY === 0")
-    expect(flyer).to_be_hidden()
+    expect(flyer).to_have_css("opacity", "0")
     # The thumbnail follows the paging.
     page.locator("[data-next]").click()
     page.evaluate("scrollTo(0, 400)")
@@ -539,15 +544,21 @@ def talk_sections(page) -> None:
                 return left < box.right - 1 && right > box.left + 1;
             });
             const player = document.querySelector("[data-player]");
-            return seen.length === 1 && seen[0].getAttribute("src") === player.slides[player.position()].src;
+            const rest = document.querySelector(".rest").getAttribute("src");
+            const src = player.slides[player.position()].src;
+            return seen.length === 1 && seen[0].getAttribute("src") === src && rest === src;
         }"""
     )
     # Nothing lies over it: without the picture the bar looks different there.
     spot = {"x": 12, "y": 11, "width": 50, "height": 28}
     with_slide = page.screenshot(clip=spot)
-    page.evaluate("document.querySelector('.flyer').style.opacity = 0")
+    page.evaluate(
+        "document.querySelectorAll('.flyer, .rest').forEach((part) => { part.style.visibility = 'hidden'; })"
+    )
     assert page.screenshot(clip=spot) != with_slide, "the small slide is covered"
-    page.evaluate("document.querySelector('.flyer').style.opacity = ''")
+    page.evaluate(
+        "document.querySelectorAll('.flyer, .rest').forEach((part) => { part.style.visibility = ''; })"
+    )
     page.evaluate("scrollTo(0, 0)")
     page.locator("[data-prev]").click()
 
@@ -802,7 +813,9 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
         expect(code).to_be_hidden()
         symbol.click()
         expect(code).to_have_js_property("complete", True)
-        page.wait_for_function("() => !document.getAnimations().length")
+        page.wait_for_function(
+            "() => document.getAnimations().every((way) => way.timeline !== document.timeline)"
+        )
         box = sheet.bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= size["width"] + 0.5, (size, box)
         assert box["y"] >= 0 and box["y"] + box["height"] <= size["height"] + 0.5, (size, box)

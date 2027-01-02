@@ -319,14 +319,18 @@ if (player) {
 }
 
 // A talk on the phone: scrolling down, the slide shrinks into a bar with the sections of the page, and grows back on
-// the way up. Its place follows from the scroll position alone, so it stops and turns with the finger.
+// the way up. Its place follows from the scroll position alone, so it stops and turns with the finger. The movement is
+// in app.css, tied to the scroll position by the browser itself; here are only its measures. Older browsers get --way.
 const sections = document.querySelector("[data-talknav]");
 if (player && sections) {
   const phone = window.matchMedia("(max-width: 640px)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const stage = player.querySelector("[data-stage]");
+  const viewer = player.closest(".viewer");
   const flyer = sections.querySelector(".flyer");
   const strip = flyer.firstElementChild; // moves sideways with the stage
+  const rest = sections.querySelector(".rest"); // drawn sharp at its small size, over the scaled flyer
+  const tied = CSS.supports("animation-timeline: scroll(root)");
   const images = new Map(); // the slide on show and its neighbours, by position
   const list = sections.querySelector(".talknav-links");
   const back = list.querySelector(".to-slide");
@@ -340,28 +344,34 @@ if (player && sections) {
   });
   let marked = null;
   let tapped = null;
-  const update = () => {
+  let start = 0;
+  let path = 0; // how far the page scrolls until the slide is in the bar; 0: no bar
+  const measure = () => {
     sections.hidden = !phone.matches;
     const box = stage.getBoundingClientRect();
-    if (!phone.matches || !box.height || player.classList.contains("full")) return document.body.classList.remove("flying");
-    const end = small.height / box.height;
-    // The slide fills what the page leaves of it: its lower edge stays on the controls below.
-    const size = (height) => (height - small.top) / (box.height - small.top);
-    const way = Math.max(0, Math.min(1, (1 - size(box.bottom)) / (1 - size(small.top + small.height))));
-    const scale = 1 - way * (1 - end);
-    const ready = images.get(player.position())?.naturalWidth > 0;
-    const flying = ready && way > 0 && (way === 1 || !calm.matches);
-    document.body.classList.toggle("flying", flying && way < 1);
-    flyer.hidden = !flying;
-    flyer.classList.toggle("landed", way === 1);
-    flyer.style.width = `${box.width}px`;
-    flyer.style.height = `${box.height}px`;
-    flyer.style.transform = `translate(${box.left + way * (small.left - box.left)}px, ${way * small.top}px) scale(${scale})`;
-    flyer.style.borderRadius = `${way * 4 / scale}px`;
-    strip.style.transform = `translateX(${-stage.scrollLeft}px)`;
-    back.style.width = `${Math.max(44, small.left + box.width * end + 6)}px`;
-    sections.style.setProperty("--shown", calm.matches ? Math.floor(way) : Math.max(0, way * 2 - 1));
+    path = phone.matches && !player.classList.contains("full") ? Math.max(0, box.height - small.top - small.height) : 0;
+    if (path) {
+      // The slide fills what the page leaves of it: its lower edge stays on the controls below.
+      start = box.top + window.scrollY;
+      const end = small.height / box.height;
+      const measures = {
+        "--from": `${start}px`, "--to": `${start + path}px`, "--end": end,
+        "--left": `${box.left}px`, "--wide": `${box.width}px`, "--high": `${box.height}px`,
+      };
+      for (const [name, value] of Object.entries(measures)) viewer.style.setProperty(name, value);
+      rest.style.width = `${box.width * end}px`;
+      back.style.width = `${Math.max(44, small.left + box.width * end + 6)}px`;
+    }
+    update();
+  };
+  const sideways = () => { strip.style.transform = `translateX(${-stage.scrollLeft}px)`; };
+  const update = () => {
+    const way = path ? Math.max(0, Math.min(1, (window.scrollY - start) / path)) : 0;
+    const ready = path > 0 && images.get(player.position())?.naturalWidth > 0;
+    document.body.classList.toggle("flying", ready && !calm.matches && (tied || way > 0));
+    if (!tied) sections.style.setProperty("--way", way);
     sections.classList.toggle("on", way === 1);
+    if (!path) return;
     // Looked up anew: paging replaces the side column.
     // At the end of the page a short last section cannot reach the top.
     const ended = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
@@ -392,7 +402,9 @@ if (player && sections) {
       images.set(n, image);
       strip.append(image);
     }
-    update();
+    rest.src = player.slides[now].src;
+    sideways();
+    measure();
   };
   list.addEventListener("click", (event) => {
     tapped = links.find((link) => link === event.target) ?? null;
@@ -406,10 +418,12 @@ if (player && sections) {
   });
   player.addEventListener("slide", picture);
   window.addEventListener("scroll", update, { passive: true });
-  stage.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(document.body);
-  new ResizeObserver(update).observe(stage);
-  phone.addEventListener("change", () => { picture(); update(); });
+  stage.addEventListener("scroll", sideways, { passive: true });
+  const sizes = new ResizeObserver(() => { sideways(); measure(); });
+  sizes.observe(document.body);
+  sizes.observe(stage);
+  phone.addEventListener("change", () => { picture(); measure(); });
+  calm.addEventListener("change", update);
   picture();
 }
 
