@@ -8,6 +8,7 @@ import base64
 import binascii
 import functools
 import gzip
+import io
 import logging
 import re
 import tempfile
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from PIL import Image
 
 from . import sandbox, storage
 from .models import Version
@@ -26,14 +28,18 @@ MAX_SVG_BYTES = 10 * sandbox.MiB
 MAX_STORED_BYTES = 2 * sandbox.MiB  # compressed; larger ones page too slowly
 MAX_PAGE_PIXELS = 30_000_000  # packed per slide, which bounds the time
 TIMEOUT = 30
-PICTURE = re.compile(rb"data:image/png;base64,([A-Za-z0-9+/=\s]+)")
+PICTURE = re.compile(rb"data:image/(png|jpeg);base64,([A-Za-z0-9+/=\s]+)")
+# With the attribute before it, if it has one: pdftocairo writes the size of the picture beside it.
+EMBEDDED = re.compile(rb'(xlink:href=")?(' + PICTURE.pattern + rb")")
 
 
 @functools.lru_cache(maxsize=4)
 def _lighter(address: bytes) -> bytes:
-    """An embedded PNG as WebP. The cache is for backgrounds that come back on every slide."""
+    """An embedded PNG or heavy JPEG as WebP. The cache is for backgrounds that come back on every slide."""
     try:
-        picture = storage.light(base64.b64decode(PICTURE.fullmatch(address)[1]))
+        kind, body = PICTURE.fullmatch(address).groups()
+        pack = storage.light if kind == b"png" else storage.light_jpeg
+        picture = pack(base64.b64decode(body))
     except binascii.Error:
         return address
     return b"data:image/webp;base64," + base64.b64encode(picture) if picture else address
@@ -45,12 +51,19 @@ def forget_pictures() -> None:
 
 
 def _pixels(address: bytes) -> int:
-    """From the header of an embedded PNG, without decoding the picture."""
+    """From the header of an embedded picture, without decoding it."""
+    kind, body = PICTURE.fullmatch(address).groups()
     try:
-        head = base64.b64decode(PICTURE.fullmatch(address)[1][:32])
-    except binascii.Error:
+        if kind == b"png":
+            head = base64.b64decode(body[:32])
+            return int.from_bytes(head[16:20]) * int.from_bytes(head[20:24])
+        jpeg = base64.b64decode(body)
+        if len(jpeg) <= storage.HEAVY_JPEG:  # stays, so it costs nothing
+            return 0
+        with Image.open(io.BytesIO(jpeg), formats=["JPEG"]) as image:
+            return image.width * image.height if image.mode == "RGB" else 0
+    except (binascii.Error, OSError, ValueError, SyntaxError, Image.DecompressionBombError):
         return 0
-    return int.from_bytes(head[16:20]) * int.from_bytes(head[20:24])
 
 
 def _lighten(data: bytes) -> bytes:
@@ -59,10 +72,14 @@ def _lighten(data: bytes) -> bytes:
 
     def replace(match):
         nonlocal left
-        left -= _pixels(match[0])
-        return _lighter(match[0]) if left >= 0 else match[0]
+        attribute, address = match[1] or b"", match[2]
+        left -= _pixels(address)
+        new = _lighter(address) if left >= 0 else address
+        if attribute and new != address:  # a smaller picture must still fill its place exactly
+            attribute = b'preserveAspectRatio="none" ' + attribute
+        return attribute + new
 
-    return PICTURE.sub(replace, data)
+    return EMBEDDED.sub(replace, data)
 
 
 def make(work: Path, page: int) -> bytes | None:
@@ -113,7 +130,7 @@ def _failed(version) -> Path:
 
 def _light(version) -> Path:
     """Says that the vector graphics were made with small pictures inside."""
-    return storage.version_dir(version) / "vector-light"
+    return storage.version_dir(version) / "vector-light-2"
 
 
 def mark_light(version) -> None:
