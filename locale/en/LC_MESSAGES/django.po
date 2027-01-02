@@ -1915,9 +1915,6 @@ msgstr "Image descriptions"
 msgid "Sie werden vorgelesen, wenn jemand die Folien nicht sehen kann."
 msgstr "They are read aloud when someone cannot see the slides."
 
-msgid "Bildbeschreibungen bearbeiten"
-msgstr "Edit image descriptions"
-
 msgid "Bildbeschreibungen gespeichert."
 msgstr "Image descriptions saved."
 

@@ -13,6 +13,7 @@
   data-tags-new="{% trans 'Enter oder Komma legt „{name}“ als neues Schlagwort an.' %}"
   data-tags-full="{% trans 'Mehr Schlagwörter passen nicht.' %}"></span>
 {% if details.error %}<p class="notice" role="alert" id="date-error">{{ details.error }}</p>{% endif %}
+<div class="part">
 <fieldset class="dates" data-label="{% trans 'Datum des Vortrags (optional)' %}" aria-describedby="date-hint{% if details.error %} date-error{% endif %}">
   <legend>{% trans "Wann wurde der Vortrag gehalten? (optional)" %}</legend>
   <div>
@@ -35,6 +36,8 @@
 <label for="event">{% trans "Veranstaltung (optional)" %}</label>
 <input type="hidden" name="event_was" value="{{ details.event_was }}">
 <input id="event" type="text" name="event" value="{{ details.event }}" maxlength="200">
+</div>
+<div class="part">
 <label for="hashtag">{% trans "Hashtag des Vortrags (optional)" %}</label>
 <input id="hashtag" type="text" name="hashtag" value="{{ details.hashtag }}" maxlength="101" aria-describedby="hashtag-hint">
 {% if details.suggestions %}
@@ -44,8 +47,13 @@
   </p>
 {% endif %}
 <p class="hint" id="hashtag-hint">{% trans "Beiträge unter diesem Hashtag erscheinen beim Vortrag. Wähle einen, den sonst niemand benutzt." %}</p>
+</div>
+<div class="part">
 <label for="description">{% trans "Beschreibung (optional)" %}</label>
 <textarea id="description" name="description" rows="5" maxlength="5000" aria-describedby="description-hint">{{ details.description }}</textarea>
 <p class="hint" id="description-hint">{% trans "Du kannst Markdown verwenden: **fett**, *kursiv*, [Link](https://…), Zeilen mit „- “ als Liste und mit „# “ als Überschrift." %}</p>
+</div>
+<div class="part">
 <label for="tags">{% trans "Schlagwörter, mit Komma getrennt (optional)" %}</label>
 <input id="tags" type="text" name="tags" value="{{ details.tags }}" maxlength="500">
+</div>
