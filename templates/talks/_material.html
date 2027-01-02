@@ -1,9 +1,9 @@
-{% load i18n %}
+{% load accounts i18n %}
 <ul class="links">
   {% for item in offers %}
     <li>
       <a href="{{ item.link }}" rel="noopener noreferrer">{{ item.link }}</a>
-      <small>{% blocktrans with acct=item.sender_acct %}von @{{ acct }}{% endblocktrans %}</small>
+      <small>{% trans "von" context "sender" %} {% account item.sender_acct url=item.sender_url talks=False %}</small>
       {% if owner or identity and identity.acct == item.sender_acct %}
         <form method="post" action="{% url 'decide-offer' item.pk %}">
           {% csrf_token %}

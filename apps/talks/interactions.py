@@ -1,9 +1,11 @@
-"""Numbers and speaker pictures for the selection window, collected by the worker (ADR-0019)."""
+"""Numbers, speaker names and pictures for the selection window, collected by the worker (ADR-0019)."""
 
 import json
 import logging
 import os
+import re
 import time
+from functools import lru_cache
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -26,12 +28,26 @@ def _path():
 
 
 def read() -> dict:
-    """{"talks": {id: {"n", "status", "at"}}, "people": {acct: {"avatar", "at"}}}"""
+    """{"talks": {id: {"n", "status", "at"}}, "people": {acct: {"avatar", "name", "url", "at"}}}"""
     try:
         data = json.loads(_path().read_text())
         return {"talks": dict(data["talks"]), "people": dict(data["people"])}
     except (OSError, ValueError, KeyError, TypeError):
         return {"talks": {}, "people": {}}
+
+
+@lru_cache(maxsize=1)
+def _people(_stamp) -> dict:
+    return read()["people"]
+
+
+def person(acct: str) -> dict:
+    """What is known about an account; empty before the first look. Cheap enough for every link of a page."""
+    try:
+        found = _path().stat()
+    except OSError:
+        return {}
+    return _people((str(_path()), found.st_ino, found.st_mtime_ns, found.st_size)).get(acct, {})
 
 
 def _write(data: dict) -> None:
@@ -53,14 +69,28 @@ def _count(talk) -> int | None:
     return total
 
 
-def _avatar(acct: str, base: str) -> str | None:
+def _display_name(account: dict) -> str:
+    name = account.get("display_name")
+    if not isinstance(name, str):
+        return ""
+    # Custom emoji are pictures of the home server; here only their code would show.
+    return " ".join(re.sub(r":\w+:", " ", name).split())[:100]
+
+
+def _profile(acct: str, base: str) -> dict | None:
     name, _, domain = acct.partition("@")
     url = f"{base or 'https://' + domain}/api/v1/accounts/lookup?{urlencode({'acct': name})}"
     try:
         account = http.get_json(url, timeout=conversation.COUNT_TIMEOUT)
     except FediError:
         return None
-    return conversation.avatar_url(account) if isinstance(account, dict) else None
+    if not isinstance(account, dict):
+        return None
+    return {
+        "avatar": conversation.avatar_url(account),
+        "name": _display_name(account),
+        "url": conversation.safe_url(account.get("url")),
+    }
 
 
 def refresh_one() -> bool:
@@ -75,6 +105,9 @@ def refresh_one() -> bool:
     bases = {person.acct: "" for talk in talks for person in talk.co_speakers if person.acct}
     bases |= {talk.owner.username: "" for talk in talks}
     bases |= {talk.owner.username: talk.status_base for talk in announced.values()}
+    # For services that do not answer the lookup: the name on the talk, or the one from signing in.
+    names = {person.acct: person.name for talk in talks for person in talk.co_speakers if person.acct}
+    names |= {talk.owner.username: talk.owner.first_name for talk in talks if talk.owner.first_name}
     data = read()
     kept = {
         "talks": {key: entry for key, entry in data["talks"].items() if key in announced},
@@ -84,6 +117,8 @@ def refresh_one() -> bool:
     def age(kind, key):
         entry = kept[kind].get(key)
         if not entry or (kind == "talks" and entry["status"] != announced[key].status_id):
+            return 0
+        if kind == "people" and "name" not in entry:  # written by an earlier release
             return 0
         return entry["at"]
 
@@ -98,7 +133,7 @@ def refresh_one() -> bool:
     old = kept[kind].get(key, {})
     status = announced[key].status_id if kind == "talks" else ""
     try:
-        found = _count(announced[key]) if kind == "talks" else _avatar(key, bases[key])
+        found = _count(announced[key]) if kind == "talks" else _profile(key, bases[key])
     except Exception:  # one odd answer must neither stop the worker nor hold up the other entries
         logging.getLogger(__name__).exception("refreshing interactions failed")
         found = None
@@ -107,7 +142,8 @@ def refresh_one() -> bool:
         last = old.get("n", 0) if old.get("status") == status else 0
         kept[kind][key] = {"n": last if found is None else found, "status": status, "at": now}
     else:
-        kept[kind][key] = {"avatar": old.get("avatar", "") if found is None else found, "at": now}
+        known = {"avatar": "", "name": "", "url": ""} | old | (found or {})
+        kept[kind][key] = known | {"name": known["name"] or names.get(key, ""), "at": now}
     _write(kept)
     _quiet_until = now + SPACING_SECONDS
     return True

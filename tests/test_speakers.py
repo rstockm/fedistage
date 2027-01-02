@@ -2,6 +2,8 @@
 
 # ruff: noqa: F811 - fixtures imported from other tests
 
+import re
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
@@ -318,7 +320,7 @@ def test_only_agreed_names_are_public(client, talk):
     add(talk, "Abgelehnte Person", State.DECLINED)
     for address in ("/", f"/p/{talk.pk}/", f"/u/{SAM}/"):
         page = html(client.get(address))
-        assert f'href="/u/{SAM}/">Sam Beispiel</a>' in page and "Kim Muster" in page
+        assert re.search(rf'href="/u/{SAM}/"[^>]* data-known="Sam Beispiel"[^>]*>@{SAM}</a>', page)
         assert page.index("lea@social.example") < page.index("Sam Beispiel") < page.index("Kim Muster")
         assert "Offene Person" not in page and "Abgelehnte Person" not in page
 
@@ -328,14 +330,14 @@ def test_filter_groups_and_pictures_know_linked_accounts(client, talk, monkeypat
     add(talk, "Jo", State.DECLINED, "jo@other.example")
     page = html(client.get(f"/?gruppe=person&person={SAM}"))
     assert f'<option value="{SAM}" selected>' in page and "jo@other.example" not in page
-    assert f'<a href="/u/{SAM}/">@{SAM}</a>' in page
+    assert re.search(rf'<h2><a [^>]*href="/u/{SAM}/"[^>]*>@{SAM}</a></h2>', page)
     assert "2 Folien" in page  # not multiplied by the co-speakers
     assert client.get("/u/jo@other.example/").status_code == 404
 
     settings.STATE_DIR = tmp_path
     monkeypatch.setattr(interactions, "_quiet_until", 0.0)
     asked = []
-    monkeypatch.setattr(interactions, "_avatar", lambda acct, base: asked.append(acct) or "")
+    monkeypatch.setattr(interactions, "_profile", lambda acct, base: asked.append(acct))
     interactions.refresh_one()
     monkeypatch.setattr(interactions, "_quiet_until", 0.0)
     interactions.refresh_one()

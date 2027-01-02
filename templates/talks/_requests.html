@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load accounts i18n %}
 <ul class="links">
   {% for item in offers %}
     <li>
@@ -8,7 +8,7 @@
       </p>
       {% if item.talk.current %}<p><a href="{% if item.slide %}{% url 'slide' item.talk_id item.slide.version.number item.slide.position %}{% else %}{% url 'talk' item.talk_id %}{% endif %}">{{ item.talk.current.title }}</a></p>{% endif %}
       <a href="{{ item.link }}" rel="noopener noreferrer">{{ item.link }}</a>
-      <small>{% blocktrans with acct=item.sender_acct %}von @{{ acct }}{% endblocktrans %}</small>
+      <small>{% trans "von" context "sender" %} {% account item.sender_acct url=item.sender_url talks=False %}</small>
       <form class="actions" method="post" action="{% url 'decide-offer' item.pk %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">

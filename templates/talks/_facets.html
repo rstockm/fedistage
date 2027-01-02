@@ -3,10 +3,10 @@
   <ul class="capsules{% if group_by != "veranstaltung" %} short{% endif %}" data-facet-list>
     {% for facet in facets %}
       <li>
-        <a class="capsule" href="#g-{{ facet.number }}" title="{{ facet.label }}">
+        <a class="capsule" href="#g-{{ facet.number }}" title="{{ facet.label }}{% if facet.known %} · {{ facet.known }}{% endif %}">
           {% if facet.initial %}<span class="face" aria-hidden="true">{{ facet.initial }}{% if facet.avatar %}<img src="{{ facet.avatar }}" alt="" width="52" height="52" loading="lazy">{% endif %}</span>{% endif %}
           <span class="text">
-            <span class="name">{{ facet.name }}</span>
+            <span class="name">{{ facet.name }}{% if facet.known %} <small>{{ facet.known }}</small>{% endif %}</span>
             <span class="nums">
               <span class="pulse"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg><span aria-hidden="true">{{ facet.interactions }}</span><span class="sr">{% blocktrans count n=facet.interactions %}{{ n }} Interaktion{% plural %}{{ n }} Interaktionen{% endblocktrans %}</span></span>
               <span>{% blocktrans count n=facet.count %}{{ n }} Vortrag{% plural %}{{ n }} Vorträge{% endblocktrans %}</span>

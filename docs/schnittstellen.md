@@ -49,8 +49,10 @@ release: `apps/talks/publishing.py`, search: `apps/talks/search.py`, settings: `
 - `facets.build(groups, by, talk_of) -> list[Facet]`: one capsule per shown group; `number` is the place of the group on the page (jump target `#g-<number>`). Interactions of a talk = likes and downloads of its `Origin` plus the collected number. Years keep the page order, other groupings sort by interactions, then number of talks, the rest group last. Reads only `interactions.read()`, no network.
 - `interactions.refresh_one() -> bool`: renew the oldest entry that is missing or older than an hour (one talk or one person per call); `False` if nothing is due. `run_imports` calls it when there is nothing else to do. A failed request keeps the last value until the next round ([ADR-0019](adr/0019-interaction-snapshot.md)).
 - A talk's number: likes and boosts of the announcement, likes and boosts of the reactions to its slide pictures, and one per other reply.
-- A person's picture: anonymous `GET /api/v1/accounts/lookup?acct=<name>` at their home service (`status_base` of an announced talk, otherwise `https://<domain>`); shown through `GET /avatar/?ref=`.
-- `interactions.read() -> dict`: `STATE_DIR/interactions.json`, replaced atomically; empty if missing or unreadable. Format: `{"talks": {"<talk id>": {"n": 12, "status": "<status id>", "at": <unix time>}}, "people": {"<name@domain>": {"avatar": "<address or empty>", "at": <unix time>}}}`. A changed `status` makes the entry due at once.
+- A person's picture, display name and address: anonymous `GET /api/v1/accounts/lookup?acct=<name>` at their home service (`status_base` of an announced talk, otherwise `https://<domain>`); shown through `GET /avatar/?ref=`.
+- `interactions.read() -> dict`: `STATE_DIR/interactions.json`, replaced atomically; empty if missing or unreadable. Format: `{"talks": {"<talk id>": {"n": 12, "status": "<status id>", "at": <unix time>}}, "people": {"<name@domain>": {"avatar": "<address or empty>", "name": "<display name or empty>", "url": "<profile page or empty>", "at": <unix time>}}}`. A changed `status` makes the entry due at once.
+- `interactions.person(acct) -> dict`: the entry of one account, kept in memory until the file changes. If the service does not answer the lookup, the name is the one from signing in (`User.first_name`) or the one on the talk.
+- `{% load accounts %}{% account acct %}`: the one way to show an account on a page. The link leads to the profile; `static/app.js` opens the account panel from its `data-` attributes.
 
 ## Videos (`apps/talks/videos.py`)
 

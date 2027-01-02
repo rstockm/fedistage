@@ -158,6 +158,10 @@ def _sign_in(request, identity: dict, need: str) -> None:
         if created:
             user.set_unusable_password()
             user.save()
+        name = identity.get("name", "")[:150]
+        if user.first_name != name:  # shown where the service does not tell visitors, see interactions.py
+            user.first_name = name
+            user.save(update_fields=["first_name"])
         login(request, user)
     request.session["identity"] = identity
     request.session["drafts"] = drafts

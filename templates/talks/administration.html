@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load accounts i18n %}
 {% block title %}{% trans "Verwaltung" %} · FediStage{% endblock %}
 {% block content %}
 <section class="narrow">
@@ -15,7 +15,7 @@
       {% for entry in entries %}
         <li>
           {% if entry.talk.current and not entry.talk.withdrawn_at %}<a href="{% url 'talk' entry.talk.pk %}">{{ entry.title }}</a>{% else %}<strong>{{ entry.title }}</strong>{% endif %}
-          <p>@{{ entry.talk.owner.username }}{% if entry.talk.event %} · {{ entry.talk.event }}{% endif %} ·
+          <p>{% account entry.talk.owner.username %}{% if entry.talk.event %} · {{ entry.talk.event }}{% endif %} ·
             {% if entry.talk.withdrawn_at %}{% trans "Zurückgezogen" %}{% elif entry.talk.current %}{% trans "Öffentlich" %}{% else %}{% trans "Entwurf" %}{% endif %}</p>
           <p><a class="btn light" href="{% url 'delete' entry.talk.pk %}">{% trans "Löschen …" %}</a></p>
         </li>

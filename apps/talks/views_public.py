@@ -12,7 +12,19 @@ from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.translation import gettext
 
-from . import access, conversations, events, facets, grouping, hashtags, links, search, storage, videos
+from . import (
+    access,
+    conversations,
+    events,
+    facets,
+    grouping,
+    hashtags,
+    interactions,
+    links,
+    search,
+    storage,
+    videos,
+)
 from .filters import Filters
 from .middleware import POLICY
 from .models import MaterialOffer, Slide, SlidePost, Talk
@@ -125,7 +137,11 @@ def profile(request, acct):
     talks = _published().filter(access.given_by(acct))
     if not talks:
         return render(request, "talks/profile.html", {"acct": acct, "talks": []}, status=404)
-    return render(request, "talks/profile.html", {"acct": acct, "talks": talks})
+    known = interactions.person(acct)
+    user, _sep, domain = acct.partition("@")
+    url = known.get("url") or f"https://{domain}/@{user}"
+    context = {"acct": acct, "talks": talks, "known": known.get("name", ""), "url": url}
+    return render(request, "talks/profile.html", context)
 
 
 def player(request, talk_id, number=None, position=1):

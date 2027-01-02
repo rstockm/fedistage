@@ -671,6 +671,88 @@ for (const menu of document.querySelectorAll("[data-menu], [data-sharing]")) {
   });
 }
 
+// Fediverse accounts: pointing at one shows the display name and where to go; a click or tap keeps that open.
+// One panel serves all links, also those that arrive later with a fragment.
+const personPanel = document.getElementById("person");
+if (personPanel?.showPopover) {
+  const asSheet = window.matchMedia("(max-width: 560px), (orientation: landscape) and (max-height: 520px)");
+  const part = (name) => personPanel.querySelector(`[data-person-${name}]`);
+  const isOpen = () => personPanel.matches(":popover-open");
+  let opener = null;
+  let kept = false; // opened by a click, or in use: moving away does not close it
+  let again = false; // the click is on the account whose panel it kept open
+  let timer = 0;
+  let waiting = null; // what the timer will do: a link to open, or "close"
+
+  const plan = (next, run, delay) => {
+    if (waiting === next) return;
+    window.clearTimeout(timer);
+    waiting = next;
+    if (next) timer = window.setTimeout(() => { waiting = null; run(); }, delay);
+  };
+  const close = () => { if (isOpen()) personPanel.hidePopover(); };
+  const place = () => {
+    const link = opener.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = personPanel;
+    const right = document.documentElement.clientWidth - width - 12;
+    const below = link.bottom + height + 12 <= window.innerHeight;
+    personPanel.style.setProperty("--x", `${Math.max(12, Math.min(link.left - 8, right))}px`);
+    personPanel.style.setProperty("--y", `${below ? link.bottom : Math.max(12, link.top - height)}px`);
+  };
+  const show = (link) => {
+    plan(null);
+    opener = link;
+    const { person, known, url, talks } = link.dataset;
+    part("acct").textContent = person;
+    part("name").textContent = known;
+    part("name").hidden = !known;
+    part("url").href = url;
+    part("talks").hidden = !talks;
+    part("talks").href = talks;
+    part("talks").querySelector("span").textContent =
+      part("talks").dataset.label.replace("{name}", () => known || person);
+    if (!isOpen()) personPanel.showPopover();
+    place();
+  };
+
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "mouse" || asSheet.matches || kept) return;
+    const link = event.target.closest("a[data-person]");
+    if (link && !(isOpen() && link === opener)) plan(link, () => show(link), 250);
+    else if (link || personPanel.contains(event.target)) plan(null);
+    else if (isOpen()) plan("close", close, 250);
+    else plan(null);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    again = kept && isOpen() && event.target.closest("a[data-person]") === opener;
+  }, true);
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-person]");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (again && event.detail) return close();
+    show(link);
+    kept = true;
+    // By keyboard straight to the first row; otherwise the panel itself, so that Tab leads there.
+    (event.detail ? personPanel : part("url")).focus({ preventScroll: true });
+  });
+  personPanel.addEventListener("click", (event) => { if (event.target === personPanel) close(); }); // the dimmed page
+  personPanel.addEventListener("focusin", () => { kept = true; });
+  personPanel.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !personPanel.contains(event.relatedTarget)) close();
+  });
+  personPanel.addEventListener("toggle", (event) => {
+    if (event.newState === "closed") kept = false;
+  });
+  // The panel stands at its link; a page that moves leaves it behind.
+  window.addEventListener("scroll", () => {
+    plan(null);
+    if (!asSheet.matches) close();
+  }, { passive: true });
+  window.addEventListener("resize", () => { if (isOpen() && !asSheet.matches) close(); });
+  window.addEventListener("pagehide", close); // "back" must not find it open
+}
+
 // Login: name the home server on the button.
 const account = document.querySelector("[data-account]");
 if (account) {

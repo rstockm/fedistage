@@ -4,6 +4,7 @@ from django.db.models import Exists, OuterRef, Value
 from django.db.models.functions import Concat
 from django.utils.translation import gettext as _
 
+from . import interactions
 from .access import given_by
 from .models import MaterialOffer, Speaker
 
@@ -39,6 +40,8 @@ class Filters:
             optional = name in ("veranstaltung", "schlagwort")
             if value or len(options) > (0 if optional else 1):
                 pairs = [(option, LANGUAGES.get(option, option)) for option in options]
+                if name == "person":
+                    pairs = [(acct, _with_name(acct)) for acct in options]
                 self.selects.append({"name": name, "label": label, "value": value, "options": pairs})
 
         self.checks = []
@@ -84,6 +87,11 @@ class Filters:
         if "material" in chosen:
             talks = talks.filter(_has_material())
         return talks
+
+
+def _with_name(acct: str) -> str:
+    name = interactions.person(acct).get("name")
+    return f"@{acct} · {name}" if name else f"@{acct}"
 
 
 def _has_material():
