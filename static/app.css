@@ -180,6 +180,9 @@ footer.site { display: flex; flex-wrap: wrap; justify-content: space-between; al
 .warn:hover { background: #962a3d }
 .btn[aria-pressed="true"], .btn[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink) }
 form > .btn, form > button { margin-top: 10px }
+/* Groups of fields in a long form: air and a line, so that one can tell where the next begins. */
+.part { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line-strong) }
+.part > :first-child, .part > :first-child > :first-child { margin-top: 0 }
 
 /* Forms: recessed, with a clear border */
 label { display: block; margin: 14px 0 6px; font-size: .84rem; font-weight: 600; color: var(--muted) }

@@ -51,27 +51,6 @@
       </form>
     </section>
 
-    <section class="card" id="bildbeschreibungen">
-      <h2>{% trans "Bildbeschreibungen" %}</h2>
-      <p>{% trans "Sie werden vorgelesen, wenn jemand die Folien nicht sehen kann." %}</p>
-      <details>
-        <summary>{% trans "Bildbeschreibungen bearbeiten" %}</summary>
-        <form method="post" action="{% url 'manage' talk.pk %}">
-          {% csrf_token %}
-          <input type="hidden" name="version" value="{{ talk.current_id }}">
-          <ol class="proof">
-          {% for slide in talk.current.slides.all %}
-            <li>
-            <label for="alt-{{ slide.position }}">{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}</label>
-            <img src="{% url 'slide-thumb' talk.pk talk.current.number slide.position %}" alt="" width="320" height="180" loading="lazy">
-            <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000">{{ slide.alt_text }}</textarea>
-            </li>
-          {% endfor %}
-          </ol>
-          <button class="btn light" type="submit" name="alts" value="1">{% trans "Speichern" %}</button>
-        </form>
-      </details>
-    </section>
   {% endif %}
 
   <section class="card" id="mitvortragende">
@@ -121,6 +100,30 @@
         {% endif %}
       </form>
       <p class="hint">{% trans "Gilt für alle veröffentlichten Fassungen. Links und Vorschaubilder bleiben gleich." %}</p>
+    </section>
+  {% endif %}
+
+  {% if details %}
+    <section class="part" id="bildbeschreibungen">
+      <h2>{% trans "Bildbeschreibungen" %}</h2>
+      <p>{% trans "Sie werden vorgelesen, wenn jemand die Folien nicht sehen kann." %}</p>
+      <form method="post" action="{% url 'manage' talk.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="version" value="{{ talk.current_id }}">
+        <ol class="proof">
+          {% for slide in talk.current.slides.all %}
+            <li class="card">
+              <h2>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h2>
+              <img src="{% url 'slide-light' talk.pk talk.current.number slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
+              <details{% if slide.alt_text %} open{% endif %}>
+                <summary>{% trans "Bildbeschreibung (optional)" %}</summary>
+                <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000" aria-label="{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}">{{ slide.alt_text }}</textarea>
+              </details>
+            </li>
+          {% endfor %}
+        </ol>
+        <div class="actions"><button class="btn light" type="submit" name="alts" value="1">{% trans "Speichern" %}</button></div>
+      </form>
     </section>
   {% endif %}
 

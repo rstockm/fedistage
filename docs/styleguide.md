@@ -172,7 +172,7 @@ A `button` without a class looks like the primary action, so always choose delib
 ## 9. Layout and spacing
 
 - Width: `--width` 1120 px; overview with its search results and other pages with the gallery (header and footer too) `--width-gallery` 1440 px, at most four cards in a row; forms `section.narrow` 720 px (`.wide` 860 px).
-- Spacing steps: 4, 8, 12, 14, 18, 24 px. 24 px between sections, 16–26 px within cards.
+- Spacing steps: 4, 8, 12, 14, 18, 24 px. 24 px between sections, 16–26 px within cards. In a long form, groups of fields are `div.part`: 24 px above and below a hairline.
 - Two columns only in the player (conversation 2 : details 1) and in the slide lists of preview and management (`ol.proof`) and invitation (`ol.sheets`), two equal columns; single column up to 860 px. In these cards the slide image runs from edge to edge.
 - No horizontal scrolling from 320 px width upwards.
 

@@ -978,7 +978,7 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     # Hashtags: Lea takes a suggestion for the talk and gives the event one.
     page.goto(f"{talk_url}verwalten/")
     page.get_by_role("button", name="#LichtHackspace", exact=True).click()
-    page.get_by_role("button", name="Speichern").click()
+    page.locator("button[name=details]").click()
     expect(page.locator("#hashtag")).to_have_value("#LichtHackspace".lstrip("#"))
     page.goto(talk_url)
     page.locator(".event-link").click()
@@ -1051,7 +1051,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     run.shot(page, "verwalten", full=True)
     run.narrow_ok(page, "manage")
     # A description added after publication, without a new version.
-    page.get_by_text("Bildbeschreibungen bearbeiten").click()
+    slide = page.locator("#bildbeschreibungen li").nth(1)
+    slide.get_by_text("Bildbeschreibung (optional)").click()
     page.locator("#alt-2").fill("Nachgetragene Bildbeschreibung")
     page.locator("#bildbeschreibungen img").first.evaluate("image => image.decode()")
     run.shot(page, "verwalten-bilder")
