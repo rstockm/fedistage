@@ -70,6 +70,14 @@ def test_recognize(address, embed):
     assert (source and source.embed) == embed
 
 
+def test_sender_is_shown_as_an_account(client, talk, platform):  # noqa: F811
+    link(talk)
+    videos.refresh_one()
+    page = html(client.get(f"/p/{talk.pk}/"))
+    assert 'class="videos"' in page
+    assert 'href="https://other.example/@jo" data-person="@jo@other.example"' in page
+
+
 def test_talk_video_is_previewed_first(client, talk, platform):  # noqa: F811
     offer = link(talk)
     page = f"/p/{talk.pk}/v/1/s/1/"

@@ -94,19 +94,6 @@ def test_names_without_an_answer_of_the_service(talk, monkeypatch):  # noqa: F81
     assert interactions.person(SAM)["name"] == "Sam Neu"  # a fallback is not kept
 
 
-def test_sender_of_a_video(client, talk):  # noqa: F811
-    MaterialOffer.objects.create(
-        talk=talk,
-        sender_acct=SAM,
-        sender_url="https://other.example/users/sam",
-        link="https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        state=MaterialOffer.State.ACCEPTED,
-    )
-    page = html(client.get(f"/p/{talk.pk}/"))
-    assert 'class="videos"' in page
-    assert link(page, SAM)["data-url"] == "https://other.example/users/sam"
-
-
 @pytest.mark.parametrize(
     ("given", "shown"), [("Lea :verified: Muster", "Lea Muster"), (None, ""), ("x" * 200, "x" * 100)]
 )
