@@ -7,7 +7,7 @@ from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, npgettext
 
-from . import hashtags
+from . import hashtags, interactions
 
 DEFAULT = "jahr"
 CHOICES = {
@@ -25,6 +25,8 @@ class Group(NamedTuple):
     hashtag: str = ""  # of an event, without "#"
     hashtag_url: str = ""
     rest: bool = False  # without event or tag
+    account: str = ""  # of a person, without leading "@"
+    known: str = ""  # display name of the account
 
 
 # A search shows its hits as talks or as single slides.
@@ -106,7 +108,9 @@ def group(items, by: str, talk_of=lambda item: item, server: str = "") -> list[G
     for key in keys:
         name, members = found[key]
         if by == "person":
-            groups.append(Group(f"@{name}", reverse("profile", args=[name]), members))
+            known = interactions.person(name).get("name", "")
+            page = reverse("profile", args=[name])
+            groups.append(Group(f"@{name}", page, members, account=name, known=known))
         elif by == "veranstaltung" and (event := talk_of(members[0]).occasion):
             speakers = (talk_of(member).status_base for member in members)
             url = hashtags.page_url(event.hashtag, server, *speakers)

@@ -3,6 +3,7 @@
 {% block content %}
 <p class="kicker">{% trans "Profil" %}</p>
 <h1>@{{ acct }}</h1>
+{% if talks %}<p class="whose">{% if known %}<strong>{{ known }}</strong>{% endif %}<a class="plain" href="{{ url }}" rel="noopener noreferrer">{% trans "Im Fediverse öffnen" %}</a></p>{% endif %}
 {% if talks %}
   {% include "talks/_grid.html" %}
 {% else %}

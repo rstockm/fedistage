@@ -375,11 +375,6 @@ msgstr ""
 msgid "Öffentlich senden"
 msgstr "Send publicly"
 
-#: templates/talks/_material.html:6 templates/talks/_requests.html:11
-#, python-format
-msgid "von @%(acct)s"
-msgstr "from @%(acct)s"
-
 #: templates/talks/_material.html:11 templates/talks/_requests.html:19
 msgid "Entfernen"
 msgstr "Remove"
@@ -2197,3 +2192,16 @@ msgstr "Play video “%(title)s” here, loads from %(platform)s"
 #, python-format
 msgid "Auf %(platform)s ansehen"
 msgstr "Watch on %(platform)s"
+
+msgid "Im Fediverse öffnen"
+msgstr "Open in the Fediverse"
+
+msgid "Fediverse-Konto"
+msgstr "Fediverse account"
+
+msgid "Alle Vorträge von {name}"
+msgstr "All talks by {name}"
+
+msgctxt "sender"
+msgid "von"
+msgstr "from"

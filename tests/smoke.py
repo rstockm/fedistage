@@ -1352,7 +1352,58 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     context.close()
 
 
-def co_speakers(run: Run, browser, lea, sam) -> None:
+def account_panel(run: Run, page, acct: str) -> None:
+    """The panel of an account: by mouse, keyboard and, on a phone, as a sheet."""
+    link, panel = page.locator(f"main a[data-person='@{acct}']").first, page.locator("#person")
+    address = page.url
+    page.mouse.move(2, 2)
+    link.hover()
+    expect(panel).to_be_visible()
+    expect(panel).to_contain_text(f"@{acct}")
+    expect(panel.get_by_role("link", name="Im Fediverse öffnen")).to_be_visible()
+    box = panel.bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"], box
+    panel.hover()  # on the way there it must not close
+    page.wait_for_timeout(400)
+    expect(panel).to_be_visible()
+    run.shot(page, "konto")
+    page.mouse.move(2, 2)
+    expect(panel).to_be_hidden()
+    link.click()
+    page.mouse.move(2, 2)
+    page.wait_for_timeout(400)
+    expect(panel).to_be_visible()  # kept open
+    link.click()
+    expect(panel).to_be_hidden()
+    page.mouse.move(2, 2)
+    link.focus()
+    page.keyboard.press("Enter")
+    expect(panel.get_by_role("link", name="Im Fediverse öffnen")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(panel).to_be_hidden()
+    expect(link).to_be_focused()
+
+    for size in ({"width": 390, "height": 844}, {"width": 320, "height": 640}, {"width": 740, "height": 360}):
+        page.set_viewport_size(size)
+        link.click()
+        menu = panel.locator(".menu")
+        expect(menu).to_be_visible()
+        box = menu.bounding_box()
+        assert abs(box["x"] + box["width"] - size["width"]) < 1, (size, box)
+        assert abs(box["y"] + box["height"] - size["height"]) < 1, (size, box)
+        assert menu.evaluate("el => el.scrollWidth <= el.clientWidth"), size
+        if run.shots:  # not run.shot: it changes the size, which closes the panel
+            page.screenshot(path=run.shots / f"konto-{size['width']}.png")
+        page.mouse.click(5, 5)  # the dimmed page closes it and takes the tap
+        expect(panel).to_be_hidden()
+        assert page.url == address
+    run.back_to_desktop(page)
+    link.click()
+    panel.get_by_role("link", name="Alle Vorträge von").click()
+    page.wait_for_url(f"**/u/{acct}/")
+
+
+def co_speakers(run: Run, browser, lea, sam, state: Path) -> None:
     """Lea gives a talk with Sam, who links an account, and Kim, who has none."""
     page = run.new_page(browser)
     page.goto(f"{ORIGIN}/login/?next=/hochladen/")
@@ -1417,6 +1468,34 @@ def co_speakers(run: Run, browser, lea, sam) -> None:
     expect(page.locator(".grid > .talk")).to_have_count(1)
     run.shot(page, "profil-gemeinsam")
     run.narrow_ok(page, "profile of a co-speaker")
+    page.locator(".pile").click()
+    expect(page.locator(".drawer")).to_be_visible()
+    page.locator("main a[data-person]").first.click()
+    page.keyboard.press("Escape")
+    expect(page.locator("#person")).to_be_hidden()
+    expect(page.locator(".drawer")).to_be_visible()  # Escape closed the panel only
+    page.keyboard.press("Escape")
+    expect(page.locator(".drawer")).to_have_count(0)
+    account_panel(run, page, sam.handle("sam"))
+    # Names as the worker finds them; one is long.
+    people = {
+        lea.handle("lea"): "Lea Lichtenberg-Sternenfels von der Hackspace-Initiative",
+        sam.handle("sam"): "Sam Beispiel",
+    }
+    collected = state / "interactions.json"
+    data = json.loads(collected.read_text()) if collected.exists() else {"talks": {}, "people": {}}
+    for acct, name in people.items():
+        data["people"][acct] = {"avatar": "", "name": name, "url": "", "at": time.time()}
+    collected.write_text(json.dumps(data))
+    page.goto(f"{ORIGIN}/?gruppe=person")
+    for name in people.values():
+        expect(page.locator(".group:not(.stuck) .known", has_text=name)).to_be_visible()
+    page.locator("[data-lasche]").click()
+    expect(page.locator(".capsule").first).to_be_visible()
+    heights = {round(each.bounding_box()["height"]) for each in page.locator(".capsule").all()}
+    assert len(heights) == 1, f"capsules differ in height: {heights}"
+    run.shot(page, "personen", full=True)
+    run.narrow_ok(page, "groups by person")
 
     guest.reload()
     guest.get_by_role("button", name="Meinen Namen entfernen").click()
@@ -1504,7 +1583,7 @@ def main() -> int:
 
                     profile_code(run, browser, servers["robin"])
                     story(run, browser, fedi, servers, demo, admin, Path(env["STATE_DIR"]))
-                    co_speakers(run, browser, servers["lea"], servers["sam"])
+                    co_speakers(run, browser, servers["lea"], servers["sam"], Path(env["STATE_DIR"]))
                 finally:
                     browser.close()
             assert not run.errors, run.errors

@@ -1,1 +1,1 @@
-<a class="owner-link" href="{% url 'profile' talk.owner.username %}">@{{ talk.owner.username }}</a>{% for person in talk.co_speakers %}{% if person.acct %}<a class="owner-link" href="{% url 'profile' person.acct %}">{{ person.name }}</a>{% else %}<span class="owner-link">{{ person.name }}</span>{% endif %}{% endfor %}
+{% load accounts %}{% account talk.owner.username %}{% for person in talk.co_speakers %}{% if person.acct %}{% account person.acct name=person.name %}{% else %}<span class="owner-link">{{ person.name }}</span>{% endif %}{% endfor %}

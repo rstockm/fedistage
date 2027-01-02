@@ -19,6 +19,7 @@ class Facet(NamedTuple):
     avatar: str
     initial: str  # only for people
     rest: bool
+    known: str  # display name of a person
 
 
 def _interactions(talk, collected: dict) -> int:
@@ -35,14 +36,25 @@ def build(groups, by: str, talk_of=lambda item: item) -> list[Facet]:
         talks = list({talk_of(item).pk: talk_of(item) for item in group.talks}.values())
         name, avatar, initial = group.label, "", ""
         if by == "person":
-            acct = group.label.removeprefix("@")
+            acct = group.account
             name, initial = f"@{acct.partition('@')[0]}", acct[:1].upper()
             url = data["people"].get(acct, {}).get("avatar")
             if url:
                 avatar = f"{reverse('comment-avatar')}?{urlencode({'ref': comment_ref(url)})}"
         total = sum(_interactions(talk, data["talks"]) for talk in talks)
         found.append(
-            Facet(number, group.label, name, total, len(talks), talks[0], avatar, initial, group.rest)
+            Facet(
+                number,
+                group.label,
+                name,
+                total,
+                len(talks),
+                talks[0],
+                avatar,
+                initial,
+                group.rest,
+                group.known,
+            )
         )
     if by != "jahr":
         found.sort(key=lambda facet: (facet.rest, -facet.interactions, -facet.count))

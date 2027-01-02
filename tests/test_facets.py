@@ -127,7 +127,7 @@ def test_person_has_initials_and_collected_picture(client, talk, fedi):  # noqa:
     announced(talk, lea)
     refresh_all()  # only the placeholder so far
     ((_anchor, name, markup),) = capsules(client, gruppe="person")
-    assert name == "@lea@social.example" and ">@lea</span>" in markup
+    assert name == "@lea@social.example · Lea" and ">@lea <small>Lea</small></span>" in markup
     assert 'class="face" aria-hidden="true">L</span>' in markup
 
     lea.avatar = f"{lea.base}/avatars/lea.png"
@@ -205,14 +205,14 @@ def test_odd_failure_does_not_hold_up_the_others(talk, monkeypatch):  # noqa: F8
         raise RuntimeError("odd answer")
 
     monkeypatch.setattr(interactions, "_count", broken)
-    monkeypatch.setattr(interactions, "_avatar", broken)
+    monkeypatch.setattr(interactions, "_profile", broken)
     assert refresh_all() == 2
     assert interactions.read()["talks"][str(talk.pk)]["n"] == 0
 
 
 def test_entries_are_spaced(talk, monkeypatch):  # noqa: F811
     monkeypatch.setattr(interactions, "SPACING_SECONDS", 5)
-    monkeypatch.setattr(interactions, "_avatar", lambda *args: "")
+    monkeypatch.setattr(interactions, "_profile", lambda *args: None)
     assert interactions.refresh_one()
     assert interactions._quiet_until > 0
     assert not interactions.refresh_one()

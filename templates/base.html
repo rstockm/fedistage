@@ -100,5 +100,13 @@
       <button class="btn light" type="submit" name="language" value="en" lang="en"{% if LANGUAGE_CODE == 'en' %} aria-current="true"{% endif %}>English</button>
     </form>
   </footer>
+  {# One panel for every Fediverse account on the page, filled by app.js. Without script the links lead to the profile. #}
+  <div class="person-panel" id="person" role="dialog" aria-label="{% trans 'Fediverse-Konto' %}" tabindex="-1" popover>
+    <div class="menu">
+      <p class="who"><strong data-person-acct></strong><span class="acct" data-person-name></span></p>
+      <a class="row" rel="noopener noreferrer" data-person-url><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9M18 14v6H4V6h6"/></svg></i>{% trans "Im Fediverse öffnen" %}</a>
+      <a class="row" data-person-talks data-label="{% trans 'Alle Vorträge von {name}' %}"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4m-4 0h8"/></svg></i><span></span></a>
+    </div>
+  </div>
 </body>
 </html>

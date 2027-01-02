@@ -1,8 +1,9 @@
-{% load i18n %}
+{% load accounts i18n %}
 <ul class="grid" data-grid>
   {% for group in groups %}
     <li class="group" id="g-{{ forloop.counter }}">
-      <h2>{% if group.url %}<a href="{{ group.url }}">{{ group.label }}</a>{% else %}{{ group.label }}{% endif %}</h2>
+      <h2>{% if group.account %}{% account group.account %}{% elif group.url %}<a href="{{ group.url }}">{{ group.label }}</a>{% else %}{{ group.label }}{% endif %}</h2>
+      {% if group.known %}<span class="known">{{ group.known }}</span>{% endif %}
       {% if group.hashtag %}{% if group.hashtag_url %}<a class="hashtag" href="{{ group.hashtag_url }}" rel="noopener noreferrer">#{{ group.hashtag }}</a>{% else %}<span class="hashtag">#{{ group.hashtag }}</span>{% endif %}{% endif %}
       <span class="kicker">{% blocktrans count n=group.talks|length %}{{ n }} Vortrag{% plural %}{{ n }} Vorträge{% endblocktrans %}</span>
     </li>
