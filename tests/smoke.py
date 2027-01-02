@@ -676,6 +676,10 @@ def talk_video(run: Run, page, slide_url: str, state: Path) -> None:
     assert frame.evaluate("frame => frame.started"), "paging restarted the video"
     expect(page.locator("#material")).to_have_count(1)
     expect(page.locator("#text")).to_have_count(1)
+    # Slide 18 has no links of its own: the line below follows the video directly.
+    button = page.locator(".videos button").bounding_box()
+    line = page.locator("#material details").bounding_box()
+    assert line["y"] - button["y"] - button["height"] >= 12, "button touches the line"
     page.locator(".videos").get_by_role("button", name="Entfernen").click()
     expect(page.locator(".videos")).to_have_count(0)
 
