@@ -718,6 +718,9 @@ form.hide > .btn { margin: 0 }
   .grid { row-gap: 48px; --curve: 38px }
   .grid > .group { margin-bottom: -22px } /* brings the heading closer to its first card */
   .grid > .group:first-child { margin-top: 40px }
+  /* Date and names belong together, apart from title and subtitle. The 44 px hit area of a name reaches up into the date. */
+  .grid small { margin-top: 12px }
+  .grid .people { margin-top: -8px }
 }
 .grid > .drawer { grid-column: 1 / -1; position: relative; margin-inline: calc(-1 * var(--halo)) }
 .drawer > div { height: 100%; overflow: hidden; border-radius: var(--r-stage); box-shadow: var(--stage-shadow) }
