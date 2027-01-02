@@ -1,34 +1,13 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load formatted i18n %}
 {% block title %}{% trans "Verwalten" %} · FediStage{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="{% if details %}studio{% else %}narrow{% endif %}">
   <p><a class="back" href="{% url 'mine' %}">{% trans "← Meine Vorträge" %}</a></p>
   <p class="kicker">{% trans "Verwalten" %}</p>
   <h1>{% if talk.current %}{{ talk.current.title }}{% else %}{% trans "Entwurf" %}{% endif %}</h1>
   {% if talk.current %}<p><a href="{% url 'talk' talk.pk %}">{% trans "Vortrag öffnen" %}</a></p>{% endif %}
 
-  {% if talk.current %}
-    <section class="card" id="ankuendigen">
-      <h2>{% trans "Im Fediverse ankündigen" %}</h2>
-      {% if talk.status_id %}
-        <p>{% trans "Der Vortrag ist angekündigt. Gespräch und Reaktionen sind verbunden." %}</p>
-        <p><a class="btn light" href="{{ talk.status_url }}" rel="noopener noreferrer">{% trans "Beitrag öffnen" %}</a></p>
-      {% else %}
-        <form method="post" action="{% url 'announce' talk.pk %}">
-          {% csrf_token %}
-          <label for="text">{% trans "Dein Beitrag" %}</label>
-          <textarea id="text" name="text" rows="4" maxlength="450">{{ announcement }}</textarea>
-          <p class="hint">
-            {% if identity %}{% blocktrans with acct=identity.acct %}Wird öffentlich mit deinem Konto @{{ acct }} gesendet.{% endblocktrans %}
-            {% else %}{% trans "Zum Senden verbindest du dein Fediverse-Konto." %}{% endif %}
-            {% trans "Der Link zum Vortrag ist immer enthalten." %}
-          </p>
-          <button class="btn" type="submit">{% trans "Öffentlich ankündigen" %}</button>
-        </form>
-      {% endif %}
-    </section>
-  {% endif %}
-
+  <div class="manage">
   {% if details %}
     <section class="card">
       <h2>{% trans "Angaben zum Vortrag" %}</h2>
@@ -51,6 +30,29 @@
       </form>
     </section>
 
+  {% endif %}
+
+  <div class="aside">
+  {% if talk.current %}
+    <section class="card" id="ankuendigen">
+      <h2>{% trans "Im Fediverse ankündigen" %}</h2>
+      {% if talk.status_id %}
+        <p>{% trans "Der Vortrag ist angekündigt. Gespräch und Reaktionen sind verbunden." %}</p>
+        <p><a class="btn light" href="{{ talk.status_url }}" rel="noopener noreferrer">{% trans "Beitrag öffnen" %}</a></p>
+      {% else %}
+        <form method="post" action="{% url 'announce' talk.pk %}">
+          {% csrf_token %}
+          <label for="text">{% trans "Dein Beitrag" %}</label>
+          <textarea id="text" name="text" rows="4" maxlength="450">{{ announcement }}</textarea>
+          <p class="hint">
+            {% if identity %}{% blocktrans with acct=identity.acct %}Wird öffentlich mit deinem Konto @{{ acct }} gesendet.{% endblocktrans %}
+            {% else %}{% trans "Zum Senden verbindest du dein Fediverse-Konto." %}{% endif %}
+            {% trans "Der Link zum Vortrag ist immer enthalten." %}
+          </p>
+          <button class="btn" type="submit">{% trans "Öffentlich ankündigen" %}</button>
+        </form>
+      {% endif %}
+    </section>
   {% endif %}
 
   <section class="card" id="mitvortragende">
@@ -103,6 +105,14 @@
     </section>
   {% endif %}
 
+  <section class="card">
+    <h2>{% trans "Material und Anfragen" %}</h2>
+    {% if offers %}{% include "talks/_requests.html" with own=True %}{% else %}<p>{% trans "Keine Anfragen." %}</p>{% endif %}
+    {% if talk.current %}<p class="hint">{% trans "Eigene Links ergänzt du direkt an der Folie unter „Material“." %}</p>{% endif %}
+  </section>
+  </div>
+  </div>
+
   {% if details %}
     <section class="part" id="bildbeschreibungen">
       <h2>{% trans "Bildbeschreibungen" %}</h2>
@@ -115,6 +125,10 @@
             <li class="card">
               <h2>{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}</h2>
               <img src="{% url 'slide-light' talk.pk talk.current.number slide.position %}" alt="{% if slide.alt_text %}{{ slide.alt_text }}{% else %}{% blocktrans with position=slide.position %}Folie {{ position }}{% endblocktrans %}{% endif %}" loading="lazy">
+              <details>
+                <summary>{% trans "Text der Folie prüfen" %}</summary>
+                {% if slide.text %}<div class="reading" lang="{{ talk.current.language }}">{{ slide.text|slide_text }}</div>{% else %}<p>{% trans "Diese Folie enthält keinen Text." %}</p>{% endif %}
+              </details>
               <details{% if slide.alt_text %} open{% endif %}>
                 <summary>{% trans "Bildbeschreibung (optional)" %}</summary>
                 <textarea id="alt-{{ slide.position }}" name="alt-{{ slide.position }}" rows="2" maxlength="1000" aria-label="{% blocktrans with position=slide.position %}Bildbeschreibung für Folie {{ position }}{% endblocktrans %}">{{ slide.alt_text }}</textarea>
@@ -126,12 +140,6 @@
       </form>
     </section>
   {% endif %}
-
-  <section class="card">
-    <h2>{% trans "Material und Anfragen" %}</h2>
-    {% if offers %}{% include "talks/_requests.html" with own=True %}{% else %}<p>{% trans "Keine Anfragen." %}</p>{% endif %}
-    {% if talk.current %}<p class="hint">{% trans "Eigene Links ergänzt du direkt an der Folie unter „Material“." %}</p>{% endif %}
-  </section>
 
   <details class="danger-zone">
     <summary>{% trans "Vortrag zurückziehen …" %}</summary>

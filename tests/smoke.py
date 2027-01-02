@@ -1056,6 +1056,8 @@ def story(run: Run, browser, fedi: FakeFediverse, servers: dict, add_demo, make_
     run.narrow_ok(page, "manage")
     # A description added after publication, without a new version.
     slide = page.locator("#bildbeschreibungen li").nth(1)
+    slide.get_by_text("Text der Folie prüfen").click()
+    expect(slide.locator(".reading")).to_be_visible()
     slide.get_by_text("Bildbeschreibung (optional)").click()
     page.locator("#alt-2").fill("Nachgetragene Bildbeschreibung")
     page.locator("#bildbeschreibungen img").first.evaluate("image => image.decode()")
